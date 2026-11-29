@@ -451,6 +451,38 @@ input,textarea,select{font:inherit;color:inherit}
   width:28px;height:28px;border-radius:50%;
   background:#FFF;border:1px solid var(--line);color:#6D28D9;
 }
+/* 테마 카드가 버튼이라 폭·글자 정렬을 맞추고, 열린 테마는 보라색으로 강조 */
+button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
+.plist.is-on{
+  border-color:var(--lav-200);
+  background:linear-gradient(150deg,#FCF8FF,#F3EBFF);
+  box-shadow:0 2px 12px -6px rgba(124,58,237,.42);
+}
+.plist.is-on .plist__icon{background:linear-gradient(150deg,#F1E6FE,#E8D9FD);border-color:var(--lav-200)}
+.plist.is-on .plist__go{background:var(--purple);border-color:var(--purple);color:#fff}
+
+/* 인라인 유튜브 미니 플레이어 */
+.mplayer{
+  margin:-2px 0 12px;padding:8px 8px 7px;
+  background:var(--paper);border:1px solid var(--lav-200);border-radius:16px;
+  box-shadow:0 12px 26px -20px rgba(109,40,217,.5);
+}
+.mplayer__frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#141218}
+.mplayer__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.mplayer__bar{display:flex;align-items:center;gap:8px;padding:8px 2px 1px}
+.mplayer__meta{min-width:0;flex:1 1 auto}
+.mplayer__title{display:block;font-size:12px;font-weight:700;letter-spacing:-.02em;color:#3B2E63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplayer__sub{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplayer__btn{
+  flex:0 0 auto;display:grid;place-items:center;
+  height:28px;padding:0 10px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);color:#5B21B6;
+  font-size:11px;font-weight:600;letter-spacing:-.02em;
+}
+.mplayer__btn:active{transform:scale(.96)}
+.mplayer__btn--x{width:28px;padding:0}
+.mplayer__fallback{margin:1px 2px 0;font-size:10px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.mplayer__fallback a{color:var(--purple-deep);text-decoration:underline;white-space:nowrap}
 
 /* ───────── 위시 ───────── */
 .wishrow{

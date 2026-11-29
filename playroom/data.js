@@ -140,20 +140,46 @@ window.PLAYROOM = {
     }
   ],
 
-  /* 태교 음악 — 테마별 유튜브 검색 */
+  /* 태교 음악 — 테마별 대표 영상(임베드 재생 확인) + 검색 링크
+     videos[0] 이 기본 재생, '다른 영상'을 누르면 다음 것으로.
+     id 는 youtube oembed(200) 로 임베드 허용을 확인한 것만 넣는다. */
   playlists: [
     { id: 'classic', emoji: '🎻', name: '클래식 태교', desc: '모차르트·비발디, 맑고 잔잔한 현악',
-      q: '태교 클래식 모차르트 비발디 모음' },
+      q: '태교 클래식 모차르트 비발디 모음',
+      videos: [
+        { id: 'fxk00Cvb3Go', title: '아기를 위한 모차르트', ch: 'HALIDONMUSIC', len: '2시간 16분' },
+        { id: 'BO845oTooT4', title: '비발디 클래식 4시간', ch: '엘빈즈', len: '4시간 48분' }
+      ] },
     { id: 'lullaby', emoji: '🌙', name: '자장가', desc: '브람스 자장가·한국 자장가 모음',
-      q: '자장가 모음 브람스 한국 자장가' },
+      q: '자장가 모음 브람스 한국 자장가',
+      videos: [
+        { id: 'ZKKUyeJx1pA', title: '클래식 자장가 피아노 3시간', ch: 'Piano Latte', len: '3시간' },
+        { id: 'VEAwa0GAjic', title: '브람스 자장가 1시간', ch: '이도니 DONNI', len: '1시간 1분' }
+      ] },
     { id: 'nature', emoji: '🌧️', name: '빗소리 · 파도', desc: '백색소음, 잠들기 좋은 자연 소리',
-      q: '빗소리 파도소리 백색소음 1시간' },
+      q: '빗소리 파도소리 백색소음 1시간',
+      videos: [
+        { id: 'PkeY-DLVBLM', title: '잠드는 빗소리 1시간', ch: '수면연구소', len: '1시간' },
+        { id: 'HFdvqNrL-7M', title: '파도소리 백색소음 1시간', ch: '소리의 정원', len: '1시간' }
+      ] },
     { id: 'piano', emoji: '🎹', name: '아빠와 듣는 피아노', desc: '잔잔한 피아노 연주, 저녁 시간에',
-      q: '잔잔한 피아노 연주 모음 태교' },
+      q: '잔잔한 피아노 연주 모음 태교',
+      videos: [
+        { id: 'U34kLXjdw90', title: '지브리 피아노 OST 3시간', ch: 'Soothing Piano Relaxing', len: '3시간 8분' },
+        { id: '01XpV4LH3no', title: '조용한 클래식 피아노 명곡', ch: '퓨얼리 피아노 클래식', len: '3시간 6분' }
+      ] },
     { id: 'jazz', emoji: '☕', name: '재즈 · 보사노바', desc: '카페 같은 오후, 가볍게 흐르는 음악',
-      q: '보사노바 재즈 카페 음악 모음' },
+      q: '보사노바 재즈 카페 음악 모음',
+      videos: [
+        { id: 'R2sYaJyFETM', title: '카페 보사노바 재즈 6시간', ch: 'MONKEY BGM', len: '6시간 34분' },
+        { id: 'BshkGKR5iL8', title: '시원한 보사노바 재즈', ch: 'JazzNe', len: '10시간 9분' }
+      ] },
     { id: 'orgel', emoji: '🎠', name: '오르골 · 동요', desc: '오르골 자장가와 태교 동요',
-      q: '오르골 자장가 태교 동요 모음' }
+      q: '오르골 자장가 태교 동요 모음',
+      videos: [
+        { id: '9wBqKu8W-wI', title: '예쁜 오르골 자장가', ch: 'CEPA MuziKart Rodem', len: '1시간 3분' },
+        { id: '6alsv8bEzIE', title: '동요 자장가 모음', ch: 'DanalEntertainment', len: '1시간 34분' }
+      ] }
   ],
 
   /* 문화·여가 위시 — 기본 목록 (부부가 추가·체크·삭제 가능) */

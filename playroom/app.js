@@ -30,6 +30,10 @@
     wishChecks: {},  // { wishId: true }
     wishCustom: {},  // { id: {text, kind, at} }
     wishGone: {},    // { defaultId: true }
+    music: {         // 태교 음악: 연 테마와 그 테마에서 몇 번째 영상인지
+      id: null,
+      idx: 0
+    },
     roulette: {      // 할 일 고르고 토실빠/토실맘 뽑기
       task: null,    // 고른 할 일 id
       custom: {},    // 직접 추가한 할 일 { id: {label, at} }
@@ -38,6 +42,10 @@
     },
     sync: { state: 'wait', text: '연결 중' }
   };
+
+  /* 탭 해시 — #music 처럼, 짧게 #m 으로도 바로 열린다 */
+  const TAB_ALIAS = { stories: 'stories', games: 'games', music: 'music', wish: 'wish',
+    s: 'stories', g: 'games', m: 'music', w: 'wish' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -634,19 +642,103 @@
   }
 
   /* ───────── 화면: 태교 음악 ───────── */
+  const PLAYLISTS = DATA.playlists || [];
+
+  function musicTheme(id) {
+    return PLAYLISTS.filter((p) => p.id === id)[0] || null;
+  }
+
+  function musicVideo(p) {
+    const list = (p && p.videos) || [];
+    if (!list.length) return null;
+    return list[state.music.idx % list.length];
+  }
+
+  /* 임베드 주소는 youtube-nocookie (광고·추적 적음). 재생은 사용자가 테마를 누른 제스처 안에서 시작 */
+  function embedUrl(v) {
+    return 'https://www.youtube-nocookie.com/embed/' + v.id +
+      '?autoplay=1&playsinline=1&rel=0&hl=ko';
+  }
+
+  function searchUrl(p) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.q || p.name);
+  }
+
+  function musicPlayer(p) {
+    const v = musicVideo(p);
+    if (!v) return '';
+    const many = ((p.videos || []).length > 1);
+    return '<div class="mplayer" id="mplayer">' +
+      '<div class="mplayer__frame">' +
+        '<iframe src="' + esc(embedUrl(v)) + '" title="' + esc(v.title) + '" loading="lazy"' +
+          ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
+          ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+      '</div>' +
+      '<div class="mplayer__bar">' +
+        '<span class="mplayer__meta">' +
+          '<span class="mplayer__title">' + esc(v.title) + '</span>' +
+          '<span class="mplayer__sub">' + esc(v.ch) + ' · ' + esc(v.len) + '</span>' +
+        '</span>' +
+        (many ? '<button class="mplayer__btn" type="button" data-act="musicnext">다른 영상</button>' : '') +
+        '<button class="mplayer__btn mplayer__btn--x" type="button" data-act="musicclose" aria-label="플레이어 닫기">' +
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<p class="mplayer__fallback">소리가 안 나오면 플레이어의 ▶를 한 번 눌러 주세요 · ' +
+        '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener">유튜브에서 열기</a> · ' +
+        '<a href="' + esc(searchUrl(p)) + '" target="_blank" rel="noopener">검색으로 더 보기</a></p>' +
+    '</div>';
+  }
+
   function renderMusic() {
-    let h = '<div class="intro">테마를 누르면 유튜브에서 그 분위기의 재생 목록이 열려요. 영상 하나가 사라져도 검색으로 계속 이어집니다.</div>';
-    DATA.playlists.forEach((p) => {
-      const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.q);
-      h += '<a class="plist" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+    let h = '<div class="intro">테마를 누르면 화면을 나가지 않고 <b>바로 아래에 작은 유튜브 플레이어</b>가 열려요. 다른 테마를 누르면 그 자리에서 바뀌고, 같은 테마를 한 번 더 누르면 닫힙니다.</div>';
+    PLAYLISTS.forEach((p) => {
+      const on = state.music.id === p.id;
+      h += '<button class="plist' + (on ? ' is-on' : '') + '" type="button" data-act="music" data-id="' + esc(p.id) + '"' +
+        ' aria-expanded="' + (on ? 'true' : 'false') + '">' +
         '<span class="plist__icon" aria-hidden="true">' + esc(p.emoji) + '</span>' +
         '<span class="plist__body"><span class="plist__name">' + esc(p.name) + '</span>' +
         '<span class="plist__desc">' + esc(p.desc) + '</span></span>' +
-        '<span class="plist__go" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>' +
-        '</a>';
+        '<span class="plist__go" aria-hidden="true">' +
+          (on
+            ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.4"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>') +
+        '</span></button>';
+      if (on) h += musicPlayer(p);
     });
     h += '<div class="intro">배 속 아기에게는 소리가 조금 작게, 오래 듣는 게 좋아요. 잠들기 전엔 <b>자장가·빗소리</b>부터 천천히.</div>';
     return h;
+  }
+
+  /* 테마를 열거나 닫을 때 — 스크롤을 유지하고, 플레이어가 화면 밖이면 그쪽으로만 살짝 옮긴다 */
+  function renderMusicInto(showPlayer) {
+    if (state.tab !== 'music') return;
+    const board = $('#board');
+    const scrollY = window.scrollY;
+    board.innerHTML = renderMusic();
+    if (showPlayer) {
+      const pl = $('#mplayer');
+      if (pl) {
+        const r = pl.getBoundingClientRect();
+        if (r.top > window.innerHeight - 140 || r.bottom < 140) {
+          pl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          return;
+        }
+      }
+    }
+    window.scrollTo({ top: scrollY, behavior: 'auto' });
+  }
+
+  /* '다른 영상' — 플레이어만 갈아 끼워 스크롤이 튀지 않게 */
+  function nextMusicVideo() {
+    const p = musicTheme(state.music.id);
+    const old = $('#mplayer');
+    if (!p || !old) return;
+    state.music.idx = (state.music.idx + 1) % Math.max(1, (p.videos || []).length);
+    const box = document.createElement('div');
+    box.innerHTML = musicPlayer(p);
+    const fresh = box.firstElementChild;
+    if (fresh) old.replaceWith(fresh);
   }
 
   /* ───────── 화면: 위시 ───────── */
@@ -721,7 +813,7 @@
   }
 
   function setTab(tab, push) {
-    if (['stories', 'games', 'music', 'wish'].indexOf(tab) === -1) tab = 'stories';
+    tab = TAB_ALIAS[tab] || 'stories';
     state.tab = tab;
     state.filter = 'all';
     render();
@@ -780,6 +872,23 @@
       if (!btn) return;
       const act = btn.dataset.act;
       const id = btn.dataset.id;
+
+      if (act === 'music') {
+        const wasOpen = state.music.id === id;
+        state.music.id = wasOpen ? null : id;
+        state.music.idx = 0;
+        renderMusicInto(!wasOpen);
+        return;
+      }
+
+      if (act === 'musicnext') { nextMusicVideo(); return; }
+
+      if (act === 'musicclose') {
+        state.music.id = null;
+        state.music.idx = 0;
+        renderMusicInto(false);
+        return;
+      }
 
       if (act === 'story') {
         const on = !state.stories[id];
@@ -886,8 +995,8 @@
   /* ───────── 시작 ───────── */
   function start() {
     loadLocal();
-    const hash = (location.hash || '').replace('#', '');
-    state.tab = ['stories', 'games', 'music', 'wish'].indexOf(hash) !== -1 ? hash : 'stories';
+    const hash = (location.hash || '').replace('#', '').toLowerCase();
+    state.tab = TAB_ALIAS[hash] || 'stories';
     render();
     wire();
     initSync();
