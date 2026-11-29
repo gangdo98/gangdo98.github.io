@@ -93,7 +93,7 @@
   /* ───────── Firebase ───────── */
   let db = null;
   const refs = {};
-  let firstStories = true, firstChecks = true, firstCustom = true, firstGone = true, firstResult = true, firstRTasks = true;
+  let firstStories = true, firstChecks = true, firstCustom = true, firstGone = true, firstResult = true;
 
   function initSync() {
     if (!window.firebase || typeof window.firebase.database !== 'function') {
@@ -203,22 +203,15 @@
         if (state.tab === 'games') paintRoulette();
       });
 
-      /* 룰렛에 직접 추가한 할 일 */
+      /* 룰렛에 직접 추가한 할 일 — 두 폰 공용 목록(지운 건 지워진 채로) */
       refs.rouletteCustom = db.ref(PATH + '/rouletteCustom');
       refs.rouletteCustom.on('value', (snap) => {
         const val = snap.val() || {};
-        if (firstRTasks) {
-          firstRTasks = false;
-          const patch = {};
-          Object.keys(state.roulette.custom).forEach((k) => { if (!(k in val)) patch[k] = state.roulette.custom[k]; });
-          if (Object.keys(patch).length) { refs.rouletteCustom.update(patch).catch(() => {}); }
-        }
         const next = {};
         Object.keys(val).forEach((k) => {
           const it = val[k];
           if (it && typeof it === 'object' && it.label) next[k] = { label: String(it.label), at: Number(it.at || 0) };
         });
-        Object.keys(state.roulette.custom).forEach((k) => { if (!(k in next)) next[k] = state.roulette.custom[k]; });
         state.roulette.custom = next;
         if (state.roulette.task && !taskById(state.roulette.task)) state.roulette.task = null;
         saveLocal();
@@ -409,15 +402,15 @@
 
     const emojiEl = $('#rEmoji'), textEl = $('#rText'), hintEl = $('#rHint');
     if (emojiEl && textEl && hintEl && !state.roulette.spinning) {
-      if (live) {
+      if (picked && (!live || live.task !== picked.label)) {
+        emojiEl.textContent = picked.emoji;
+        textEl.textContent = picked.label;
+        hintEl.textContent = '토실빠 vs 토실맘, 누가 할까요?';
+      } else if (live) {
         const w = whoByName(live.winner);
         emojiEl.textContent = w ? w.emoji : '🎲';
         textEl.textContent = live.winner;
         hintEl.textContent = live.task + ' · 오늘은 ' + live.winner;
-      } else if (picked) {
-        emojiEl.textContent = picked.emoji;
-        textEl.textContent = picked.label;
-        hintEl.textContent = '토실빠 vs 토실맘, 누가 할까요?';
       } else {
         emojiEl.textContent = '🎲';
         textEl.textContent = '할 일을 먼저 골라 주세요';
