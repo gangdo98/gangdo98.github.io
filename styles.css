@@ -37,11 +37,11 @@ html.unlocked .lock{display:none}
   overflow:hidden;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:8px;
   width:100%;
   max-width:760px;
   margin:0 auto;
-  padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
+  padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
 }
 
 .top{
@@ -91,24 +91,24 @@ html.unlocked .lock{display:none}
 .banner__body{
   display:flex;
   flex-direction:column;
-  gap:4px;
-  padding:15px 17px 16px;
+  gap:3px;
+  padding:12px 16px 13px;
   min-width:0;
   max-width:100%;
   color:inherit;
 }
 .banner__title{
   font-family:var(--serif);
-  font-size:clamp(25px,7.7vw,32px);
+  font-size:clamp(21px,6.6vw,28px);
   font-weight:700;
   letter-spacing:-.035em;
-  line-height:1.24;
+  line-height:1.22;
   word-break:keep-all;
   overflow-wrap:anywhere;
 }
 .banner__sub{
-  font-size:13.8px;
-  line-height:1.5;
+  font-size:12.8px;
+  line-height:1.45;
   font-weight:500;
   opacity:.94;
   word-break:keep-all;
@@ -174,14 +174,24 @@ html.unlocked .lock{display:none}
 .banner--timeline .banner__sub{color:#6B5335;opacity:1}
 .banner--timeline .banner__go{background:rgba(168,95,55,.95);color:#FFFDF8}
 
+/* 5 · 태교·놀이방 — 그림책과 토끼 인형, 크림 막 + 차분한 보랏빛 글자 */
+.banner--playroom{color:#3B3350;background:#FBF3EA}
+.banner--playroom .banner__veil{
+  background:
+    radial-gradient(126% 122% at 2% 104%,rgba(255,251,244,.97) 0%,rgba(255,250,242,.82) 40%,rgba(255,250,242,.18) 68%,rgba(255,250,242,0) 84%),
+    linear-gradient(180deg,rgba(255,252,246,.32) 0%,rgba(255,252,246,0) 40%);
+}
+.banner--playroom .banner__sub{color:#6A5F6E;opacity:1}
+.banner--playroom .banner__go{background:rgba(122,107,164,.95);color:#FFFDF8}
+
 /* ── 낮은 화면(가로 모드·작은 폰)에서도 스크롤 없이 ── */
 @media (max-height:660px){
-  .stage{gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+  .stage{gap:6px;padding-top:calc(env(safe-area-inset-top) + 7px);padding-bottom:calc(env(safe-area-inset-bottom) + 7px)}
   .top{font-size:11px;padding-bottom:0}
   .banner{border-radius:18px}
-  .banner__body{padding:11px 15px 12px;gap:2px}
-  .banner__title{font-size:clamp(20px,5.5vw,26px)}
-  .banner__sub{font-size:12.5px}
+  .banner__body{padding:9px 14px 10px;gap:2px}
+  .banner__title{font-size:clamp(18px,5.2vw,24px)}
+  .banner__sub{font-size:11.5px}
   .banner__go{top:9px;right:9px;padding:5px 9px;font-size:11px}
 }
 @media (max-height:520px){
@@ -196,12 +206,12 @@ html.unlocked .lock{display:none}
 }
 
 @media (min-width:720px){
-  .stage{gap:14px;padding-left:20px;padding-right:20px}
+  .stage{gap:12px;padding-left:20px;padding-right:20px}
   .banner{border-radius:26px}
-  .banner__body{padding:24px 28px 26px}
-  .banner__title{font-size:40px}
-  .banner__sub{font-size:15.5px}
-  .banner__go{top:18px;right:18px;padding:8px 13px;font-size:13px}
+  .banner__body{padding:18px 26px 20px}
+  .banner__title{font-size:32px}
+  .banner__sub{font-size:14.5px}
+  .banner__go{top:16px;right:16px;padding:7px 12px;font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .banner,.banner__img{transition:none}

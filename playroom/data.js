@@ -1,0 +1,172 @@
+/* 토실이 태교·놀이방 — 화면에 쓰는 고정 목록
+   동화책: https://fairytalez.com/ko/short-fairy-tales-for-kids/ 페이지에 실제로 실린
+           한국어 짧은 동화 32편 (2026-11-30 확인, 주소 모두 200). 가짜 링크 없음.
+   음악  : 유튜브 '검색' 주소로 연결 (특정 영상이 사라져도 검색 결과는 남음)          */
+window.PLAYROOM = {
+  fairyTalez: 'https://fairytalez.com/ko/short-fairy-tales-for-kids/',
+
+  groups: [
+    { id: 'five', name: '5분짜리 이야기', note: '저녁 먹기 전, 집을 나서기 전에 후딱' },
+    { id: 'ten', name: '10분짜리 이야기', note: '조금 더 길게, 이야기에 푹' },
+    { id: 'classic', name: '누구나 아는 고전 10편', note: '읽는 시간이 조금 더 걸려요' },
+    { id: 'night', name: '잠자리 동화', note: '무섭거나 폭력적인 장면 없이 잔잔하게' }
+  ],
+
+  stories: [
+    /* ── 5분짜리 ── */
+    { id: 'shepherd-boy', group: 'five', title: '양치기 소년', author: '이솝 우화', min: 1,
+      line: '거짓말을 하면 결국 아무도 믿어 주지 않아요.',
+      url: 'https://fairytalez.com/ko/양치기-소년/' },
+    { id: 'lion-mouse', group: 'five', title: '사자와 쥐', author: '이솝 우화', min: 1,
+      line: '작은 쥐가 거대한 사자의 은혜를 갚습니다.',
+      url: 'https://fairytalez.com/ko/사자와-쥐/' },
+    { id: 'hare-tortoise', group: 'five', title: '토끼와 거북이', author: '이솝 우화', min: 1,
+      line: '빠름보다 꾸준함이 이기는 이야기.',
+      url: 'https://fairytalez.com/ko/토끼와-거북이/' },
+    { id: 'ant-grasshopper', group: 'five', title: '개미와 메뚜기', author: '이솝 우화', min: 1,
+      line: '미리 준비하는 마음에 대한 우화.',
+      url: 'https://fairytalez.com/ko/개미와-메뚜기/' },
+    { id: 'princess-pea', group: 'five', title: '공주와 완두콩', author: '한스 크리스티안 안데르센', min: 2,
+      line: '완두콩 하나가 진짜 공주임을 증명할 수 있을까요?',
+      url: 'https://fairytalez.com/ko/공주와-완두콩/' },
+    { id: 'elves-shoemaker', group: 'five', title: '엘프와 제화공', author: '그림 형제', min: 4,
+      line: '밤새 신발을 지어 주는 착한 엘프들.',
+      url: 'https://fairytalez.com/ko/엘프와-구두-수선공/' },
+    { id: 'red-hood-perrault', group: 'five', title: '빨간 모자', author: '샤를 페로', min: 4,
+      line: '숲길에 소녀와 간식 바구니, 그리고 늑대 한 마리.',
+      url: 'https://fairytalez.com/ko/작은-빨간-승마-후드/' },
+    { id: 'three-pigs', group: 'five', title: '아기 돼지 삼형제', author: '조셉 제이콥스', min: 5,
+      line: '집 세 채, 늑대 한 마리, 그리고 튼튼한 집의 교훈.',
+      url: 'https://fairytalez.com/ko/아기-돼지-삼형제-이야기/' },
+
+    /* ── 10분짜리 ── */
+    { id: 'match-girl', group: 'ten', title: '성냥팔이 소녀', author: '한스 크리스티안 안데르센', min: 6,
+      line: '추운 겨울밤, 희망을 노래하는 이야기.',
+      url: 'https://fairytalez.com/ko/성냥팔이-소녀/' },
+    { id: 'gingerbread-man', group: 'ten', title: '진저브레드맨', author: '미국 민담', min: 6,
+      line: '"달려, 달려, 최대한 빨리!" 절대 잡히지 않을 쿠키.',
+      url: 'https://fairytalez.com/ko/진저브레드맨/' },
+    { id: 'bremen', group: 'ten', title: '브레멘 음악대', author: '그림 형제', min: 7,
+      line: '늙은 동물 넷이 음악가가 되려고 길을 나섭니다.',
+      url: 'https://fairytalez.com/ko/브레멘-음악대/' },
+    { id: 'emperors-clothes', group: 'ten', title: '황제의 새 옷', author: '한스 크리스티안 안데르센', min: 7,
+      line: '사기꾼 둘, 황제 하나, 그리고 정직한 아이 하나.',
+      url: 'https://fairytalez.com/ko/황제의-새-옷/' },
+    { id: 'rumpelstiltskin', group: 'ten', title: '럼펠스틸츠킨', author: '그림 형제', min: 7,
+      line: '방앗간 주인의 딸과 수수께끼 같은 작은 남자.',
+      url: 'https://fairytalez.com/ko/럼펠스틸츠킨/' },
+    { id: 'goldilocks', group: 'ten', title: '곰 세 마리 이야기', author: '조셉 제이콥스', min: 8,
+      line: '골디락스 원작 — 「금발의 미녀와 세 마리 곰들」과 같은 이야기예요.',
+      url: 'https://fairytalez.com/ko/세-마리-곰-이야기/' },
+    { id: 'rapunzel', group: 'ten', title: '라푼젤', author: '그림 형제', min: 8,
+      line: '아주 긴 머리카락을 가진 소녀가 탑에 갇혀 있어요.',
+      url: 'https://fairytalez.com/ko/라푼젤/' },
+    { id: 'puss-in-boots', group: 'ten', title: '장화 신은 고양이', author: '샤를 페로', min: 10,
+      line: '영리한 고양이가 주인을 후작으로 만들어 줍니다.',
+      url: 'https://fairytalez.com/ko/마스터-캣-푸스-부츠/' },
+    { id: 'tin-soldier', group: 'ten', title: '용감한 주석 병정', author: '한스 크리스티안 안데르센', min: 10,
+      line: '다리가 하나뿐인 장난감 병정의 조용한 여정.',
+      url: 'https://fairytalez.com/ko/굳건한-양철-병정/' },
+    { id: 'golden-goose', group: 'ten', title: '황금 거위', author: '앤드류 랭', min: 10,
+      line: '만지는 사람을 꼼짝 못 하게 만드는 황금 거위.',
+      url: 'https://fairytalez.com/ko/황금-거위/' },
+
+    /* ── 고전 10편 ── */
+    { id: 'cinderella', group: 'classic', title: '신데렐라', author: '앤드류 랭', min: 14,
+      line: '요정 대모, 호박 마차, 그리고 유리 구두.',
+      url: 'https://fairytalez.com/ko/신데렐라의-작은-유리-구두/' },
+    { id: 'snow-white', group: 'classic', title: '백설 공주', author: '그림 형제', min: 17,
+      line: '마법 거울과 숲 속의 일곱 난쟁이.',
+      url: 'https://fairytalez.com/ko/작은-백설-공주/' },
+    { id: 'red-hood-grimm', group: 'classic', title: '빨간 모자 (그림 형제 판)', author: '그림 형제', min: 8,
+      line: '사냥꾼이 소녀와 할머니를 구해 주는 판본.',
+      url: 'https://fairytalez.com/ko/빨간-모자-그림/' },
+    { id: 'hansel-gretel', group: 'classic', title: '헨젤과 그레텔', author: '그림 형제', min: 16,
+      line: '숲에서 길을 잃은 남매가 만난 빵과 케이크의 집.',
+      url: 'https://fairytalez.com/ko/헨젤과-그레텔/' },
+    { id: 'jack-beanstalk', group: 'classic', title: '잭과 콩나무', author: '조셉 제이콥스', min: 14,
+      line: '마법의 콩, 구름 속 왕국, 그리고 거인.',
+      url: 'https://fairytalez.com/ko/잭과-콩나무/' },
+    { id: 'briar-rose', group: 'classic', title: '잠자는 숲속의 공주', author: '그림 형제', min: 7,
+      line: '저주, 백 년의 잠, 가시덤불 뒤의 성.',
+      url: 'https://fairytalez.com/ko/브라-이어-로즈/' },
+    { id: 'beauty-beast', group: 'classic', title: '미녀와 야수', author: '앤드류 랭', min: 40,
+      line: '겉모습 너머의 진짜 모습을 보는 이야기 (조금 길어요).',
+      url: 'https://fairytalez.com/ko/미녀-야수/' },
+    { id: 'frog-prince', group: 'classic', title: '개구리 왕자', author: '그림 형제', min: 8,
+      line: '황금 공을 우물에 빠뜨린 공주와 개구리.',
+      url: 'https://fairytalez.com/ko/개구리-왕-또는-철의-헨리/' },
+    { id: 'ugly-duckling', group: 'classic', title: '미운 오리 새끼', author: '한스 크리스티안 안데르센', min: 22,
+      line: '놀림받던 새가 자라서 아름다운 백조가 됩니다.',
+      url: 'https://fairytalez.com/ko/미운-오리새끼/' },
+
+    /* ── 잠자리 동화 ── */
+    { id: 'little-red-hen', group: 'night', title: '작은 빨간 암탉', author: '미국 민담', min: 7,
+      line: '빵을 먹을 때가 되기 전까지는 아무도 돕지 않아요.',
+      url: 'https://fairytalez.com/ko/작은-붉은-암탉/' },
+    { id: 'henny-penny', group: 'night', title: '치킨 리틀 (헤니페니)', author: '조셉 제이콥스', min: 4,
+      line: '도토리 하나가 떨어지자 농장이 아수라장.',
+      url: 'https://fairytalez.com/ko/헤니-페니/' },
+    { id: 'stone-soup', group: 'night', title: '스톤 스프', author: '스웨덴 민화', min: 1,
+      line: '못 하나로 시작해서 잔치를 벌이는 병사.',
+      url: 'https://fairytalez.com/ko/돌멩이-수프--못-국물/' },
+    { id: 'snow-rose', group: 'night', title: '흰눈이와 빨간 장미', author: '그림 형제', min: 10,
+      line: '두 자매와 집 앞에 나타난 곰, 그리고 우정.',
+      url: 'https://fairytalez.com/ko/백설과-장미-2/' },
+    { id: 'fox-grapes', group: 'night', title: '여우와 포도', author: '이솝 우화', min: 1,
+      line: '손이 닿지 않는 포도는 탐낼 가치가 없다고?',
+      url: 'https://fairytalez.com/ko/the-fox-and-the-grapes/' }
+  ],
+
+  /* 아빠 태담 동화 — 새싹이 아빠의 이야기 보따리 */
+  daddyStory: {
+    name: '새싹이 아빠의 이야기 보따리',
+    url: 'https://new-baby.net/',
+    note: '3~5분 아빠 태담 동화 · 태명 맞춤 · 자동 스크롤',
+    desc: '아빠 목소리로 읽어 주기 좋게 다듬은 전래동화. 태명을 넣으면 이야기 속에서 토실이를 불러 줘요.'
+  },
+
+  /* 게임존 — 앞으로 계속 추가 */
+  games: [
+    {
+      id: 'hit-stay',
+      name: 'HIT, STAY',
+      emoji: '🎲',
+      tag: '실시간 멀티 2~5인',
+      desc: '데블스 플랜3 메인매치. 방 코드로 부부·지인과 함께, AI 봇과 혼자서도.',
+      url: 'https://gangdo98.github.io/hit-stay/',
+      cta: '게임 열기',
+      live: true
+    }
+  ],
+
+  /* 태교 음악 — 테마별 유튜브 검색 */
+  playlists: [
+    { id: 'classic', emoji: '🎻', name: '클래식 태교', desc: '모차르트·비발디, 맑고 잔잔한 현악',
+      q: '태교 클래식 모차르트 비발디 모음' },
+    { id: 'lullaby', emoji: '🌙', name: '자장가', desc: '브람스 자장가·한국 자장가 모음',
+      q: '자장가 모음 브람스 한국 자장가' },
+    { id: 'nature', emoji: '🌧️', name: '빗소리 · 파도', desc: '백색소음, 잠들기 좋은 자연 소리',
+      q: '빗소리 파도소리 백색소음 1시간' },
+    { id: 'piano', emoji: '🎹', name: '아빠와 듣는 피아노', desc: '잔잔한 피아노 연주, 저녁 시간에',
+      q: '잔잔한 피아노 연주 모음 태교' },
+    { id: 'jazz', emoji: '☕', name: '재즈 · 보사노바', desc: '카페 같은 오후, 가볍게 흐르는 음악',
+      q: '보사노바 재즈 카페 음악 모음' },
+    { id: 'orgel', emoji: '🎠', name: '오르골 · 동요', desc: '오르골 자장가와 태교 동요',
+      q: '오르골 자장가 태교 동요 모음' }
+  ],
+
+  /* 문화·여가 위시 — 기본 목록 (부부가 추가·체크·삭제 가능) */
+  wishDefaults: [
+    { id: 'w1', kind: '영화', text: '영화의전당에서 영화 한 편 (부산)' },
+    { id: 'w2', kind: '영화', text: '집에서 팝콘 + 애니메이션 정주행' },
+    { id: 'w3', kind: '다큐', text: '다큐 「베이비즈(Babies)」 보기' },
+    { id: 'w4', kind: '다큐', text: '아기 탄생 다큐 한 편 더' },
+    { id: 'w5', kind: '산책', text: '광안리 야경 산책 + 커피' },
+    { id: 'w6', kind: '산책', text: '이기대 해안산책로 걷기' },
+    { id: 'w7', kind: '전시', text: '부산시립미술관 전시 보러 가기' },
+    { id: 'w8', kind: '전시', text: '동네 작은 갤러리 구경' },
+    { id: 'w9', kind: '나들이', text: '어린이대공원 미리 답사' },
+    { id: 'w10', kind: '나들이', text: '소극장 연극 한 편' }
+  ]
+};

@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-29e';
+const VERSION = '2026-11-30a';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -20,7 +20,7 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261128a',
+  './styles.css?v=20261130a',
   './assets/banner-fukuoka-v2.jpg',
   './assets/banner-fukuoka-v2.webp',
   './assets/banner-tosil.jpg',
@@ -29,6 +29,8 @@ const CORE = [
   './assets/banner-home.webp',
   './assets/banner-timeline.jpg',
   './assets/banner-timeline.webp',
+  './assets/banner-playroom.jpg',
+  './assets/banner-playroom.webp',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
@@ -54,7 +56,12 @@ const CORE = [
   './timeline/manifest.webmanifest',
   './timeline/styles.css?v=20261128c',
   './timeline/app.js?v=20261128c',
-  './timeline/data/timeline.json?v=20261128a'
+  './timeline/data/timeline.json?v=20261128a',
+  './playroom/index.html',
+  './playroom/manifest.webmanifest',
+  './playroom/styles.css?v=20261130a',
+  './playroom/data.js?v=20261130a',
+  './playroom/app.js?v=20261130a'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */
@@ -63,6 +70,7 @@ const SUBPAGES = [
   '/tosil-home/',
   '/tosil-story/',
   '/timeline/',
+  '/playroom/',
 ];
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
