@@ -8,7 +8,7 @@
 <title>HIT, STAY · 데블스 플랜 시즌3</title>
 <meta name="description" content="데블스 플랜 시즌3 6일차 메인매치 HIT, STAY. 2~5명 실시간 멀티플레이 웹 게임.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b10'/%3E%3Ctext x='32' y='43' font-size='26' font-family='Georgia,serif' font-weight='700' fill='%23d9b45e' text-anchor='middle'%3EHS%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261130a">
+<link rel="stylesheet" href="styles.css?v=20261130b">
 </head>
 <body>
 <div class="app" id="app">
@@ -17,7 +17,10 @@
   <section class="screen screen--entry" id="screenEntry">
     <div class="entry__top">
       <a class="home-btn" href="https://gangdo98.github.io/" aria-label="메인 페이지로">🏠 메인</a>
-      <button class="home-btn home-btn--ghost" id="btnRules" type="button">게임 방법</button>
+      <div class="entry__topbtns">
+        <button class="home-btn home-btn--ghost" id="btnGuideLobby" type="button">가이드</button>
+        <button class="home-btn home-btn--ghost" id="btnRules" type="button">게임 방법</button>
+      </div>
     </div>
 
     <div class="entry__brand">
@@ -89,6 +92,7 @@
       <span class="tag" id="roundTag">R1</span>
       <span class="game__meta" id="metaTag">기본 1 · 덱 35</span>
       <div class="game__tools">
+        <button class="icon-btn" id="btnGuide" type="button" title="게임 가이드 (용어·예시)">가이드</button>
         <button class="icon-btn" id="btnDeck" type="button" title="남은 덱 분포">덱</button>
         <a class="icon-btn" href="https://gangdo98.github.io/" aria-label="메인 페이지로">🏠</a>
       </div>
@@ -113,7 +117,7 @@
 
     <div class="opps" id="opps"></div>
 
-    <div class="feed" id="feed"></div>
+    <div class="boardgap" aria-hidden="true"></div>
 
     <div class="mine" id="mine"></div>
 
@@ -129,8 +133,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="engine.js?v=20261130a"></script>
-<script src="net.js?v=20261130a"></script>
-<script src="app.js?v=20261130a"></script>
+<script src="engine.js?v=20261130b"></script>
+<script src="net.js?v=20261130b"></script>
+<script src="app.js?v=20261130b"></script>
 </body>
 </html>

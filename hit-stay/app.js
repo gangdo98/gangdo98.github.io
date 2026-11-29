@@ -105,12 +105,73 @@
     '<h4>탈락</h4>' +
     '<p>라운드가 끝날 때 칩이 0개 이하인 사람은 탈락. 마지막 한 명이 우승합니다. 모두 칩 30개로 시작합니다.</p>' +
     '</div>' +
-    '<button class="btn btn--primary btn--wide" data-close="1" style="margin-top:14px" type="button">알겠어요</button>';
+    '<button class="btn btn--line btn--wide" data-guide="1" style="margin-top:12px" type="button">📖 용어 · 승패 예시 가이드</button>' +
+    '<button class="btn btn--primary btn--wide" data-close="1" style="margin-top:8px" type="button">알겠어요</button>';
 
-  $('#btnRules').addEventListener('click', function () {
+  /* ───────── 초보자 게임 가이드 (용어 · 승패 예시) ───────── */
+  function gl(ko, en, desc) {
+    return '<div class="gloss__row"><span class="gloss__t">' + ko +
+      (en ? '<em>' + en + '</em>' : '') + '</span><span>' + desc + '</span></div>';
+  }
+  function ex(q, a) {
+    return '<div class="ex"><span class="ex__q">' + q + '</span>' + a + '</div>';
+  }
+
+  var GUIDE_HTML = '' +
+    '<h3 class="sheet__title">게임 가이드</h3>' +
+    '<p class="sheet__sub">처음이라면 이것만 보면 돼요 · 용어와 승패 예시</p>' +
+    '<div class="rules">' +
+    '<h4>한 줄 요약</h4>' +
+    '<p><b>한계 숫자</b>에 가장 가까운 사람이 이깁니다. 넘으면 최하위예요. 카드를 더 받을지(<b>HIT</b>), 여기서 멈출지(<b>STAY</b>)를 고르는 눈치 싸움입니다.</p>' +
+    '<h4>한 판 흐름</h4>' +
+    '<ul>' +
+    '<li>전원 <b>기본 베팅</b>으로 칩을 냅니다.</li>' +
+    '<li><b>한계 숫자</b>가 주사위로 공개됩니다.</li>' +
+    '<li>카드 3장 중 1장을 공개하고 <b>1차 베팅</b>.</li>' +
+    '<li><b>선</b>부터 HIT / STAY — HIT으로 받은 카드는 모두에게 공개됩니다.</li>' +
+    '<li><b>2차 베팅</b> 뒤 판정 — 팟은 이긴 사람이 가져갑니다.</li>' +
+    '</ul>' +
+    '<h4>용어</h4>' +
+    '<div class="gloss">' +
+    gl('한계 숫자', 'Limit', '매 라운드 8면체 주사위로 정해지는 목표 합(5~12). 이 숫자에 가장 가까운 사람이 이기고, 넘으면 최하위가 됩니다.') +
+    gl('팟', 'Pot', '이번 라운드에 모두가 낸 칩이 모인 곳. 이긴 사람이 전부 가져갑니다.') +
+    gl('기본 베팅', 'Ante', '카드를 받기 전에 전원이 의무로 내는 칩. 스피드는 2라운드마다 1칩씩, 원작은 10라운드마다 1칩씩 오르고, 가장 칩이 적은 사람을 넘지 않습니다.') +
+    gl('체크', 'Check', '아직 아무도 올리지 않았을 때, 칩을 더 내지 않고 차례를 넘깁니다.') +
+    gl('콜', 'Call', '앞 사람이 올린 만큼 똑같이 맞춰 냅니다.') +
+    gl('레이즈', 'Raise', '앞 사람보다 더 올려서 겁니다. 뒤 사람들은 그만큼 맞추거나 폴드해야 합니다.') +
+    gl('폴드', 'Fold / 포기', '이번 라운드를 포기합니다. 이미 낸 칩은 돌려받지 못합니다.') +
+    gl('베팅 상한', 'Cap', '이번 라운드에서 한 사람이 낼 수 있는 총 칩의 최대치. 라운드 시작 때 칩이 가장 적은 사람을 기준으로 정해집니다.') +
+    gl('HIT', '', '카드 1장을 더 받습니다. 받은 카드는 모두에게 공개되고 합이 그만큼 커집니다. 한계를 넘으면 곤란해집니다.') +
+    gl('STAY', '', '여기서 멈춥니다. 합을 그대로 두고 승부합니다.') +
+    gl('선', 'First', '베팅과 HIT / STAY를 가장 먼저 하는 사람(‘선’ 배지). 다음 라운드에는 다음 사람에게 넘어가고, 팟을 나눌 때 남는 칩도 선부터 받습니다.') +
+    '</div>' +
+    '<h4>승패 예시</h4>' +
+    ex('한계를 넘으면', '한계가 <b>13</b>이라고 가정할 때 <b>12 vs 14</b> → <span class="ex__win">12 승리!</span><br>' +
+      '14는 한계를 넘어서 아무리 커도 최하위입니다. <em>(실제 한계는 주사위로 5~12가 나옵니다. 쉽게 보려고 13으로 잡은 예시예요.)</em>') +
+    ex('둘 다 안 넘었을 때', '한계 <b>10</b>일 때 <b>9 vs 7</b> → <span class="ex__win">9 승리</span><br>' +
+      '넘지 않은 사람 중에서 한계에 더 가까운 쪽이 이깁니다.') +
+    ex('합이 같을 때', '한계 <b>9</b>일 때 둘 다 합 <b>8</b> → <span class="ex__win">카드 장수가 많은 쪽 승리</span><br>' +
+      '3장 vs 4장이면 4장이 이깁니다. 장수까지 같으면 팟을 똑같이 나눕니다.') +
+    ex('남은 사람이 전부 넘었을 때', '한계 <b>8</b>일 때 <b>9 vs 10</b> → <span class="ex__win">9 승리</span><br>' +
+      '가장 적게 넘은 사람이 이깁니다.') +
+    '<h4>-1 카드 활용 팁</h4>' +
+    '<p><b>-1</b>은 합을 1 줄이면서 카드 장수는 1장 늘려 줍니다. 그래서 <b>한계를 살짝 넘었을 때</b> HIT으로 -1이 나오면 딱 한계에 맞출 수 있고, 합이 같을 때 장수 우위도 챙깁니다. 반대로 합이 한참 모자랄 때 받으면 한계에서 더 멀어지니, 넘친 판을 되돌리는 카드로 기억해 두세요.</p>' +
+    '</div>' +
+    '<button class="btn btn--line btn--wide" data-rules="1" style="margin-top:12px" type="button">게임 방법 전체 보기</button>' +
+    '<button class="btn btn--primary btn--wide" data-close="1" style="margin-top:8px" type="button">닫기</button>';
+
+  function openRules() {
     openSheet(RULES_HTML, 'rules');
     $('#sheetPanel').scrollTop = 0;
-  });
+  }
+  function openGuide() {
+    openSheet(GUIDE_HTML, 'guide');
+    $('#sheetPanel').scrollTop = 0;
+  }
+
+  $('#btnRules').addEventListener('click', openRules);
+  $('#btnGuideLobby').addEventListener('click', openGuide);
+  $('#btnGuide').addEventListener('click', openGuide);
 
   /* ───────── 덱 분포 ───────── */
   function deckLeftCounts(pub) {
@@ -437,15 +498,6 @@
     renderMine();
     renderActions(pub, me);
 
-    var logs = pub.log || [];
-    var feed = $('#feed');
-    if (feed) {
-      var lastFew = logs.slice(-4);
-      feed.innerHTML = lastFew.map(function (l, i) {
-        return '<div class="feed__item' + (i === lastFew.length - 1 ? ' feed__item--last' : '') + '">' + esc(l.text || '') + '</div>';
-      }).join('');
-    }
-
     /* 내 차례 알림 */
     var key = pub.phase + ':' + pub.turnSeat + ':' + pub.round + ':' + (pub.results ? 'r' : '');
     var myTurn = me && pub.turnSeat === me.seat &&
@@ -752,17 +804,20 @@
       return (b.sum || 0) - (a.sum || 0);
     });
 
-    html += '<div class="sheet__rows">';
-    rows.forEach(function (row) {
-      var win = r.winnerIds && r.winnerIds.indexOf(row.id) >= 0;
-      var d = r.limit != null ? r.limit - row.sum : 0;
-      html += '<div class="srow' + (win ? ' srow--win' : '') + '">' +
-        '<span class="srow__name">' + esc(row.name) + (win ? ' 👑' : '') + '</span>' +
-        '<span class="srow__cards">' + miniCards(row.hand) + '</span>' +
-        '<span class="srow__sum">' + row.sum + '<em>' + (d >= 0 ? d + ' 남음' : Math.abs(d) + ' 초과') + '</em></span>' +
-        '</div>';
-    });
-    html += '</div>';
+    /* 폴드로 끝난 판은 남은 사람의 패를 공개하지 않습니다 */
+    if (r.kind !== 'walkover') {
+      html += '<div class="sheet__rows">';
+      rows.forEach(function (row) {
+        var win = r.winnerIds && r.winnerIds.indexOf(row.id) >= 0;
+        var d = r.limit != null ? r.limit - row.sum : 0;
+        html += '<div class="srow' + (win ? ' srow--win' : '') + '">' +
+          '<span class="srow__name">' + esc(row.name) + (win ? ' 👑' : '') + '</span>' +
+          '<span class="srow__cards">' + miniCards(row.hand) + '</span>' +
+          '<span class="srow__sum">' + row.sum + '<em>' + (d >= 0 ? d + ' 남음' : Math.abs(d) + ' 초과') + '</em></span>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
 
     var elim = (r.eliminated || []).map(function (id) {
       var p = pub.players.filter(function (x) { return x.id === id; })[0];
@@ -805,6 +860,8 @@
     if (t.dataset.sheetNext) { closeSheet(); act('next'); return; }
     if (t.dataset.sheetRematch) { closeSheet(); act('rematch'); return; }
     if (t.dataset.leave) { leaveAll(); return; }
+    if (t.dataset.guide) { openGuide(); return; }
+    if (t.dataset.rules) { openRules(); return; }
   });
 
   /* ───────── 서버 액션 ───────── */

@@ -523,11 +523,11 @@
         var v = this.deck.pop();
         p.hand.push({ v: v, rev: true });
         p.revealed.push(v);
-        this._log(p.name + ' HIT ' + this._cardText(v) + ' (합 ' + this._sum(p) + ')');
+        this._log(p.name + ' HIT ' + this._cardText(v));
       }
     } else {
       p.stayed = true;
-      this._log(p.name + ' STAY (합 ' + this._sum(p) + ')');
+      this._log(p.name + ' STAY');
     }
     this._clear('turn');
     this._advanceHits();
@@ -582,8 +582,9 @@
       kind: 'walkover',
       pot: amount,
       winnerIds: [p.id],
+      /* 팟을 가져간 사람의 패 합계는 공개하지 않습니다(쇼다운에서만 공개) */
       rows: this._active().map(function (x) {
-        return { id: x.id, name: x.name, sum: self._sum(x), cards: x.hand.length, folded: !!x.folded, win: x.id === p.id };
+        return { id: x.id, name: x.name, cards: x.hand.length, folded: !!x.folded, win: x.id === p.id };
       }),
       eliminated: []
     };

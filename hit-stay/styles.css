@@ -82,7 +82,8 @@ input{font-family:inherit}
 .home-btn--ghost{background:transparent;color:var(--muted)}
 
 /* ═══════════ 로비 ═══════════ */
-.entry__top{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.entry__top{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;gap:8px}
+.entry__topbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .entry__brand{
   flex:1 1 auto;min-height:0;
   display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
@@ -306,16 +307,8 @@ input{font-family:inherit}
 .mine__cards{display:flex;gap:5px;align-items:center;min-height:54px;flex-wrap:wrap}
 .mine__hint{font-size:10.5px;color:var(--muted);margin-left:auto;align-self:center}
 
-.feed{
-  flex:1 1 auto;min-height:0;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:flex-end;gap:3px;
-  padding:4px 6px 0;
-}
-.feed__item{
-  font-size:11px;line-height:1.45;color:#6f6a5f;text-align:center;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.feed__item--last{color:#cfc7b4;font-weight:600}
+.feed{display:none}
+.boardgap{flex:1 1 auto;min-height:0}
 .logline{
   flex:0 0 auto;min-height:16px;font-size:11px;color:var(--muted);
   overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;
@@ -394,6 +387,25 @@ input{font-family:inherit}
 .rules ul{margin:4px 0;padding-left:17px}
 .rules li{margin:2px 0}
 .rules b{color:#f0e5cb}
+
+/* 게임 가이드 — 용어 / 승패 예시 */
+.gloss{display:flex;flex-direction:column;margin:2px 0 4px}
+.gloss__row{
+  display:grid;grid-template-columns:74px 1fr;gap:9px;align-items:start;
+  padding:7px 0;border-top:1px solid rgba(214,196,152,.1);
+  font-size:12.3px;line-height:1.55;
+}
+.gloss__row:first-child{border-top:0}
+.gloss__t{color:#f0e5cb;font-weight:800;letter-spacing:-.01em}
+.gloss__t em{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:1px}
+.ex{
+  margin:6px 0;padding:9px 11px;border-radius:11px;
+  background:var(--panel);border:1px solid var(--line);
+  font-size:12.3px;line-height:1.6;color:#c3bbaa;
+}
+.ex__q{display:block;font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.02em;margin-bottom:3px}
+.ex__win{color:#9fd3b6;font-weight:800}
+.ex em{font-style:normal;font-size:10.5px;color:var(--muted)}
 
 /* 덱 분포 */
 .deckgrid{display:flex;flex-direction:column;gap:6px}
