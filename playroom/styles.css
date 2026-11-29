@@ -368,6 +368,65 @@ input,textarea,select{font:inherit;color:inherit}
   -webkit-tap-highlight-color:transparent;
 }
 .spinbtn:active{transform:scale(.985);background:#276D59}
+.spinbtn[disabled]{background:#CBDCD5;color:#FFFDF8;cursor:default;transform:none}
+
+/* 룰렛 — 할 일 고르고 뽑기 */
+.roulette__step{
+  display:flex;align-items:center;gap:6px;
+  margin:11px 0 7px;font-size:10.5px;font-weight:700;color:#6E6355;
+}
+.roulette__step i{
+  flex:0 0 auto;display:grid;place-items:center;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--mint-100);border:1px solid rgba(47,127,104,.16);
+  color:#2F7F68;font-size:9.5px;font-style:normal;font-weight:800;
+}
+.rtasks{display:flex;flex-wrap:wrap;gap:6px}
+.rtask{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:8px 12px;border-radius:999px;
+  background:var(--paper);border:1.5px solid var(--line);
+  color:#4C4436;font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,color .15s,transform .12s;
+}
+.rtask:active{transform:scale(.97)}
+.rtask.is-on{
+  background:var(--mint-deep);border-color:var(--mint-deep);color:#FFFDF8;
+  box-shadow:0 6px 14px -10px rgba(47,127,104,.9);
+}
+.rtask__emoji{font-size:12px;line-height:1}
+.rtask__x{
+  display:inline-grid;place-items:center;
+  width:15px;height:15px;margin-left:2px;border-radius:50%;
+  background:rgba(0,0,0,.06);color:#9A8F7C;font-size:8.5px;font-weight:700;
+}
+.rtask.is-on .rtask__x{background:rgba(255,255,255,.22);color:#FFFDF8}
+.rtask-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:8px 0 2px}
+.rtask-add input{
+  width:100%;padding:8px 11px;border-radius:11px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:11px;color:var(--ink);
+}
+.rtask-add input::placeholder{color:#B4A896}
+.rtask-add button{
+  display:grid;place-items:center;width:36px;border-radius:11px;
+  background:var(--mint-deep);color:#FFFDF8;
+}
+.rtask-add button:active{transform:scale(.95)}
+.roulette__say{
+  margin:9px 2px 0;text-align:center;
+  font-size:11.5px;font-weight:700;line-height:1.5;
+  color:#2F6E5C;word-break:keep-all;
+}
+.sharebtn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;margin-top:10px;padding:10px;border-radius:12px;
+  background:var(--mint-50);border:1.5px solid rgba(47,127,104,.22);color:#2F6E5C;
+  font-size:12px;font-weight:700;-webkit-tap-highlight-color:transparent;
+}
+.sharebtn:active{transform:scale(.99);background:var(--mint-100)}
+.roulette__last{margin-top:9px;text-align:center;font-size:10px;color:var(--muted)}
 
 /* ───────── 음악 ───────── */
 .plist{

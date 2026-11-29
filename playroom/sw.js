@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-11-30a';
+const VERSION = '2026-11-30b';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = [];
 const SITE_BASE = new URL('./', self.location.href).pathname;
@@ -19,9 +19,9 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130a',
-  './data.js?v=20261130a',
-  './app.js?v=20261130a',
+  './styles.css?v=20261130b',
+  './data.js?v=20261130b',
+  './app.js?v=20261130b',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'
