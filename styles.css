@@ -57,7 +57,10 @@ html.unlocked .lock{display:none}
 .top__mark{font-weight:700;color:var(--mint-deep);letter-spacing:-.02em;font-size:13px}
 .top__date{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
-/* ───────── 배너 ───────── */
+/* ───────── 배너 ─────────
+   사이트별 액센트 색 (2026-11-30): 후쿠오카 #C8402F 빨강 · 토실이 출산·지원금 #2F7F68 초록
+   · 토실이 방 #C2590A 오렌지(D97706 계열) · 타임라인 #2563EB 파랑 · 태교·놀이방 #7C3AED 보라.
+   새 사이트는 이 다섯 색과 겹치지 않는 색으로. */
 .banner{
   position:relative;
   flex:1 1 0;
@@ -142,7 +145,7 @@ html.unlocked .lock{display:none}
     linear-gradient(180deg,rgba(255,253,249,.36) 0%,rgba(255,253,249,0) 42%);
 }
 .banner--trip .banner__sub{color:#6B5044;opacity:1}
-.banner--trip .banner__go{background:rgba(200,86,62,.94);color:#FFFFFF}
+.banner--trip .banner__go{background:#C8402F;color:#FFFFFF}
 
 /* 2 · 토실이 — 밝은 수채화라 크림빛 막 + 진한 초록 글자 */
 .banner--tosil{color:#2A463C;background:#FBF3E6}
@@ -152,37 +155,37 @@ html.unlocked .lock{display:none}
     linear-gradient(180deg,rgba(255,253,247,.34) 0%,rgba(255,253,247,0) 40%);
 }
 .banner--tosil .banner__sub{color:#4C6357;opacity:1}
-.banner--tosil .banner__go{background:rgba(47,127,104,.92);color:#FFFFFF}
+.banner--tosil .banner__go{background:#2F7F68;color:#FFFFFF}
 
-/* 3 · 토실이 방 — 따뜻한 햇살 사진 */
-.banner--home{color:#3A2C1C;background:#FBF1DE}
+/* 3 · 토실이 방 — 따뜻한 오렌지/앰버 테마 (#C2590A) */
+.banner--home{color:#3A2410;background:#FFF3E0}
 .banner--home .banner__veil{
   background:
-    radial-gradient(126% 122% at 2% 104%,rgba(255,249,236,.95) 0%,rgba(255,247,230,.78) 40%,rgba(255,247,230,.16) 68%,rgba(255,247,230,0) 84%),
-    linear-gradient(180deg,rgba(255,250,240,.3) 0%,rgba(255,250,240,0) 40%);
+    radial-gradient(126% 122% at 2% 104%,rgba(255,248,238,.95) 0%,rgba(255,243,228,.80) 40%,rgba(255,243,228,.18) 68%,rgba(255,243,228,0) 84%),
+    linear-gradient(180deg,rgba(255,247,235,.34) 0%,rgba(255,247,235,0) 40%);
 }
-.banner--home .banner__sub{color:#6B5335;opacity:1}
-.banner--home .banner__go{background:rgba(180,138,60,.95);color:#FFFDF8}
+.banner--home .banner__sub{color:#8A4A0E;opacity:1}
+.banner--home .banner__go{background:#C2590A;color:#FFFFFF}
 
-/* 4 · 타임라인 — 햇살 드는 책상, 크림 막 + 진한 갈색 글자 */
-.banner--timeline{color:#3A2C1C;background:#FBF1DE}
+/* 4 · 타임라인 — 깔끔한 블루/네이비 테마 (#2563EB) */
+.banner--timeline{color:#1E3A6B;background:#EEF4FE}
 .banner--timeline .banner__veil{
   background:
-    radial-gradient(126% 122% at 2% 104%,rgba(255,249,236,.96) 0%,rgba(255,247,230,.80) 40%,rgba(255,247,230,.18) 68%,rgba(255,247,230,0) 84%),
-    linear-gradient(180deg,rgba(255,250,240,.3) 0%,rgba(255,250,240,0) 40%);
+    radial-gradient(126% 122% at 2% 104%,rgba(248,251,255,.96) 0%,rgba(238,244,254,.84) 40%,rgba(238,244,254,.18) 68%,rgba(238,244,254,0) 84%),
+    linear-gradient(180deg,rgba(243,248,255,.34) 0%,rgba(243,248,255,0) 40%);
 }
-.banner--timeline .banner__sub{color:#6B5335;opacity:1}
-.banner--timeline .banner__go{background:rgba(168,95,55,.95);color:#FFFDF8}
+.banner--timeline .banner__sub{color:#3F5B8A;opacity:1}
+.banner--timeline .banner__go{background:#2563EB;color:#FFFFFF}
 
-/* 5 · 태교·놀이방 — 그림책과 토끼 인형, 크림 막 + 차분한 보랏빛 글자 */
-.banner--playroom{color:#3B3350;background:#FBF3EA}
+/* 5 · 태교·놀이방 — 포근한 퍼플/라벤더 테마 (#7C3AED) */
+.banner--playroom{color:#3B2E63;background:#F5EFFE}
 .banner--playroom .banner__veil{
   background:
-    radial-gradient(126% 122% at 2% 104%,rgba(255,251,244,.97) 0%,rgba(255,250,242,.82) 40%,rgba(255,250,242,.18) 68%,rgba(255,250,242,0) 84%),
-    linear-gradient(180deg,rgba(255,252,246,.32) 0%,rgba(255,252,246,0) 40%);
+    radial-gradient(126% 122% at 2% 104%,rgba(252,249,255,.97) 0%,rgba(245,239,254,.84) 40%,rgba(245,239,254,.18) 68%,rgba(245,239,254,0) 84%),
+    linear-gradient(180deg,rgba(249,245,255,.34) 0%,rgba(249,245,255,0) 40%);
 }
-.banner--playroom .banner__sub{color:#6A5F6E;opacity:1}
-.banner--playroom .banner__go{background:rgba(122,107,164,.95);color:#FFFDF8}
+.banner--playroom .banner__sub{color:#5C4B80;opacity:1}
+.banner--playroom .banner__go{background:#7C3AED;color:#FFFFFF}
 
 /* ── 낮은 화면(가로 모드·작은 폰)에서도 스크롤 없이 ── */
 @media (max-height:660px){

@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30a';
+const VERSION = '2026-11-30d';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -20,7 +20,7 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130a',
+  './styles.css?v=20261130d',
   './assets/banner-fukuoka-v2.jpg',
   './assets/banner-fukuoka-v2.webp',
   './assets/banner-tosil.jpg',
@@ -44,7 +44,7 @@ const CORE = [
   './fukuoka-trip/vendor/leaflet.js',
   './tosil-home/index.html',
   './tosil-home/manifest.webmanifest',
-  './tosil-home/styles.css?v=20261128d',
+  './tosil-home/styles.css?v=20261130d',
   './tosil-home/data.js?v=20261127c',
   './tosil-home/app.js?v=20261128d',
   './tosil-story/index.html',
@@ -54,12 +54,12 @@ const CORE = [
   './tosil-story/app.js?v=20261128d',
   './timeline/index.html',
   './timeline/manifest.webmanifest',
-  './timeline/styles.css?v=20261128c',
+  './timeline/styles.css?v=20261130d',
   './timeline/app.js?v=20261128c',
   './timeline/data/timeline.json?v=20261128a',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261130a',
+  './playroom/styles.css?v=20261130d',
   './playroom/data.js?v=20261130a',
   './playroom/app.js?v=20261130a'
 ];
