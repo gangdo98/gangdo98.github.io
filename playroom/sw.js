@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-11-30e';
+const VERSION = '2026-11-30f';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d'];
+const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 
@@ -19,9 +19,9 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130e',
-  './data.js?v=20261130e',
-  './app.js?v=20261130e',
+  './styles.css?v=20261130f',
+  './data.js?v=20261130f',
+  './app.js?v=20261130f',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'

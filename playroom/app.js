@@ -720,10 +720,10 @@
       const pl = $('#mplayer');
       if (pl) {
         const r = pl.getBoundingClientRect();
-        if (r.top > window.innerHeight - 140 || r.bottom < 140) {
-          pl.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          return;
-        }
+        /* 아래 있으면 플로팅 버튼(≈100px)에 가리지 않게 조금만 올리고, 위로 잘렸으면 내린다 */
+        const down = Math.max(0, r.bottom - (window.innerHeight - 100));
+        if (down > 0) { window.scrollTo({ top: scrollY + down, behavior: 'smooth' }); return; }
+        if (r.top < 12) { window.scrollTo({ top: Math.max(0, scrollY + r.top - 12), behavior: 'smooth' }); return; }
       }
     }
     window.scrollTo({ top: scrollY, behavior: 'auto' });

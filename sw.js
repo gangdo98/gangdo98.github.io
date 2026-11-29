@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30e';
+const VERSION = '2026-11-30f';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -59,9 +59,9 @@ const CORE = [
   './timeline/data/timeline.json?v=20261128a',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261130e',
-  './playroom/data.js?v=20261130e',
-  './playroom/app.js?v=20261130e'
+  './playroom/styles.css?v=20261130f',
+  './playroom/data.js?v=20261130f',
+  './playroom/app.js?v=20261130f'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */
