@@ -654,7 +654,7 @@
     return list[state.music.idx % list.length];
   }
 
-  /* 임베드 주소는 youtube-nocookie (광고·추적 적음). 재생은 사용자가 테마를 누른 제스처 안에서 시작 */
+  /* 임베드 주소는 youtube-nocookie (쿠키 적음). 재생은 사용자가 테마를 누른 제스처 안에서 시작 */
   function embedUrl(v) {
     return 'https://www.youtube-nocookie.com/embed/' + v.id +
       '?autoplay=1&playsinline=1&rel=0&hl=ko';
