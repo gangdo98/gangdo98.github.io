@@ -359,17 +359,21 @@ input{font-family:inherit}
 .raisebox .alt--dim{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}
 
 /* ── 결과 시트 / 안내 시트 ── */
-.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,4,8,.66);backdrop-filter:blur(3px);animation:fadeIn .18s ease}
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,4,8,.72)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .sheet__panel{
-  width:100%;max-width:560px;max-height:82dvh;overflow:auto;
+  width:100%;max-width:560px;max-height:82dvh;
+  display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,#191a22,#101118);
   border-top:1px solid var(--line-2);
   border-radius:20px 20px 0 0;
   padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);
-  animation:sheetUp .24s ease;
 }
+.sheet__panel > .rules{overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.sheet__panel > .sheet__rows{overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain}
+.sheet__panel > .btn{flex:0 0 auto}
 @keyframes sheetUp{from{transform:translateY(24px)}to{transform:none}}
+.sheet__panel .btn{position:relative;z-index:2}
 .sheet__title{margin:0 0 4px;font-family:var(--serif);font-size:22px;letter-spacing:-.02em;color:#f4e6c4}
 .sheet__sub{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.5}
 .sheet__rows{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}

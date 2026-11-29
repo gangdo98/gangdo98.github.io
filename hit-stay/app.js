@@ -145,7 +145,7 @@
 
   /* ───────── 로비 버튼 ───────── */
   $('#nickInput').value = App.me.name;
-  $('#btnRules').addEventListener('click', function () {});
+  $('#btnDeck').addEventListener('click', openDeckSheet);
 
   $('#btnCreate').addEventListener('click', function () {
     if (!window.HitStayNet || !window.HitStayNet.available()) {
