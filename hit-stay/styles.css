@@ -362,7 +362,7 @@ input{font-family:inherit}
   border-radius:20px 20px 0 0;
   padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);
 }
-.sheet__panel > .rules{overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.sheet__panel > .rules{overflow-y:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain;padding-right:8px}
 .sheet__panel > .sheet__rows{overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain}
 .sheet__panel > .btn{flex:0 0 auto}
 @keyframes sheetUp{from{transform:translateY(24px)}to{transform:none}}

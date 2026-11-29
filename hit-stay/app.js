@@ -634,7 +634,7 @@
         App._raising = false;
         App.raiseAmt = null;
         var turnP = pub.players.filter(function (p) { return p.seat === pub.turnSeat; })[0];
-        bar.innerHTML = '<div class="waitmsg">' + esc(turnP ? turnP.name : '') + ' 님 차례를 기다리는 중…</div>';
+        bar.innerHTML = '<div class="waitmsg">' + (turnP ? esc(turnP.name) + ' 님 차례를 기다리는 중…' : '베팅 진행 중…') + '</div>';
         return;
       }
       /* 내 차례 */
@@ -681,7 +681,7 @@
       if (me.folded) { bar.innerHTML = '<div class="waitmsg">폴드했어요</div>'; return; }
       if (pub.turnSeat !== me.seat) {
         var tp = pub.players.filter(function (p) { return p.seat === pub.turnSeat; })[0];
-        bar.innerHTML = '<div class="waitmsg">' + esc(tp ? tp.name : '') + ' 님 선택을 기다리는 중…</div>';
+        bar.innerHTML = '<div class="waitmsg">' + (tp ? esc(tp.name) + ' 님 선택을 기다리는 중…' : 'HIT / STAY 진행 중…') + '</div>';
         return;
       }
       bar.innerHTML = '<div class="acts">' +
