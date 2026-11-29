@@ -516,7 +516,7 @@
   };
 
   Engine.prototype._doHitStay = function (p, choice) {
-    if (!p || p.folded) return;
+    if (!p || p.folded || p.stayed) return;
     if (choice === 'hit') {
       if (!this.deck.length) { p.stayed = true; }
       else {
@@ -539,12 +539,14 @@
     var left = active.filter(function (p) { return !p.stayed; });
     this.turnEndsAt = 0;
     if (!left.length || !this.deck.length) {
+      this.turnSeat = -1;
       this.emit();
       this._arm('toBet2', 900, function () { self._startStreet(2); });
       return;
     }
     var seat = this._nextActiveSeat2(this.turnSeat);
     if (seat < 0) {
+      this.turnSeat = -1;
       this.emit();
       this._arm('toBet2', 900, function () { self._startStreet(2); });
       return;
@@ -703,7 +705,7 @@
       if (this.turnSeat !== p.seat) return;
       this._applyBet(p, payload && payload.action, payload && payload.amount);
     } else if (type === 'hitstay') {
-      if (this.phase !== 'hitstay' || this.turnSeat !== p.seat) return;
+      if (this.phase !== 'hitstay' || this.turnSeat !== p.seat || p.stayed) return;
       this._doHitStay(p, payload === 'hit' ? 'hit' : 'stay');
       this.emit();
     } else if (type === 'next') {
