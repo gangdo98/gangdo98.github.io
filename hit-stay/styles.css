@@ -227,7 +227,7 @@ input{font-family:inherit}
 .turnbar__timer{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted)}
 
 .opps{
-  flex:1 1 auto;min-height:0;position:relative;
+  flex:0 0 auto;min-height:0;position:relative;
   display:grid;grid-template-columns:1fr 1fr;gap:8px;
   align-content:start;grid-auto-rows:min-content;align-items:stretch;
 }
@@ -306,6 +306,16 @@ input{font-family:inherit}
 .mine__cards{display:flex;gap:5px;align-items:center;min-height:54px;flex-wrap:wrap}
 .mine__hint{font-size:10.5px;color:var(--muted);margin-left:auto;align-self:center}
 
+.feed{
+  flex:1 1 auto;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:3px;
+  padding:4px 6px 0;
+}
+.feed__item{
+  font-size:11px;line-height:1.45;color:#6f6a5f;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.feed__item--last{color:#cfc7b4;font-weight:600}
 .logline{
   flex:0 0 auto;min-height:16px;font-size:11px;color:var(--muted);
   overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;

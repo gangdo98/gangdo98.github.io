@@ -438,7 +438,13 @@
     renderActions(pub, me);
 
     var logs = pub.log || [];
-    $('#logLine').textContent = logs.length ? logs[logs.length - 1].text : '';
+    var feed = $('#feed');
+    if (feed) {
+      var lastFew = logs.slice(-4);
+      feed.innerHTML = lastFew.map(function (l, i) {
+        return '<div class="feed__item' + (i === lastFew.length - 1 ? ' feed__item--last' : '') + '">' + esc(l.text || '') + '</div>';
+      }).join('');
+    }
 
     /* 내 차례 알림 */
     var key = pub.phase + ':' + pub.turnSeat + ':' + pub.round + ':' + (pub.results ? 'r' : '');
