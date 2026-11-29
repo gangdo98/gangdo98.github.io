@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a0a0e">
+<meta name="robots" content="noindex, nofollow">
+<title>HIT, STAY · 데블스 플랜 시즌3</title>
+<meta name="description" content="데블스 플랜 시즌3 6일차 메인매치 HIT, STAY. 2~5명 실시간 멀티플레이 웹 게임.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b10'/%3E%3Ctext x='32' y='43' font-size='26' font-family='Georgia,serif' font-weight='700' fill='%23d9b45e' text-anchor='middle'%3EHS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=20261130a">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ═══════════ 로비 ═══════════ -->
+  <section class="screen screen--entry" id="screenEntry">
+    <div class="entry__top">
+      <a class="home-btn" href="https://gangdo98.github.io/" aria-label="메인 페이지로">🏠 메인</a>
+      <button class="home-btn home-btn--ghost" id="btnRules" type="button">게임 방법</button>
+    </div>
+
+    <div class="entry__brand">
+      <p class="entry__eyebrow">DEATH'S GAME Ⅲ · DAY 6 · MAIN MATCH</p>
+      <h1 class="entry__title">HIT<span>,</span> STAY</h1>
+      <p class="entry__desc">한계 숫자에 가장 가까운 사람이 이긴다.<br>한 장 더 받을까, 여기서 멈출까.</p>
+      <div class="entry__chips" aria-hidden="true">
+        <i class="chip chip--gold">7</i><i class="chip chip--dark">4</i><i class="chip chip--red">-1</i>
+      </div>
+    </div>
+
+    <div class="entry__form">
+      <label class="field">
+        <span class="field__label">닉네임</span>
+        <input id="nickInput" class="field__input" type="text" maxlength="8" placeholder="이름 (최대 8자)" autocomplete="nickname" enterkeyhint="done">
+      </label>
+
+      <button class="btn btn--primary btn--wide" id="btnCreate" type="button">방 만들기</button>
+      <button class="btn btn--line btn--wide" id="btnSolo" type="button">혼자 AI 대전</button>
+
+      <div class="joinrow">
+        <input id="codeInput" class="joinrow__input" type="text" maxlength="4" placeholder="방 코드" autocapitalize="characters" autocomplete="off" enterkeyhint="go">
+        <button class="btn btn--dark" id="btnJoin" type="button">참가</button>
+      </div>
+      <p class="entry__hint" id="entryHint">친구에게 방 코드나 초대 링크를 보내면 같이 할 수 있어요 · 2~5명</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 대기실 ═══════════ -->
+  <section class="screen screen--wait hidden" id="screenWait">
+    <div class="entry__top">
+      <a class="home-btn" href="https://gangdo98.github.io/" aria-label="메인 페이지로">🏠 메인</a>
+      <button class="home-btn home-btn--ghost" id="btnLeave" type="button">나가기</button>
+    </div>
+
+    <div class="wait__codebox">
+      <p class="wait__label">방 코드</p>
+      <p class="wait__code" id="roomCode">····</p>
+      <button class="btn btn--tiny" id="btnCopy" type="button">초대 링크 복사</button>
+    </div>
+
+    <ul class="seatlist" id="seatList"></ul>
+
+    <div class="wait__opts hidden" id="hostOpts">
+      <div class="opt">
+        <span class="opt__label">AI 봇</span>
+        <div class="stepper">
+          <button type="button" data-bot="-1" aria-label="AI 줄이기">−</button>
+          <b id="botCount">0</b>
+          <button type="button" data-bot="1" aria-label="AI 늘리기">+</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt__label">기본 베팅 속도</span>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="speed" class="on">스피드<em>2R마다 +1</em></button>
+          <button type="button" data-mode="original">원작<em>10R마다 +1</em></button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn--primary btn--wide" id="btnStart" type="button">게임 시작</button>
+    <p class="wait__hint" id="waitHint">2명 이상 모이면 시작할 수 있어요</p>
+  </section>
+
+  <!-- ═══════════ 게임 테이블 ═══════════ -->
+  <section class="screen screen--game hidden" id="screenGame">
+    <header class="game__top">
+      <span class="tag" id="roundTag">R1</span>
+      <span class="game__meta" id="metaTag">기본 1 · 덱 35</span>
+      <div class="game__tools">
+        <button class="icon-btn" id="btnDeck" type="button" title="남은 덱 분포">덱</button>
+        <a class="icon-btn" href="https://gangdo98.github.io/" aria-label="메인 페이지로">🏠</a>
+      </div>
+    </header>
+
+    <div class="board">
+      <div class="board__cell">
+        <p class="board__label">한계 숫자</p>
+        <strong class="board__num board__num--limit" id="limitNum">–</strong>
+      </div>
+      <div class="board__cell board__cell--pot">
+        <p class="board__label">팟</p>
+        <strong class="board__num" id="potNum">0</strong>
+      </div>
+      <div class="board__cell">
+        <p class="board__label">상한</p>
+        <strong class="board__num board__num--cap" id="capNum">–</strong>
+      </div>
+    </div>
+
+    <div class="turnbar" id="turnBar"><span id="turnText">준비 중</span><span class="turnbar__timer" id="turnTimer"></span></div>
+
+    <div class="opps" id="opps"></div>
+
+    <div class="mine" id="mine"></div>
+
+    <div class="logline" id="logLine"></div>
+
+    <div class="actionbar" id="actionBar"></div>
+  </section>
+
+  <div class="sheet hidden" id="sheet">
+    <div class="sheet__panel" id="sheetPanel"></div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="engine.js?v=20261130a"></script>
+<script src="net.js?v=20261130a"></script>
+<script src="app.js?v=20261130a"></script>
+</body>
+</html>
