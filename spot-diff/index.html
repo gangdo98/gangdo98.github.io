@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FAF7F1">
+<meta name="robots" content="noindex, nofollow">
+<title>그냥 틀린그림찾기 · 토실이네</title>
+<meta name="description" content="원본 그림과 틀린 그림을 나란히 놓고 다른 5곳을 찾는 가로 모드 틀린그림찾기. 그림 50장을 랜덤으로, 통과한 데까지 저장돼요.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23EDE4FB'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle'%3E%F0%9F%94%8E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261130a">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <a class="top__home" href="https://gangdo98.github.io/playroom/" aria-label="놀이방으로 돌아가기">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+      <span>놀이방</span>
+    </a>
+    <span class="top__title">그냥 틀린그림찾기</span>
+    <span class="top__right">
+      <button class="top__ico" id="rotBtn" type="button" aria-label="화면 돌리기" title="화면 돌리기">⟳</button>
+      <button class="top__guide" id="guideBtn" type="button" aria-label="게임 방법">?</button>
+    </span>
+  </header>
+
+  <!-- ════════ 시작 ════════ -->
+  <section class="screen is-on scr-home" id="scrHome">
+    <div class="home">
+      <p class="badge">그림 50장 · 가로 모드</p>
+      <h1 class="title">그냥 틀린그림찾기</h1>
+      <p class="lead">원본 그림과 틀린 그림을 <b>나란히</b> 놓고, 다른 <b>5곳</b>을 찾아요.<br>암전 없이 바로 비교하면 돼요.</p>
+
+      <div class="prog" id="progBox">
+        <div class="prog__head">
+          <b id="progNum">0 / 50</b>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="prog__bar"><i id="progFill"></i></div>
+        <div class="prog__dots" id="progDots"></div>
+        <p class="prog__sync" id="syncLine">이 폰에 저장돼요</p>
+      </div>
+
+      <div class="btns">
+        <button class="btn btn--go" id="btnResume" type="button">이어서 하기</button>
+        <button class="btn btn--ghost" id="btnRestart" type="button">처음부터 다시</button>
+      </div>
+
+      <div class="stars" id="starLine"></div>
+      <p class="tiny">가로로 돌리면 두 그림이 더 크게 보여요. 통과한 그림은 다음에 들어와도 기억해요.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 플레이 ════════ -->
+  <section class="screen scr-play" id="scrPlay">
+    <div class="hd">
+      <span class="hd__round" id="hdRound">1번째 그림</span>
+      <span class="hd__scene" id="hdScene"></span>
+      <span class="hd__timer" id="hdTimer">00:00</span>
+      <span class="hd__found" id="hdFound">0/5</span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="pane" id="paneA">
+        <div class="pane__in" id="inA">
+          <img id="imgA" alt="원본 그림" draggable="false">
+          <svg class="marks" id="markA" viewBox="0 0 1000 666.7" preserveAspectRatio="none"></svg>
+          <span class="pane__tag">원본</span>
+        </div>
+      </div>
+      <div class="pane" id="paneB">
+        <div class="pane__in" id="inB">
+          <img id="imgB" alt="틀린 그림" draggable="false">
+          <svg class="marks" id="markB" viewBox="0 0 1000 666.7" preserveAspectRatio="none"></svg>
+          <span class="pane__tag pane__tag--alt">틀린 그림</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot" id="playFoot">
+      <span class="foot__hint" id="hdHint">두 그림을 비교해 다른 5곳을 눌러요</span>
+      <span class="foot__dots" id="findDots"></span>
+      <button class="btn btn--quiet btn--sm" id="btnSkip" type="button">다른 그림</button>
+    </div>
+  </section>
+
+  <!-- ════════ 라운드 통과 ════════ -->
+  <section class="screen scr-clear" id="scrClear">
+    <div class="clear">
+      <p class="clear__kicker" id="clKicker">1번째 그림 통과!</p>
+      <div class="clear__stars" id="clStars">★★★</div>
+      <p class="clear__meta" id="clMeta"></p>
+      <div class="clear__answers" id="clAnswers"></div>
+      <div class="btns btns--row">
+        <button class="btn btn--go" id="btnNext" type="button">다음 그림</button>
+        <button class="btn btn--ghost" id="btnHome" type="button">처음 화면</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 50장 완주 ════════ -->
+  <section class="screen scr-all" id="scrAll">
+    <div class="clear">
+      <p class="clear__kicker">그림 50장 모두 통과!</p>
+      <div class="clear__stars">🎉</div>
+      <p class="clear__meta" id="allMeta"></p>
+      <div class="btns">
+        <button class="btn btn--go" id="btnAllHome" type="button">처음 화면</button>
+        <button class="btn btn--ghost" id="btnAllReset" type="button">처음부터 다시</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 세로 화면 안내 -->
+  <div class="rotate" id="rotateHint" hidden>
+    <div class="rotate__card">
+      <p class="rotate__ico">📱⟳</p>
+      <p class="rotate__txt">폰을 <b>가로로</b> 돌리면<br>두 그림이 나란히 크게 보여요.</p>
+      <button class="btn btn--go" id="btnForceLand" type="button">가로로 돌려서 하기</button>
+      <button class="btn btn--quiet btn--sm" id="btnPortraitOk" type="button">이대로 할게요</button>
+    </div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<div class="modal" id="guideModal" hidden>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <h2 class="modal__title" id="guideTitle">게임 방법</h2>
+    <ol class="guide">
+      <li><b>나란히 비교</b> — 왼쪽 원본, 오른쪽 틀린 그림. 암전 없이 바로 찾아요.</li>
+      <li><b>다른 5곳</b> — 어느 쪽 그림이든 다른 곳을 누르면 돼요. 틀리면 눌린 자리에 표시만 남아요.</li>
+      <li><b>기록</b> — 그림마다 걸린 시간과 실수로 별 1~3개. 통과한 그림은 저장돼서 다음에 이어서 해요.</li>
+      <li><b>가로 모드</b> — 폰을 가로로 돌리면 화면이 꽉 차요. 세로일 때는 <b>⟳</b> 로 돌려 볼 수 있어요.</li>
+    </ol>
+    <button class="btn btn--go" id="guideClose" type="button">알겠어요</button>
+  </div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>window.__err=[];window.addEventListener("error",function(e){window.__err.push(String(e.message||e))});window.addEventListener("unhandledrejection",function(e){window.__err.push("rej:"+String(e.reason&&e.reason.message||e.reason))});</script>
+<script src="scenes.js?v=20261130a"></script>
+<script src="net.js?v=20261130a"></script>
+<script src="game.js?v=20261130a"></script>
+</body>
+</html>

@@ -147,6 +147,16 @@ window.PLAYROOM = {
       url: 'https://gangdo98.github.io/find-diff/',
       cta: '게임 열기',
       live: true
+    },
+    {
+      id: 'spot-diff',
+      name: '그냥 틀린그림찾기',
+      emoji: '🔎',
+      tag: '가로 모드 · 그림 50장 · 이어하기',
+      desc: '원본과 틀린 그림을 나란히 놓고 다른 5곳 찾기. 암전 없이 바로, 50장을 랜덤으로 하고 통과한 데까지 저장돼요.',
+      url: 'https://gangdo98.github.io/spot-diff/',
+      cta: '게임 열기',
+      live: true
     }
   ],
 
