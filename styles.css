@@ -214,13 +214,13 @@ html.unlocked .lock{display:none}
 }
 
 @media (min-width:720px){
-  /* 가로로 길고 낮은 카드에서는 캐릭터 얼굴이 잘리지 않게 잘라 보이는 위치를 조정 */
-  .banner__img{object-position:78% 15%}
-  .banner--trip .banner__img{object-position:80% 15%}
-  .banner--tosil .banner__img{object-position:78% 16%}
-  .banner--home .banner__img{object-position:80% 18%}
-  .banner--timeline .banner__img{object-position:76% 14%}
-  .banner--playroom .banner__img{object-position:78% 15%}
+  /* 가로로 길고 낮은 카드에서는 낙서체 토실이 얼굴이 카드 가운데 오게 잘라 보이는 위치를 조정 */
+  .banner__img{object-position:78% 58%}
+  .banner--trip .banner__img{object-position:80% 58%}
+  .banner--tosil .banner__img{object-position:78% 58%}
+  .banner--home .banner__img{object-position:80% 58%}
+  .banner--timeline .banner__img{object-position:76% 41%}
+  .banner--playroom .banner__img{object-position:78% 36%}
   .stage{gap:12px;padding-left:20px;padding-right:20px}
   .banner{border-radius:26px}
   .banner__body{padding:18px 26px 20px}

@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30i';
+const VERSION = '2026-11-30j';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -20,7 +20,7 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130h',
+  './styles.css?v=20261130i',
   './assets/banner-fukuoka-v2.jpg',
   './assets/banner-fukuoka-v2.webp',
   './assets/banner-tosil.jpg',
@@ -36,7 +36,7 @@ const CORE = [
   './apple-touch-icon.png',
   './fukuoka-trip/index.html',
   './fukuoka-trip/manifest.webmanifest',
-  './fukuoka-trip/styles.css?v=20261130h',
+  './fukuoka-trip/styles.css?v=20261130i',
   './fukuoka-trip/app.js?v=20261128d',
   './fukuoka-trip/data/trip.json',
   './fukuoka-trip/assets/og-image.jpg',
