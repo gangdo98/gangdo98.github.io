@@ -73,8 +73,8 @@
     if (!board) return;
     var bw = board.clientWidth, bh = board.clientHeight;
     if (!bw || !bh) return;
-    var pw = Math.round(Math.min(96, Math.max(66, bw * 0.105)));
-    if (isPortrait() && !isForceLand()) pw = Math.round(Math.min(84, Math.max(56, bw * 0.17)));
+    var pw = Math.round(Math.min(96, Math.max(68, bw * 0.095)));
+    if (isPortrait() && !isForceLand()) pw = Math.round(Math.min(84, Math.max(56, bw * 0.16)));
     document.documentElement.style.setProperty('--pw', pw + 'px');
 
     var ar = S.curAr || 1.5;
@@ -200,6 +200,9 @@
     $('markB').innerHTML = '';
     $('flash').hidden = true;
     $('flash').classList.remove('flash--huge');
+
+    $('bgA').style.backgroundImage = 'url("' + scene.src + '")';
+    $('bgB').style.backgroundImage = 'url("' + scene.alt + '")';
 
     show('scrPlay');
     layout();

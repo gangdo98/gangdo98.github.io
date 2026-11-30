@@ -6,7 +6,7 @@
   --neon:#8B5CFF; --cyan:#49E3D0; --gold:#FFC24B; --pink:#FF5FA2;
   --heart:#FF4D6D; --bad:#FF5B5B; --ok:#4CE0A0;
   --line:#241C3D; --line2:#332A56;
-  --pw:89px;
+  --pw:80px;
 }
 *{box-sizing:border-box}
 html,body{
@@ -134,7 +134,16 @@ html.force-land .app{
     radial-gradient(circle at 50% 45%,#12102a 0%,#07060f 68%),
     repeating-linear-gradient(90deg,rgba(139,92,255,.05) 0 1px,transparent 1px 26px);
 }
-.frame{position:relative;line-height:0;box-shadow:0 0 0 1px #2B2348,0 0 26px rgba(110,70,255,.22)}
+/* 그림이 위아래로 남는 자리는 같은 그림을 흐리게 깔아 오락실 베젤처럼 채운다 */
+.pane__bg{
+  position:absolute;inset:-10%;z-index:0;background-size:cover;background-position:center;
+  filter:blur(26px) saturate(.72) brightness(.4);opacity:.85;transform:scale(1.05);
+}
+.pane::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,rgba(5,4,10,0) 38%,rgba(5,4,10,.55) 100%);
+}
+.frame{position:relative;z-index:2;line-height:0;box-shadow:0 0 0 1px #2B2348,0 0 26px rgba(110,70,255,.22)}
 .frame img{display:block;width:100%;height:100%;object-fit:fill}
 .marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tag{
@@ -157,20 +166,21 @@ html.force-land .app{
 
 /* ── 가운데 정보 패널 ── */
 .panel{
-  position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:8px 2px;
+  position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  gap:4px;padding:12px 2px 10px;
   background:linear-gradient(180deg,#151030,#0A0816 45%,#100C22);
   border-left:1px solid #241C3D;border-right:1px solid #241C3D;
   box-shadow:inset 0 0 26px rgba(139,92,255,.14);
 }
+.p-top,.p-mid,.p-bot{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
 .p-block{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
 .lab{font-size:7.5px;letter-spacing:.16em;color:var(--dim)}
 .lab--rival{color:#B39BFF}
-.num{font-family:GalmuriMono11,Galmuri11,monospace;font-size:19px;line-height:1;color:#fff;text-shadow:0 0 10px rgba(139,92,255,.85)}
+.num{font-family:GalmuriMono11,Galmuri11,monospace;font-size:21px;line-height:1;color:#fff;text-shadow:0 0 10px rgba(139,92,255,.85)}
 .num--gold{color:var(--gold);text-shadow:0 0 10px rgba(255,194,75,.6)}
 .num--rival{font-size:15px;color:#D9C9FF;text-shadow:0 0 10px rgba(179,155,255,.7)}
 .num-total{font-size:8px;font-style:normal;color:var(--dim);margin-top:-1px}
-.rule{width:70%;height:1px;background:linear-gradient(90deg,transparent,#3A2F60,transparent)}
+.rule{width:74%;height:1px;background:linear-gradient(90deg,transparent,#3A2F60,transparent);flex:0 0 auto}
 .p-dots{display:flex;gap:3px}
 .p-dots i{width:6px;height:6px;border-radius:50%;background:#2A2440;box-shadow:inset 0 0 0 1px #3D3462}
 .p-dots i.on{background:var(--ok);box-shadow:0 0 7px var(--ok)}
