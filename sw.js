@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30j';
+const VERSION = '2026-11-30k';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
