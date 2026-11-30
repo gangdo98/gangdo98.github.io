@@ -411,7 +411,8 @@
     if (!n || typeof n.ready !== 'function') { cb(null); return; }
     n.ready().then(function (uid) {
       if (uid) S.pid = uid;
-      cb(uid || null);
+      /* cb 안에서 난 오류가 '로그인 실패'로 보이지 않도록 다음 틱에 부른다 */
+      setTimeout(function () { cb(uid || null); }, 0);
     }).catch(function () { cb(null); });
   }
 
