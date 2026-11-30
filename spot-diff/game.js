@@ -1,173 +1,217 @@
-/* 그냥 틀린그림찾기 — 원본/틀린 그림을 나란히 놓고 다른 5곳 찾기
-   · 50장을 한 번 섞은 순서(seq)로 진행하고, 통과한 그림은 done 에 남겨 다음에 이어서 한다.
-   · 진행은 localStorage + Firebase(tosil_story/spotdiff/progress/family) 두 곳에 저장한다. */
+/* 그냥 틀린그림찾기 · 오락실
+   ─ 좌: 원본(보기 전용) / 가운데: 정보 패널 / 우: 틀린 그림(터치 판정)
+   ─ 생명 5개 누적, 라운드를 통과해도 회복 없음, 다 잃으면 GAME OVER + 도달 판 수 기록
+   ─ 1인용 오락실 + 2인용 온라인 멀티(방 코드, 같은 50장 순서로 동시에 시작) */
 (function () {
   'use strict';
 
   var SCENES = window.FD_SCENES || [];
   var BY = {};
   SCENES.forEach(function (s) { BY[s.id] = s; });
-  var KEY = 'sd.progress.v1';
-  var LIMIT = 5;
+  var TOTAL = SCENES.length || 50;
+  var LIVES = 5;
+  var NEED = 5;
+  var BEST_KEY = 'sd.arcade.best.v1';
 
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function mmss(sec) { sec = Math.max(0, Math.round(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffle(a) {
     a = a.slice();
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function store(k, v) {
-    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
-  }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { } } }
+  function isForceLand() { return document.documentElement.classList.contains('force-land'); }
+  function isPortrait() { return window.innerHeight > window.innerWidth; }
+  function net() { return window.SDRoom || null; }
+  function serverNow() { var n = net(); return n ? n.serverNow() : Date.now(); }
 
-  var App = {
-    P: { v: 1, seq: [], done: {}, updatedAt: 0 },
-    cur: null,
-    tick: null,
-    toastT: null,
-    syncOn: false
+  var S = {
+    mode: 'solo',
+    order: [], idx: 0, lives: LIVES, found: [], bad: [],
+    busy: true, over: false, t0: 0, base: 0, cleared: 0, best: 0,
+    cur: null, curAr: 1.5,
+    pid: '', room: null, isHost: false, started: false, myDone: false,
+    rival: { stage: 0, lives: LIVES, cleared: 0, done: false },
+    startAt: 0, state: null, resultShown: false, spectating: false
   };
 
-  /* ───────── 진행 데이터 ───────── */
-  function allIds() { return SCENES.map(function (s) { return s.id; }); }
-
-  function sanitize(p) {
-    var out = { v: 1, seq: [], done: {}, updatedAt: 0 };
-    if (!p || typeof p !== 'object') return out;
-    var ids = allIds();
-    var seen = {};
-    (Array.isArray(p.seq) ? p.seq : []).forEach(function (id) {
-      if (BY[id] && !seen[id]) { out.seq.push(id); seen[id] = 1; }
-    });
-    ids.forEach(function (id) { if (!seen[id]) { out.seq.push(id); seen[id] = 1; } });   /* 새 그림은 뒤에 */
-    if (!Array.isArray(p.seq)) out.seq = shuffle(out.seq);
-    var done = p.done && typeof p.done === 'object' ? p.done : {};
-    Object.keys(done).forEach(function (id) {
-      if (!BY[id]) return;
-      var d = done[id] || {};
-      out.done[id] = { t: Math.max(1, Math.round(+d.t || 0)), m: Math.max(0, Math.round(+d.m || 0)),
-                       s: Math.min(3, Math.max(1, Math.round(+d.s || 1))), at: +d.at || 0 };
-    });
-    out.updatedAt = +p.updatedAt || 0;
-    return out;
-  }
-
-  function countDone(p) { return Object.keys(p.done || {}).length; }
-  function sumStars(p) {
-    return Object.keys(p.done || {}).reduce(function (a, k) { return a + (p.done[k].s || 1); }, 0);
-  }
-
-  function load() {
-    var raw = store(KEY);
-    var p = null;
-    try { p = raw ? JSON.parse(raw) : null; } catch (e) { p = null; }
-    App.P = sanitize(p);
-    if (!p || !Array.isArray(p.seq)) {
-      App.P.seq = shuffle(allIds());
-      App.P.updatedAt = Date.now();
-      save(false);
-    }
-  }
-
-  function save(push) {
-    App.P.updatedAt = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(App.P)); } catch (e) { }
-    if (push !== false) pushRemote();
-  }
-
-  var pushT = null;
-  function pushRemote() {
-    if (!window.SDNet || !window.SDNet.available()) return;
-    clearTimeout(pushT);
-    pushT = setTimeout(function () {
-      window.SDNet.push(App.P).then(function (ok) {
-        if (!ok) setSync('이 폰에만 저장 중이에요');
-      });
-    }, 400);
-  }
-
-  /* 더 많이 통과한 쪽을 남긴다 */
-  function mergeRemote(remote) {
-    if (!remote) { pushRemote(); return false; }
-    var r = sanitize(remote);
-    var mine = countDone(App.P), theirs = countDone(r);
-    if (theirs > mine || (theirs === mine && r.updatedAt > App.P.updatedAt)) {
-      App.P = r;
-      try { localStorage.setItem(KEY, JSON.stringify(App.P)); } catch (e) { }
-      return true;
-    }
-    if (mine > theirs) pushRemote();
-    return false;
-  }
-
-  function setSync(txt) { if ($('syncLine')) $('syncLine').textContent = txt; }
-
-  /* ───────── 화면 ───────── */
+  /* ───────── 화면 / 공통 UI ───────── */
   function show(id) {
-    ['scrHome', 'scrPlay', 'scrClear', 'scrAll'].forEach(function (s) {
+    ['scrHome', 'scrMulti', 'scrPlay', 'scrOver'].forEach(function (s) {
       $(s).classList.toggle('is-on', s === id);
     });
   }
 
-  function stars(n) { return '★★★☆☆☆'.slice(3 - n, 6 - n); }
-
-  function renderHome() {
-    var p = App.P, n = countDone(p), total = SCENES.length;
-    $('progNum').textContent = n + ' / ' + total;
-    $('progPct').textContent = Math.round(n / total * 100) + '%';
-    $('progFill').style.width = (n / total * 100) + '%';
-    var nextId = nextSceneId();
-    $('progDots').innerHTML = p.seq.map(function (id) {
-      var cls = p.done[id] ? 'on' : (id === nextId ? 'now' : '');
-      return '<span class="' + cls + '"></span>';
-    }).join('');
-    $('btnResume').textContent = n === 0 ? '첫 그림 시작' : (n >= total ? '다시 보기' : '이어서 하기 · ' + (n + 1) + '번째');
-    $('btnRestart').hidden = n === 0;
-    $('starLine').textContent = n ? ('별 ' + sumStars(p) + ' / ' + (total * 3) + '개') : '';
-    setSync(App.syncOn ? '두 폰 진행이 함께 저장돼요' : '이 폰에 저장돼요');
+  var toastT = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.hidden = true; }, 1900);
   }
 
-  function nextSceneId() {
-    var p = App.P;
-    for (var i = 0; i < p.seq.length; i++) if (!p.done[p.seq[i]]) return p.seq[i];
-    return null;
+  var flashT = null;
+  function flash(big, sub, ms, cb) {
+    var box = $('flash');
+    $('flashBig').textContent = big || '';
+    $('flashSub').textContent = sub || '';
+    box.hidden = false;
+    clearTimeout(flashT);
+    flashT = setTimeout(function () {
+      box.hidden = true;
+      $('flashBig').textContent = '';
+      $('flashSub').textContent = '';
+      if (cb) cb();
+    }, ms == null ? 750 : ms);
   }
 
-  /* ───────── 라운드 ───────── */
-  function startRound(id) {
-    var scene = BY[id];
-    if (!scene) return;
-    id = id || nextSceneId();
-    scene = BY[id];
-    if (!scene) { renderAll(); return; }
-    var roundNo = App.P.seq.indexOf(id) + 1;
+  /* ───────── 배치: 두 그림을 화면 끝까지 크게 ───────── */
+  function layout() {
+    var board = $('board');
+    if (!board) return;
+    var bw = board.clientWidth, bh = board.clientHeight;
+    if (!bw || !bh) return;
+    var pw = Math.round(Math.min(96, Math.max(66, bw * 0.105)));
+    if (isPortrait() && !isForceLand()) pw = Math.round(Math.min(84, Math.max(56, bw * 0.17)));
+    document.documentElement.style.setProperty('--pw', pw + 'px');
 
-    App.cur = { id: id, scene: scene, found: [], bad: [], mistakes: 0, t0: 0, done: false, roundNo: roundNo };
-    $('hdRound').textContent = roundNo + '번째 그림';
-    $('hdScene').textContent = scene.name;
-    $('hdTimer').textContent = '00:00';
-    $('hdFound').textContent = '0/5';
-    $('hdHint').textContent = '두 그림을 비교해 다른 5곳을 눌러요';
-    [$('inA'), $('inB')].forEach(function (el) { el.style.setProperty('--ar', scene.ar); });
-    var vb = '0 0 1000 ' + (1000 / scene.ar).toFixed(1);
-    $('markA').setAttribute('viewBox', vb); $('markB').setAttribute('viewBox', vb);
-    $('markA').innerHTML = ''; $('markB').innerHTML = '';
-    $('imgA').src = scene.src; $('imgB').src = scene.alt;
+    var ar = S.curAr || 1.5;
+    [['paneA', 'frA'], ['paneB', 'frB']].forEach(function (pair) {
+      var pane = $(pair[0]), frame = $(pair[1]);
+      var w = pane.clientWidth, h = pane.clientHeight;
+      if (!w || !h) return;
+      var iw = Math.min(w, h * ar), ih = iw / ar;
+      frame.style.width = Math.floor(iw) + 'px';
+      frame.style.height = Math.floor(ih) + 'px';
+    });
+  }
+
+  /* ───────── 패널 ───────── */
+  function stageNo() { return Math.max(1, Math.min(TOTAL, S.idx + 1)); }
+  function elapsed() { return (S.base + (S.t0 ? performance.now() - S.t0 : 0)) / 1000; }
+  function heartsHtml(n) {
+    var out = '';
+    for (var i = 0; i < LIVES; i++) out += '<i class="' + (i < n ? '' : 'off') + '">♥</i>';
+    return out;
+  }
+
+  function paint() {
+    $('pBest').textContent = S.best || 0;
+    $('pStage').textContent = stageNo();
+    $('pTotal').textContent = '/' + TOTAL;
+    var dots = '';
+    for (var i = 0; i < NEED; i++) dots += '<i class="' + (i < S.found.length ? 'on' : '') + '"></i>';
+    $('pDots').innerHTML = dots;
+    $('pHearts').innerHTML = heartsHtml(S.lives);
+    if (S.mode === 'multi') {
+      $('pRival').hidden = false;
+      $('rStage').textContent = S.rival.stage || 0;
+      $('rHearts').innerHTML = heartsHtml(S.rival.lives || 0);
+    } else {
+      $('pRival').hidden = true;
+    }
+    paintTime();
+  }
+  function paintTime() { $('pTime').textContent = mmss(elapsed()); }
+
+  function renderBest() {
+    $('bestNum').textContent = S.best || 0;
+    $('bestSub').textContent = S.best
+      ? ('최고 ' + S.best + '판까지 갔어요')
+      : '아직 기록이 없어요 · 첫 도전!';
+  }
+
+  /* ───────── 최고 기록 ───────── */
+  function loadBest() {
+    try {
+      var b = JSON.parse(localStorage.getItem(BEST_KEY) || 'null');
+      if (b && b.stage) S.best = b.stage | 0;
+    } catch (e) { }
+    if (net() && net().available()) {
+      net().pullBest().then(function (remote) {
+        var remoteStage = remote && remote.stage ? (remote.stage | 0) : 0;
+        if (remoteStage > S.best) {
+          S.best = remoteStage;
+          try { localStorage.setItem(BEST_KEY, JSON.stringify({ stage: S.best, at: Date.now() })); } catch (e) { }
+          renderBest(); paint();
+        } else if (S.best > remoteStage) {
+          net().pushBest(S.best);
+        }
+      });
+    }
+  }
+
+  function saveBest(stage) {
+    try { localStorage.setItem(BEST_KEY, JSON.stringify({ stage: stage, at: Date.now() })); } catch (e) { }
+    if (net() && net().available()) net().pushBest(stage);
+  }
+
+  /* ───────── 그림 그리기 ───────── */
+  function marksSvg(found, bad) {
+    var out = '';
+    (found || []).forEach(function (sp, i) {
+      var cx = sp.x * 1000, cy = sp.y * 1000, r = Math.max(sp.r * 1000, 24);
+      out += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" ' +
+        'fill="#49E3D0" fill-opacity=".14" stroke="#49E3D0" stroke-width="5"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (cy + 9).toFixed(1) + '" text-anchor="middle" ' +
+        'font-size="28" font-weight="800" fill="#DFFFFA">' + (i + 1) + '</text>';
+    });
+    (bad || []).forEach(function (b) {
+      var x = b.x * 1000, y = b.y * 1000;
+      out += '<path d="M' + (x - 15) + ' ' + (y - 15) + ' L' + (x + 15) + ' ' + (y + 15) +
+        ' M' + (x + 15) + ' ' + (y - 15) + ' L' + (x - 15) + ' ' + (y + 15) + '" ' +
+        'stroke="#FF5B5B" stroke-width="8" stroke-linecap="round" opacity=".95"/>';
+    });
+    return out;
+  }
+
+  function paintMarks() {
+    var svg = marksSvg(S.found, S.bad);
+    $('markB').innerHTML = svg;
+    $('markA').innerHTML = '';
+    var dots = '';
+    for (var i = 0; i < NEED; i++) dots += '<i class="' + (i < S.found.length ? 'on' : '') + '"></i>';
+    $('pDots').innerHTML = dots;
+  }
+
+  /* ───────── 판 시작 ───────── */
+  function startStage() {
+    var scene = BY[S.order[S.idx]];
+    if (!scene) { finishRun(true); return; }
+    S.cur = scene;
+    S.curAr = scene.ar || 1.5;
+    S.found = [];
+    S.bad = [];
+    S.busy = true;
+    S.t0 = 0;
+    S.spectating = false;
+    $('spectate').hidden = true;
+
+    $('imgA').src = scene.src;
+    $('imgB').src = scene.alt;
     $('imgA').alt = scene.name + ' 원본';
     $('imgB').alt = scene.name + ' 틀린 그림';
-    paintDots();
-    show('scrPlay');
-    layoutStage();
+    var vb = '0 0 1000 ' + (1000 / S.curAr).toFixed(1);
+    $('markA').setAttribute('viewBox', vb);
+    $('markB').setAttribute('viewBox', vb);
+    $('markA').innerHTML = '';
+    $('markB').innerHTML = '';
+    $('flash').hidden = true;
+    $('flash').classList.remove('flash--huge');
 
-    /* 두 장이 다 뜬 뒤에 시작 */
-    var left = 2, t0 = 0;
+    show('scrPlay');
+    layout();
+    paint();
+    if (S.mode === 'multi') publishLive();
+
+    var left = 2;
     function ready() {
       if (--left > 0) return;
-      App.cur.t0 = performance.now();
-      layoutStage();
+      layout();
+      S.t0 = performance.now();
+      S.busy = false;
     }
     [$('imgA'), $('imgB')].forEach(function (im) {
       if (im.complete && im.naturalWidth) { ready(); return; }
@@ -178,301 +222,690 @@
     maybeRotateHint();
   }
 
-  function paintDots() {
-    var found = App.cur ? App.cur.found.length : 0;
-    $('findDots').innerHTML = Array.apply(null, Array(LIMIT)).map(function (_, i) {
-      return '<span class="' + (i < found ? 'on' : '') + '"></span>';
-    }).join('');
-  }
-
-  function marksSvg(found, bad) {
-    var out = '';
-    (found || []).forEach(function (sp, i) {
-      var cx = sp.x * 1000, cy = sp.y * 1000, r = Math.max(sp.r * 1000, 26);
-      out += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" ' +
-        'fill="#2F7F68" fill-opacity=".16" stroke="#1F6B57" stroke-width="6"/>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (cy + 10).toFixed(1) + '" text-anchor="middle" ' +
-        'font-size="30" font-weight="800" fill="#14503F">' + (i + 1) + '</text>';
-    });
-    (bad || []).forEach(function (b) {
-      var x = b.x * 1000, y = b.y * 1000;
-      out += '<path d="M' + (x - 16) + ' ' + (y - 16) + ' L' + (x + 16) + ' ' + (y + 16) +
-        ' M' + (x + 16) + ' ' + (y - 16) + ' L' + (x - 16) + ' ' + (y + 16) + '" ' +
-        'stroke="#C9553F" stroke-width="8" stroke-linecap="round" opacity=".92"/>';
-    });
-    return out;
-  }
-
-  function paintMarks() {
-    if (!App.cur) return;
-    var svg = marksSvg(App.cur.found, App.cur.bad);
-    $('markA').innerHTML = svg;
-    $('markB').innerHTML = svg;
-    $('hdFound').textContent = App.cur.found.length + '/5';
-    paintDots();
-  }
-
-  /* 화면에 실제로 그려진 그림 크기에 맞춘다 (탭 좌표 계산에도 씀) */
-  function layoutStage() {
-    var scene = App.cur && App.cur.scene;
-    var ar = scene ? scene.ar : 1.5;
-    [$('inA'), $('inB')].forEach(function (el) {
-      var pane = el.parentElement;
-      var pw = pane.clientWidth - 2, ph = pane.clientHeight - 2;
-      if (pw <= 0 || ph <= 0) return;
-      var w = Math.min(pw, ph * ar), h = w / ar;
-      if (h > ph) { h = ph; w = h * ar; }
-      el.style.width = Math.round(w) + 'px';
-      el.style.height = Math.round(h) + 'px';
-    });
-  }
-
-  /* 탭 지점 → 그림 안 좌표 (그림 너비 기준 0~1). 강제 가로 회전도 풀어서 계산 */
-  function localPoint(img, clientX, clientY) {
+  /* ───────── 터치 판정 ───────── */
+  function localPoint(img, cx, cy) {
     var r = img.getBoundingClientRect();
     var W = img.offsetWidth || 1, H = img.offsetHeight || 1;
-    var dx = clientX - (r.left + r.width / 2);
-    var dy = clientY - (r.top + r.height / 2);
+    var dx = cx - (r.left + r.width / 2);
+    var dy = cy - (r.top + r.height / 2);
     var lx = dx, ly = dy;
-    if (document.documentElement.classList.contains('force-land')) { lx = dy; ly = -dx; }
+    if (isForceLand()) { lx = dy; ly = -dx; }
     return { x: (lx + W / 2) / W, y: (ly + H / 2) / W };
   }
 
-  function onTap(paneImg, clientX, clientY) {
-    var cur = App.cur;
-    if (!cur || cur.done || !cur.t0) return;
-    var p = localPoint(paneImg, clientX, clientY);
-    if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1 / cur.scene.ar) return;
-    var hit = null;
-    cur.scene.spots.forEach(function (sp) {
-      if (cur.found.some(function (f) { return f.id === sp.id; })) return;
-      if (Math.hypot(p.x - sp.x, p.y - sp.y) <= sp.r * 1.15) hit = sp;
+  function judge(p) {
+    if (!S.cur || S.busy || S.over || S.myDone) return null;
+    var ar = S.cur.ar || 1.5;
+    if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1 / ar) return null;
+
+    var hit = null, bestD = 1e9;
+    S.cur.spots.forEach(function (sp) {
+      if (S.found.some(function (f) { return f.id === sp.id; })) return;
+      var d = Math.hypot(p.x - sp.x, p.y - sp.y);
+      var rad = Math.max(sp.r * 1.15, 0.045);
+      if (d <= rad && d < bestD) { hit = sp; bestD = d; }
     });
     if (hit) {
-      cur.found.push(hit);
-      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { } }
+      S.found.push(hit);
+      S.bad = [];
+      buzz(18);
       paintMarks();
-      if (cur.found.length >= LIMIT) finish(true);
+      if (S.found.length >= NEED) stageClear();
+      return 'ok';
+    }
+    wrong(p);
+    return 'miss';
+  }
+
+  function wrong(p) {
+    S.lives = Math.max(0, S.lives - 1);
+    var mark = { x: p.x, y: p.y };
+    S.bad.push(mark);
+    paintMarks();
+    paint();
+    var board = $('board');
+    board.classList.add('shake');
+    setTimeout(function () { board.classList.remove('shake'); }, 340);
+    buzz([8, 30, 8]);
+    setTimeout(function () {
+      S.bad = S.bad.filter(function (b) { return b !== mark; });
+      paintMarks();
+    }, 900);
+    if (S.lives <= 0) dead();
+    else if (S.mode === 'multi') publishLive();
+  }
+
+  function dead() {
+    S.busy = true;
+    S.myDone = true;
+    S.base += S.t0 ? (performance.now() - S.t0) : 0;
+    S.t0 = 0;
+    buzz([40, 60, 40, 60, 90]);
+    if (S.mode === 'solo') {
+      setTimeout(function () { finishRun(false); }, 480);
     } else {
-      cur.mistakes += 1;
-      var mark = { x: p.x, y: p.y };
-      cur.bad.push(mark);
-      paintMarks();
-      if (navigator.vibrate) { try { navigator.vibrate([6, 30, 6]); } catch (e) { } }
-      setTimeout(function () {
-        if (!App.cur) return;
-        App.cur.bad = App.cur.bad.filter(function (b) { return b !== mark; });
-        if (App.cur === cur) paintMarks();
-      }, 900);
+      publishLive();
+      S.spectating = true;
+      $('spectate').hidden = false;
+      updateSpectate();
+      paint();
     }
   }
 
-  function starsFor(t, m) {
-    if (t <= 75 && m <= 2) return 3;
-    if (t <= 150 && m <= 5) return 2;
-    return 1;
+  function updateSpectate() {
+    var r = S.rival || {};
+    $('spectate').textContent = '탈락 · 상대 STAGE ' + (r.stage || 0) + ' 관전 중';
   }
 
-  function finish(cleared) {
-    var cur = App.cur;
-    if (!cur || cur.done) return;
-    cur.done = true;
-    var t = (performance.now() - cur.t0) / 1000;
-    var st = starsFor(t, cur.mistakes);
-    App.P.done[cur.id] = { t: Math.round(t), m: cur.mistakes, s: st, at: Date.now() };
-    save(true);
+  /* ───────── 판 통과 / 끝 ───────── */
+  function stageClear() {
+    S.busy = true;
+    S.base += S.t0 ? (performance.now() - S.t0) : 0;
+    S.t0 = 0;
+    S.cleared = S.idx + 1;
+    buzz(22);
 
-    $('clKicker').textContent = cur.roundNo + '번째 그림 통과!';
-    $('clStars').textContent = stars(st);
-    $('clMeta').textContent = mmss(t) + ' · 실수 ' + cur.mistakes + '번 · ' +
-      cur.scene.name + ' · 통과 ' + countDone(App.P) + '/' + SCENES.length;
-    $('clAnswers').innerHTML = cur.scene.spots.map(function (sp, i) {
-      return '<p><b>' + (i + 1) + '. ' + esc(sp.name) + '</b> — ' + esc(sp.desc) + '</p>';
-    }).join('');
-    $('btnNext').textContent = nextSceneId() ? '다음 그림' : '결과 보기';
-    show('scrClear');
+    if (S.idx + 1 >= TOTAL) {
+      S.idx = TOTAL;
+      if (S.mode === 'solo') { finishRun(true); return; }
+      S.myDone = true;
+      publishLive();
+      flash('ALL CLEAR', TOTAL + '판을 모두 통과했어요', 1600);
+      S.spectating = true;
+      $('spectate').hidden = false;
+      $('spectate').textContent = '완주 · 상대를 기다리는 중';
+      paint();
+      return;
+    }
+
+    if (S.mode === 'multi') publishLive();
+    paint();
+    flash('STAGE ' + (S.idx + 1) + ' CLEAR', '다음 판…', 700, function () {
+      S.idx += 1;
+      startStage();
+    });
   }
 
-  function renderAll() {
-    var n = countDone(App.P);
-    var totalT = Object.keys(App.P.done).reduce(function (a, k) { return a + App.P.done[k].t; }, 0);
-    $('allMeta').textContent = '통과 ' + n + ' / ' + SCENES.length + ' · 별 ' + sumStars(App.P) + ' / ' + (SCENES.length * 3) +
-      ' · 걸린 시간 ' + mmss(totalT);
-    show('scrAll');
+  function finishRun(allClear) {
+    S.over = true;
+    S.busy = true;
+    var reach = Math.min(stageNo(), TOTAL);
+    var isNew = reach > (S.best || 0);
+    if (isNew) { S.best = reach; saveBest(reach); }
+    var t = elapsed();
+
+    $('ovKick').textContent = allClear ? 'ALL CLEAR' : 'GAME OVER';
+    $('ovBig').textContent = 'STAGE ' + reach;
+    $('ovNew').hidden = !isNew;
+    $('ovMeta').innerHTML = (allClear
+      ? '그림 ' + TOTAL + '판을 모두 통과했어요!'
+      : (reach - 1) + '판 통과') +
+      ' · ' + mmss(t) + '<br>최고 기록 STAGE ' + (S.best || 0);
+    $('ovRows').innerHTML = '';
+    $('btnRetry').textContent = '다시 도전';
+    $('btnOverHome').textContent = '처음 화면';
+    show('scrOver');
+    renderBest();
   }
 
-  /* ───────── 세로 → 가로 안내 ───────── */
-  function isPortrait() { return window.innerHeight > window.innerWidth; }
-
-  function applyOrientation() {
-    var force = document.documentElement.classList.contains('force-land');
-    var portrait = isPortrait() && !force;
-    document.body.classList.toggle('portrait', portrait);
-    var playing = $('scrPlay').classList.contains('is-on');
-    if (playing) layoutStage();
-    if (!playing) $('rotateHint').hidden = true;
-    $('rotBtn').style.opacity = (isPortrait() || force) ? '1' : '.45';
+  function rowHtml(label, r, me) {
+    return '<div class="over__row"><b>' + label + '</b>' +
+      '<span>STAGE ' + (r.stage || 1) + '</span>' +
+      '<span>♥' + (r.lives || 0) + '</span>' +
+      '<span>' + (r.cleared || 0) + '판 통과</span>' +
+      '<span>' + mmss((r.ms || 0) / 1000) + '</span>' +
+      (me ? '<i class="me">나</i>' : '') + '</div>';
   }
 
+  function showMultiOver(res) {
+    if (!res || !res.rows) return;
+    S.over = true;
+    S.busy = true;
+    S.spectating = false;
+    $('spectate').hidden = true;
+    S.resultShown = true;
+
+    var me = res.rows[S.pid] || { stage: 1, lives: 0, cleared: 0, ms: 0 };
+    var other = null;
+    Object.keys(res.rows).forEach(function (k) { if (k !== S.pid) other = res.rows[k]; });
+
+    $('ovKick').textContent = res.winner ? (res.winner === S.pid ? 'WIN!' : 'LOSE') : 'DRAW';
+    $('ovBig').textContent = 'STAGE ' + (me.stage || 1);
+    $('ovNew').hidden = true;
+    $('ovMeta').innerHTML = (res.winner
+      ? (res.winner === S.pid ? '내가 이겼어요!' : '상대가 이겼어요')
+      : '무승부') +
+      (me.done ? '' : '<br>내 생명은 ' + (me.lives || 0) + '개 남았어요');
+    $('ovRows').innerHTML = rowHtml('나', me, true) + (other ? rowHtml('상대', other, false) : '');
+    $('btnRetry').textContent = '재대결';
+    $('btnOverHome').textContent = '나가기';
+    show('scrOver');
+  }
+
+  /* ───────── 1인용 ───────── */
+  function startSolo() {
+    leaveRoom(true);
+    S.mode = 'solo';
+    S.order = shuffle(SCENES.map(function (s) { return s.id; }));
+    S.idx = 0;
+    S.lives = LIVES;
+    S.cleared = 0;
+    S.base = 0;
+    S.t0 = 0;
+    S.over = false;
+    S.myDone = false;
+    S.resultShown = false;
+    S.found = [];
+    S.bad = [];
+    paint();
+    startStage();
+  }
+
+  /* ───────── 2인용 ───────── */
+  /* 보안 규칙이 익명 로그인을 요구합니다 — 플레이어 id로 쓸 익명 uid를 먼저 받아 옵니다 */
+  function withUid(cb) {
+    var n = net();
+    if (!n || typeof n.ready !== 'function') { cb(null); return; }
+    n.ready().then(function (uid) {
+      if (uid) S.pid = uid;
+      cb(uid || null);
+    }).catch(function () { cb(null); });
+  }
+
+  function setMsg(txt, bad) {
+    var el = $('mMsg');
+    el.textContent = txt || '';
+    el.classList.toggle('msg--bad', !!bad);
+  }
+
+  function enterMulti() {
+    show('scrMulti');
+    $('mMenu').hidden = false;
+    $('mRoom').hidden = true;
+    setMsg('');
+    $('mCode').value = '';
+    if (!net() || !net().available()) {
+      setMsg('인터넷이 연결되면 멀티를 할 수 있어요. (1인용은 지금도 돼요)', true);
+    }
+  }
+
+  function renderPlayers(st) {
+    var ul = $('mPlayers');
+    if (!ul || !st || !st.players) return;
+    var keys = Object.keys(st.players);
+    ul.innerHTML = keys.map(function (k) {
+      var p = st.players[k] || {};
+      return '<li><span class="dot"></span><b>' + (k === S.pid ? '나' : (p.name || '상대')) + '</b>' +
+        (p.isHost ? '<i class="tag">방장</i>' : '') + '</li>';
+    }).join('') +
+      (keys.length < 2 ? '<li><span class="dot" style="background:#3D3462;box-shadow:none"></span><b>상대 기다리는 중…</b></li>' : '');
+    $('mStart').disabled = keys.length < 2;
+  }
+
+  function showRoomScreen(code) {
+    $('mMenu').hidden = true;
+    $('mRoom').hidden = false;
+    $('mCodeBig').textContent = code || '';
+    $('mStart').hidden = !S.isHost;
+    $('mWait').hidden = !!S.isHost;
+    setMsg('');
+  }
+
+  function createRoom() {
+    if (!net() || !net().available()) { setMsg('지금은 연결이 안 돼 방을 만들 수 없어요', true); return; }
+    leaveRoom(true);
+    setMsg('방을 만드는 중…');
+    withUid(function (uid) {
+      if (!uid) { setMsg('실시간 로그인에 실패했어요. 연결을 확인하고 다시 해요.', true); return; }
+      var r = new net().HostRoom({
+        pid: uid, name: '방장',
+        onState: onRoomState,
+        onLive: onLive
+      });
+      r.open().then(function (code) {
+        S.room = r;
+        S.isHost = true;
+        S.pid = r.pid;
+        showRoomScreen(code);
+        renderPlayers(r.room);
+        try { history.replaceState(null, '', '?room=' + code); } catch (e) { }
+      }).catch(function (err) {
+        var m = err && err.message;
+        setMsg(m === 'firebase-unavailable' ? '지금은 멀티를 열 수 없어요 (연결 확인)'
+          : m === 'auth-unavailable' ? '실시간 로그인에 실패했어요. 다시 해볼게요.'
+            : '방을 만들지 못했어요. 다시 해볼게요.', true);
+      });
+    });
+  }
+
+  function joinRoom(code) {
+    if (!net() || !net().available()) { setMsg('지금은 연결이 안 돼 참가할 수 없어요', true); return; }
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (code.length < 4) { setMsg('방 코드 4자리를 넣어 주세요', true); return; }
+    leaveRoom(true);
+    setMsg('방에 들어가는 중…');
+    withUid(function (uid) {
+      if (!uid) { setMsg('실시간 로그인에 실패했어요. 연결을 확인하고 다시 해요.', true); return; }
+      var g = new net().GuestRoom({
+        pid: uid, name: '도전자', code: code,
+        onState: onRoomState,
+        onLive: onLive,
+        onDenied: function () { setMsg('이미 게임이 시작된 방이에요', true); },
+        onHostGone: function () {
+          if (!S.started) toast('방장과 연결이 끊겼어요');
+        }
+      });
+      g.join().then(function () {
+        S.room = g;
+        S.isHost = false;
+        S.pid = g.pid;
+        showRoomScreen(code);
+        if (S.started && !S.over) publishLive();
+      }).catch(function (err) {
+        var m = err && err.message;
+        setMsg(m === 'room-full' ? '이 방은 이미 두 명이에요'
+          : m === 'room-not-found' ? '방을 찾지 못했어요. 코드를 확인해 주세요'
+            : m === 'auth-unavailable' ? '실시간 로그인에 실패했어요. 다시 해볼게요.'
+              : '들어가지 못했어요. 다시 해볼게요.', true);
+      });
+    });
+  }
+
+  function onRoomState(st) {
+    if (!st) return;
+    S.state = st;
+    if (st.phase === 'closed') {
+      toast('방장이 나갔어요');
+      leaveRoom(true);
+      show('scrHome');
+      return;
+    }
+    if (st.phase === 'lobby') {
+      renderPlayers(st);
+      if (S.started) {
+        S.started = false;
+        S.myDone = false;
+        S.over = false;
+        S.resultShown = false;
+        show('scrMulti');
+        $('mRoom').hidden = false;
+        $('mMenu').hidden = true;
+        $('mCodeBig').textContent = st.code || '';
+        $('mStart').hidden = !S.isHost;
+        $('mWait').hidden = !!S.isHost;
+        renderPlayers(st);
+      }
+      return;
+    }
+    if (st.phase === 'playing') {
+      renderPlayers(st);
+      if (!S.started) beginMatch(st);
+      return;
+    }
+    if (st.phase === 'over' && st.result) {
+      if (!S.resultShown) showMultiOver(st.result);
+    }
+  }
+
+  function onLive(live) {
+    live = live || {};
+    var other = null;
+    Object.keys(live).forEach(function (pid) { if (pid !== S.pid) other = live[pid]; });
+    if (other) {
+      S.rival = {
+        stage: Math.max(1, other.stage || 1),
+        lives: Math.max(0, other.lives == null ? LIVES : other.lives),
+        cleared: other.cleared || 0,
+        done: !!other.done
+      };
+    }
+    if (S.mode === 'multi') {
+      paint();
+      if (S.spectating) updateSpectate();
+    }
+  }
+
+  function beginMatch(st) {
+    S.mode = 'multi';
+    S.started = true;
+    S.resultShown = false;
+    S.over = false;
+    S.myDone = false;
+    S.spectating = false;
+    S.order = (st.plan || []).map(function (p) { return p && p.id ? p.id : p; });
+    S.idx = 0;
+    S.lives = LIVES;
+    S.cleared = 0;
+    S.base = 0;
+    S.t0 = 0;
+    S.found = [];
+    S.bad = [];
+    S.busy = true;
+    S.startAt = st.startAt || 0;
+    show('scrPlay');
+    paint();
+    countdown(S.startAt);
+  }
+
+  function countdown(startAt) {
+    var box = $('flash'), big = $('flashBig'), sub = $('flashSub');
+    box.hidden = false;
+    box.classList.add('flash--huge');
+    sub.textContent = '같은 그림으로 동시에 시작해요';
+    function tick() {
+      var left = (startAt || serverNow()) - serverNow();
+      if (left <= 0) {
+        box.hidden = true;
+        box.classList.remove('flash--huge');
+        big.textContent = '';
+        startStage();
+        return;
+      }
+      var n = Math.ceil(left / 1000);
+      big.textContent = n > 3 ? 'READY' : String(n);
+      setTimeout(tick, 100);
+    }
+    tick();
+  }
+
+  function publishLive() {
+    if (S.mode !== 'multi' || !S.room) return;
+    S.room.setLive({
+      stage: stageNo(),
+      lives: S.lives,
+      cleared: S.cleared,
+      done: !!S.myDone,
+      ms: Math.round(elapsed() * 1000),
+      ts: Date.now()
+    });
+  }
+
+  function hostStart() {
+    if (!S.room || !S.isHost) return;
+    var st = S.state || {};
+    var players = st.players ? Object.keys(st.players) : [];
+    if (players.length < 2) { setMsg('상대가 들어와야 시작할 수 있어요', true); return; }
+    var plan = shuffle(SCENES.map(function (s) { return s.id; })).map(function (id) { return { id: id }; });
+    S.room.start({ plan: plan });
+  }
+
+  function leaveRoom(silent) {
+    if (S.room) {
+      try {
+        if (S.isHost) S.room.close(); else S.room.leave();
+      } catch (e) { }
+    }
+    S.room = null;
+    S.isHost = false;
+    S.started = false;
+    S.state = null;
+    S.resultShown = false;
+    S.mode = 'solo';
+    if (!silent) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    }
+  }
+
+  function copyInvite() {
+    var code = (S.state && S.state.code) || $('mCodeBig').textContent || '';
+    var url = location.origin + location.pathname + '?room=' + code;
+    function done() { toast('초대 링크를 복사했어요'); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { toast('링크: ' + url); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  }
+
+  /* ───────── 세로 / 전체화면 ───────── */
   function maybeRotateHint() {
     var dismissed = false;
     try { dismissed = sessionStorage.getItem('sd.portraitOk') === '1'; } catch (e) { }
-    if (isPortrait() && !document.documentElement.classList.contains('force-land') && !dismissed) {
-      $('rotateHint').hidden = false;
-    } else {
-      $('rotateHint').hidden = true;
-    }
+    var playing = $('scrPlay').classList.contains('is-on');
+    $('rotateHint').hidden = !(playing && isPortrait() && !isForceLand() && !dismissed);
   }
 
   function setForceLand(on) {
     document.documentElement.classList.toggle('force-land', !!on);
     $('rotateHint').hidden = true;
-    applyOrientation();
-    setTimeout(layoutStage, 30);
+    setTimeout(layout, 40);
   }
 
-  function toast(msg) {
-    var el = $('toast');
-    el.textContent = msg; el.hidden = false;
-    clearTimeout(App.toastT);
-    App.toastT = setTimeout(function () { el.hidden = true; }, 1700);
+  function onResize() {
+    layout();
+    if ($('scrPlay').classList.contains('is-on')) maybeRotateHint();
+  }
+
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  }
+
+  function toggleFs() {
+    var d = document;
+    var inFs = d.fullscreenElement || d.webkitFullscreenElement;
+    if (inFs) {
+      (d.exitFullscreen || d.webkitExitFullscreen || function () { }).call(d);
+      return;
+    }
+    if (!fsSupported()) { toast('이 브라우저는 전체화면을 지원하지 않아요'); return; }
+    var el = d.documentElement;
+    try {
+      var p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen();
+      if (p && p.then) p.catch(function () { });
+    } catch (e) { }
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var lp = screen.orientation.lock('landscape');
+        if (lp && lp.catch) lp.catch(function () { });
+      }
+    } catch (e) { }
+    setTimeout(layout, 250);
   }
 
   /* ───────── 이벤트 ───────── */
-  function bindPane(paneId, imgId) {
-    var pane = $(paneId), img = $(imgId), down = null, moved = false;
-    pane.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; moved = false; });
+  function bindHit() {
+    var pane = $('paneB'), down = null, moved = false;
+    pane.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      down = { x: e.clientX, y: e.clientY };
+      moved = false;
+    });
     pane.addEventListener('pointermove', function (e) {
       if (!down) return;
       if (Math.abs(e.clientX - down.x) > 12 || Math.abs(e.clientY - down.y) > 12) moved = true;
     });
     pane.addEventListener('pointerup', function (e) {
-      var d = down; down = null;
+      var d = down;
+      down = null;
       if (!d || moved) return;
-      onTap(img, e.clientX, e.clientY);
+      judge(localPoint($('imgB'), e.clientX, e.clientY));
     });
     pane.addEventListener('pointercancel', function () { down = null; });
     pane.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    $('paneA').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    $('paneA').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  }
+
+  function exitPlay() {
+    if (S.mode === 'multi') {
+      if (!S.over && !confirm('지금 나가면 상대가 이긴 걸로 돼요. 나갈까요?')) return;
+      leaveRoom();
+      show('scrHome');
+      renderBest();
+      return;
+    }
+    if (!S.over && !confirm('지금 나가면 이번 도전은 끝나요. 나갈까요?')) return;
+    S.over = true;
+    S.busy = true;
+    S.t0 = 0;
+    show('scrHome');
+    renderBest();
   }
 
   function bind() {
-    bindPane('paneA', 'imgA');
-    bindPane('paneB', 'imgB');
+    bindHit();
 
-    $('btnResume').addEventListener('click', function () {
-      var id = nextSceneId();
-      if (!id) { renderAll(); return; }
-      startRound(id);
+    $('btnSolo').addEventListener('click', startSolo);
+    $('btnMulti').addEventListener('click', enterMulti);
+    $('fsHome').addEventListener('click', toggleFs);
+    $('btnFs').addEventListener('click', toggleFs);
+    $('btnExit').addEventListener('click', exitPlay);
+
+    $('mBack').addEventListener('click', function () {
+      leaveRoom();
+      show('scrHome');
     });
-    $('btnRestart').addEventListener('click', function () {
-      if (!confirm('통과 기록을 지우고 처음부터 다시 할까요?' + (App.syncOn ? '\n(두 폰 기록이 함께 지워져요)' : ''))) return;
-      reset();
-      toast('처음부터 다시 시작해요');
+    $('mCreate').addEventListener('click', createRoom);
+    $('mJoin').addEventListener('click', function () { joinRoom($('mCode').value); });
+    $('mCode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') joinRoom($('mCode').value);
     });
-    $('btnAllReset').addEventListener('click', function () {
-      if (!confirm('통과 기록을 지우고 처음부터 다시 할까요?')) return;
-      reset(); renderHome(); show('scrHome');
+    $('mCode').addEventListener('input', function () {
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     });
-    $('btnNext').addEventListener('click', function () {
-      var id = nextSceneId();
-      if (!id) { renderAll(); return; }
-      startRound(id);
+    $('mCopy').addEventListener('click', copyInvite);
+    $('mStart').addEventListener('click', hostStart);
+    $('mLeave').addEventListener('click', function () {
+      leaveRoom();
+      show('scrMulti');
+      $('mMenu').hidden = false;
+      $('mRoom').hidden = true;
+      setMsg('');
     });
-    $('btnHome').addEventListener('click', function () { App.cur = null; renderHome(); show('scrHome'); });
-    $('btnAllHome').addEventListener('click', function () { renderHome(); show('scrHome'); });
-    $('btnSkip').addEventListener('click', function () {
-      if (!App.cur) return;
-      var id = App.cur.id;
-      App.P.seq = App.P.seq.filter(function (x) { return x !== id; }).concat([id]);
-      save(true);
-      App.cur = null;
-      var next = nextSceneId();
-      if (!next) { renderAll(); return; }
-      startRound(next);
-      toast('이 그림은 맨 뒤로 미뤄 뒀어요');
+
+    $('btnRetry').addEventListener('click', function () {
+      if (S.mode === 'multi' && S.room) {
+        if (S.isHost) S.room.rematch(); else S.room.send('rematch');
+        S.resultShown = false;
+        show('scrMulti');
+        $('mRoom').hidden = false;
+        $('mMenu').hidden = true;
+        $('mCodeBig').textContent = (S.state && S.state.code) || '';
+        $('mStart').hidden = !S.isHost;
+        $('mWait').hidden = !!S.isHost;
+        return;
+      }
+      startSolo();
+    });
+    $('btnOverHome').addEventListener('click', function () {
+      if (S.mode === 'multi') {
+        leaveRoom();
+        show('scrHome');
+      } else {
+        show('scrHome');
+        renderBest();
+      }
     });
 
     $('btnForceLand').addEventListener('click', function () { setForceLand(true); });
     $('btnPortraitOk').addEventListener('click', function () {
       try { sessionStorage.setItem('sd.portraitOk', '1'); } catch (e) { }
       $('rotateHint').hidden = true;
-      applyOrientation();
-    });
-    $('rotBtn').addEventListener('click', function () {
-      var on = document.documentElement.classList.contains('force-land');
-      if (!on && !isPortrait()) { toast('이미 가로 화면이에요'); return; }
-      setForceLand(!on);
+      layout();
     });
 
-    $('guideBtn').addEventListener('click', function () { $('guideModal').hidden = false; });
-    $('guideClose').addEventListener('click', function () { $('guideModal').hidden = true; });
-    $('guideModal').addEventListener('click', function (e) { if (e.target === $('guideModal')) $('guideModal').hidden = true; });
-
-    window.addEventListener('resize', function () { applyOrientation(); });
-    window.addEventListener('orientationchange', function () { setTimeout(applyOrientation, 120); });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', function () { setTimeout(onResize, 140); });
+    document.addEventListener('fullscreenchange', function () { setTimeout(layout, 120); });
+    document.addEventListener('webkitfullscreenchange', function () { setTimeout(layout, 120); });
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
-    setInterval(function () {
-      var cur = App.cur;
-      if (!cur || cur.done || !cur.t0) return;
-      $('hdTimer').textContent = mmss((performance.now() - cur.t0) / 1000);
-    }, 250);
-  }
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(function () { layout(); }).observe($('board')); } catch (e) { }
+    }
 
-  function reset() {
-    App.P = { v: 1, seq: shuffle(allIds()), done: {}, updatedAt: Date.now() };
-    App.cur = null;
-    save(true);
-    renderHome();
+    setInterval(function () {
+      if ($('scrPlay').classList.contains('is-on') && !S.over && S.t0) paintTime();
+    }, 500);
   }
 
   /* ───────── 시작 ───────── */
-  load();
-  bind();
-  renderHome();
-  show('scrHome');
-  applyOrientation();
-
-  if (window.SDNet && window.SDNet.available()) {
-    App.syncOn = true;
-    window.SDNet.pull().then(function (remote) {
-      if (mergeRemote(remote)) { renderHome(); }
-      setSync('두 폰 진행이 함께 저장돼요');
-    });
-    window.SDNet.watch(function (remote) {
-      if (!remote) return;
-      if (countDone(remote) > countDone(App.P) && !$('scrPlay').classList.contains('is-on')) {
-        if (mergeRemote(remote)) { renderHome(); toast('다른 폰에서 이어서 했어요'); }
-      }
-    });
+  loadBest();
+  if (net()) {
+    net().ready().then(function (uid) { if (uid) { S.pid = uid; } }).catch(function () { });
   }
+  bind();
+  renderBest();
+  show('scrHome');
 
-  /* 테스트용 (브라우저 점검) */
+  try {
+    var q = new URLSearchParams(location.search).get('room');
+    if (q && q.length === 4) {
+      enterMulti();
+      $('mCode').value = q.toUpperCase();
+      joinRoom(q);
+    }
+  } catch (e) { }
+
+  /* 테스트용 훅 */
   window.SD = {
-    state: function () { return App.P; },
-    cur: function () { return App.cur && { id: App.cur.id, found: App.cur.found.length, scene: App.cur.scene.name }; },
-    spots: function () { return App.cur ? App.cur.scene.spots : []; },
-    start: startRound,
-    next: nextSceneId,
-    home: function () { renderHome(); show('scrHome'); },
-    tap: function (nx, ny) {
-      if (!App.cur) return null;
-      var hit = null;
-      App.cur.scene.spots.forEach(function (sp) {
-        if (App.cur.found.some(function (f) { return f.id === sp.id; })) return;
-        if (Math.hypot(nx - sp.x, ny - sp.y) <= sp.r * 1.15) hit = sp;
-      });
-      if (hit) { App.cur.found.push(hit); paintMarks(); if (App.cur.found.length >= LIMIT) finish(true); }
-      else { App.cur.mistakes += 1; paintMarks(); }
-      return hit ? hit.name : null;
+    state: function () {
+      return {
+        mode: S.mode, stage: stageNo(), idx: S.idx, lives: S.lives, found: S.found.length,
+        cleared: S.cleared, best: S.best, over: S.over, busy: S.busy, myDone: S.myDone,
+        order: S.order.slice(0, 6), elapsed: Math.round(elapsed() * 10) / 10,
+        rival: S.rival, pid: S.pid, room: S.state && S.state.code, phase: S.state && S.state.phase
+      };
     },
+    scene: function () {
+      if (!S.cur) return null;
+      return {
+        id: S.cur.id, name: S.cur.name, ar: S.cur.ar,
+        src: S.cur.src, alt: S.cur.alt,
+        spots: S.cur.spots.map(function (s) { return { id: s.id, name: s.name, x: s.x, y: s.y, r: s.r }; })
+      };
+    },
+    rects: function () {
+      var r = function (el) { var b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
+      return {
+        viewport: { w: window.innerWidth, h: window.innerHeight },
+        dpr: window.devicePixelRatio,
+        board: r($('board')), panel: r($('panel')),
+        left: r($('frA')), right: r($('frB')),
+        paneA: r($('paneA')), paneB: r($('paneB'))
+      };
+    },
+    startSolo: startSolo,
+    judge: judge,
+    miss: function () { return judge({ x: 0.5, y: 0.02 }); },
     solve: function () {
-      if (!App.cur) return;
-      App.cur.scene.spots.forEach(function (sp) { if (!App.cur.found.some(function (f) { return f.id === sp.id; })) App.cur.found.push(sp); });
-      paintMarks(); finish(true);
+      if (!S.cur || S.busy || S.over) return 0;
+      var n = 0;
+      S.cur.spots.forEach(function (sp) {
+        if (S.found.some(function (f) { return f.id === sp.id; })) return;
+        S.found.push(sp); n++;
+      });
+      paintMarks();
+      if (S.found.length >= NEED) stageClear();
+      return n;
     },
-    reset: reset,
-    layout: layoutStage,
-    forceLand: setForceLand
+    hitSpot: function (i) {
+      var sp = S.cur && S.cur.spots[i];
+      return sp ? judge({ x: sp.x, y: sp.y }) : null;
+    },
+    setBest: function (n) { S.best = n | 0; saveBest(S.best); renderBest(); paint(); },
+    layout: layout,
+    forceLand: setForceLand,
+    home: function () { show('scrHome'); renderBest(); },
+    multi: {
+      create: createRoom,
+      join: joinRoom,
+      start: hostStart,
+      leave: function () { leaveRoom(); },
+      code: function () { return (S.state && S.state.code) || ''; },
+      state: function () { return S.state; }
+    },
+    mock: null
   };
 })();

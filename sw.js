@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01a';
+const VERSION = '2026-12-01b';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -65,12 +65,12 @@ const CORE = [
   './playroom/manifest.webmanifest',
   './playroom/styles.css?v=20261130h',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261130j',
+  './playroom/data.js?v=20261201a',
   './spot-diff/index.html',
-  './spot-diff/styles.css?v=20261130a',
-  './spot-diff/scenes.js?v=20261130a',
-  './spot-diff/game.js?v=20261130a',
-  './spot-diff/net.js?v=20261130a',
+  './spot-diff/styles.css?v=20261201a',
+  './spot-diff/scenes.js?v=20261201a',
+  './spot-diff/game.js?v=20261201a',
+  './spot-diff/net.js?v=20261201a',
   './playroom/app.js?v=20261130f'
 ];
 
