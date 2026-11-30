@@ -6,17 +6,16 @@
 <meta name="theme-color" content="#FBF6EC">
 <meta name="robots" content="noindex, nofollow">
 <title>유배지 달라진 그림 찾기 · 토실이네</title>
-<meta name="description" content="데블스 플랜3 유배지 매치 「달라진 그림 찾기」. 3분 관찰, 10초 암전, 2분 안에 달라진 5곳을 찾아 3라운드 15점 만점으로 겨루는 웹 게임.">
+<meta name="description" content="데블스 플랜3 유배지 매치 「달라진 그림 찾기」. 3분 관찰, 10초 암전, 2분 안에 달라진 5곳을 찾아 겨루는 실시간 멀티 웹 게임.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F6E2B4'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261130a">
+<link rel="stylesheet" href="styles.css?v=20261130b">
 </head>
 <body>
 
 <div class="app">
-
   <header class="top">
     <a class="top__home" href="https://gangdo98.github.io/playroom/" aria-label="놀이방으로 돌아가기">
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
@@ -26,11 +25,11 @@
     <button class="top__guide" id="guideBtn" type="button" aria-label="게임 방법">?</button>
   </header>
 
-  <!-- ══════════ 시작 ══════════ -->
-  <section class="screen is-on" id="scrIntro">
+  <!-- ════════ 시작 ════════ -->
+  <section class="screen is-on" id="scrEntry">
     <p class="badge">DEATH'S GAME Ⅲ · 유배지</p>
     <h1 class="title">달라진 그림 찾기</h1>
-    <p class="lead">원본을 외우고, 10초 암전 뒤에 바뀐 5곳을 찾아요.</p>
+    <p class="lead">같은 그림을 함께 보고, 바뀐 5곳을 먼저 찾아요. 그림 10장 중에서 매번 새로 나와요.</p>
 
     <div class="rules">
       <div class="rule"><span class="rule__ico" aria-hidden="true">👀</span><b>3분</b><small>원본 관찰</small></div>
@@ -38,98 +37,112 @@
       <div class="rule"><span class="rule__ico" aria-hidden="true">🔍</span><b>2분</b><small>5곳 찾기</small></div>
     </div>
 
-    <div class="modes" role="radiogroup" aria-label="인원 선택">
-      <button class="mode is-on" type="button" data-mode="solo" role="radio" aria-checked="true">
-        <span class="mode__ico" aria-hidden="true">🐣</span>
-        <span class="mode__name">혼자 하기</span>
-        <span class="mode__sub">3라운드 · 15점 만점</span>
-      </button>
-      <button class="mode" type="button" data-mode="duo" role="radio" aria-checked="false">
-        <span class="mode__ico" aria-hidden="true">👨‍👩‍👦</span>
-        <span class="mode__name">둘이 번갈아</span>
-        <span class="mode__sub">토실빠 · 토실맘 점수 겨루기</span>
-      </button>
+    <label class="field">
+      <span class="field__label">닉네임</span>
+      <input id="nickInput" class="field__input" type="text" maxlength="8" placeholder="이름 (최대 8자)" autocomplete="nickname">
+    </label>
+
+    <div class="row">
+      <span class="row__label">몇 판?</span>
+      <div class="chips-line" id="roundChips"></div>
+    </div>
+    <div class="row">
+      <span class="row__label">이번 판 벌칙</span>
+      <button class="pill" id="penaltyBtn" type="button">고르기</button>
     </div>
 
-    <p class="note">마킹은 <b>5번까지</b>, 되돌리기 가능 · 3라운드 합산 <b>15점</b> 만점</p>
+    <button class="btn btn--go" id="btnCreate" type="button">방 만들기</button>
 
-    <button class="btn btn--go" id="startBtn" type="button">1라운드 시작</button>
+    <div class="joinrow">
+      <input id="codeInput" class="joinrow__input" type="text" maxlength="4" placeholder="방 코드 4자리" autocapitalize="characters" autocomplete="off" enterkeyhint="go">
+      <button class="btn btn--dark" id="btnJoin" type="button">참가</button>
+    </div>
+    <button class="btn btn--ghost btn--wide" id="btnSolo" type="button">혼자 연습하기</button>
     <p class="best" id="bestLine"></p>
-    <p class="tiny">그림 3장은 모두 새로 그린 손그림 SVG예요 · 모바일·PC 모두 선명하게</p>
+    <p class="tiny">그림 10장은 모두 새로 그린 일러스트예요. 방을 만들면 초대 링크를 복사해 보낼 수 있어요.</p>
   </section>
 
-  <!-- ══════════ 플레이 ══════════ -->
+  <!-- ════════ 대기실 ════════ -->
+  <section class="screen" id="scrWait">
+    <p class="wait__kicker">초대 코드</p>
+    <div class="wait__code"><span id="roomCode">----</span>
+      <button class="wait__copy" id="btnCopy" type="button">링크 복사</button>
+    </div>
+    <p class="wait__hint" id="waitHint">친구에게 코드나 링크를 보내면 같이 할 수 있어요.</p>
+
+    <ul class="players" id="playerList"></ul>
+
+    <div class="penbox" id="penBox" hidden>
+      <span>이번 판 벌칙</span><b id="penLabel">-</b>
+    </div>
+
+    <button class="btn btn--go" id="btnStart" type="button" hidden>게임 시작</button>
+    <button class="btn btn--go" id="btnReady" type="button">준비 완료</button>
+    <button class="btn btn--quiet" id="btnLeave" type="button">나가기</button>
+    <p class="tiny" id="waitNote"></p>
+  </section>
+
+  <!-- ════════ 게임 ════════ -->
   <section class="screen" id="scrPlay">
     <div class="hd">
       <div class="hd__left">
         <span class="hd__round" id="hdRound">1라운드</span>
-        <span class="hd__who" id="hdWho">토실빠</span>
+        <span class="hd__scene" id="hdScene"></span>
       </div>
       <div class="hd__timer" id="hdTimer">03:00</div>
     </div>
-    <p class="hd__hint" id="hdHint">원본 그림을 3분 동안 꼼꼼히 외워 주세요</p>
-    <div class="dots" id="hdDots" aria-hidden="true"></div>
+    <p class="hd__hint" id="hdHint">원본 그림을 외워 주세요</p>
+    <div class="strip" id="strip"></div>
 
     <div class="stage" id="stage">
       <div class="stage__scroll" id="stageScroll">
-        <div class="stage__frame" id="stageFrame"></div>
+        <div class="stage__frame" id="stageFrame">
+          <img id="stageImg" alt="">
+          <svg class="marks" id="markLayer" viewBox="0 0 1000 750" preserveAspectRatio="none"></svg>
+        </div>
       </div>
       <button class="stage__zoom" id="zoomBtn" type="button">🔍 크게 보기</button>
       <div class="stage__cover" id="stageCover" hidden>
         <p class="cover__txt">잠깐! 10초만 쉬어요</p>
         <p class="cover__num" id="coverNum">10</p>
-        <p class="cover__sub">다른 그림이 나옵니다</p>
+        <p class="cover__sub">곧 문제 그림이 나옵니다</p>
       </div>
     </div>
 
-    <div class="bar" id="bar">
-      <button class="btn btn--ghost" id="skipBtn" type="button">바로 문제 풀기</button>
+    <div class="bar" id="barObserve">
+      <button class="btn btn--ghost" id="btnSkip" type="button">다 외웠어요 · 바로 문제 풀기</button>
     </div>
-    <div class="bar bar--play" id="barPlay" hidden>
-      <button class="btn btn--ghost" id="undoBtn" type="button">↩︎ 되돌리기</button>
-      <span class="bar__marks" id="barMarks">5번 남음</span>
-      <button class="btn btn--quiet" id="quitBtn" type="button">그만하기</button>
+    <div class="bar bar--play" id="barMark" hidden>
+      <button class="btn btn--ghost" id="btnUndo" type="button">↩︎ 되돌리기</button>
+      <span class="bar__marks" id="barMarks">0곳 찾음</span>
+      <button class="btn btn--dark" id="btnSubmit" type="button">제출</button>
     </div>
   </section>
 
-  <!-- ══════════ 라운드 결과 ══════════ -->
-  <section class="screen" id="scrRound">
-    <p class="roundkicker" id="rkKicker">1라운드</p>
-    <p class="bigscore"><span id="rkScore">0</span><small>/ 5</small></p>
-    <p class="roundsay" id="rkSay">정답은 마지막에 한 번에 볼 수 있어요</p>
-    <div class="chips" id="rkChips"></div>
-    <button class="btn btn--go" id="nextBtn" type="button">2라운드 시작</button>
-    <p class="tiny" id="rkNote"></p>
+  <!-- ════════ 라운드 결과 ════════ -->
+  <section class="screen" id="scrReveal">
+    <p class="roundkicker" id="rvKicker">1라운드 결과</p>
+    <div class="duel" id="rvDuel"></div>
+    <h2 class="sec">바뀐 5곳</h2>
+    <div class="answers" id="rvAnswers"></div>
+    <h2 class="sec">마킹 비교</h2>
+    <p class="sec__sub">누가 어디를 찍었는지 나란히 볼 수 있어요. 눌러서 크게 보세요.</p>
+    <div class="cmp" id="rvCmp"></div>
+    <button class="btn btn--go" id="btnNext" type="button">다음 라운드</button>
+    <p class="tiny" id="rvNote"></p>
   </section>
 
-  <!-- ══════════ 2인 교대 ══════════ -->
-  <section class="screen" id="scrPass">
-    <p class="pass__ico" aria-hidden="true">🤝</p>
-    <h2 class="pass__title" id="passTitle">이제 토실맘 차례예요</h2>
-    <p class="pass__sub" id="passSub">토실빠의 점수는 잠시 가려 둘게요.<br>같은 방법으로 3라운드!</p>
-    <button class="btn btn--go" id="passBtn" type="button">토실맘 1라운드 시작</button>
-  </section>
-
-  <!-- ══════════ 최종 결과 ══════════ -->
+  <!-- ════════ 최종 ════════ -->
   <section class="screen" id="scrFinal">
-    <p class="roundkicker">총 3라운드 합산</p>
-    <p class="bigscore bigscore--final" id="fsBig"><span id="fsScore">0</span><small>/ 15</small></p>
-    <p class="roundsay" id="fsSay"></p>
-    <div class="chips chips--final" id="fsChips"></div>
-
-    <div class="duo" id="duoBox" hidden>
-      <div class="duo__row" id="duoRow"></div>
+    <p class="roundkicker">최종 결과</p>
+    <div class="rank" id="rankList"></div>
+    <div class="penbox penbox--big" id="finalPen" hidden>
+      <span>벌칙 당첨</span><b id="finalPenLabel">-</b>
     </div>
-
-    <h2 class="sec">정답 비교</h2>
-    <p class="sec__sub">라운드별로 원본과 문제 그림, 바뀐 5곳을 확인해요.</p>
-    <div class="review" id="review"></div>
-
-    <div class="finbtns">
-      <button class="btn btn--go" id="againBtn" type="button">한 번 더 하기</button>
-      <button class="btn btn--ghost" id="shareBtn" type="button">결과 공유하기</button>
-    </div>
-    <p class="tiny">그림은 매번 달라지는 5곳이 뽑혀요. 같은 장면이라도 다음 판은 달라요.</p>
+    <button class="btn btn--go" id="btnAgain" type="button">한 번 더</button>
+    <button class="btn btn--ghost btn--wide" id="btnShare" type="button">결과 공유하기</button>
+    <h2 class="sec">라운드 다시 보기</h2>
+    <div class="review" id="finalReview"></div>
   </section>
 
   <footer class="foot">
@@ -138,33 +151,54 @@
   </footer>
 </div>
 
-<!-- ══════════ 도움말 ══════════ -->
+<!-- 벌칙 고르기 -->
+<div class="sheet" id="penaltySheet" hidden>
+  <div class="sheet__card" role="dialog" aria-modal="true" aria-label="벌칙 고르기">
+    <h2 class="sheet__title">이번 판 벌칙</h2>
+    <p class="sheet__sub">놀이방 「오늘은 누가 할까?」 목록이에요. 직접 적어도 돼요.</p>
+    <div class="penlist" id="penList"></div>
+    <div class="penadd">
+      <input id="penInput" type="text" maxlength="20" placeholder="직접 입력 (예: 빨래 개기)">
+      <button id="penAdd" type="button">추가</button>
+    </div>
+    <div class="sheet__btns">
+      <button class="btn btn--ghost" id="penRandom" type="button">🎲 랜덤 뽑기</button>
+      <button class="btn btn--go" id="penClose" type="button">정하기</button>
+    </div>
+    <button class="btn btn--quiet" id="penNone" type="button">벌칙 없이 하기</button>
+  </div>
+</div>
+
+<!-- 도움말 -->
 <div class="modal" id="guideModal" hidden>
   <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <h2 class="modal__title" id="guideTitle">게임 방법</h2>
     <ol class="guide">
-      <li><b>3분 관찰</b> — 원본 그림을 있는 힘껏 외워요. 다 외웠으면 「바로 문제 풀기」로 넘어가도 돼요.</li>
-      <li><b>10초 암전</b> — 화면이 잠깐 꺼져요. 이 10초는 그대로 흘러가요.</li>
-      <li><b>2분 마킹</b> — 문제 그림에서 달라진 <b>5곳</b>을 눌러요. 마킹은 <b>5번까지</b>, 틀려도 되돌리기로 되돌릴 수 있어요.</li>
-      <li><b>3라운드 합산</b> — 한 라운드 5점, 모두 15점. 마지막에 라운드별 정답 위치와 바뀐 내용을 비교해 볼 수 있어요.</li>
+      <li><b>방 만들기</b> — 코드 4자리와 초대 링크가 생겨요. 링크를 보내면 같이 들어와요.</li>
+      <li><b>관찰 3분</b> — 모두 같은 원본 그림을 봐요. 다 외웠으면 전원 「다 외웠어요」로 바로 넘어가요.</li>
+      <li><b>암전 10초</b> — 화면이 꺼졌다가 문제 그림이 열려요.</li>
+      <li><b>마킹 2분</b> — 달라진 <b>5곳</b>을 누르고 <b>제출</b>. 상대가 어디를 찍었는지는 끝날 때까지 안 보여요.</li>
+      <li><b>결과</b> — 전원이 제출하거나 2분이 끝나면 두 사람 점수와 마킹이 한 화면에 같이 공개돼요.</li>
     </ol>
-    <p class="guide__tip">작은 화면에서는 <b>🔍 크게 보기</b>를 눌러 그림을 키우고, 좌우로 밀어서 둘러보세요. 확대한 상태에서도 그대로 찍으면 돼요.</p>
+    <p class="guide__tip">작은 화면에서는 <b>🔍 크게 보기</b>로 그림을 키우고 좌우로 밀어 보세요. 확대해도 그대로 찍으면 돼요.</p>
     <button class="btn btn--go" id="guideClose" type="button">알겠어요</button>
   </div>
 </div>
 
-<!-- ══════════ 그림 크게 보기 ══════════ -->
+<!-- 그림 크게 보기 -->
 <div class="modal modal--zoom" id="zoomModal" hidden>
-  <div class="zoom__bar">
-    <span class="zoom__label" id="zoomLabel">문제 그림</span>
-    <button class="zoom__close" id="zoomClose" type="button" aria-label="닫기">✕</button>
-  </div>
+  <div class="zoom__bar"><span id="zoomLabel">문제 그림</span>
+    <button class="zoom__close" id="zoomClose" type="button" aria-label="닫기">✕</button></div>
   <div class="zoom__scroll" id="zoomScroll"></div>
 </div>
 
 <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 
-<script src="scenes.js?v=20261130a"></script>
-<script src="game.js?v=20261130a"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>window.__err=[];window.addEventListener("error",function(e){window.__err.push(String(e.message||e))});window.addEventListener("unhandledrejection",function(e){window.__err.push("rej:"+String(e.reason&&e.reason.message||e.reason))});</script>
+<script src="scenes.js?v=20261130b"></script>
+<script src="net.js?v=20261130b"></script>
+<script src="game.js?v=20261130b"></script>
 </body>
 </html>

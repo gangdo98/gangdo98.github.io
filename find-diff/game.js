@@ -1,588 +1,716 @@
-/* 유배지 달라진 그림 찾기 — 게임 진행
-   3분 관찰 → 10초 암전 → 2분 마킹(5번) → 3라운드 합산 15점 */
+/* 달라진 그림 찾기 — 화면과 진행 */
 (function () {
   'use strict';
 
-  var SCENES = window.FD.scenes;
-  var T = { observe: 180, dark: 10, play: 120 };
+  var SCENES = window.FD_SCENES || [];
+  var BY = {};
+  SCENES.forEach(function (s) { BY[s.id] = s; });
+  var T = { observe: 180, dark: 10, mark: 120 };
   var LIMIT = 5;
+  var ROOM_PENALTIES = ['설거지', '야식 사기', '안마 10분', '발 마사지', '커피 사기', '음료 심부름'];
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function mmss(sec) { return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+  function mmss(sec) { sec = Math.max(0, sec); return pad(Math.floor(sec / 60)) + ':' + pad(Math.floor(sec % 60)); }
   function shuffle(a) {
     a = a.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-
-  var state = {
-    mode: 'solo',
-    names: ['토실빠', '토실맘'],
-    turn: 0,
-    runs: [],
-    log: [[], []],
-    phase: 'idle'
-  };
-
-  var cur = {
-    scene: null, spots: [], variant: {}, marks: [], found: 0,
-    deadline: 0, timer: null, left: 0, downX: null, downY: null, moved: false, busy: false
-  };
-
-  /* ───────── 그림 ───────── */
-  function artSvg(scene, variant, extra, label) {
-    return '<svg viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
-      label + '">' + scene.draw(variant || {}) + (extra || '') + '</svg>';
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
   }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  function markIcon(x, y, num, kind) {
-    if (kind === 'wrong') {
-      return '<g class="mk"><circle cx="' + x + '" cy="' + y + '" r="19" fill="#C9553F" fill-opacity=".16" stroke="#C9553F" stroke-width="5"/>' +
-        '<path d="M' + (x - 8) + ' ' + (y - 8) + ' L' + (x + 8) + ' ' + (y + 8) + ' M' + (x + 8) + ' ' + (y - 8) + ' L' + (x - 8) + ' ' + (y + 8) + '" stroke="#C9553F" stroke-width="5" stroke-linecap="round"/></g>';
+  var App = {
+    me: { id: '', name: '' },
+    role: null,
+    room: null,
+    solo: null,
+    state: null,
+    rounds: 3,
+    penalty: null,
+    penList: ROOM_PENALTIES.slice(),
+    cur: { key: '', marks: [], found: 0, submitted: false, autoAt: 0 },
+    lastPhase: '',
+    toastT: null
+  };
+
+  (function initMe() {
+    var pid = null;
+    try { pid = sessionStorage.getItem('fd.pid'); } catch (e) { }
+    if (!pid) {
+      pid = 'p' + Math.random().toString(36).slice(2, 10);
+      try { sessionStorage.setItem('fd.pid', pid); } catch (e) { }
     }
-    var miss = kind === 'miss';
-    return '<g class="mk"><circle cx="' + x + '" cy="' + y + '" r="29" fill="' + (miss ? '#FFFDF8' : '#2F7F68') + '" fill-opacity="' + (miss ? '.35' : '.18') + '"' +
-      ' stroke="' + (miss ? '#8A8377' : '#1F6B57') + '" stroke-width="5.5"' + (miss ? ' stroke-dasharray="7 6"' : '') + '/>' +
-      '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" font-size="26" fill="' + (miss ? '#6B6455' : '#1F6B57') + '">' + num + '</text></g>';
-  }
+    App.me.id = pid;
+    App.me.name = store('fd.nick') || '';
+  })();
 
-  function localMarks() {
-    var out = '';
-    var n = 0;
-    cur.marks.forEach(function (m) {
-      if (m.ok) { n++; out += markIcon(m.x, m.y, n, 'ok'); }
-      else out += markIcon(m.x, m.y, 0, 'wrong');
-    });
-    return out;
-  }
-
-  /* ───────── 화면 ───────── */
-  function show(id) {
-    ['scrIntro', 'scrPlay', 'scrRound', 'scrPass', 'scrFinal'].forEach(function (s) {
-      $(s).classList.toggle('is-on', s === id);
-    });
-    window.scrollTo(0, 0);
+  function serverNow() {
+    if (window.FDNet && window.FDNet.available && window.FDNet.available()) return window.FDNet.serverNow();
+    return Date.now();
   }
 
   function toast(msg) {
     var el = $('toast');
     el.textContent = msg;
     el.hidden = false;
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.hidden = true; }, 1600);
+    clearTimeout(App.toastT);
+    App.toastT = setTimeout(function () { el.hidden = true; }, 1800);
   }
 
-  /* ───────── 준비 ───────── */
-  function makeRun() {
-    return shuffle(SCENES).map(function (scene) {
-      var spots = shuffle(scene.spots).slice(0, LIMIT);
-      return { scene: scene, spots: spots };
+  function show(id) {
+    ['Entry', 'Wait', 'Play', 'Reveal', 'Final'].forEach(function (s) {
+      $('scr' + s).classList.toggle('is-on', 'scr' + s === id);
     });
+    window.scrollTo(0, 0);
   }
 
-  function startGame() {
-    state.turn = 0;
-    state.log = [[], []];
-    state.runs = [makeRun(), makeRun()];
-    state.idx = 0;
-    beginRound();
+  /* ───────── 그림 ───────── */
+  function sceneOf(st) { return BY[st.plan[st.round]]; }
+
+  function markSvg(marks, answerSpots, opts) {
+    var w = 1000, h = 1000;
+    var out = '';
+    (marks || []).forEach(function (m) {
+      var x = m.x * w, y = m.y * w, r = 22;
+      if (m.ok) {
+        out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2F7F68" fill-opacity=".22" stroke="#1F6B57" stroke-width="5"/>';
+      } else {
+        out += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.8) + '" fill="#C9553F" fill-opacity=".18" stroke="#C9553F" stroke-width="5"/>' +
+          '<path d="M' + (x - 11) + ' ' + (y - 11) + ' L' + (x + 11) + ' ' + (y + 11) + ' M' + (x + 11) + ' ' + (y - 11) + ' L' + (x - 11) + ' ' + (y + 11) + '" stroke="#C9553F" stroke-width="5" stroke-linecap="round"/>';
+      }
+    });
+    if (opts && opts.answers) {
+      (answerSpots || []).forEach(function (sp, i) {
+        var x = sp.x * w, y = sp.y * w, r = Math.max(sp.r * w, 18);
+        var got = opts.foundIds && opts.foundIds.indexOf(sp.id) !== -1;
+        if (got) return;
+        out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#FFFDF8" fill-opacity=".45" stroke="#6B6455" stroke-width="4" stroke-dasharray="8 7"/>' +
+          '<text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#3B3226">' + (i + 1) + '</text>';
+      });
+    }
+    return out;
   }
 
-  function beginRound() {
-    var run = state.runs[state.turn];
-    var r = run[state.idx];
-    cur.scene = r.scene;
-    cur.spots = r.spots;
-    cur.variant = {};
-    cur.marks = [];
-    cur.found = 0;
-    cur.busy = false;
-    r.spots.forEach(function (sp) { cur.variant[sp.id] = true; });
+  /* ───────── 시작 화면 ───────── */
+  function paintRounds() {
+    var opts = [1, 3, 5, 7, 10];
+    $('roundChips').innerHTML = opts.map(function (n) {
+      return '<button type="button" class="chip' + (App.rounds === n ? ' is-on' : '') + '" data-rounds="' + n + '">' + n + '판</button>';
+    }).join('');
+  }
 
-    $('hdRound').textContent = (state.idx + 1) + '라운드';
-    $('hdWho').textContent = state.mode === 'duo' ? state.names[state.turn] : '혼자 하기';
-    $('hdWho').hidden = state.mode !== 'duo';
-    $('hdHint').textContent = r.scene.name + ' — 원본을 3분 동안 꼼꼼히 외워 주세요';
-    $('hdDots').innerHTML = '';
-    $('barPlay').hidden = true;
-    $('bar').hidden = false;
-    $('skipBtn').textContent = '바로 문제 풀기';
-    $('scrPlay').classList.remove('is-zoom');
-    $('zoomBtn').textContent = '🔍 크게 보기';
-    setZoom(false);
+  function paintPenalty() {
+    var b = $('penaltyBtn');
+    b.textContent = App.penalty ? App.penalty : '고르기';
+    b.classList.toggle('is-on', !!App.penalty);
+  }
+
+  function paintPenList() {
+    $('penList').innerHTML = App.penList.map(function (p, i) {
+      return '<button type="button" class="penchip' + (App.penalty === p ? ' is-on' : '') + '" data-pen="' + i + '">' + esc(p) + '</button>';
+    }).join('');
+  }
+
+  function bestLine() {
+    var v = store('fd.best');
+    $('bestLine').textContent = v ? '최고 기록 ' + v + ' / 15' : '';
+  }
+
+  /* ───────── 대기실 ───────── */
+  function renderWait(st) {
+    show('scrWait');
+    $('roomCode').textContent = st.code || '----';
+    var players = Object.keys(st.players || {}).map(function (k) { return st.players[k]; });
+    var me = st.players && st.players[App.me.id];
+    var isHost = st.hostId === App.me.id;
+    $('playerList').innerHTML = players.map(function (p) {
+      return '<li class="player' + (p.online === false ? ' is-off' : '') + '">' +
+        '<span class="player__name">' + esc(p.name) + (p.isHost ? ' <b>방장</b>' : '') + '</span>' +
+        '<span class="player__state">' + (p.ready ? '준비 완료' : '대기') + '</span></li>';
+    }).join('');
+    var pen = st.penalty && st.penalty.label;
+    $('penBox').hidden = !pen;
+    if (pen) $('penLabel').textContent = pen;
+    $('btnStart').hidden = !isHost;
+    $('btnReady').hidden = isHost;
+    if (me) $('btnReady').textContent = me.ready ? '준비 취소' : '준비 완료';
+    $('btnStart').disabled = players.length < 2;
+    $('waitNote').textContent = isHost
+      ? (players.length < 2 ? '친구가 들어오면 시작할 수 있어요.' : players.length + '명 준비됐어요. 시작해 주세요.')
+      : '방장이 시작하면 모두 함께 시작해요.';
+  }
+
+  /* ───────── 플레이 ───────── */
+  var lastRoundKey = '';
+  function renderPlay(st) {
     show('scrPlay');
-    paintStageOriginal();
-    startObserve();
-  }
+    var scene = sceneOf(st);
+    if (!scene) return;
+    $('stage').style.setProperty('--ar', scene.ar);
+    var me = st.players[App.me.id] || {};
+    var key = st.round + ':' + st.phase;
+    $('hdRound').textContent = (st.round + 1) + '라운드';
+    $('hdScene').textContent = scene.name + ' · ' + (st.rounds) + '판 중';
+    $('hdHint').textContent = st.phase === 'mark'
+      ? '달라진 5곳을 눌러 표시하고 제출하세요 (5번까지)'
+      : (st.phase === 'observe' ? '원본 그림을 3분 동안 외워 주세요' : '곧 문제 그림이 열려요');
 
-  function paintStageOriginal() {
-    $('stageFrame').innerHTML = artSvg(cur.scene, null, '', cur.scene.name + ' 원본 그림');
-  }
+    /* 그림 */
+    if (st.phase === 'mark') {
+      if ($('stageImg').getAttribute('src') !== scene.alt) $('stageImg').src = scene.alt;
+    } else if ($('stageImg').getAttribute('src') !== scene.src) {
+      $('stageImg').src = scene.src;
+    }
+    $('stageImg').alt = scene.name;
 
-  function paintStageProblem() {
-    $('stageFrame').innerHTML = artSvg(cur.scene, cur.variant, '<g id="mkLayer"></g>', cur.scene.name + ' 문제 그림');
-    repaintMarks();
-  }
-
-  function repaintMarks() {
-    var layer = $('mkLayer');
-    if (layer) layer.innerHTML = localMarks();
-    paintMarksUI();
-  }
-
-  /* ───────── 타이머 ───────── */
-  function stopTimer() {
-    if (cur.timer) { clearInterval(cur.timer); cur.timer = null; }
-  }
-  function startTimer(sec, onEnd, onTick) {
-    stopTimer();
-    cur.deadline = Date.now() + sec * 1000;
-    cur.left = sec;
-    (onTick || paintTimer)(sec);
-    cur.timer = setInterval(function () {
-      var left = Math.max(0, Math.ceil((cur.deadline - Date.now()) / 1000));
-      cur.left = left;
-      (onTick || paintTimer)(left);
-      if (left <= 0) { stopTimer(); onEnd(); }
-    }, 200);
-  }
-  function paintTimer(left) {
-    var el = $('hdTimer');
-    el.textContent = mmss(left);
-    el.classList.toggle('is-warn', left <= 30 && left > 10);
-    el.classList.toggle('is-danger', left <= 10);
-  }
-
-  /* ───────── 1) 관찰 ───────── */
-  function startObserve() {
-    state.phase = 'observe';
-    $('barPlay').hidden = true;
-    $('bar').hidden = false;
-    $('hdHint').textContent = cur.scene.name + ' — 원본을 3분 동안 꼼꼼히 외워 주세요';
-    startTimer(T.observe, function () { startDark(); });
-  }
-
-  function startDark() {
-    state.phase = 'dark';
-    stopTimer();
-    $('bar').hidden = true;
-    $('barPlay').hidden = true;
-    $('hdTimer').textContent = '00:10';
-    $('hdTimer').className = 'hd__timer is-danger';
-    $('hdHint').textContent = '화면이 잠깐 꺼져요. 곧 다른 그림이 나옵니다';
-    var cover = $('stageCover');
-    cover.hidden = false;
-    var onTick = function (left) {
-      $('coverNum').textContent = left > 0 ? left : 1;
-      $('coverNum').style.animation = 'none';
-      void $('coverNum').offsetWidth;
-      $('coverNum').style.animation = '';
-      $('hdTimer').textContent = mmss(left);
-      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { } }
-    };
-    startTimer(T.dark, function () {
-      cover.hidden = true;
-      startMark();
-    }, onTick);
-  }
-
-  /* ───────── 2) 마킹 ───────── */
-  function startMark() {
-    state.phase = 'mark';
-    $('stageCover').hidden = true;
-    paintStageProblem();
-    $('bar').hidden = true;
-    $('barPlay').hidden = false;
-    $('hdHint').textContent = '달라진 5곳을 눌러 표시하세요 · 마킹은 5번까지';
-    $('undoBtn').disabled = true;
-    paintMarksUI();
-    startTimer(T.play, function () { endRound('time'); });
-    if (navigator.vibrate) { try { navigator.vibrate([12, 60, 12]); } catch (e) { } }
-  }
-
-  function paintMarksUI() {
-    var foundN = cur.found;
-    var wrongN = cur.marks.length - cur.found;
-    var empty = LIMIT - cur.marks.length;
-    var h = '';
-    for (var i = 0; i < foundN; i++) h += '<i class="on"></i>';
-    for (var j = 0; j < wrongN; j++) h += '<i class="used"></i>';
-    for (var k = 0; k < empty; k++) h += '<i></i>';
-    $('hdDots').innerHTML = h;
-    var left = LIMIT - cur.marks.length;
-    var el = $('barMarks');
-    el.textContent = foundN + '곳 찾음 · ' + left + '번 남음';
-    el.classList.toggle('is-done', foundN >= LIMIT);
-    $('undoBtn').disabled = cur.marks.length === 0;
-  }
-
-  function svgPoint(ev) {
-    var svg = $('stageFrame').querySelector('svg');
-    if (!svg || !svg.getScreenCTM) return null;
-    var pt = svg.createSVGPoint();
-    pt.x = ev.clientX; pt.y = ev.clientY;
-    return pt.matrixTransform(svg.getScreenCTM().inverse());
-  }
-
-  function handleTap(x, y) {
-    if (state.phase !== 'mark' || cur.busy) return;
-    if (cur.marks.length >= LIMIT) return;
-
-    /* 이미 찾은 곳을 다시 누르면 알려 주기만 */
-    for (var i = 0; i < cur.marks.length; i++) {
-      var m = cur.marks[i];
-      if (m.ok && Math.hypot(x - m.spot.x, y - m.spot.y) <= m.spot.r + 6) {
-        toast('이미 찾은 곳이에요');
-        return;
+    /* 라운드/단계 진입 시 마킹 초기화 */
+    if (key !== App.cur.key) {
+      App.cur.key = key;
+      if (st.phase === 'mark') {
+        App.cur.marks = []; App.cur.found = 0; App.cur.submitted = false;
+        App.cur.autoAt = st.phaseEnd;
       }
     }
 
+    $('barObserve').hidden = st.phase !== 'observe';
+    $('barMark').hidden = st.phase !== 'mark';
+    $('btnSkip').hidden = st.phase !== 'observe';
+    $('btnSkip').textContent = App.role === 'solo' ? '다 외웠어요 · 바로 문제 풀기'
+      : (me.ready ? '✓ 준비 완료 (다른 사람 기다리는 중)' : '다 외웠어요 · 전원 준비되면 넘어가요');
+
+    $('stageCover').hidden = st.phase !== 'dark';
+    if (st.phase === 'dark' && !$('stageCover').hidden) {
+      $('coverNum').textContent = Math.max(1, Math.ceil((st.phaseEnd - serverNow()) / 1000));
+    }
+
+    paintMarks();
+    paintStrip(st);
+  }
+
+  function paintStrip(st) {
+    var players = Object.keys(st.players || {}).map(function (k) { return st.players[k]; });
+    var me = st.players[App.me.id] || {};
+    var h = players.map(function (p) {
+      var mine = p.id === App.me.id;
+      var stat = st.phase === 'mark' || st.phase === 'dark' || st.phase === 'observe'
+        ? (p.submitted ? '제출 완료' : (st.phase === 'mark' ? '마킹 중' : '관찰 중'))
+        : '';
+      return '<span class="strip__p' + (mine ? ' is-me' : '') + '">' +
+        esc(p.name) + ' <i>' + stat + '</i></span>';
+    }).join('');
+    $('strip').innerHTML = h;
+  }
+
+  function paintMarks() {
+    var st = App.state;
+    if (!st) return;
+    var scene = sceneOf(st);
+    if (!scene) return;
+    var h = (1000 / scene.ar);
+    $('markLayer').setAttribute('viewBox', '0 0 1000 ' + h.toFixed(1));
+    $('markLayer').innerHTML = st.phase === 'mark' ? markSvg(App.cur.marks, null, {}) : '';
+    var left = LIMIT - App.cur.marks.length;
+    $('barMarks').textContent = App.cur.found + '곳 찾음 · ' + (left > 0 ? left + '번 남음' : '마킹 끝');
+    $('btnUndo').disabled = App.cur.marks.length === 0 || App.cur.submitted;
+    $('btnSubmit').textContent = App.cur.submitted ? '제출 완료' : '제출';
+    $('btnSubmit').disabled = App.cur.submitted;
+  }
+
+  function findSpot(x, y) {
+    var st = App.state;
+    var scene = sceneOf(st);
+    if (!scene) return null;
     var hit = null, best = 1e9;
-    cur.spots.forEach(function (sp) {
+    scene.spots.forEach(function (sp) {
+      if (App.cur.marks.some(function (m) { return m.ok && m.spotId === sp.id; })) return;
       var d = Math.hypot(x - sp.x, y - sp.y);
       if (d <= sp.r && d < best) { best = d; hit = sp; }
     });
+    return hit;
+  }
 
+  function onTap(nx, ny) {
+    var st = App.state;
+    if (!st || st.phase !== 'mark' || App.cur.submitted) return;
+    if (App.cur.marks.length >= LIMIT) return;
+    var hit = findSpot(nx, ny);
     if (hit) {
-      cur.found += 1;
-      cur.marks.push({ x: x, y: y, ok: true, spot: hit });
-      if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) { } }
+      App.cur.found++;
+      App.cur.marks.push({ x: nx, y: ny, ok: true, spotId: hit.id, name: hit.name });
+      if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) { } }
       toast(hit.name + ' 발견!');
     } else {
-      cur.marks.push({ x: x, y: y, ok: false });
+      App.cur.marks.push({ x: nx, y: ny, ok: false });
       if (navigator.vibrate) { try { navigator.vibrate([8, 40, 8]); } catch (e) { } }
       toast('여기가 아니에요');
     }
-    repaintMarks();
-
-    if (cur.found >= LIMIT) {
-      cur.busy = true;
-      stopTimer();
-      setTimeout(function () { endRound('clear'); }, 700);
-    } else if (cur.marks.length >= LIMIT) {
-      cur.busy = true;
-      stopTimer();
-      setTimeout(function () { endRound('full'); }, 650);
+    paintMarks();
+    if (App.cur.found >= LIMIT || App.cur.marks.length >= LIMIT) {
+      setTimeout(submitNow, 450);
     }
   }
 
+  function submitNow() {
+    if (App.cur.submitted || App.state.phase !== 'mark') return;
+    App.cur.submitted = true;
+    paintMarks();
+    var payload = {
+      score: App.cur.found,
+      marks: App.cur.marks.map(function (m) { return { x: +m.x.toFixed(4), y: +m.y.toFixed(4), ok: !!m.ok }; }),
+      foundIds: App.cur.marks.filter(function (m) { return m.ok; }).map(function (m) { return m.spotId; }),
+      time: Math.round(T.mark - Math.max(0, (App.state.phaseEnd - serverNow()) / 1000))
+    };
+    if (App.role === 'solo') App.solo.submit(payload);
+    else App.room.submit(payload);
+    toast('제출했어요! 다른 사람을 기다려요');
+  }
+
+  /* ───────── 라운드 결과 ───────── */
+  function renderReveal(st) {
+    show('scrReveal');
+    var scene = sceneOf(st);
+    var players = Object.keys(st.players).map(function (k) { return st.players[k]; });
+    var isHost = App.role === 'solo' || st.hostId === App.me.id;
+    $('rvKicker').textContent = (st.round + 1) + '라운드 결과 · ' + scene.name;
+
+    $('rvDuel').innerHTML = players.map(function (p) {
+      var s = (st.reveal && st.reveal[st.round] && st.reveal[st.round][p.id]) || {};
+      return '<div class="duel__card' + (p.id === App.me.id ? ' is-me' : '') + '">' +
+        '<p class="duel__name">' + esc(p.name) + '</p>' +
+        '<p class="duel__score">' + (p.rounds[st.round] || 0) + '<small>/5</small></p>' +
+        '<p class="duel__time">' + (s.time ? s.time + '초 만에' : '') + '</p></div>';
+    }).join('');
+
+    var rev = (st.reveal && st.reveal[st.round]) || {};
+    $('rvAnswers').innerHTML = scene.spots.map(function (sp, i) {
+      var who = players.map(function (p) {
+        var s = rev[p.id] || {};
+        var got = (s.foundIds || []).indexOf(sp.id) !== -1;
+        return '<span class="who' + (got ? ' is-on' : '') + '">' + esc(p.name) + '</span>';
+      }).join('');
+      return '<div class="answer"><b>' + (i + 1) + '</b><span>' + esc(sp.desc) + '</span><i>' + who + '</i></div>';
+    }).join('');
+
+    $('rvCmp').innerHTML = players.map(function (p) {
+      var s = rev[p.id] || {};
+      var marks = (s.marks || []).map(function (m) { return { x: m.x, y: m.y, ok: m.ok }; });
+      var h = (1000 / scene.ar).toFixed(1);
+      return '<figure data-pid="' + p.id + '"><figcaption>' + esc(p.name) + ' · ' + (p.rounds[st.round] || 0) + '/5</figcaption>' +
+        '<div class="figwrap"><img src="' + scene.alt + '" alt="">' +
+        '<svg viewBox="0 0 1000 ' + h + '" preserveAspectRatio="none">' +
+        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div></figure>';
+    }).join('');
+
+    $('btnNext').hidden = !isHost;
+    $('rvNote').textContent = isHost ? '모두 확인했으면 다음으로 넘어가요.' : '방장이 다음 라운드를 시작하기를 기다리는 중…';
+  }
+
+  /* ───────── 최종 ───────── */
+  function renderFinal(st) {
+    show('scrFinal');
+    var players = Object.keys(st.players).map(function (k) { return st.players[k]; })
+      .sort(function (a, b) { return b.score - a.score; });
+    var max = st.rounds * 5;
+    $('rankList').innerHTML = players.map(function (p, i) {
+      return '<div class="rank__row' + (i === 0 && players.length > 1 ? ' is-win' : '') + '">' +
+        '<span class="rank__no">' + (i + 1) + '</span>' +
+        '<span class="rank__name">' + esc(p.name) + (p.id === App.me.id ? ' <i>나</i>' : '') + '</span>' +
+        '<span class="rank__r">' + (p.rounds || []).map(function (s, k) { return (k + 1) + 'R ' + (s == null ? '-' : s); }).join(' · ') + '</span>' +
+        '<span class="rank__score">' + p.score + '<small>/' + max + '</small></span></div>';
+    }).join('');
+
+    var pen = st.penalty && st.penalty.label;
+    var loser = players.length > 1 ? players[players.length - 1] : null;
+    $('finalPen').hidden = !(pen && loser);
+    if (pen && loser && players[0].score !== loser.score) {
+      $('finalPenLabel').textContent = loser.name + ' → ' + pen;
+    } else if (pen && loser) {
+      $('finalPenLabel').textContent = (players.length > 1 ? '동점! ' : '') + pen;
+    } else if (pen) {
+      $('finalPen').hidden = false;
+      $('finalPenLabel').textContent = pen;
+    }
+
+    if (App.role === 'solo') {
+      var mine = st.players[App.me.id];
+      var best = parseInt(store('fd.best') || '0', 10);
+      if (mine && mine.score > best) store('fd.best', String(mine.score));
+      bestLine();
+    }
+
+    var h = '';
+    for (var r = 0; r < st.rounds; r++) {
+      var scene = BY[st.plan[r]];
+      if (!scene) continue;
+      var rev = (st.reveal && st.reveal[r]) || {};
+      h += '<article class="rcard"><div class="rcard__head"><p class="rcard__title">' + (r + 1) + '라운드<small>' + esc(scene.name) + '</small></p></div>' +
+        '<div class="cmp cmp--two">' + players.map(function (p) {
+          var s = rev[p.id] || {};
+          var marks = (s.marks || []).map(function (m) { return { x: m.x, y: m.y, ok: m.ok }; });
+          var hh = (1000 / scene.ar).toFixed(1);
+          return '<figure><figcaption>' + esc(p.name) + ' · ' + (p.rounds[r] || 0) + '/5</figcaption>' +
+            '<div class="figwrap"><img src="' + scene.alt + '" alt="" loading="lazy">' +
+            '<svg viewBox="0 0 1000 ' + hh + '" preserveAspectRatio="none">' +
+            markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div></figure>';
+        }).join('') + '</div>' +
+        '<ol class="rcard__list">' + scene.spots.map(function (sp, i) {
+          return '<li><b>' + (i + 1) + '</b><span>' + esc(sp.desc) + '</span></li>';
+        }).join('') + '</ol></article>';
+    }
+    $('finalReview').innerHTML = h;
+    $('btnAgain').textContent = App.role === 'solo' ? '한 번 더 하기' : (st.hostId === App.me.id ? '같이 한 번 더' : '한 번 더 (방장이 시작)');
+  }
+
+  /* ───────── 방 ───────── */
+  function pickNick() {
+    var v = ($('nickInput').value || '').trim().slice(0, 8);
+    if (!v) v = App.me.name || '플레이어';
+    App.me.name = v;
+    store('fd.nick', v);
+    return v;
+  }
+
+  function startHost() {
+    if (!window.FDNet.available()) { toast('실시간 연결을 불러오지 못했어요. 혼자 연습을 해 보세요.'); return; }
+    var name = pickNick();
+    App.role = 'host';
+    var room = new window.FDNet.HostRoom({
+      pid: App.me.id, name: name,
+      onState: function (st) { App.state = st; route(st); },
+      onError: function () { }
+    });
+    App.room = room;
+    show('scrWait');
+    $('roomCode').textContent = '....';
+    room.open().then(function (code) {
+      toast('방이 열렸어요 · 코드 ' + code);
+    }).catch(function (e) {
+      console.warn(e);
+      toast('방을 열지 못했어요. 네트워크를 확인해 주세요.');
+      App.role = null; App.room = null;
+      show('scrEntry');
+    });
+  }
+
+  function startGuest(code) {
+    if (!window.FDNet.available()) { toast('실시간 연결을 불러오지 못했어요.'); return; }
+    var name = pickNick();
+    App.role = 'guest';
+    var room = new window.FDNet.GuestRoom({
+      code: code, pid: App.me.id, name: name,
+      onState: function (st) { App.state = st; route(st); },
+      onDenied: function () { toast('이미 시작한 방이에요. 끝난 뒤 다시 들어와 주세요.'); },
+      onHostGone: function () { toast('방장 연결이 끊겼어요.'); }
+    });
+    App.room = room;
+    $('waitHint').textContent = '방에 들어가는 중…';
+    show('scrWait');
+    room.join().then(function () {
+      $('waitHint').textContent = '친구에게 코드나 링크를 보내면 같이 할 수 있어요.';
+    }).catch(function () {
+      toast('방을 찾지 못했어요. 코드를 확인해 주세요.');
+      App.role = null; App.room = null;
+      show('scrEntry');
+    });
+  }
+
+  function startSolo() {
+    pickNick();
+    App.role = 'solo';
+    App.solo = makeSolo();
+    $('btnCreate').disabled = false;
+  }
+
+  /* 혼자 연습 — 방장 로직의 로컬 판 */
+  function makeSolo() {
+    var rounds = Math.min(App.rounds, SCENES.length);
+    var plan = shuffle(SCENES.map(function (s) { return s.id; })).slice(0, rounds);
+    var room = {
+      code: 'SOLO', hostId: App.me.id, phase: 'lobby', round: 0, rounds: rounds, plan: plan,
+      penalty: App.penalty ? { label: App.penalty } : null, phaseEnd: 0, reveal: {},
+      players: {}
+    };
+    room.players[App.me.id] = { id: App.me.id, name: App.me.name || '나', online: true, ready: false, isHost: true, score: 0, rounds: [], submitted: false };
+    var timer = null;
+    var api = {
+      submit: function (p) { sub(p); },
+      next: function () { if (room.phase !== 'reveal') return; api._turn(); },
+      rematch: function () { startSolo(); }
+    };
+    function emit() { App.state = JSON.parse(JSON.stringify(room)); route(App.state); }
+    function sub(p) {
+      room.reveal[room.round] = room.reveal[room.round] || {};
+      room.reveal[room.round][App.me.id] = p;
+      var me = room.players[App.me.id];
+      me.rounds[room.round] = p.score;
+      me.score = me.rounds.reduce(function (a, b) { return a + (b || 0); }, 0);
+      me.submitted = true;
+      room.phase = 'reveal';
+      room.phaseEnd = Date.now() + 45000;
+      emit();
+    }
+    api._turn = function () {
+      if (room.round + 1 >= room.rounds) {
+        room.phase = 'final'; room.phaseEnd = 0; emit(); return;
+      }
+      room.round++; room.phase = 'observe'; room.phaseEnd = Date.now() + T.observe * 1000; emit();
+    };
+    api.tick = function () {
+      var t = Date.now();
+      if (room.phase === 'observe' && t >= room.phaseEnd) { room.phase = 'dark'; room.phaseEnd = t + T.dark * 1000; emit(); }
+      else if (room.phase === 'dark' && t >= room.phaseEnd) { room.phase = 'mark'; room.phaseEnd = t + T.mark * 1000; emit(); }
+      else if (room.phase === 'mark' && t >= room.phaseEnd) { sub({ score: App.cur.found, marks: App.cur.marks.map(function (m) { return { x: m.x, y: m.y, ok: !!m.ok }; }), foundIds: App.cur.marks.filter(function (m) { return m.ok; }).map(function (m) { return m.spotId; }), time: T.mark }); }
+    };
+    api.skipObserve = function () { if (room.phase === 'observe') { room.phase = 'dark'; room.phaseEnd = Date.now() + T.dark * 1000; emit(); } };
+    setTimeout(function () {
+      room.phase = 'observe'; room.phaseEnd = Date.now() + T.observe * 1000; emit();
+    }, 30);
+    return api;
+  }
+
+  /* ───────── 상태 → 화면 ───────── */
+  function route(st) {
+    if (!st) return;
+    var ph = st.phase;
+    if (ph === 'lobby') renderWait(st);
+    else if (ph === 'observe' || ph === 'dark' || ph === 'mark') renderPlay(st);
+    else if (ph === 'reveal') renderReveal(st);
+    else if (ph === 'final') renderFinal(st);
+  }
+
+  /* ───────── 타이머 루프 ───────── */
+  setInterval(function () {
+    var st = App.state;
+    if (!st) return;
+    var t = serverNow();
+    if (App.role === 'solo' && App.solo) App.solo.tick();
+    if (st.phase === 'observe' || st.phase === 'dark' || st.phase === 'mark') {
+      var left = Math.ceil((st.phaseEnd - t) / 1000);
+      var el = $('hdTimer');
+      el.textContent = mmss(left);
+      el.classList.toggle('is-warn', left <= 30 && left > 10);
+      el.classList.toggle('is-danger', left <= 10);
+      if (st.phase === 'dark') $('coverNum').textContent = Math.max(1, Math.min(10, left));
+      if (st.phase === 'mark' && !App.cur.submitted && left <= 1) submitNow();
+    }
+  }, 250);
+
+  /* ───────── 이벤트 ───────── */
   function bindStage() {
     var frame = $('stageFrame');
+    var down = null, moved = false;
     frame.addEventListener('pointerdown', function (e) {
-      if (state.phase !== 'mark') return;
-      cur.downX = e.clientX; cur.downY = e.clientY; cur.moved = false;
+      down = { x: e.clientX, y: e.clientY }; moved = false;
     });
     frame.addEventListener('pointermove', function (e) {
-      if (cur.downX == null) return;
-      if (Math.abs(e.clientX - cur.downX) > 10 || Math.abs(e.clientY - cur.downY) > 10) cur.moved = true;
+      if (!down) return;
+      if (Math.abs(e.clientX - down.x) > 10 || Math.abs(e.clientY - down.y) > 10) moved = true;
     });
     frame.addEventListener('pointerup', function (e) {
-      if (state.phase !== 'mark') { cur.downX = null; return; }
-      var moved = cur.moved;
-      cur.downX = null;
-      if (moved) return;
-      var p = svgPoint(e);
-      if (p) handleTap(p.x, p.y);
+      var d = down; down = null;
+      if (!d || moved) return;
+      var st = App.state;
+      if (!st || st.phase !== 'mark') return;
+      var r = $('stageImg').getBoundingClientRect();
+      if (!r.width) return;
+      var nx = (e.clientX - r.left) / r.width;
+      var ny = (e.clientY - r.top) / r.width;
+      if (nx < 0 || nx > 1 || ny < 0) return;
+      onTap(nx, ny);
     });
-    frame.addEventListener('pointercancel', function () { cur.downX = null; });
-    frame.addEventListener('click', function (e) {
-      if (state.phase === 'mark') e.preventDefault();
-    });
+    frame.addEventListener('pointercancel', function () { down = null; });
   }
 
-  /* ───────── 라운드 끝 ───────── */
-  function endRound(reason) {
-    if (state.phase === 'end') return;
-    state.phase = 'end';
-    cur.busy = true;
-    stopTimer();
-
-    var used = T.play - cur.left;
-    var rec = {
-      scene: cur.scene,
-      spots: cur.spots,
-      score: cur.found,
-      time: Math.max(0, used),
-      reason: reason,
-      foundIds: cur.marks.filter(function (m) { return m.ok; }).map(function (m) { return m.spot.id; })
-    };
-    state.log[state.turn][state.idx] = rec;
-
-    $('rkKicker').textContent = (state.idx + 1) + '라운드 · ' + cur.scene.name;
-    $('rkScore').textContent = cur.found;
-    $('rkSay').textContent = reason === 'clear'
-      ? '5곳을 모두 찾았어요! 🎉'
-      : (reason === 'full' ? '마킹 5번을 다 썼어요' : '시간이 다 됐어요');
-    $('rkNote').textContent = reason === 'clear'
-      ? '남은 시간 ' + mmss(Math.max(0, cur.left))
-      : '정답은 결과 화면에서 원본과 나란히 볼 수 있어요';
-    paintChips($('rkChips'), state.log[state.turn], state.idx);
-    var last = state.idx === 2;
-    $('nextBtn').textContent = !last
-      ? (state.idx + 2) + '라운드 시작'
-      : (state.mode === 'duo' && state.turn === 0 ? state.names[1] + ' 차례' : '결과 보기');
-    show('scrRound');
-  }
-
-  function paintChips(box, recs, now) {
-    var h = '';
-    for (var i = 0; i < 3; i++) {
-      var r = recs[i];
-      h += '<span class="' + (i === now ? 'is-now' : '') + '">' + (i + 1) + 'R<b>' + (r ? r.score : '-') + '</b></span>';
-    }
-    box.innerHTML = h;
-  }
-
-  function nextStep() {
-    if (state.idx < 2) {
-      state.idx += 1;
-      beginRound();
-      return;
-    }
-    if (state.mode === 'duo' && state.turn === 0) {
-      state.turn = 1;
-      state.idx = 0;
-      $('scrPass').querySelector('.pass__title').textContent = '이제 ' + state.names[1] + ' 차례예요';
-      $('passBtn').textContent = state.names[1] + ' 1라운드 시작';
-      show('scrPass');
-      return;
-    }
-    showFinal();
-  }
-
-  /* ───────── 최종 결과 ───────── */
-  function total(recs) {
-    return recs.reduce(function (a, r) { return a + (r ? r.score : 0); }, 0);
-  }
-
-  function sayFor(score) {
-    if (score >= 15) return '완벽해요! 유배지에서 살아남았습니다 🎉';
-    if (score >= 12) return '눈썰미가 대단해요. 거의 다 봤어요!';
-    if (score >= 8) return '좋아요. 조금만 더 꼼꼼히 보면 만점이에요.';
-    if (score >= 4) return '다음 판엔 더 잘할 수 있어요. 할 수 있어요!';
-    return '괜찮아요. 3분을 조금 더 천천히 써 보세요.';
-  }
-
-  function showFinal() {
-    var solo = state.mode !== 'duo';
-    var mine = solo ? state.log[0] : state.log[state.turn];
-    var sc = total(mine);
-
-    $('fsScore').textContent = sc;
-    $('fsSay').textContent = solo ? sayFor(sc)
-      : (total(state.log[0]) === total(state.log[1]) ? '무승부예요! 다시 한 판?' :
-        (total(state.log[0]) > total(state.log[1]) ? state.names[0] + ' 승리! 🏆' : state.names[1] + ' 승리! 🏆'));
-    paintChips($('fsChips'), mine, -1);
-    $('fsChips').hidden = !solo;
-    $('fsBig').hidden = !solo;
-
-    var duoBox = $('duoBox');
-    duoBox.hidden = solo;
-    if (!solo) {
-      var a = total(state.log[0]), b = total(state.log[1]);
-      $('duoRow').innerHTML = [0, 1].map(function (i) {
-        var t = total(state.log[i]);
-        var win = t === Math.max(a, b);
-        return '<div class="duo__card' + (win ? ' is-win' : '') + '">' +
-          '<p class="duo__name">' + state.names[i] + '</p>' +
-          '<p class="duo__score">' + t + '<small> / 15</small></p>' +
-          '<p class="duo__r">' + state.log[i].map(function (r, k) { return (k + 1) + 'R ' + (r ? r.score : '-'); }).join(' · ') + '</p>' +
-          (a === b ? '<p class="duo__win">무승부</p>' : (win ? '<p class="duo__win">우승 🏆</p>' : '')) +
-          '</div>';
-      }).join('');
-    }
-
-    buildReview(solo);
-    saveBest(solo ? sc : Math.max(total(state.log[0]), total(state.log[1])));
-    show('scrFinal');
-  }
-
-  function buildReview(solo) {
-    var box = $('review');
-    var h = '';
-    var players = solo ? [0] : [0, 1];
-    players.forEach(function (p) {
-      if (!solo) h += '<h3 class="sec" style="font-size:16px;margin:4px 0 6px">' + state.names[p] + ' · ' + total(state.log[p]) + '/15</h3>';
-      state.log[p].forEach(function (rec, i) {
-        if (!rec) return;
-        var variant = {};
-        rec.spots.forEach(function (sp) { variant[sp.id] = true; });
-        var foundIds = rec.foundIds || [];
-        var foundMarks = '', ansMarks = '';
-        rec.spots.forEach(function (sp, k) {
-          var n = k + 1;
-          var got = foundIds.indexOf(sp.id) !== -1;
-          foundMarks += markIcon(sp.x, sp.y, n, got ? 'ok' : 'miss');
-          ansMarks += '<g>' + markIcon(sp.x, sp.y, n, got ? 'ok' : 'miss') + '</g>';
-        });
-
-        h += '<article class="rcard">' +
-          '<div class="rcard__head"><p class="rcard__title">' + (i + 1) + '라운드<small>' + rec.scene.name + '</small></p>' +
-          '<p class="rcard__score">' + rec.score + ' / 5</p></div>' +
-          '<div class="cmp">' +
-          '<figure data-zoom="' + p + ':' + i + ':orig"><figcaption>원본</figcaption>' +
-          artSvg(rec.scene, null, foundMarks, rec.scene.name + ' 원본') + '</figure>' +
-          '<figure data-zoom="' + p + ':' + i + ':prob"><figcaption>문제</figcaption>' +
-          artSvg(rec.scene, variant, ansMarks, rec.scene.name + ' 문제') + '</figure>' +
-          '</div>' +
-          '<ol class="rcard__list">' + rec.spots.map(function (sp, k) {
-            var got = foundIds.indexOf(sp.id) !== -1;
-            return '<li class="' + (got ? '' : 'is-miss') + '"><b>' + (k + 1) + '</b><span>' + sp.desc + '</span></li>';
-          }).join('') + '</ol></article>';
-      });
-    });
-    box.innerHTML = h;
-
-    box.querySelectorAll('figure[data-zoom]').forEach(function (fig) {
-      fig.addEventListener('click', function () {
-        var parts = fig.dataset.zoom.split(':');
-        var rec = state.log[+parts[0]][+parts[1]];
-        openZoom(rec, parts[2] === 'prob');
-      });
-    });
-  }
-
-  /* ───────── 크게 보기 ───────── */
-  function openZoom(rec, isProblem) {
-    var variant = {};
-    if (isProblem) rec.spots.forEach(function (sp) { variant[sp.id] = true; });
-    var foundIds = rec.foundIds || [];
-    var marks = '';
-    rec.spots.forEach(function (sp, k) {
-      marks += markIcon(sp.x, sp.y, k + 1, foundIds.indexOf(sp.id) !== -1 ? 'ok' : 'miss');
-    });
-    $('zoomLabel').textContent = rec.scene.name + ' · ' + (isProblem ? '문제 그림' : '원본 그림');
-    $('zoomScroll').innerHTML = artSvg(rec.scene, variant, marks, rec.scene.name);
-    $('zoomModal').hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
-  function closeZoom() {
-    $('zoomModal').hidden = true;
-    $('zoomScroll').innerHTML = '';
-    document.body.style.overflow = '';
-  }
-
-  /* ───────── 확대 토글 ───────── */
   function setZoom(on) {
     var stage = $('stage');
-    var h = Math.min(Math.max(window.innerHeight * 0.62, 300), 620);
+    var h = Math.min(Math.max(window.innerHeight * 0.6, 280), 620);
     stage.style.setProperty('--zh', h + 'px');
     stage.classList.toggle('is-zoom', on);
     $('zoomBtn').textContent = on ? '⤢ 전체 보기' : '🔍 크게 보기';
     if (!on) $('stageScroll').scrollLeft = 0;
   }
 
-  /* ───────── 최고 기록 ───────── */
-  function bestKey() { return 'fd.best.' + state.mode; }
-  function loadBest() {
-    try { return JSON.parse(localStorage.getItem(bestKey()) || 'null'); } catch (e) { return null; }
-  }
-  function saveBest(score) {
-    var b = loadBest();
-    if (b && b.score >= score) { paintBest(); return; }
-    try { localStorage.setItem(bestKey(), JSON.stringify({ score: score, at: Date.now() })); } catch (e) { }
-    paintBest();
-  }
-  function paintBest() {
-    var b = loadBest();
-    var el = $('bestLine');
-    if (!b) { el.textContent = ''; return; }
-    var d = new Date(b.at);
-    el.textContent = '최고 기록 ' + b.score + ' / 15 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
-  }
-
-  /* ───────── 이벤트 ───────── */
   function bind() {
-    document.querySelectorAll('.mode').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('.mode').forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-checked', on ? 'true' : 'false');
-        });
-        state.mode = btn.dataset.mode;
-        paintBest();
-      });
+    paintRounds(); paintPenalty(); bestLine();
+    $('nickInput').value = App.me.name;
+
+    $('roundChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rounds]');
+      if (!b) return;
+      App.rounds = +b.dataset.rounds;
+      paintRounds();
     });
 
-    $('startBtn').addEventListener('click', function () {
-      state.idx = 0;
-      startGame();
+    $('penaltyBtn').addEventListener('click', function () {
+      paintPenList();
+      $('penaltySheet').hidden = false;
+    });
+    $('penClose').addEventListener('click', function () { $('penaltySheet').hidden = true; paintPenalty(); });
+    $('penNone').addEventListener('click', function () { App.penalty = null; $('penaltySheet').hidden = true; paintPenalty(); });
+    $('penRandom').addEventListener('click', function () {
+      App.penalty = App.penList[Math.floor(Math.random() * App.penList.length)];
+      paintPenList(); paintPenalty();
+      toast('벌칙: ' + App.penalty);
+    });
+    $('penList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pen]');
+      if (!b) return;
+      App.penalty = App.penList[+b.dataset.pen];
+      paintPenList(); paintPenalty();
+    });
+    $('penAdd').addEventListener('click', function () {
+      var v = ($('penInput').value || '').trim().slice(0, 20);
+      if (!v) return;
+      App.penList.push(v);
+      App.penalty = v;
+      $('penInput').value = '';
+      paintPenList(); paintPenalty();
     });
 
-    $('skipBtn').addEventListener('click', function () {
-      if (state.phase === 'observe') startDark();
+    $('btnCreate').addEventListener('click', function () {
+      App.rounds = Math.min(App.rounds, 10);
+      startHost();
+    });
+    $('btnSolo').addEventListener('click', startSolo);
+    $('btnJoin').addEventListener('click', function () {
+      var code = ($('codeInput').value || '').trim().toUpperCase();
+      if (code.length !== 4) { toast('4자리 방 코드를 입력해 주세요'); return; }
+      startGuest(code);
+    });
+    $('codeInput').addEventListener('input', function () {
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    });
+    $('codeInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnJoin').click(); });
+    $('nickInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCreate').click(); });
+
+    $('btnCopy').addEventListener('click', function () {
+      var code = (App.state && App.state.code) || '';
+      var base = location.origin + location.pathname.replace(/index\.html$/, '');
+      var url = base + '?room=' + code;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('초대 링크를 복사했어요 · ' + code); }, function () { toast(url); });
+      else toast(url);
+    });
+    $('btnStart').addEventListener('click', function () {
+      if (!App.room || !App.room.start) return;
+      var plan = shuffle(SCENES.map(function (s) { return s.id; })).slice(0, App.rounds);
+      App.room.start({ rounds: App.rounds, penalty: App.penalty ? { label: App.penalty } : null, plan: plan });
+    });
+    $('btnReady').addEventListener('click', function () {
+      if (!App.room) return;
+      var me = App.state && App.state.players && App.state.players[App.me.id];
+      var next = !(me && me.ready);
+      if (App.room.ready) App.room.ready(next);
+      if (me) me.ready = next;
+      renderWait(App.state);
+    });
+    $('btnLeave').addEventListener('click', function () {
+      if (App.room && App.room.leave) App.room.leave();
+      App.room = null; App.role = null; App.state = null;
+      show('scrEntry');
     });
 
-    $('undoBtn').addEventListener('click', function () {
-      if (state.phase !== 'mark') return;
-      var m = cur.marks.pop();
+    $('btnSkip').addEventListener('click', function () {
+      if (App.role === 'solo') { App.solo.skipObserve(); return; }
+      if (!App.room) return;
+      if (App.role === 'guest' && App.room.ready) {
+        App.room.ready(true);
+        toast('준비 완료! 모두 준비되면 넘어가요');
+      } else if (App.role === 'host') {
+        var st = App.state;
+        if (st && st.players && st.players[App.me.id]) {
+          App.room.ref.child('ready/' + App.me.id).set(true).catch(function () { });
+          toast('준비 완료! 모두 준비되면 넘어가요');
+        }
+      }
+    });
+
+    $('btnUndo').addEventListener('click', function () {
+      if (App.cur.submitted) return;
+      var m = App.cur.marks.pop();
       if (!m) return;
-      if (m.ok) cur.found = Math.max(0, cur.found - 1);
-      repaintMarks();
-      toast('마지막 마킹을 되돌렸어요');
+      if (m.ok) App.cur.found = Math.max(0, App.cur.found - 1);
+      paintMarks();
     });
+    $('btnSubmit').addEventListener('click', function () { submitNow(); });
 
-    $('quitBtn').addEventListener('click', function () {
-      if (state.phase !== 'mark') return;
-      endRound('quit');
+    $('btnNext').addEventListener('click', function () {
+      if (App.role === 'solo') App.solo.next();
+      else if (App.room && App.room.next) App.room.next();
     });
-
-    $('nextBtn').addEventListener('click', nextStep);
-    $('passBtn').addEventListener('click', function () {
-      state.idx = 0;
-      beginRound();
+    $('btnAgain').addEventListener('click', function () {
+      if (App.role === 'solo') { startSolo(); return; }
+      if (App.room && App.room.rematch) {
+        if (App.role === 'host') App.room.rematch();
+        else toast('방장이 다시 시작할 수 있어요');
+      }
     });
-
-    $('againBtn').addEventListener('click', function () {
-      state.idx = 0;
-      startGame();
-    });
-
-    $('shareBtn').addEventListener('click', function () {
-      var sc = state.mode === 'duo'
-        ? state.names[0] + ' ' + total(state.log[0]) + '점 vs ' + state.names[1] + ' ' + total(state.log[1]) + '점'
-        : '나 ' + total(state.log[0]) + '점 / 15';
-      var text = '달라진 그림 찾기 — ' + sc + ' (3라운드 합산)';
-      if (navigator.share) {
-        navigator.share({ title: '달라진 그림 찾기', text: text, url: location.href }).catch(function () { });
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(text + ' ' + location.href).then(function () { toast('결과를 복사했어요'); },
-          function () { toast(text); });
-      } else { toast(text); }
+    $('btnShare').addEventListener('click', function () {
+      var st = App.state;
+      var txt = '달라진 그림 찾기 · ' + (st ? st.rounds + '판 ' : '');
+      if (st) {
+        txt += Object.keys(st.players).map(function (k) { return st.players[k].name + ' ' + st.players[k].score; }).join(' vs ');
+      }
+      if (navigator.share) navigator.share({ title: '달라진 그림 찾기', text: txt, url: location.href }).catch(function () { });
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + location.href).then(function () { toast('결과를 복사했어요'); });
     });
 
     $('zoomBtn').addEventListener('click', function () {
       setZoom(!$('stage').classList.contains('is-zoom'));
     });
 
-    $('guideBtn').addEventListener('click', function () {
-      $('guideModal').hidden = false;
+    $('guideBtn').addEventListener('click', function () { $('guideModal').hidden = false; });
+    $('guideClose').addEventListener('click', function () { $('guideModal').hidden = true; });
+    $('guideModal').addEventListener('click', function (e) { if (e.target === $('guideModal')) $('guideModal').hidden = true; });
+    $('zoomClose').addEventListener('click', function () {
+      $('zoomModal').hidden = true; $('zoomScroll').innerHTML = '';
+      document.body.style.overflow = '';
     });
-    $('guideClose').addEventListener('click', function () {
-      $('guideModal').hidden = true;
+
+    $('rvCmp').addEventListener('click', function (e) {
+      var fig = e.target.closest('figure[data-pid]');
+      if (!fig) return;
+      var st = App.state;
+      var scene = sceneOf(st);
+      var pid = fig.dataset.pid;
+      var s = (st.reveal[st.round] || {})[pid] || {};
+      var marks = (s.marks || []).map(function (m) { return { x: m.x, y: m.y, ok: m.ok }; });
+      var h = (1000 / scene.ar).toFixed(1);
+      $('zoomScroll').innerHTML = '<div class="figwrap"><img src="' + scene.alt + '"><svg viewBox="0 0 1000 ' + h + '" preserveAspectRatio="none">' +
+        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div>';
+      $('zoomLabel').textContent = scene.name + ' · ' + (st.players[pid] || {}).name;
+      $('zoomModal').hidden = false;
+      document.body.style.overflow = 'hidden';
     });
-    $('guideModal').addEventListener('click', function (e) {
-      if (e.target === $('guideModal')) $('guideModal').hidden = true;
-    });
-    $('zoomClose').addEventListener('click', closeZoom);
 
     window.addEventListener('resize', function () {
       if ($('stage').classList.contains('is-zoom')) setZoom(true);
     });
 
     bindStage();
+
+    /* 초대 링크 */
+    var m = /[?&]room=([A-Za-z0-9]{4})/.exec(location.search);
+    if (m) {
+      $('codeInput').value = m[1].toUpperCase();
+      setTimeout(function () { toast('초대 링크로 들어왔어요 · 코드 ' + m[1].toUpperCase()); }, 400);
+    }
+
+    /* 놀이방의 직접 추가한 벌칙도 가져오기 */
+    try {
+      if (window.firebase && window.firebase.database && window.FDNet.available()) {
+        window.firebase.database().ref('tosil_story/playroom/rouletteCustom').once('value').then(function (s) {
+          var v = s.val() || {};
+          Object.keys(v).forEach(function (k) {
+            var l = v[k] && v[k].label;
+            if (l && App.penList.indexOf(l) === -1) App.penList.push(l);
+          });
+        }).catch(function () { });
+      }
+    } catch (e) { }
   }
 
   bind();
-  paintBest();
-
-  /* 점검용 손잡이 (?qa=1) — 게임 화면에는 영향 없음 */
-  if (location.search.indexOf('qa=1') >= 0) {
-    window.FD.qa = { state: state, cur: cur, tap: handleTap, end: endRound, next: nextStep };
-  }
 })();

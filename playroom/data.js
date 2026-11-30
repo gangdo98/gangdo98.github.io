@@ -142,8 +142,8 @@ window.PLAYROOM = {
       id: 'find-diff',
       name: '달라진 그림 찾기',
       emoji: '🔍',
-      tag: '데블스 플랜3 유배지 · 3라운드',
-      desc: '3분 관찰 → 10초 암전 → 2분 안에 달라진 5곳. 손그림 3장, 15점 만점.',
+      tag: '데블스 플랜3 유배지 · 실시간 대전',
+      desc: '그림 10장 · 3분 관찰 → 10초 암전 → 2분에 5곳. 방 코드로 같이, 판 수·벌칙도 골라요.',
       url: 'https://gangdo98.github.io/find-diff/',
       cta: '게임 열기',
       live: true
