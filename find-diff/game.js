@@ -76,7 +76,12 @@
     (marks || []).forEach(function (m) {
       var x = m.x * w, y = m.y * w, r = 22;
       if (m.ok) {
-        out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2F7F68" fill-opacity=".22" stroke="#1F6B57" stroke-width="5"/>';
+        var n = 0;
+        if (opts && opts.spots && m.spotId) {
+          (opts.spots || answerSpots || []).forEach(function (sp, i) { if (sp.id === m.spotId) n = i + 1; });
+        }
+        out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2F7F68" fill-opacity=".25" stroke="#1F6B57" stroke-width="5"/>' +
+          (n ? '<text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#14503F">' + n + '</text>' : '');
       } else {
         out += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.8) + '" fill="#C9553F" fill-opacity=".18" stroke="#C9553F" stroke-width="5"/>' +
           '<path d="M' + (x - 11) + ' ' + (y - 11) + ' L' + (x + 11) + ' ' + (y + 11) + ' M' + (x + 11) + ' ' + (y - 11) + ' L' + (x - 11) + ' ' + (y + 11) + '" stroke="#C9553F" stroke-width="5" stroke-linecap="round"/>';
@@ -303,7 +308,7 @@
       return '<figure data-pid="' + p.id + '"><figcaption>' + esc(p.name) + ' · ' + (p.rounds[st.round] || 0) + '/5</figcaption>' +
         '<div class="figwrap"><img src="' + scene.alt + '" alt="">' +
         '<svg viewBox="0 0 1000 ' + h + '" preserveAspectRatio="none">' +
-        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div></figure>';
+        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [], spots: scene.spots }) + '</svg></div></figure>';
     }).join('');
 
     $('btnNext').hidden = !isHost;
@@ -356,7 +361,7 @@
           return '<figure><figcaption>' + esc(p.name) + ' · ' + (p.rounds[r] || 0) + '/5</figcaption>' +
             '<div class="figwrap"><img src="' + scene.alt + '" alt="" loading="lazy">' +
             '<svg viewBox="0 0 1000 ' + hh + '" preserveAspectRatio="none">' +
-            markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div></figure>';
+            markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [], spots: scene.spots }) + '</svg></div></figure>';
         }).join('') + '</div>' +
         '<ol class="rcard__list">' + scene.spots.map(function (sp, i) {
           return '<li><b>' + (i + 1) + '</b><span>' + esc(sp.desc) + '</span></li>';
@@ -682,7 +687,7 @@
       var marks = (s.marks || []).map(function (m) { return { x: m.x, y: m.y, ok: m.ok }; });
       var h = (1000 / scene.ar).toFixed(1);
       $('zoomScroll').innerHTML = '<div class="figwrap"><img src="' + scene.alt + '"><svg viewBox="0 0 1000 ' + h + '" preserveAspectRatio="none">' +
-        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [] }) + '</svg></div>';
+        markSvg(marks, scene.spots, { answers: true, foundIds: s.foundIds || [], spots: scene.spots }) + '</svg></div>';
       $('zoomLabel').textContent = scene.name + ' · ' + (st.players[pid] || {}).name;
       $('zoomModal').hidden = false;
       document.body.style.overflow = 'hidden';

@@ -178,6 +178,7 @@
       time: payload.time || 0
     };
     p.submitted = true;
+    this.publish();
     this._tick();
   };
 
