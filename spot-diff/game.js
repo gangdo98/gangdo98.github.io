@@ -409,14 +409,14 @@
   function withUid(cb) {
     var n = net();
     var called = false;
-    function once(uid) {
+    function once(uid, err) {
       if (called) return;
       called = true;
       if (uid) S.pid = uid;
-      cb(uid || null);
+      cb(uid || null, err);
     }
-    if (!n || typeof n.ready !== 'function') { once(null); return; }
-    n.ready().then(function (uid) { once(uid); }, function () { once(null); });
+    if (!n || typeof n.ready !== 'function') { once(null, new Error('no-net-' + (n ? typeof n.ready : 'null'))); return; }
+    n.ready().then(function (uid) { once(uid); }, function (e) { once(null, e); });
   }
 
   function setMsg(txt, bad) {
@@ -462,8 +462,8 @@
     if (!net() || !net().available()) { setMsg('지금은 연결이 안 돼 방을 만들 수 없어요', true); return; }
     leaveRoom(true);
     setMsg('방을 만드는 중…');
-    withUid(function (uid) {
-      if (!uid) { setMsg('실시간 로그인에 실패했어요. 연결을 확인하고 다시 해요.', true); return; }
+    withUid(function (uid, err) {
+      if (!uid) { setMsg('로그인 실패 · ' + (err ? (err.message || err) : 'uid 없음'), true); return; }
       var r = new net().HostRoom({
         pid: uid, name: '방장',
         onState: onRoomState,
@@ -491,8 +491,8 @@
     if (code.length < 4) { setMsg('방 코드 4자리를 넣어 주세요', true); return; }
     leaveRoom(true);
     setMsg('방에 들어가는 중…');
-    withUid(function (uid) {
-      if (!uid) { setMsg('실시간 로그인에 실패했어요. 연결을 확인하고 다시 해요.', true); return; }
+    withUid(function (uid, err) {
+      if (!uid) { setMsg('로그인 실패 · ' + (err ? (err.message || err) : 'uid 없음'), true); return; }
       var g = new net().GuestRoom({
         pid: uid, name: '도전자', code: code,
         onState: onRoomState,
