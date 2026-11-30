@@ -51,7 +51,7 @@
     this.room = {
       code: '', hostId: opts.pid, v: 1,
       phase: 'lobby', round: 0, rounds: 3, plan: [],
-      penalty: null, phaseEnd: 0, reveal: {}, createdAt: 0,
+      penalty: opts.penalty || null, phaseEnd: 0, reveal: {}, createdAt: 0,
       players: {}
     };
     this.alive = false;
@@ -112,6 +112,7 @@
       Object.keys(val).forEach(function (pid) {
         if (self.room.players[pid]) self.room.players[pid].ready = !!val[pid];
       });
+      self.publish();
       self._tick();
     });
 

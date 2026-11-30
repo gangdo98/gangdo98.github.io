@@ -381,6 +381,7 @@
     App.role = 'host';
     var room = new window.FDNet.HostRoom({
       pid: App.me.id, name: name,
+      penalty: App.penalty ? { label: App.penalty } : null,
       onState: function (st) { App.state = st; route(st); },
       onError: function () { }
     });
