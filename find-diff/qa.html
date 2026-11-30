@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>QA · 달라진 그림 찾기</title>
+<style>
+body{margin:0;background:#2b2721;color:#eee;font:13px/1.5 -apple-system,'Malgun Gothic',sans-serif;display:flex;gap:12px;padding:12px}
+#bar{display:flex;flex-direction:column;gap:6px;width:210px;flex:0 0 auto}
+button{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid #555;background:#3a352d;color:#f4ecdf;text-align:left;cursor:pointer}
+button:hover{background:#4a443a}
+#wrap{flex:0 0 auto;border:8px solid #111;border-radius:26px;overflow:hidden;background:#000}
+iframe{width:390px;height:844px;border:0;display:block}
+h4{margin:10px 0 2px;color:#c9b98f;font-size:11px;letter-spacing:.08em}
+</style></head>
+<body>
+<div id="bar">
+  <h4>시작</h4>
+  <button onclick="mode('solo');start()">혼자 시작</button>
+  <button onclick="mode('duo');start()">둘 시작</button>
+  <h4>진행</h4>
+  <button onclick="clk('skipBtn')">관찰 건너뛰기</button>
+  <button onclick="clk('zoomBtn')">확대 토글</button>
+  <h4>마킹</h4>
+  <button onclick="hits(1)">정답 1곳</button>
+  <button onclick="hits(5)">정답 5곳</button>
+  <button onclick="qa().tap(6,6)">오답 찍기</button>
+  <button onclick="clk('undoBtn')">되돌리기</button>
+  <h4>이동</h4>
+  <button onclick="clk('nextBtn')">다음 라운드</button>
+  <button onclick="clk('passBtn')">2P 시작</button>
+  <button onclick="clk('againBtn')">다시 하기</button>
+  <h4>기타</h4>
+  <button onclick="clk('guideBtn')">도움말</button>
+  <button onclick="document.getElementById('f').src='./index.html'">새로고침</button>
+</div>
+<div id="wrap"><iframe id="f" src="./index.html"></iframe></div>
+<script>
+var f = document.getElementById('f');
+function w(){ return f.contentWindow; }
+function d(){ return f.contentDocument; }
+function qa(){ return w().FD && w().FD.qa; }
+function clk(id){ var el=d().getElementById(id); if(el) el.click(); }
+function mode(m){
+  var b=d().querySelector('.mode[data-mode="'+m+'"]'); if(b) b.click();
+}
+function start(){ clk('startBtn'); }
+function hits(n){
+  var q=qa(); if(!q) return;
+  q.cur.spots.slice(0,n).forEach(function(s){ q.tap(s.x,s.y); });
+}
+</script>
+</body></html>

@@ -137,6 +137,16 @@ window.PLAYROOM = {
       url: 'https://gangdo98.github.io/hit-stay/',
       cta: '게임 열기',
       live: true
+    },
+    {
+      id: 'find-diff',
+      name: '달라진 그림 찾기',
+      emoji: '🔍',
+      tag: '데블스 플랜3 유배지 · 3라운드',
+      desc: '3분 관찰 → 10초 암전 → 2분 안에 달라진 5곳. 손그림 3장, 15점 만점.',
+      url: 'https://gangdo98.github.io/find-diff/',
+      cta: '게임 열기',
+      live: true
     }
   ],
 
