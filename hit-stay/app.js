@@ -39,6 +39,16 @@
   App.me.id = myPid();
   App.me.name = storeGet('hitstay.nick') || '';
 
+  /* 보안 규칙이 익명 로그인을 요구합니다 — 플레이어 id로 쓸 익명 uid를 먼저 받아 옵니다 */
+  function withUid(cb) {
+    var net = window.HitStayNet;
+    if (!net || typeof net.ready !== 'function') { cb(null); return; }
+    net.ready().then(function (uid) {
+      if (uid) App.me.id = uid;
+      cb(uid || null);
+    }).catch(function () { cb(null); });
+  }
+
   function nickname() {
     var el = $('#nickInput');
     var v = (el && el.value || '').trim().slice(0, 8);
@@ -214,7 +224,10 @@
       return;
     }
     var name = nickname();
-    createHostRoom(name);
+    withUid(function (uid) {
+      if (!uid) { toast('실시간 로그인에 실패했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.'); return; }
+      createHostRoom(name);
+    });
   });
 
   $('#btnSolo').addEventListener('click', function () {
@@ -230,7 +243,10 @@
     var code = ($('#codeInput').value || '').trim().toUpperCase();
     if (code.length !== 4) { toast('4자리 방 코드를 입력해 주세요.'); return; }
     var name = nickname();
-    joinRoom(code, name);
+    withUid(function (uid) {
+      if (!uid) { toast('실시간 로그인에 실패했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.'); return; }
+      joinRoom(code, name);
+    });
   });
 
   $('#codeInput').addEventListener('keydown', function (e) {

@@ -1,5 +1,8 @@
 /* HIT, STAY — 실시간 방 (Firebase Realtime Database)
-   tosil-story 사이트와 같은 Firebase 프로젝트의 `tosil_story/hitstay` 아래를 씁니다.
+   `tosil-family` 프로젝트의 `tosil_story/hitstay` 아래를 씁니다.
+   보안 규칙이 로그인(익명 인증)을 요구하므로, 쓰기 전에 먼저 익명 로그인을 합니다.
+   플레이어 id(pid)는 익명 uid를 그대로 써서, 내 패(private/{uid})와 내 자리(presence/{uid})를
+   나(그리고 방장)만 읽고 쓸 수 있습니다.
    방장 브라우저가 룰 엔진을 돌리고, 공개 상태(state)만 모두에게,
    각자의 패(private/{pid})는 그 사람에게만 보냅니다. */
 (function (global) {
@@ -8,15 +11,41 @@
   var ROOT = 'tosil_story/hitstay/rooms';
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var FB_CONFIG = {
-    apiKey: 'AIzaSyCgZ6AYYIxzbEe135USUhTX_pB684zita8',
-    authDomain: 'tosil-story.firebaseapp.com',
-    databaseURL: 'https://tosil-story-default-rtdb.firebaseio.com',
-    projectId: 'tosil-story',
-    storageBucket: 'tosil-story.firebasestorage.app',
-    messagingSenderId: '407302916302',
-    appId: '1:407302916302:web:f62c3acaea531fae18689f'
+    apiKey: 'AIzaSyCvKMCwlJ-C0hgNQU_9mdWckhWciYa49js',
+    authDomain: 'tosil-family.firebaseapp.com',
+    databaseURL: 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'tosil-family',
+    storageBucket: 'tosil-family.firebasestorage.app',
+    messagingSenderId: '1017568368990',
+    appId: '1:1017568368990:web:f6a30f86556847b01957cf'
   };
   var dbCache = null;
+  var authReady = null;
+
+  /* 익명 로그인 — 한 번만 하고, uid를 돌려줍니다. 실패하면 null(Firebase는 읽기/쓰기를 거부) */
+  function ready() {
+    if (authReady) return authReady;
+    if (!global.firebase || typeof global.firebase.auth !== 'function') {
+      authReady = Promise.resolve(null);
+      return authReady;
+    }
+    var auth;
+    try { auth = global.firebase.auth(); } catch (e) {
+      authReady = Promise.resolve(null);
+      return authReady;
+    }
+    if (auth.currentUser && auth.currentUser.uid) {
+      authReady = Promise.resolve(auth.currentUser.uid);
+      return authReady;
+    }
+    authReady = auth.signInAnonymously().then(function (cred) {
+      return (cred && cred.user && cred.user.uid) || (auth.currentUser && auth.currentUser.uid) || null;
+    }).catch(function (e) {
+      console.warn('[hitstay] 익명 로그인 실패', e);
+      return (auth.currentUser && auth.currentUser.uid) || null;
+    });
+    return authReady;
+  }
 
   function db() {
     if (dbCache) return dbCache;
@@ -52,12 +81,18 @@
 
   HostRoom.prototype.open = function () {
     var self = this;
+    return ready().then(function () { return self._open(); });
+  };
+
+  HostRoom.prototype._open = function () {
+    var self = this;
     var database = db();
     if (!database) return Promise.reject(new Error('firebase-unavailable'));
 
     function attempt(n) {
       var code = (n === 0 && self.code) ? self.code : code4();
-      return database.ref(ROOT + '/' + code).once('value').then(function (snap) {
+      /* 규칙 때문에 방 전체가 아니라 meta(방 있음 표시)만 확인합니다 */
+      return database.ref(ROOT + '/' + code + '/meta').once('value').then(function (snap) {
         if (snap.exists()) {
           if (n >= 8) throw new Error('no-room-code');
           return attempt(n + 1);
@@ -209,6 +244,11 @@
 
   GuestRoom.prototype.join = function () {
     var self = this;
+    return ready().then(function () { return self._join(); });
+  };
+
+  GuestRoom.prototype._join = function () {
+    var self = this;
     var database = db();
     if (!database) return Promise.reject(new Error('firebase-unavailable'));
     this.ref = database.ref(ROOT + '/' + this.code);
@@ -276,6 +316,7 @@
 
   global.HitStayNet = {
     available: function () { return !!db(); },
+    ready: ready,
     db: db,
     newCode: code4,
     ROOT: ROOT,
