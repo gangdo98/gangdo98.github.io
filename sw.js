@@ -67,10 +67,10 @@ const CORE = [
   './playroom/assets/banner-playroom.jpg',
   './playroom/data.js?v=20261201a',
   './spot-diff/index.html',
-  './spot-diff/styles.css?v=20261201d',
-  './spot-diff/scenes.js?v=20261201d',
-  './spot-diff/game.js?v=20261201d',
-  './spot-diff/net.js?v=20261201d',
+  './spot-diff/styles.css?v=20261201e',
+  './spot-diff/scenes.js?v=20261201e',
+  './spot-diff/game.js?v=20261201e',
+  './spot-diff/net.js?v=20261201e',
   './playroom/app.js?v=20261130f'
 ];
 

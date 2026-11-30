@@ -209,18 +209,22 @@
     paint();
     if (S.mode === 'multi') publishLive();
 
-    var left = 2;
-    function ready() {
-      if (--left > 0) return;
+    /* 두 장이 다 뜨면 시작. 느린 회선에서도 멈추지 않게 3초 뒤엔 그냥 시작한다 */
+    var readyCount = 0, started = false;
+    function begin() {
+      if (started) return;
+      started = true;
       layout();
       S.t0 = performance.now();
       S.busy = false;
     }
+    function one() { readyCount += 1; if (readyCount >= 2) begin(); }
     [$('imgA'), $('imgB')].forEach(function (im) {
-      if (im.complete && im.naturalWidth) { ready(); return; }
-      im.onload = ready;
-      im.onerror = ready;
+      if (im.complete && im.naturalWidth) { one(); return; }
+      im.onload = one;
+      im.onerror = one;
     });
+    setTimeout(begin, 3000);
 
     maybeRotateHint();
   }
