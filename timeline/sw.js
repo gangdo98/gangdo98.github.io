@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'timeline';
-const VERSION = '2026-11-30g';
+const VERSION = '2026-11-30h';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -20,8 +20,8 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130g',
-  './assets/mascot-tosili.png',
+  './styles.css?v=20261130h',
+  './assets/banner-timeline.jpg',
   './app.js?v=20261128c',
   './data/timeline.json?v=20261128a',
   './icon-192.png',

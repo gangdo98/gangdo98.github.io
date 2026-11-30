@@ -53,6 +53,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* ───────── 머리 ───────── */
 .hero{
   position:relative;
+  isolation:isolate;
   overflow:hidden;
   padding:calc(env(safe-area-inset-top) + 18px) 18px 16px;
   background:
@@ -62,10 +63,21 @@ input,textarea,select{font:inherit;color:inherit}
   border-bottom-right-radius:28px;
   border-bottom:1px solid var(--line);
 }
-.hero__glow{
-  position:absolute;width:230px;height:230px;right:-80px;top:-96px;border-radius:50%;
-  background:#DCD0FB;filter:blur(52px);opacity:.6;pointer-events:none;
+/* 상단 배경 — 메인 포털의 태교 및 놀이방 배너 (오른쪽 토끼·토실이만 남기고 왼쪽·아래는 페이드) */
+.hero__bg{
+  position:absolute;top:12px;right:0;width:72%;
+  z-index:-1;pointer-events:none;user-select:none;
+  -webkit-mask-image:
+    linear-gradient(180deg,#000 0 54%,rgba(0,0,0,.55) 82%,rgba(0,0,0,0) 100%),
+    linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 16%,#000 44%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(180deg,#000 0 54%,rgba(0,0,0,.55) 82%,rgba(0,0,0,0) 100%),
+    linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 16%,#000 44%);
+  mask-composite:intersect;
 }
+.hero__bg img{display:block;width:100%;height:auto}
+@media (min-width:560px){.hero__bg{top:0;width:min(56%,400px)}}
 .homebtn{
   position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:5;
   display:inline-flex;align-items:center;gap:5px;
@@ -76,17 +88,6 @@ input,textarea,select{font:inherit;color:inherit}
 }
 .homebtn:hover{background:#fff}
 .homebtn svg{flex:0 0 auto}
-/* 히어로 우상단 미니 마스코트 (토실이) */
-.hero__mascot{
-  position:absolute;top:calc(env(safe-area-inset-top) + 50px);right:12px;
-  width:clamp(60px,16.5vw,80px);height:auto;z-index:4;
-  pointer-events:none;user-select:none;-webkit-user-drag:none;
-  filter:drop-shadow(0 10px 16px rgba(76,29,149,.16));
-  animation:mascotFloat 5.2s ease-in-out infinite;
-}
-@keyframes mascotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){.hero__mascot{animation:none}}
-@media (min-width:560px){.hero__mascot{top:calc(env(safe-area-inset-top) + 46px);width:90px;right:18px}}
 .hero__kicker{
   position:relative;margin-top:14px;
   font-size:9.5px;font-weight:700;letter-spacing:.24em;color:var(--purple-deep);
@@ -94,7 +95,7 @@ input,textarea,select{font:inherit;color:inherit}
 .hero__title{
   position:relative;margin-top:3px;
   font-family:var(--serif);
-  font-size:clamp(26px,7.6vw,34px);
+  font-size:clamp(23px,6.6vw,32px);
   font-weight:700;letter-spacing:-.045em;line-height:1.2;
   word-break:keep-all;
 }

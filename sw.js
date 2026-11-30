@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30h';
+const VERSION = '2026-11-30i';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -20,7 +20,7 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130g',
+  './styles.css?v=20261130h',
   './assets/banner-fukuoka-v2.jpg',
   './assets/banner-fukuoka-v2.webp',
   './assets/banner-tosil.jpg',
@@ -36,35 +36,35 @@ const CORE = [
   './apple-touch-icon.png',
   './fukuoka-trip/index.html',
   './fukuoka-trip/manifest.webmanifest',
-  './fukuoka-trip/styles.css?v=20261130g',
+  './fukuoka-trip/styles.css?v=20261130h',
   './fukuoka-trip/app.js?v=20261128d',
   './fukuoka-trip/data/trip.json',
   './fukuoka-trip/assets/og-image.jpg',
-  './fukuoka-trip/assets/mascot-tosili.png',
+  './fukuoka-trip/assets/banner-fukuoka.jpg',
   './fukuoka-trip/vendor/leaflet.css',
   './fukuoka-trip/vendor/leaflet.js',
   './tosil-home/index.html',
   './tosil-home/manifest.webmanifest',
-  './tosil-home/styles.css?v=20261130g',
+  './tosil-home/styles.css?v=20261130h',
   './tosil-home/data.js?v=20261127c',
   './tosil-home/app.js?v=20261128d',
-  './tosil-home/assets/mascot-tosili.png',
+  './tosil-home/assets/banner-home.jpg',
   './tosil-story/index.html',
   './tosil-story/manifest.webmanifest',
-  './tosil-story/styles.css?v=20261130g',
+  './tosil-story/styles.css?v=20261130h',
   './tosil-story/friend-list.js?v=20261125d',
   './tosil-story/app.js?v=20261128d',
-  './tosil-story/assets/mascot-tosili.png',
+  './tosil-story/assets/banner-tosil.jpg',
   './timeline/index.html',
   './timeline/manifest.webmanifest',
-  './timeline/styles.css?v=20261130g',
+  './timeline/styles.css?v=20261130h',
   './timeline/app.js?v=20261128c',
   './timeline/data/timeline.json?v=20261128a',
-  './timeline/assets/mascot-tosili.png',
+  './timeline/assets/banner-timeline.jpg',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261130g',
-  './playroom/assets/mascot-tosili.png',
+  './playroom/styles.css?v=20261130h',
+  './playroom/assets/banner-playroom.jpg',
   './playroom/data.js?v=20261130f',
   './playroom/app.js?v=20261130f'
 ];

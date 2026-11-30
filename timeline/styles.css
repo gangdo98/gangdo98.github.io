@@ -46,9 +46,22 @@ ul{padding:0;list-style:none}
   background:linear-gradient(170deg,#E8F1FE 0%,#F7FAFF 42%,#FBF6EC 100%);
   border-bottom:1px solid var(--line-soft);
 }
-.hero__glow{position:absolute;border-radius:50%;filter:blur(50px);z-index:-1;pointer-events:none}
-.hero__glow--a{width:280px;height:280px;right:-90px;top:-90px;background:rgba(191,219,254,.7)}
-.hero__glow--b{width:230px;height:230px;left:-110px;bottom:-110px;background:rgba(186,230,253,.6)}
+/* 상단 배경 — 메인 포털의 타임라인 배너 (오른쪽 토실이·달력만 남기고 왼쪽·아래는 페이드) */
+.hero__bg{
+  position:absolute;top:0;right:0;width:78%;
+  z-index:-1;pointer-events:none;user-select:none;
+  -webkit-mask-image:
+    linear-gradient(180deg,#000 0 56%,rgba(0,0,0,.55) 82%,rgba(0,0,0,0) 100%),
+    linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 14%,#000 40%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(180deg,#000 0 56%,rgba(0,0,0,.55) 82%,rgba(0,0,0,0) 100%),
+    linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 14%,#000 40%);
+  mask-composite:intersect;
+}
+.hero__bg img{display:block;width:100%;height:auto}
+@media (min-width:560px){.hero__bg{width:min(56%,410px)}}
+@media (min-width:900px){.hero__bg{width:400px;right:max(0px,calc(50% - 360px))}}
 .hero__inner{position:relative;max-width:720px;margin:0 auto}
 .hero__top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hero__kicker{
@@ -63,17 +76,6 @@ ul{padding:0;list-style:none}
 }
 .homebtn:hover{background:#fff}
 .homebtn svg{flex:0 0 auto}
-
-/* 히어로 우상단 미니 마스코트 (토실이) */
-.hero__mascot{
-  position:absolute;top:38px;right:0;width:clamp(62px,17vw,84px);height:auto;
-  z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none;
-  filter:drop-shadow(0 10px 16px rgba(30,58,107,.16));
-  animation:mascotFloat 5.2s ease-in-out infinite;
-}
-@keyframes mascotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){.hero__mascot{animation:none}}
-@media (min-width:640px){.hero__mascot{top:32px;width:100px}}
 
 .hero__title{
   margin-top:12px;
