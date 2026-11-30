@@ -351,13 +351,13 @@
     renderBest();
   }
 
-  function rowHtml(label, r, me) {
+  function rowHtml(label, r) {
     return '<div class="over__row"><b>' + label + '</b>' +
       '<span>STAGE ' + (r.stage || 1) + '</span>' +
       '<span>♥' + (r.lives || 0) + '</span>' +
       '<span>' + (r.cleared || 0) + '판 통과</span>' +
       '<span>' + mmss((r.ms || 0) / 1000) + '</span>' +
-      (me ? '<i class="me">나</i>' : '') + '</div>';
+      '</div>';
   }
 
   function showMultiOver(res) {
@@ -379,7 +379,7 @@
       ? (res.winner === S.pid ? '내가 이겼어요!' : '상대가 이겼어요')
       : '무승부') +
       (me.done ? '' : '<br>내 생명은 ' + (me.lives || 0) + '개 남았어요');
-    $('ovRows').innerHTML = rowHtml('나', me, true) + (other ? rowHtml('상대', other, false) : '');
+    $('ovRows').innerHTML = rowHtml('나', me) + (other ? rowHtml('상대', other) : '');
     $('btnRetry').textContent = '재대결';
     $('btnOverHome').textContent = '나가기';
     show('scrOver');
@@ -886,6 +886,11 @@
       };
     },
     startSolo: startSolo,
+    jump: function (n) {
+      S.idx = Math.max(0, Math.min(TOTAL - 1, n | 0));
+      S.found = []; S.bad = []; S.busy = true;
+      startStage();
+    },
     judge: judge,
     miss: function () { return judge({ x: 0.5, y: 0.02 }); },
     solve: function () {
