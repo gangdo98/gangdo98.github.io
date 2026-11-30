@@ -408,12 +408,15 @@
   /* 보안 규칙이 익명 로그인을 요구합니다 — 플레이어 id로 쓸 익명 uid를 먼저 받아 옵니다 */
   function withUid(cb) {
     var n = net();
-    if (!n || typeof n.ready !== 'function') { cb(null); return; }
-    n.ready().then(function (uid) {
+    var called = false;
+    function once(uid) {
+      if (called) return;
+      called = true;
       if (uid) S.pid = uid;
-      /* cb 안에서 난 오류가 '로그인 실패'로 보이지 않도록 다음 틱에 부른다 */
-      setTimeout(function () { cb(uid || null); }, 0);
-    }).catch(function () { cb(null); });
+      cb(uid || null);
+    }
+    if (!n || typeof n.ready !== 'function') { once(null); return; }
+    n.ready().then(function (uid) { once(uid); }, function () { once(null); });
   }
 
   function setMsg(txt, bad) {
