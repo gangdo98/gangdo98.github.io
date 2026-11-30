@@ -195,9 +195,10 @@
     var me = st.players[App.me.id] || {};
     var h = players.map(function (p) {
       var mine = p.id === App.me.id;
-      var stat = st.phase === 'mark' || st.phase === 'dark' || st.phase === 'observe'
-        ? (p.submitted ? '제출 완료' : (st.phase === 'mark' ? '마킹 중' : '관찰 중'))
-        : '';
+      var stat = '';
+      if (st.phase === 'mark') stat = p.submitted ? '제출 완료' : '마킹 중';
+      else if (st.phase === 'observe') stat = p.ready ? '준비 완료' : '관찰 중';
+      else if (st.phase === 'dark') stat = p.submitted ? '제출 완료' : '암전';
       return '<span class="strip__p' + (mine ? ' is-me' : '') + '">' +
         esc(p.name) + ' <i>' + stat + '</i></span>';
     }).join('');
@@ -294,6 +295,7 @@
       return '<div class="answer"><b>' + (i + 1) + '</b><span>' + esc(sp.desc) + '</span><i>' + who + '</i></div>';
     }).join('');
 
+    $('rvCmp').classList.toggle('cmp--one', players.length === 1);
     $('rvCmp').innerHTML = players.map(function (p) {
       var s = rev[p.id] || {};
       var marks = (s.marks || []).map(function (m) { return { x: m.x, y: m.y, ok: m.ok }; });

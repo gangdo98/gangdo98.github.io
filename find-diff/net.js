@@ -198,6 +198,7 @@
 
   HostRoom.prototype._beginRound = function () {
     var self = this;
+    if (this.ref) this.ref.child('ready').remove().catch(function () { });
     var r = this.room.round;
     Object.keys(this.room.players).forEach(function (pid) {
       self.room.players[pid].ready = false;
@@ -368,10 +369,8 @@
     }).catch(function () { });
   };
   GuestRoom.prototype.ready = function (on) {
-    var self = this;
     if (!this.ref) return;
     this.ref.child('ready/' + this.pid).set(!!on).catch(function () { });
-    if (on) this._watchStart();
   };
   GuestRoom.prototype._watchStart = function () {
     var self = this;

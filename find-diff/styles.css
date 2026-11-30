@@ -152,6 +152,8 @@ ol,ul{padding:0;list-style:none}
 .who.is-on{color:var(--teal);background:var(--teal-soft)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .cmp--two{grid-template-columns:1fr 1fr}
+.cmp--one{grid-template-columns:1fr}
+@media (max-width:520px){.cmp,.cmp--two{grid-template-columns:1fr}.cmp figure figcaption{font-size:11px}}
 .cmp figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .cmp figcaption{font-size:10.5px;font-weight:700;color:var(--muted);padding:4px 6px;background:var(--line-soft);text-align:center}
 .figwrap{position:relative;line-height:0}
