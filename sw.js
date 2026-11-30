@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-11-30g';
+const VERSION = '2026-11-30h';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -40,6 +40,7 @@ const CORE = [
   './fukuoka-trip/app.js?v=20261128d',
   './fukuoka-trip/data/trip.json',
   './fukuoka-trip/assets/og-image.jpg',
+  './fukuoka-trip/assets/mascot-tosili.png',
   './fukuoka-trip/vendor/leaflet.css',
   './fukuoka-trip/vendor/leaflet.js',
   './tosil-home/index.html',
@@ -47,11 +48,13 @@ const CORE = [
   './tosil-home/styles.css?v=20261130g',
   './tosil-home/data.js?v=20261127c',
   './tosil-home/app.js?v=20261128d',
+  './tosil-home/assets/mascot-tosili.png',
   './tosil-story/index.html',
   './tosil-story/manifest.webmanifest',
   './tosil-story/styles.css?v=20261130g',
   './tosil-story/friend-list.js?v=20261125d',
   './tosil-story/app.js?v=20261128d',
+  './tosil-story/assets/mascot-tosili.png',
   './timeline/index.html',
   './timeline/manifest.webmanifest',
   './timeline/styles.css?v=20261130g',
