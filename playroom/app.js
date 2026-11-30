@@ -1,4 +1,4 @@
-/* 토실이 태교·놀이방
+/* 토실이 태교 및 놀이방
    동화 읽음 체크 · 위시리스트 : Firebase `tosil_story/playroom` (두 폰 실시간)
    연결이 안 되면 이 폰(localStorage)에만 저장하고 나중에 다시 맞춰요.          */
 (function () {

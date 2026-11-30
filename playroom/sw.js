@@ -1,4 +1,4 @@
-/* 서비스 워커 — 토실이 태교·놀이방
+/* 서비스 워커 — 토실이 태교 및 놀이방
    이 워커는 자기 사이트(playroom) 안의 같은 출처 GET 요청만 다룹니다.
    네트워크가 되면 최신본을 받아 캐시를 갱신하고(느리면 2.5초 뒤 캐시로 먼저 띄움),
    오프라인이면 캐시로 답합니다. 설치 시점에 화면 자산을 전부 미리 받아 두므로
@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-11-30f';
+const VERSION = '2026-11-30g';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
@@ -19,7 +19,8 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261130f',
+  './styles.css?v=20261130g',
+  './assets/mascot-tosili.png',
   './data.js?v=20261130f',
   './app.js?v=20261130f',
   './icon-192.png',
@@ -29,7 +30,7 @@ const CORE = [
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>토실이 태교·놀이방 · 오프라인</title><style>
+<title>토실이 태교 및 놀이방 · 오프라인</title><style>
 html,body{margin:0;height:100%;background:#FAF7F1;color:#3B342C;
 font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -39,7 +40,7 @@ p{margin:0;font-size:13px;line-height:1.65;color:#7A6E62;max-width:17em}
 button{margin-top:6px;padding:11px 22px;border:0;border-radius:999px;background:#2F7F68;color:#FAF7F1;
 font-size:13px;font-weight:600;font-family:inherit}
 </style></head><body><main>
-<h1>토실이 태교·놀이방</h1>
+<h1>토실이 태교 및 놀이방</h1>
 <p>아직 이 화면을 저장하지 못했어요. 인터넷이 연결된 상태에서 한 번 열어 두면 다음부터는 오프라인에서도 열립니다.</p>
 <button onclick="location.reload()">다시 열기</button>
 </main></body></html>`;

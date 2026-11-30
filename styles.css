@@ -59,7 +59,7 @@ html.unlocked .lock{display:none}
 
 /* ───────── 배너 ─────────
    사이트별 액센트 색 (2026-11-30): 후쿠오카 #C8402F 빨강 · 토실이 출산·지원금 #2F7F68 초록
-   · 토실이 방 #C2590A 오렌지(D97706 계열) · 타임라인 #2563EB 파랑 · 태교·놀이방 #7C3AED 보라.
+   · 토실이 방 #C2590A 오렌지(D97706 계열) · 타임라인 #2563EB 파랑 · 태교 및 놀이방 #7C3AED 보라.
    새 사이트는 이 다섯 색과 겹치지 않는 색으로. */
 .banner{
   position:relative;
@@ -177,7 +177,7 @@ html.unlocked .lock{display:none}
 .banner--timeline .banner__sub{color:#3F5B8A;opacity:1}
 .banner--timeline .banner__go{background:#2563EB;color:#FFFFFF}
 
-/* 5 · 태교·놀이방 — 포근한 퍼플/라벤더 테마 (#7C3AED) */
+/* 5 · 태교 및 놀이방 — 포근한 퍼플/라벤더 테마 (#7C3AED) */
 .banner--playroom{color:#3B2E63;background:#F5EFFE}
 .banner--playroom .banner__veil{
   background:
@@ -186,6 +186,11 @@ html.unlocked .lock{display:none}
 }
 .banner--playroom .banner__sub{color:#5C4B80;opacity:1}
 .banner--playroom .banner__go{background:#7C3AED;color:#FFFFFF}
+/* 제목이 길어 좁은 화면에서 오른쪽 캐릭터를 침범하지 않게 */
+@media (max-width:470px){
+  .banner--playroom .banner__title{font-size:clamp(17px,5.4vw,23px);letter-spacing:-.045em}
+  .banner--playroom .banner__body{padding-right:96px}
+}
 
 /* ── 낮은 화면(가로 모드·작은 폰)에서도 스크롤 없이 ── */
 @media (max-height:660px){
@@ -209,6 +214,13 @@ html.unlocked .lock{display:none}
 }
 
 @media (min-width:720px){
+  /* 가로로 길고 낮은 카드에서는 캐릭터 얼굴이 잘리지 않게 잘라 보이는 위치를 조정 */
+  .banner__img{object-position:78% 15%}
+  .banner--trip .banner__img{object-position:80% 15%}
+  .banner--tosil .banner__img{object-position:78% 16%}
+  .banner--home .banner__img{object-position:80% 18%}
+  .banner--timeline .banner__img{object-position:76% 14%}
+  .banner--playroom .banner__img{object-position:78% 15%}
   .stage{gap:12px;padding-left:20px;padding-right:20px}
   .banner{border-radius:26px}
   .banner__body{padding:18px 26px 20px}
