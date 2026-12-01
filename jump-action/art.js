@@ -40,6 +40,65 @@
 
   var SKIN_ORDER = ['mint', 'blue', 'red'];
 
+  /* ───────── 크레용 토실이 원본 그림 ─────────
+     강도완 님이 고른 '크레용 낙서체 토실이'(downloads/tosili-scribble-stickers)에서
+     잘라 낸 투명 PNG 를 webp 로 담아 두었습니다. 게임 안 캐릭터·로비·HUD 초상화를
+     모두 이 그림 그대로 그립니다 — 코드 도형으로 새로 그리지 않습니다. */
+  var SPRITE_DIR = 'img/tosili/';
+  var SPRITE_FILES = {
+    'p-stand': 'p-stand.webp', 'p-run': 'p-run.webp', 'p-jump': 'p-jump.webp',
+    'p-fall': 'p-fall.webp', 'p-crouch': 'p-crouch.webp', 'p-pound': 'p-pound.webp',
+    'p-hurt': 'p-hurt.webp', 'p-cheer': 'p-cheer.webp', 'p-fire': 'p-fire.webp',
+    'f-normal': 'f-normal.webp', 'f-joy': 'f-joy.webp', 'f-hurt': 'f-hurt.webp',
+    'f-star': 'f-star.webp', 'f-fire': 'f-fire.webp'
+  };
+  var SPRITES = {};
+  (function () {
+    var keys = [], i;
+    for (var key in SPRITE_FILES) {
+      if (Object.prototype.hasOwnProperty.call(SPRITE_FILES, key)) keys.push(key);
+    }
+    var left = keys.length;
+    function done() {
+      left -= 1;
+      if (left > 0) return;
+      /* 그림이 다 불러와지면 화면(game.js)이 초상화·로비를 다시 그릴 수 있게 알린다 */
+      try { window.dispatchEvent(new CustomEvent('ja-sprites')); } catch (e) { /* 아주 옛 브라우저 */ }
+    }
+    for (i = 0; i < keys.length; i += 1) {
+      var img = new Image();
+      img.decoding = 'async';
+      img.onload = done;
+      img.onerror = done;
+      img.src = SPRITE_DIR + SPRITE_FILES[keys[i]];
+      SPRITES[keys[i]] = img;
+    }
+  })();
+  function sprite(key) {
+    var img = SPRITES[key];
+    return img && img.complete && img.naturalWidth ? img : null;
+  }
+
+  var POSE_SPRITE = {
+    stand: 'p-stand', run: 'p-run', jump: 'p-jump', fall: 'p-fall',
+    crouch: 'p-crouch', pound: 'p-pound', hurt: 'p-hurt'
+  };
+  var FACE_SPRITE = { normal: 'f-normal', joy: 'f-joy', hurt: 'f-hurt', star: 'f-star', fire: 'f-fire' };
+
+  /* 스프라이트 그림 규격 — 260×200 캔버스, 발끝 y=196, 캐릭터 키 184 */
+  var SPR_W = 260, SPR_H = 200, SPR_FOOT = 196, SPR_MX = 130, SPR_HGT = 184;
+  /* 머리 위 작은 리본 자리 [x, y, 반지름] — 몸 색은 그대로 두고 표식만 얹습니다 */
+  var RIBBON = {
+    'p-stand': [114, 40, 21], 'p-run': [110, 42, 21], 'p-jump': [126, 36, 21],
+    'p-fall': [124, 44, 20], 'p-crouch': [117, 62, 19], 'p-pound': [139, 46, 19],
+    'p-hurt': [124, 40, 20]
+  };
+  /* 초상화 그림 규격 — 220×220 */
+  var FACE_RIBBON = {
+    'f-normal': [104, 62, 26], 'f-joy': [101, 60, 26], 'f-hurt': [110, 56, 25],
+    'f-star': [104, 60, 26], 'f-fire': [100, 60, 26]
+  };
+
   /* ───────── 기본 도형 ───────── */
   function rr(ctx, x, y, w, h, r) {
     var k = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
@@ -88,7 +147,7 @@
 
   /* ───────── 토실이 (게임 안 캐릭터) ─────────
      o = {x, y(발끝), skin, H(키), face(±1), pose, t(걸음 위상), power, mega, star, fever, alpha, shadow} */
-  function drawTosil(ctx, o) {
+  function drawTosilVector(ctx, o) {
     if (!o) return;
     var S = SKINS[o.skin] || SKINS.mint;
     var H = o.H || 44;
@@ -397,9 +456,200 @@
     ctx.restore();
   }
 
+  /* ───────── 머리 위 리본 (스킨 표식) ───────── */
+  function drawRibbon(ctx, x, y, r, S, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.20 + Math.sin((t || 0) * 2.4) * 0.05);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(46,84,72,.55)';
+    ctx.lineWidth = Math.max(0.9, r * 0.11);
+    for (var s = -1; s <= 1; s += 2) {
+      ctx.fillStyle = s < 0 ? S.b3 : S.b2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(s * r * 0.62, -r * 0.80, s * r * 1.02, -r * 0.46);
+      ctx.quadraticCurveTo(s * r * 1.16, -r * 0.02, s * r * 0.94, r * 0.44);
+      ctx.quadraticCurveTo(s * r * 0.56, r * 0.64, 0, r * 0.10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = S.b1;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ───────── 토실이 — 크레용 원본 그림 그대로 ─────────
+     o = {x, y(발끝), skin, H(키), face(±1), pose, t, power, star, fever, alpha, shadow} */
+  function drawTosil(ctx, o) {
+    if (!o) return;
+    var S = SKINS[o.skin] || SKINS.mint;
+    var H = o.H || 44;
+    var pose = o.pose || 'stand';
+    var t = o.t || 0;
+    var face = o.face < 0 ? -1 : 1;
+    var alpha = o.alpha != null ? o.alpha : 1;
+    var key = POSE_SPRITE[pose] || 'p-stand';
+    var img = sprite(key);
+    if (!img) { drawTosilVector(ctx, o); return; }
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    /* 피버·무적 별빛 고리 */
+    if (o.star || o.fever) {
+      var hue = (t * 260) % 360;
+      ctx.save();
+      ctx.globalAlpha = alpha * (0.48 + Math.sin(t * 14) * 0.16);
+      var gr = ctx.createRadialGradient(o.x, o.y - H * 0.5, H * 0.18, o.x, o.y - H * 0.5, H * 0.95);
+      gr.addColorStop(0, 'hsla(' + hue + ',100%,78%,.85)');
+      gr.addColorStop(0.6, 'hsla(' + ((hue + 60) % 360) + ',100%,74%,.32)');
+      gr.addColorStop(1, 'hsla(' + ((hue + 120) % 360) + ',100%,74%,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y - H * 0.5, H * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 스피드(파랑)·파워(빨강) 토실이 뒤 은은한 기운 */
+    if (o.skin && o.skin !== 'mint' && alpha > 0.5) {
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.45;
+      var ag = ctx.createRadialGradient(o.x, o.y - H * 0.48, H * 0.10, o.x, o.y - H * 0.48, H * 0.72);
+      ag.addColorStop(0, S.ring);
+      ag.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y - H * 0.48, H * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (o.shadow !== false) {
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.18;
+      ctx.fillStyle = '#4A3A28';
+      ctx.beginPath();
+      ctx.ellipse(o.x, o.y - 1, H * 0.30, H * 0.075, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    var k = H / SPR_HGT;
+    var bob = 0, tilt = 0, sx = 1, sy = 1;
+    if (pose === 'stand') { bob = Math.sin(t * 2.6) * H * 0.012; }
+    if (pose === 'run') { bob = -Math.abs(Math.sin(t * 13)) * H * 0.055; tilt = -0.055; }
+    if (pose === 'jump') { sy = 1.05; sx = 0.97; }
+    if (pose === 'fall') { tilt = 0.05; }
+    if (pose === 'hurt') { tilt = Math.sin(t * 26) * 0.10; }
+    if (pose === 'pound') { sy = 0.93; sx = 1.05; }
+
+    ctx.translate(o.x, o.y + bob);
+    ctx.rotate(tilt * face);
+    ctx.scale(face * sx, sy);
+    ctx.drawImage(img, -SPR_MX * k, -SPR_FOOT * k, SPR_W * k, SPR_H * k);
+
+    var rb = RIBBON[key];
+    if (rb) drawRibbon(ctx, (rb[0] - SPR_MX) * k, (rb[1] - SPR_FOOT) * k, rb[2] * k, S, t);
+
+    /* 불꽃 변신 — 부리 앞 작은 불씨 */
+    if (o.power === 'fire') {
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.9;
+      var fl = 1 + Math.sin(t * 18) * 0.2;
+      var fx = 42, fy = -96;
+      var fgr = ctx.createRadialGradient(fx, fy, 1, fx, fy, 34 * fl);
+      fgr.addColorStop(0, 'rgba(255,255,220,.95)');
+      fgr.addColorStop(0.45, 'rgba(255,168,60,.75)');
+      fgr.addColorStop(1, 'rgba(255,90,40,0)');
+      ctx.fillStyle = fgr;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 34 * fl, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   /* ───────── HUD 초상화 (정면 얼굴) ─────────
      ctx 는 정사각형 캔버스. expr: normal|joy|hurt|fire|star */
   function drawPortrait(ctx, size, skin, expr, t) {
+    if (!ctx) return;
+    var S = SKINS[skin] || SKINS.mint;
+    var W = size, H = size;
+    var key = FACE_SPRITE[expr] || 'f-normal';
+    var img = sprite(key);
+    if (!img) { drawPortraitVector(ctx, size, skin, expr, t); return; }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+
+    /* 뒤 광 */
+    var gl = ctx.createRadialGradient(W * 0.5, H * 0.46, W * 0.05, W * 0.5, H * 0.52, W * 0.70);
+    gl.addColorStop(0, expr === 'hurt' ? 'rgba(255,150,150,.45)' : 'rgba(255,255,255,.30)');
+    gl.addColorStop(0.55, S.ring.replace('.9)', '.20)'));
+    gl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.52, W * 0.70, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* 불꽃 표정이면 뒤에 불티 — 크레용 그림을 가리지 않게 가장자리에 작게만 */
+    if (expr === 'fire') {
+      for (var i = 0; i < 6; i += 1) {
+        var fa = -1.15 - i * 0.16 + Math.sin(t * 3 + i) * 0.05;
+        var fr = W * (0.40 + 0.02 * Math.sin(t * 7 + i));
+        var fx = W * 0.5 + Math.cos(fa) * fr;
+        var fy = H * 0.52 + Math.sin(fa) * fr;
+        var fs = W * (0.026 + 0.009 * Math.sin(t * 11 + i * 2));
+        ctx.fillStyle = i % 2 ? 'rgba(255,176,64,.88)' : 'rgba(255,228,150,.92)';
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(1, fs), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (expr === 'star') {
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = 'rgba(255,235,150,.9)';
+      ctx.lineWidth = W * 0.012;
+      for (var s = 0; s < 6; s += 1) {
+        var a = t * 0.9 + s * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + Math.cos(a) * W * 0.33, H * 0.48 + Math.sin(a) * W * 0.33);
+        ctx.lineTo(W * 0.5 + Math.cos(a) * W * 0.45, H * 0.48 + Math.sin(a) * W * 0.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* 크레용 초상화 그림 (220×220) */
+    var k = (W / 220) * 1.02;
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.5 + Math.sin(t * 2.2) * H * 0.008);
+    ctx.scale(k, k);
+    ctx.drawImage(img, -110, -110, 220, 220);
+    var rb = FACE_RIBBON[key];
+    if (rb) drawRibbon(ctx, rb[0] - 110, rb[1] - 110, rb[2], S, t);
+    ctx.restore();
+
+    /* 피격이면 식은땀 */
+    if (expr === 'hurt') {
+      ctx.fillStyle = 'rgba(150,205,245,.92)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.845, H * 0.235, W * 0.032, W * 0.050, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawPortraitVector(ctx, size, skin, expr, t) {
     if (!ctx) return;
     var S = SKINS[skin] || SKINS.mint;
     var W = size, H = size;
@@ -1177,7 +1427,16 @@
     heartPath: heartPath,
     shade: shade,
     drawTosil: drawTosil,
+    drawTosilVector: drawTosilVector,
     drawPortrait: drawPortrait,
+    drawPortraitVector: drawPortraitVector,
+    spritesReady: function () {
+      for (var key in SPRITE_FILES) {
+        if (!Object.prototype.hasOwnProperty.call(SPRITE_FILES, key)) continue;
+        if (!sprite(key)) return false;
+      }
+      return true;
+    },
     drawCoin: drawCoin,
     drawItem: drawItem,
     drawBlock: drawBlock,

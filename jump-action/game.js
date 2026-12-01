@@ -3193,6 +3193,13 @@
       if (sp && sp.classList.contains('is-on')) drawLobbyArt();
     }, 220);
 
+    /* 크레용 토실이 그림이 다 불러와지면 카드·초상화를 그 그림으로 다시 그린다 */
+    window.addEventListener('ja-sprites', function () {
+      renderSkinPick();
+      drawLobbyArt();
+      drawPortraitCanvas(true);
+    });
+
     if (window.JANet) {
       window.JANet.ready();
       window.JANet.familyBest().then(function (b) {
