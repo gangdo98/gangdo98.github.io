@@ -260,7 +260,8 @@
     if (flashTimer) return;
     if (S.ended) { tip.textContent = '끝! 한 번 더 하거나 난이도를 바꿔요'; return; }
     if (S.mode === 'online') {
-      if (!O.room || !O.room.state) { tip.textContent = '방 ' + O.code + ' · 상대를 기다리는 중이에요'; return; }
+      if (!O.room || !O.room.meta) { tip.textContent = '방을 준비하는 중이에요'; return; }
+      if (!O.room.state) { tip.textContent = '방 ' + O.code + ' · 시작! 첫 카드를 뒤집어 주세요'; return; }
       tip.textContent = '방 ' + O.code + ' · ' + PLAYERS[S.turn].emoji + ' ' + PLAYERS[S.turn].name +
         ' 차례' + (S.turn === O.seat ? ' · 내 차례예요!' : '');
       return;
@@ -768,8 +769,9 @@
 
   var flipping = false;
   function flipOnline(i) {
-    if (!O.room || !O.room.state || S.ended) return;
-    var st = O.room.state;
+    if (!O.room) return;
+    var st = O.room.state || (O.room.state = {});   /* 첫 수 전에는 state 가 아직 없다 */
+    if (st.ended || S.ended) return;
     if (Number(st.turn || 0) !== O.seat) { flash('지금은 ' + PLAYERS[Number(st.turn || 0)].name + ' 차례예요'); return; }
     if (isMatched(st, i) || openIdx(st).indexOf(i) !== -1) return;
     if (flipping) return;

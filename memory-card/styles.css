@@ -339,6 +339,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   background:linear-gradient(180deg,#8B5CF6 0%,#6D28D9 100%);color:#fff;border-color:transparent;
   box-shadow:0 10px 20px -14px rgba(109,40,217,.9);
 }
+.rbtn[hidden]{display:none}
 .rbtn--quiet{background:transparent;border-color:transparent;color:var(--muted);font-weight:600}
 
 /* 결과 반짝이 */
