@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FBF6EC">
 <meta name="robots" content="noindex, nofollow">
 <title>토실이 메모리 카드 · 짝맞추기 · 토실이네</title>
-<meta name="description" content="아기용품과 토실이 표정 그림으로 같은 짝을 찾는 메모리 카드. 초급·중급·고급, 혼자 기록 도전과 부부가 한 폰으로 번갈아 하는 2인 대결.">
+<meta name="description" content="아기용품과 토실이 표정 그림으로 같은 짝을 찾는 메모리 카드. 초급·중급·고급, 혼자 기록 도전, 한 폰 2인, 방 코드로 두 폰 실시간 대결까지.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23EDE4FD'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@
     <div class="seg seg--mode" id="modeSeg" role="group" aria-label="인원">
       <button type="button" data-mode="solo" aria-pressed="true">혼자</button>
       <button type="button" data-mode="duo" aria-pressed="false">둘이</button>
+      <button type="button" data-mode="online" aria-pressed="false">온라인</button>
     </div>
     <button class="reshuffle" id="restartBtn" type="button" aria-label="다시 섞기">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.6 5.9"/><path d="M20 5v6h-6"/></svg>
@@ -95,7 +96,11 @@
         </button>
         <button class="mode" type="button" data-mode="duo">
           <span class="mode__ico" aria-hidden="true">👫</span>
-          <span class="mode__txt"><b>둘이 하기</b><small>한 폰으로 번갈아 · 많이 찾은 사람 승</small></span>
+          <span class="mode__txt"><b>둘이 (한 폰)</b><small>번갈아 · 많이 찾은 사람 승</small></span>
+        </button>
+        <button class="mode" type="button" data-mode="online">
+          <span class="mode__ico" aria-hidden="true">📶</span>
+          <span class="mode__txt"><b>둘이 (온라인)</b><small>방 코드·초대 링크로 두 폰 대결</small></span>
         </button>
       </div>
 
@@ -104,6 +109,42 @@
         <button class="startbtn" id="startBtn" type="button">시작하기</button>
       </div>
       <p class="splash__fam" id="famBest" hidden></p>
+    </div>
+  </section>
+
+  <!-- ═════════ 온라인 방 ═════════ -->
+  <section class="room" id="room" hidden aria-labelledby="roomTitle">
+    <div class="room__card">
+      <h2 class="room__title" id="roomTitle">토실이 메모리 카드 · 온라인 대결</h2>
+      <p class="room__lead" id="roomMsg">방을 만들면 4자리 코드가 나와요.<br>상대는 코드나 초대 링크로 들어와요.</p>
+
+      <div id="roomJoin">
+        <button class="rbtn rbtn--go" id="roomCreate" type="button">방 만들기</button>
+        <div class="joinrow">
+          <input class="codeinput" id="roomCode" type="text" inputmode="latin" maxlength="4" placeholder="방 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드 4자리">
+          <button class="rbtn rbtn--sm" id="roomJoinBtn" type="button">참가</button>
+        </div>
+      </div>
+
+      <div id="roomLobby" hidden>
+        <p class="room__label">ROOM CODE</p>
+        <p class="room__code" id="roomCodeBig">····</p>
+        <button class="rbtn rbtn--sm rbtn--copy" id="roomCopy" type="button">초대 링크 복사</button>
+        <ul class="room__players" id="roomPlayers">
+          <li class="room__p" data-seat="0"><i aria-hidden="true">🧔</i><b>토실빠</b><em>나</em></li>
+          <li class="room__p" data-seat="1"><i aria-hidden="true">🤰</i><b>토실맘</b><em>기다리는 중</em></li>
+        </ul>
+        <div class="room__lvl" id="roomLevelSeg" role="group" aria-label="난이도">
+          <button type="button" data-level="easy" aria-pressed="true">초급</button>
+          <button type="button" data-level="mid" aria-pressed="false">중급</button>
+          <button type="button" data-level="hard" aria-pressed="false">고급</button>
+        </div>
+        <button class="rbtn rbtn--go" id="roomStart" type="button">대결 시작</button>
+        <p class="room__wait" id="roomWait" hidden>방장이 시작하길 기다리는 중…</p>
+        <button class="rbtn rbtn--quiet" id="roomLeave" type="button">방 나가기</button>
+      </div>
+
+      <button class="rbtn rbtn--quiet" id="roomClose" type="button">그냥 혼자 할래요</button>
     </div>
   </section>
 

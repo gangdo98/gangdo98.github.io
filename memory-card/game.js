@@ -1,6 +1,8 @@
-/* 토실이 메모리 카드 — 판 짜기·뒤집기·기록
+/* 토실이 메모리 카드 — 판 짜기·뒤집기·기록·온라인 대결
    · 1인용: 시간·뒤집기 횟수로 별점, 최고 기록은 localStorage + 가족 기록(Firebase)
-   · 2인용: 한 폰에서 번갈아 뒤집기. 짝을 맞추면 한 번 더, 많이 찾은 사람이 이긴다 */
+   · 2인용(한 폰): 번갈아 뒤집기. 짝을 맞추면 한 번 더, 많이 찾은 사람이 이긴다
+   · 2인용(온라인): 4자리 방 코드·초대 링크. 방장이 고른 난이도와 셔플 시드로 두 폰이
+     같은 판을 받고, 내 차례에만 뒤집을 수 있다. 상대가 뒤집는 카드도 실시간으로 보인다. */
 (function () {
   'use strict';
 
@@ -17,7 +19,7 @@
 
   var S = {
     level: 'easy',
-    mode: 'solo',
+    mode: 'solo',           /* solo | duo | online */
     pairs: 6,
     deck: [],
     open: [],
@@ -31,17 +33,40 @@
     locked: false,
     playing: false,
     ended: false,
-    sound: true
+    sound: true,
+    gen: 0
+  };
+
+  var O = {
+    code: null,
+    seat: null,
+    room: null,
+    seed: null,
+    startedAt: 0,
+    unsub: null,
+    shown: false,
+    busy: false
   };
 
   /* ───────── 작은 도구들 ───────── */
-  function shuffle(arr) {
+  function shuffleWith(arr, rand) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i -= 1) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rand() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
+  }
+  /* 같은 시드 → 같은 순서 (온라인 두 폰이 같은 판을 받도록) */
+  function rngFrom(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
   function fmt(sec) {
     var s = Math.max(0, Math.round(sec));
@@ -61,6 +86,14 @@
   function say(text) {
     var el = $('#say');
     if (el) el.textContent = text;
+  }
+  var flashTimer = null;
+  function flash(text) {
+    var tip = $('#tip');
+    if (!tip) return;
+    tip.textContent = text;
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashTimer = null; updateTip(); }, 2600);
   }
 
   /* ───────── 소리 ───────── */
@@ -129,20 +162,22 @@
   }
 
   /* ───────── 판 만들기 ───────── */
-  function pickPairs(level) {
+  function pickPairs(level, rand) {
+    var r = rand || Math.random;
     var mix = LEVELS[level].mix;
-    var items = shuffle(D.cards.items).slice(0, mix.items);
-    var tosil = shuffle(D.cards.tosil).slice(0, mix.tosil);
+    var items = shuffleWith(D.cards.items, r).slice(0, mix.items);
+    var tosil = shuffleWith(D.cards.tosil, r).slice(0, mix.tosil);
     return items.concat(tosil);
   }
-  function buildDeck() {
-    var picked = pickPairs(S.level);
+  function buildDeck(level, seed) {
+    var rand = (seed == null) ? Math.random : rngFrom(seed);
+    var picked = pickPairs(level, rand);
     var deck = [];
     picked.forEach(function (c, i) {
       deck.push({ key: c.id, name: c.name, img: c.img, pair: i });
       deck.push({ key: c.id, name: c.name, img: c.img, pair: i });
     });
-    return shuffle(deck);
+    return shuffleWith(deck, rand);
   }
 
   function gridFor() {
@@ -196,6 +231,8 @@
   }
 
   /* ───────── 화면 갱신 ───────── */
+  function twoMode() { return S.mode === 'duo' || S.mode === 'online'; }
+
   function updateHud() {
     var t = $('#hudTime'), m = $('#hudMoves'), p = $('#hudPairs'), tot = $('#hudTotal');
     if (t) t.textContent = fmt(S.elapsed);
@@ -204,21 +241,30 @@
     if (tot) tot.textContent = String(S.pairs);
 
     var duo = $('#hudDuo');
-    if (duo) duo.hidden = S.mode !== 'duo';
-    if (S.mode === 'duo') {
+    if (duo) duo.hidden = !twoMode();
+    if (twoMode()) {
       [0, 1].forEach(function (k) {
         var chip = $('#p' + k);
         if (!chip) return;
         var em = chip.querySelector('em');
         if (em) em.textContent = String(S.score[k]);
         chip.classList.toggle('is-turn', k === S.turn && !S.ended);
+        var b = chip.querySelector('b');
+        if (b) b.textContent = PLAYERS[k].name + (S.mode === 'online' && k === O.seat ? ' (나)' : '');
       });
     }
   }
   function updateTip() {
     var tip = $('#tip');
     if (!tip) return;
+    if (flashTimer) return;
     if (S.ended) { tip.textContent = '끝! 한 번 더 하거나 난이도를 바꿔요'; return; }
+    if (S.mode === 'online') {
+      if (!O.room || !O.room.state) { tip.textContent = '방 ' + O.code + ' · 상대를 기다리는 중이에요'; return; }
+      tip.textContent = '방 ' + O.code + ' · ' + PLAYERS[S.turn].emoji + ' ' + PLAYERS[S.turn].name +
+        ' 차례' + (S.turn === O.seat ? ' · 내 차례예요!' : '');
+      return;
+    }
     if (S.mode === 'duo') {
       tip.textContent = PLAYERS[S.turn].emoji + ' ' + PLAYERS[S.turn].name + ' 차례 · 짝을 맞추면 한 번 더!';
     } else {
@@ -238,6 +284,8 @@
     $$('#modePick .mode').forEach(function (b) {
       b.classList.toggle('is-on', b.dataset.mode === S.mode);
     });
+    var start = $('#startBtn');
+    if (start) start.textContent = S.mode === 'online' ? '온라인 방 열기' : '시작하기';
   }
   function paintBests() {
     $$('#levelPick [data-best]').forEach(function (el) {
@@ -246,8 +294,8 @@
   }
 
   /* ───────── 타이머 ───────── */
-  function startTimer() {
-    S.startAt = Date.now();
+  function startTimer(from) {
+    S.startAt = from || Date.now();
     stopTimer();
     S.timer = setInterval(function () {
       S.elapsed = (Date.now() - S.startAt) / 1000;
@@ -259,13 +307,14 @@
     if (S.timer) { clearInterval(S.timer); S.timer = null; }
   }
 
-  /* ───────── 게임 시작 ───────── */
+  /* ───────── 1인·한 폰 2인 시작 ───────── */
   function startGame(level, mode) {
     S.gen = (S.gen || 0) + 1;
+    if (S.mode === 'online' && mode !== 'online') leaveRoom(true);
     S.level = level || S.level;
     S.mode = mode || S.mode;
     S.pairs = LEVELS[S.level].pairs;
-    S.deck = buildDeck();
+    S.deck = buildDeck(S.level, null);
     S.open = [];
     S.matched = 0;
     S.moves = 0;
@@ -283,23 +332,24 @@
     updateTip();
     hideResult();
     hideSplash();
+    hideRoom();
     writeJSON(LAST_KEY, { level: S.level, mode: S.mode });
     preload();
     say(LEVELS[S.level].name + ' 시작 · ' + S.pairs + '쌍');
     refreshFamilyBest(S.level);
   }
 
+  var preloaded = false;
   function preload() {
-    /* 판에 쓰는 그림과 다음 판에 쓸 그림을 미리 받아 둔다 (한 번만) */
-    if (preload.done) return;
-    preload.done = true;
+    if (preloaded) return;
+    preloaded = true;
     D.cards.items.concat(D.cards.tosil).forEach(function (c) {
       var img = new Image();
       img.src = c.img;
     });
   }
 
-  /* ───────── 뒤집기 ───────── */
+  /* ───────── 뒤집기 (1인·한 폰 2인) ───────── */
   function cardEl(i) { return $('#board .card[data-i="' + i + '"]'); }
 
   function flip(i) {
@@ -318,6 +368,7 @@
     if (S.open.length < 2) return;
 
     S.moves += 1;
+    updateHud();
     var a = S.open[0], b = S.open[1];
     var ca = S.deck[a], cb = S.deck[b];
 
@@ -381,7 +432,7 @@
     }
   }
 
-  /* ───────── 끝 ───────── */
+  /* ───────── 끝 (1인·한 폰 2인) ───────── */
   function finish() {
     S.ended = true;
     S.playing = false;
@@ -401,6 +452,7 @@
     var title = $('#resTitle');
     var statsEl = $('#resStats');
     var bestEl = $('#resBest');
+    var again = $('#againBtn');
 
     if (S.mode === 'duo') {
       var diff = S.score[0] - S.score[1];
@@ -414,7 +466,7 @@
       }
       if (bestEl) bestEl.hidden = true;
     } else {
-      if (kicker) kicker.textContent = S.matched >= S.pairs ? '짝을 다 찾았어요!' : '끝!';
+      if (kicker) kicker.textContent = '짝을 다 찾았어요!';
       if (title) title.textContent = LEVELS[S.level].name + ' 클리어';
       if (statsEl) {
         statsEl.innerHTML = '시간 <b>' + fmt(S.elapsed) + '</b> · 뒤집기 <b>' + S.moves + '</b>번<br>' +
@@ -439,29 +491,29 @@
         });
       }
     }
-
-    var starsBox = $('#resStars');
-    if (starsBox) {
-      starsBox.innerHTML = '';
-      for (var k = 0; k < 3; k += 1) {
-        var sp = document.createElement('span');
-        sp.textContent = '⭐';
-        if (S.mode === 'solo' && k < stars) sp.className = 'on';
-        if (S.mode === 'duo') sp.className = '';
-        starsBox.appendChild(sp);
-      }
-      starsBox.setAttribute('aria-label', S.mode === 'solo' ? ('별 ' + stars + '개') : '별점 없음');
-      starsBox.style.display = S.mode === 'duo' ? 'none' : '';
-    }
-
+    if (again) again.textContent = S.mode === 'duo' ? '다시 대결' : '한 번 더';
+    paintStars(S.mode === 'duo' ? -1 : stars);
     paintBests();
-    /* 마지막 짝의 반짝임을 보고 나서 결과가 덮이도록 잠깐 기다린다 */
     var gen = S.gen;
     setTimeout(function () {
       if (S.gen !== gen) return;
       showResult();
       confetti();
     }, 640);
+  }
+
+  function paintStars(n) {
+    var box = $('#resStars');
+    if (!box) return;
+    box.innerHTML = '';
+    box.style.display = n < 0 ? 'none' : '';
+    for (var k = 0; k < 3; k += 1) {
+      var sp = document.createElement('span');
+      sp.textContent = '⭐';
+      if (n >= 0 && k < n) sp.className = 'on';
+      box.appendChild(sp);
+    }
+    box.setAttribute('aria-label', n < 0 ? '별점 없음' : ('별 ' + n + '개'));
   }
 
   function confetti() {
@@ -488,7 +540,7 @@
     paintSegs();
     paintBests();
     sp.classList.add('is-on');
-    refreshFamilyBest(S.level);
+    if (S.mode !== 'online') refreshFamilyBest(S.level);
   }
   function hideSplash() {
     var sp = $('#splash');
@@ -501,6 +553,15 @@
   function hideResult() {
     var r = $('#result');
     if (r) { r.classList.remove('is-on'); r.hidden = true; }
+  }
+  function showRoom() {
+    var r = $('#room');
+    if (r) r.hidden = false;
+    hideSplash();
+  }
+  function hideRoom() {
+    var r = $('#room');
+    if (r) r.hidden = true;
   }
 
   var famToken = 0;
@@ -517,37 +578,407 @@
     });
   }
 
+  /* ═════════════════ 온라인 대결 ═════════════════ */
+  function onlineInvite() {
+    var u = location.origin + location.pathname + '?room=' + O.code;
+    var m = /[?&]qa=([a-z0-9]{1,8})/i.exec(location.search || '');
+    if (m) u += '&qa=' + m[1].toLowerCase();
+    return u;
+  }
+
+  function openRoomScreen() {
+    S.mode = 'online';
+    paintSegs();
+    hideResult();
+    showRoom();
+    var join = $('#roomJoin'), lobby = $('#roomLobby');
+    var msg = $('#roomMsg');
+    if (O.code) {
+      if (join) join.hidden = true;
+      if (lobby) lobby.hidden = false;
+      paintRoom();
+    } else {
+      if (join) join.hidden = false;
+      if (lobby) lobby.hidden = true;
+      if (msg) msg.innerHTML = '방을 만들면 4자리 코드가 나와요.<br>상대는 코드나 초대 링크로 들어와요.';
+    }
+  }
+
+  function paintRoom() {
+    var room = O.room;
+    if (!room || !room.meta || !O.code) return;
+    var meta = room.meta;
+    var players = room.players || {};
+    var seats = [null, null];
+    Object.keys(players).forEach(function (k) {
+      var s = players[k] && players[k].seat;
+      if (s === 0 || s === 1) seats[s] = k;
+    });
+
+    var big = $('#roomCodeBig');
+    if (big) big.textContent = O.code;
+    var playersEl = $('#roomPlayers');
+    if (playersEl) {
+      $$('.room__p', playersEl).forEach(function (li) {
+        var seat = Number(li.dataset.seat);
+        var who = seats[seat];
+        var em = li.querySelector('em');
+        li.classList.toggle('is-on', !!who);
+        li.classList.toggle('is-me', who && who === window.MCNet.uid());
+        if (em) em.textContent = who ? (who === window.MCNet.uid() ? '나' : '준비됨') : '기다리는 중';
+      });
+    }
+
+    var seg = $('#roomLevelSeg');
+    if (seg) {
+      $$('button', seg).forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.level === meta.level ? 'true' : 'false');
+        b.disabled = O.seat !== 0;
+      });
+    }
+
+    var both = seats[0] && seats[1];
+    var isHost = O.seat === 0;
+    var start = $('#roomStart');
+    if (start) {
+      start.hidden = !isHost;
+      start.disabled = !both;
+      start.textContent = both ? '대결 시작' : '상대를 기다리는 중…';
+    }
+    var wait = $('#roomWait');
+    if (wait) wait.hidden = isHost || !both;
+    var msg = $('#roomMsg');
+    if (msg) {
+      msg.innerHTML = both
+        ? '두 사람 모두 들어왔어요.' + (isHost ? ' 난이도를 고르고 시작해요.' : ' 방장이 시작하면 바로 이어져요.')
+        : '초대 링크를 보내거나, 상대에게 방 코드 <b>' + O.code + '</b> 를 알려 주세요.';
+    }
+  }
+
+  function startWatch() {
+    if (O.unsub) { O.unsub(); O.unsub = null; }
+    if (!window.MCNet || !O.code) return;
+    window.MCNet.armPresence(O.code);
+    O.unsub = window.MCNet.watchRoom(O.code, function (room) {
+      applyRoom(room);
+    });
+  }
+
+  function applyRoom(room) {
+    O.room = room;
+    if (!room || !room.meta) {
+      if (O.code) {
+        flash('방이 닫혔어요. 새로 만들어 주세요');
+        leaveRoom(true);
+        openRoomScreen();
+      }
+      return;
+    }
+    if (room.meta.level && LEVELS[room.meta.level]) S.level = room.meta.level;
+    paintRoom();
+
+    if (room.meta.status === 'play') {
+      if (room.meta.seed !== O.seed) {
+        startOnlineBoard(room.meta);
+      }
+      syncBoard(room.state);
+    } else if (O.seed) {
+      /* 방장이 판을 닫고 대기로 돌아감 */
+      O.seed = null;
+      stopTimer();
+      hideResult();
+      if (S.mode === 'online') openRoomScreen();
+    }
+  }
+
+  function startOnlineBoard(meta) {
+    O.seed = meta.seed;
+    O.startedAt = meta.startedAt || Date.now();
+    O.shown = false;
+    S.gen = (S.gen || 0) + 1;
+    S.mode = 'online';
+    S.level = LEVELS[meta.level] ? meta.level : S.level;
+    S.pairs = LEVELS[S.level].pairs;
+    S.deck = buildDeck(S.level, meta.seed);
+    S.open = [];
+    S.matched = 0;
+    S.moves = 0;
+    S.turn = 0;
+    S.score = [0, 0];
+    S.ended = false;
+    S.locked = false;
+    S.playing = true;
+    S.elapsed = 0;
+    renderBoard();
+    paintSegs();
+    hideSplash();
+    hideRoom();
+    hideResult();
+    startTimer(meta.startedAt || Date.now());
+    updateHud();
+    updateTip();
+    say('온라인 대결 시작 · ' + LEVELS[S.level].name);
+  }
+
+  function isMatched(st, i) { return !!(st && st.matched && st.matched[i]); }
+  function matchedCount(st) {
+    if (!st || !st.matched) return 0;
+    var n = 0;
+    Object.keys(st.matched).forEach(function (k) { if (st.matched[k]) n += 1; });
+    return n / 2;
+  }
+  function openIdx(st) {
+    if (!st) return [];
+    var out = [];
+    if (st.open1 != null) out.push(st.open1);
+    if (st.open2 != null) out.push(st.open2);
+    return out;
+  }
+
+  function syncBoard(st) {
+    var board = $('#board');
+    if (!board || !O.seed) return;
+    st = st || {};
+    var open = openIdx(st);
+    [].forEach.call(board.children, function (el, i) {
+      var m = isMatched(st, i);
+      var o = open.indexOf(i) !== -1;
+      if (m) {
+        el.classList.add('is-done');
+        el.classList.remove('is-bad');
+        if (!o && !el.dataset.sparked) { el.dataset.sparked = '1'; sparks(el); }
+      } else {
+        el.classList.remove('is-done');
+        delete el.dataset.sparked;
+        if (!o) el.classList.remove('is-bad');
+      }
+      el.classList.toggle('is-open', m || o);
+      var lbl = '카드 ' + (i + 1) + ', ' + (m || o ? S.deck[i].name + (m ? ', 짝 맞춤' : '') : '뒤집기');
+      el.setAttribute('aria-label', lbl);
+    });
+    S.matched = matchedCount(st);
+    S.moves = st.moves || 0;
+    S.score = [st.s0 || 0, st.s1 || 0];
+    S.turn = Number(st.turn || 0);
+    S.ended = !!st.ended;
+    updateHud();
+    updateTip();
+    if (S.ended && !O.shown) finishOnline(st);
+  }
+
+  var flipping = false;
+  function flipOnline(i) {
+    if (!O.room || !O.room.state || S.ended) return;
+    var st = O.room.state;
+    if (Number(st.turn || 0) !== O.seat) { flash('지금은 ' + PLAYERS[Number(st.turn || 0)].name + ' 차례예요'); return; }
+    if (isMatched(st, i) || openIdx(st).indexOf(i) !== -1) return;
+    if (flipping) return;
+
+    var first = (st.open1 == null) ? null : st.open1;
+    var el = cardEl(i);
+    if (el) el.classList.add('is-open');
+    SFX.flip();
+
+    if (first === null) {
+      st.open1 = i;                        /* 다음 클릭이 바로 보도록 화면 안에서도 기억 */
+      window.MCNet.patch(O.code, { 'state/open1': i, 'state/open2': null });
+      return;
+    }
+
+    var a = first, b = i;
+    var same = S.deck[a] && S.deck[b] && S.deck[a].key === S.deck[b].key;
+    var moves = (st.moves || 0) + 1;
+    var s0 = st.s0 || 0, s1 = st.s1 || 0;
+
+    if (same) {
+      if (O.seat === 0) s0 += 1; else s1 += 1;
+      var total = matchedCount(st) + 1;
+      var obj = {
+        'state/open1': null, 'state/open2': null, 'state/moves': moves,
+        'state/matched/' + a: true, 'state/matched/' + b: true,
+        'state/s0': s0, 'state/s1': s1
+      };
+      if (total >= S.pairs) {
+        obj['state/ended'] = true;
+        obj['state/winner'] = s0 === s1 ? 'tie' : (s0 > s1 ? 0 : 1);
+        obj['meta/finishedAt'] = window.MCNet.now ? window.MCNet.now() : Date.now();
+      }
+      st.open1 = null; st.open2 = null;
+      st.matched = st.matched || {};
+      st.matched[a] = true; st.matched[b] = true;
+      st.moves = moves; st.s0 = s0; st.s1 = s1;
+      if (total >= S.pairs) { st.ended = true; st.winner = s0 === s1 ? 'tie' : (s0 > s1 ? 0 : 1); }
+      window.MCNet.patch(O.code, obj);
+      SFX.match();
+      buzz(14);
+      say(S.deck[a].name + ' 짝을 찾았어요');
+      return;
+    }
+
+    /* 틀림 — 두 장을 잠깐 보여 주고 나서 덮고 턴을 넘긴다 */
+    st.open2 = b; st.moves = moves;
+    window.MCNet.patch(O.code, { 'state/open2': b, 'state/moves': moves });
+    SFX.miss();
+    buzz(24);
+    flipping = true;
+    setTimeout(function () {
+      flipping = false;
+      if (!O.room || !O.room.state) return;
+      window.MCNet.patch(O.code, { 'state/open1': null, 'state/open2': null, 'state/turn': 1 - O.seat });
+    }, 900);
+  }
+
+  function finishOnline(st) {
+    O.shown = true;
+    S.ended = true;
+    stopTimer();
+    S.score = [st.s0 || 0, st.s1 || 0];
+    S.moves = st.moves || 0;
+    S.elapsed = O.startedAt ? (Date.now() - O.startedAt) / 1000 : 0;
+    updateHud();
+    updateTip();
+    SFX.win();
+    buzz([16, 40, 16]);
+
+    var w = st.winner;
+    var kicker = $('#resKicker');
+    var title = $('#resTitle');
+    var statsEl = $('#resStats');
+    var bestEl = $('#resBest');
+    var again = $('#againBtn');
+
+    if (kicker) kicker.textContent = '온라인 대결 · 다 찾았어요!';
+    if (title) {
+      title.textContent = w === 'tie' ? '🤝 무승부!' :
+        (PLAYERS[w] ? PLAYERS[w].emoji + ' ' + PLAYERS[w].name + ' 승리!' : '끝!');
+    }
+    if (statsEl) {
+      statsEl.innerHTML = PLAYERS[0].emoji + ' ' + PLAYERS[0].name + ' <b>' + S.score[0] + '</b> &nbsp;·&nbsp; ' +
+        PLAYERS[1].emoji + ' ' + PLAYERS[1].name + ' <b>' + S.score[1] + '</b><br>' +
+        '함께 ' + fmt(S.elapsed) + ' · 뒤집기 <b>' + S.moves + '</b>번';
+    }
+    if (bestEl) bestEl.hidden = true;
+    if (again) again.textContent = O.seat === 0 ? '재대결' : '방장이 다시 섞어요';
+    paintStars(-1);
+    setTimeout(function () { showResult(); confetti(); }, 700);
+  }
+
+  function onlineRematch() {
+    if (O.seat !== 0) { flash('방장이 다시 섞을 수 있어요'); return; }
+    hideResult();
+    O.shown = false;
+    window.MCNet.patch(O.code, {
+      'meta/seed': window.MCNet.newSeed(),
+      'meta/startedAt': window.MCNet.now ? window.MCNet.now() : Date.now(),
+      'meta/status': 'play',
+      'state': null
+    });
+  }
+
+  function createRoomNow() {
+    var msg = $('#roomMsg');
+    var btn = $('#roomCreate');
+    if (btn) btn.disabled = true;
+    if (msg) msg.textContent = '방을 만드는 중…';
+    window.MCNet.createRoom(S.level).then(function (r) {
+      if (btn) btn.disabled = false;
+      O.code = r.code; O.seat = 0; O.seed = null; O.room = null;
+      startWatch();
+      openRoomScreen();
+      flash('방 ' + r.code + ' 를 만들었어요 · 초대 링크를 보내 주세요');
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      if (msg) msg.textContent = (e && e.message) ? e.message : '방을 만들지 못했어요';
+    });
+  }
+
+  function joinByCode(code) {
+    var msg = $('#roomMsg');
+    if (msg) msg.textContent = '방에 들어가는 중…';
+    window.MCNet.joinRoom(code).then(function (r) {
+      if (!r || !r.ok) {
+        if (msg) msg.textContent = (r && r.reason) || '들어가지 못했어요';
+        return;
+      }
+      O.code = r.code; O.seat = r.seat; O.seed = null; O.room = null;
+      S.mode = 'online';
+      startWatch();
+      openRoomScreen();
+      flash('방 ' + r.code + ' 에 들어왔어요');
+    });
+  }
+
+  function leaveRoom(silent) {
+    if (O.unsub) { O.unsub(); O.unsub = null; }
+    if (O.code && window.MCNet) window.MCNet.leave(O.code);
+    O.code = null; O.seat = null; O.room = null; O.seed = null; O.shown = false;
+    stopTimer();
+    if (!silent) {
+      S.mode = 'solo';
+      hideRoom();
+      showSplash();
+      paintSegs();
+    }
+  }
+
   /* ───────── 입력 ───────── */
+  function onCardTap(el) {
+    var i = Number(el.dataset.i);
+    if (S.mode === 'online') flipOnline(i); else flip(i);
+  }
+
   function bind() {
     var board = $('#board');
     if (board) {
       board.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.card') : null;
         if (!btn) return;
-        flip(Number(btn.dataset.i));
+        onCardTap(btn);
       });
     }
 
     $$('#levelSeg button').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (S.mode === 'online') {
+          if (O.seat !== 0) { flash('난이도는 방장이 고를 수 있어요'); return; }
+          S.level = b.dataset.level;
+          window.MCNet.patch(O.code, {
+            'meta/level': S.level, 'meta/seed': window.MCNet.newSeed(),
+            'meta/startedAt': window.MCNet.now ? window.MCNet.now() : Date.now(),
+            'meta/status': 'play', 'state': null
+          });
+          return;
+        }
         if (b.dataset.level === S.level && !S.ended) return;
         startGame(b.dataset.level, S.mode);
       });
     });
     $$('#modeSeg button').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (b.dataset.mode === S.mode && !S.ended) return;
-        startGame(S.level, b.dataset.mode);
+        var m = b.dataset.mode;
+        if (m === 'online') {
+          if (S.mode === 'online') { openRoomScreen(); return; }
+          S.mode = 'online';
+          paintSegs();
+          openRoomScreen();
+          return;
+        }
+        if (S.mode === 'online') leaveRoom(true);
+        if (m === S.mode && !S.ended) return;
+        startGame(S.level, m);
       });
     });
     var rs = $('#restartBtn');
-    if (rs) rs.addEventListener('click', function () { startGame(S.level, S.mode); });
+    if (rs) rs.addEventListener('click', function () {
+      if (S.mode === 'online') { onlineRematch(); return; }
+      startGame(S.level, S.mode);
+    });
 
     $$('#levelPick .lvl').forEach(function (b) {
       b.addEventListener('click', function () {
         S.level = b.dataset.level;
         paintSegs();
-        refreshFamilyBest(S.level);
+        if (S.mode !== 'online') refreshFamilyBest(S.level);
       });
     });
     $$('#modePick .mode').forEach(function (b) {
@@ -558,7 +989,10 @@
     });
 
     var start = $('#startBtn');
-    if (start) start.addEventListener('click', function () { startGame(S.level, S.mode); });
+    if (start) start.addEventListener('click', function () {
+      if (S.mode === 'online') { openRoomScreen(); return; }
+      startGame(S.level, S.mode);
+    });
 
     /* 돌아가기 — 같은 사이트에서 들어왔으면 뒤로, 아니면 놀이방 게임존으로 */
     var back = $('#backBtn');
@@ -574,9 +1008,78 @@
     });
 
     var again = $('#againBtn');
-    if (again) again.addEventListener('click', function () { startGame(S.level, S.mode); });
+    if (again) again.addEventListener('click', function () {
+      if (S.mode === 'online') { onlineRematch(); hideResult(); return; }
+      startGame(S.level, S.mode);
+    });
     var change = $('#changeBtn');
-    if (change) change.addEventListener('click', function () { hideResult(); showSplash(); });
+    if (change) change.addEventListener('click', function () {
+      hideResult();
+      if (S.mode === 'online') { openRoomScreen(); return; }
+      showSplash();
+    });
+
+    /* 방 화면 */
+    var rc = $('#roomCreate');
+    if (rc) rc.addEventListener('click', createRoomNow);
+    var rj = $('#roomJoinBtn');
+    if (rj) rj.addEventListener('click', function () {
+      var input = $('#roomCode');
+      var code = window.MCNet.safeCode(input ? input.value : '');
+      if (!code) { flash('방 코드 4자리를 확인해 주세요'); return; }
+      joinByCode(code);
+    });
+    var rcode = $('#roomCode');
+    if (rcode) {
+      rcode.addEventListener('input', function () {
+        rcode.value = rcode.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+      });
+      rcode.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (rj) rj.click(); }
+      });
+    }
+    var copy = $('#roomCopy');
+    if (copy) copy.addEventListener('click', function () {
+      var url = onlineInvite();
+      var done = function () { copy.textContent = '복사했어요!'; setTimeout(function () { copy.textContent = '초대 링크 복사'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('초대 링크', url); });
+      } else {
+        window.prompt('초대 링크', url);
+      }
+    });
+    var rstart = $('#roomStart');
+    if (rstart) rstart.addEventListener('click', function () {
+      if (O.seat !== 0) return;
+      window.MCNet.patch(O.code, {
+        'meta/level': S.level,
+        'meta/seed': window.MCNet.newSeed(),
+        'meta/startedAt': window.MCNet.now ? window.MCNet.now() : Date.now(),
+        'meta/status': 'play',
+        'state': null
+      });
+    });
+    var rseg = $('#roomLevelSeg');
+    if (rseg) {
+      $$('button', rseg).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (O.seat !== 0) { flash('난이도는 방장이 고를 수 있어요'); return; }
+          S.level = b.dataset.level;
+          paintSegs();
+          window.MCNet.patch(O.code, { 'meta/level': S.level });
+        });
+      });
+    }
+    var rleave = $('#roomLeave');
+    if (rleave) rleave.addEventListener('click', function () { leaveRoom(false); });
+    var rclose = $('#roomClose');
+    if (rclose) rclose.addEventListener('click', function () {
+      leaveRoom(true);
+      S.mode = 'solo';
+      paintSegs();
+      hideRoom();
+      showSplash();
+    });
 
     var snd = $('#soundBtn');
     if (snd) {
@@ -601,12 +1104,18 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if ($('#result').classList.contains('is-on')) { hideResult(); }
+        if ($('#result') && $('#result').classList.contains('is-on')) hideResult();
+        else if ($('#room') && !$('#room').hidden && O.code) openRoomScreen();
       }
     });
   }
 
   /* ───────── 처음 ───────── */
+  function roomFromUrl() {
+    var m = /[?&]room=([A-Za-z0-9]{4})/.exec(location.search || '');
+    return m ? window.MCNet.safeCode(m[1]) : null;
+  }
+
   function boot() {
     var last = readJSON(LAST_KEY, {});
     if (last.level && LEVELS[last.level]) S.level = last.level;
@@ -620,16 +1129,22 @@
       sndBtn.textContent = S.sound ? '🔊' : '🔇';
     }
     S.pairs = LEVELS[S.level].pairs;
-    S.deck = buildDeck();
+    S.deck = buildDeck(S.level, null);
     renderBoard();
     paintSegs();
     paintBests();
     updateHud();
     bind();
     showSplash();
-
-    /* 익명 로그인은 시작 화면에서 미리 (가족 기록 읽기) */
     if (window.MCNet) window.MCNet.ready();
+
+    var invite = roomFromUrl();
+    if (invite) {
+      S.mode = 'online';
+      paintSegs();
+      openRoomScreen();
+      joinByCode(invite);
+    }
   }
 
   if (document.readyState === 'loading') {
