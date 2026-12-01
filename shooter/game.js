@@ -1548,8 +1548,8 @@
     $('#quitBtn').addEventListener('click', function () {
       closeSheet('pause');
       G.paused = false;
-      if (G.online) leaveRoom();
-      endRun(true);
+      if (G.online) { endRun(true); leaveRoom(); }
+      else endRun(true);
     });
     $('#againBtn').addEventListener('click', function () {
       SFX.ui();
