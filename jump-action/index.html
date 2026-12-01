@@ -12,14 +12,14 @@
 <meta name="apple-mobile-web-app-title" content="점프 액션">
 <meta name="robots" content="noindex, nofollow">
 <title>토실이 점프 액션 · 폴짝폴짝 아기방까지 · 토실이네</title>
-<meta name="description" content="토실이가 파스텔 들판을 폴짝폴짝 달려 아기방 깃발까지 가는 횡스크롤 플랫폼 게임. 별젤리를 모으고 졸음구름·배고픔 몬스터를 밟아 치우며 스테이지 3개를 지나요. 혼자 최고 기록 도전, 4자리 방 코드로 둘이 동시에 달리는 레이스.">
+<meta name="description" content="민트 토실이가 들판을 폴짝폴짝 달리는 횡스크롤 액션. 토실이 3종(균형·스피드·파워)과 난이도 고르기, 달려서 붙는 대시 점프, 쑤그리기·아래로 내려가기·엉덩이 찍기, 물음표 블록과 거대·파이어 변신, 별젤리와 아이템 7종, 스테이지마다 돌아가는 보너스 슬롯머신, 점프 도감까지. 스테이지는 갈수록 길어지고 험해지며 끝없이 이어져요.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBF6EC'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%F0%9F%90%A3%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261201a">
+<link rel="stylesheet" href="styles.css?v=20261201b">
 <script>
   /* 화면 오류를 조용히 기록해 두어 점검할 때 확인합니다 */
   window.__JA_ERR = null;
@@ -44,30 +44,61 @@
   <main class="stagewrap" id="stageWrap">
     <canvas id="game" aria-label="토실이 점프 액션 놀이 화면"></canvas>
 
-    <!-- 놀이 중 화면 위 정보 -->
+    <!-- 놀이 중 화면 위 정보 — 왼쪽 초상화 패널(스타크래프트식) -->
     <div class="hud" id="hud" hidden>
-      <div class="hud__left">
-        <p class="hud__hearts" id="hearts" aria-label="남은 하트"></p>
-        <p class="hud__line"><span class="hud__stage" id="hudStage">1</span><span class="hud__stageUnit">/ 3 스테이지</span></p>
+      <div class="unitbar" id="unitbar">
+        <div class="unitbar__frame">
+          <canvas id="portrait" width="120" height="120" aria-hidden="true"></canvas>
+          <span class="unitbar__pip" id="hudPower"></span>
+        </div>
+        <div class="unitbar__body">
+          <div class="unitbar__row unitbar__row--name">
+            <b class="unitbar__name" id="hudName">균형 토실이</b>
+            <span class="unitbar__stage" id="hudStage">S1</span>
+          </div>
+          <div class="unitbar__row unitbar__row--vitals">
+            <span class="hearts" id="hearts" aria-label="남은 하트"></span>
+            <span class="shields" id="hudShield"></span>
+            <span class="combo" id="hudCombo" hidden>2x</span>
+            <span class="dashico" id="hudDash" aria-hidden="true">💨</span>
+          </div>
+          <div class="fever" id="feverWrap">
+            <i class="fever__fill" id="feverFill"></i>
+            <span class="fever__txt" id="feverTxt">피버 0%</span>
+          </div>
+        </div>
+        <div class="unitbar__score">
+          <i aria-hidden="true">★</i><b id="hudScore">0</b>
+        </div>
       </div>
-      <div class="hud__right">
-        <p class="hud__score"><span class="hud__star" aria-hidden="true">★</span><b id="hudScore">0</b></p>
-        <p class="hud__wallet"><span aria-hidden="true">✨</span> <b id="hudCoins">0</b> · <span id="hudTime">0:00</span></p>
+
+      <div class="minihud">
+        <span class="minihud__coin"><span aria-hidden="true">🍓</span> <b id="hudCoins">0</b></span>
+        <span class="minihud__time" id="hudTime">0:00</span>
       </div>
+
       <div class="partner" id="partner" hidden>
         <span class="partner__who"><i aria-hidden="true">🐣</i><b id="partnerName">토실맘</b></span>
         <span class="partner__stage">S<b id="partnerStage">1</b></span>
-        <span class="partner__coin">✨ <b id="partnerCoins">0</b></span>
+        <span class="partner__coin">🍓 <b id="partnerCoins">0</b></span>
         <span class="partner__hearts" id="partnerHearts"></span>
       </div>
+
       <p class="stagefx" id="stageFx" hidden></p>
+
       <button class="pausebtn" id="pauseBtn" type="button" aria-label="잠시 멈추기">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
       </button>
+
+      <div class="actions">
+        <button class="actbtn actbtn--fire" id="fireBtn" type="button" aria-label="불꽃 젖병 던지기">🍼</button>
+        <button class="actbtn actbtn--fever" id="feverBtn" type="button" aria-label="피버 모드 켜기">⚡</button>
+      </div>
+
       <p class="draghint" id="hint">← → 로 달리고, 점프는 두 번까지!</p>
     </div>
 
-    <!-- 손가락 조작 (달리기 · 점프) -->
+    <!-- 손가락 조작 -->
     <div class="pad" id="pad" hidden>
       <div class="pad__side">
         <button class="padbtn" id="btnLeft" type="button" data-act="left" aria-label="왼쪽으로 달리기">
@@ -77,10 +108,16 @@
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
-      <button class="padbtn padbtn--jump" id="btnJump" type="button" data-act="jump" aria-label="점프 (두 번까지)">
-        <span class="padbtn__word">점프</span>
-        <span class="padbtn__sub">두 번!</span>
-      </button>
+      <div class="pad__side pad__side--right">
+        <button class="padbtn padbtn--down" id="btnDown" type="button" data-act="down" aria-label="쑤그리기·내려가기·엉덩이 찍기">
+          <span class="padbtn__word">⬇</span>
+          <span class="padbtn__sub">숙이기·찍기</span>
+        </button>
+        <button class="padbtn padbtn--jump" id="btnJump" type="button" data-act="jump" aria-label="점프 (두 번까지)">
+          <span class="padbtn__word">점프</span>
+          <span class="padbtn__sub">두 번!</span>
+        </button>
+      </div>
     </div>
 
     <p class="srOnly" id="say" role="status" aria-live="polite"></p>
@@ -91,31 +128,61 @@
     <div class="splash__scroll">
       <div class="splash__card">
         <div class="splash__art">
-          <img src="img/hero.webp" alt="파스텔 들판을 폴짝 뛰어 아기방 깃발로 달려가는 토실이" width="1400" height="760">
+          <canvas id="lobbyArt" aria-label="토실이 세 마리가 들판에 서 있는 그림"></canvas>
         </div>
         <p class="splash__kicker">토실이 놀이방 · 폴짝폴짝</p>
         <h2 class="splash__title" id="splashTitle">토실이 점프 액션</h2>
-        <p class="splash__lead">별젤리를 모으고 구름을 밟아 <b>아기방 깃발</b>까지!<br>점프는 두 번까지, 발판은 폴짝폴짝.</p>
+        <p class="splash__lead">별젤리를 모으고 구름을 밟아 아기방 깃발까지!<br>달리면 빨라지고, 아래로 찍으면 쿵 — 스테이지는 끝없이 이어져요.</p>
 
         <div class="splash__stats">
           <div class="sstat"><span>최고 점수</span><b id="spBest">0</b></div>
-          <div class="sstat"><span>완주 기록</span><b id="spTime">—</b></div>
+          <div class="sstat"><span>최고 기록</span><b id="spTime">—</b></div>
           <div class="sstat"><span>깬 스테이지</span><b id="spClears">0</b></div>
         </div>
 
-        <div class="stagepick" id="stagePick">
-          <span class="stagepick__label">시작 스테이지</span>
-          <span class="stagepick__btns" role="group" aria-label="시작 스테이지 고르기">
-            <button class="spick is-on" type="button" data-stage="1">1</button>
-            <button class="spick" type="button" data-stage="2">2</button>
-            <button class="spick" type="button" data-stage="3">3</button>
+        <p class="splash__label">토실이 고르기</p>
+        <div class="skinpick" id="skinPick" role="group" aria-label="토실이 고르기">
+          <button class="skin" type="button" data-skin="mint" aria-pressed="true">
+            <canvas class="skin__face" aria-hidden="true"></canvas>
+            <b>균형 토실이</b>
+            <small>민트 · 기본</small>
+          </button>
+          <button class="skin" type="button" data-skin="blue" aria-pressed="false">
+            <canvas class="skin__face" aria-hidden="true"></canvas>
+            <b>스피드 토실이</b>
+            <small>블루 · 발이 빠름</small>
+          </button>
+          <button class="skin" type="button" data-skin="red" aria-pressed="false">
+            <canvas class="skin__face" aria-hidden="true"></canvas>
+            <b>파워 토실이</b>
+            <small>레드 · 찍기 강함</small>
+          </button>
+        </div>
+
+        <div class="difficulty">
+          <span class="difficulty__label">난이도</span>
+          <span class="difficulty__btns" id="diffPick" role="group" aria-label="난이도 고르기">
+            <button class="diff" type="button" data-diff="easy" aria-pressed="false">쉬움</button>
+            <button class="diff is-on" type="button" data-diff="normal" aria-pressed="true">보통</button>
+            <button class="diff" type="button" data-diff="hard" aria-pressed="false">어려움</button>
           </span>
         </div>
+
+        <div class="stagepick" id="stagePick">
+          <span class="stagepick__label" id="stageLabel">시작 스테이지</span>
+          <span class="stagepick__btns" id="stageChips" role="group" aria-label="시작 스테이지 고르기">
+            <button class="spick is-on" type="button" data-stage="1">1</button>
+          </span>
+        </div>
+
+        <button class="dexbtn" id="dexBtn" type="button">
+          <span aria-hidden="true">🏅</span> 점프 도감 <b id="dexCount">0 / 17</b>
+        </button>
 
         <div class="modes" id="modePick" role="group" aria-label="놀이 방식 고르기">
           <button class="mode is-on" type="button" data-mode="solo">
             <span class="mode__ico" aria-hidden="true">🐣</span>
-            <span class="mode__txt"><b>혼자 달리기</b><small>스테이지 1~3 · 최고 기록 도전</small></span>
+            <span class="mode__txt"><b>혼자 달리기</b><small>끝없는 스테이지 · 최고 기록 도전</small></span>
           </button>
           <button class="mode" type="button" data-mode="online">
             <span class="mode__ico" aria-hidden="true">💞</span>
@@ -129,6 +196,34 @@
         </div>
         <p class="splash__fam" id="famBest" hidden></p>
       </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 점프 도감 ═════════ -->
+  <section class="sheet" id="dex" hidden aria-labelledby="dexTitle">
+    <div class="sheet__card">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="dexTitle">🏅 점프 도감</h2>
+        <button class="xbtn" id="dexClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="dex__lead">업적을 이루면 배지와 보너스 점수(+300)를 받아요.</p>
+      <ul class="dexgrid" id="dexGrid"></ul>
+    </div>
+  </section>
+
+  <!-- ═════════ 보너스 슬롯머신 ═════════ -->
+  <section class="sheet" id="slot" hidden aria-labelledby="slotTitle">
+    <div class="sheet__card slotcard">
+      <p class="slot__kicker">스테이지 클리어 보너스</p>
+      <h2 class="slot__title" id="slotTitle">🎰 슬롯머신</h2>
+      <div class="slot__reels" id="slotReels" aria-label="슬롯 릴 세 개">
+        <div class="reel"><span class="reel__i">🍓</span></div>
+        <div class="reel"><span class="reel__i">🍓</span></div>
+        <div class="reel"><span class="reel__i">🍓</span></div>
+      </div>
+      <p class="slot__result" id="slotResult">돌아가는 중…</p>
+      <p class="slot__hint">🛡️ 실드 · ⭐ 무적 시작 · 🧲 자석 · 🍓 별젤리 +50 · 🔥 즉시 피버 · ❤️ 하트 +1</p>
+      <button class="rbtn rbtn--go" id="slotGo" type="button" hidden>다음 스테이지</button>
     </div>
   </section>
 
@@ -195,13 +290,16 @@
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </section>
 
+  <p class="achvtoast" id="achvToast" role="status" aria-live="polite"></p>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="net.js?v=20261201a"></script>
-<script src="game.js?v=20261201e"></script>
+<script src="net.js?v=20261201b"></script>
+<script src="art.js?v=20261201b"></script>
+<script src="game.js?v=20261201b"></script>
 <script>
   /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
   if ('serviceWorker' in navigator) {
