@@ -270,7 +270,7 @@
   function enterBoss() {
     if (G.phase === 'boss') return;
     G.phase = 'boss';
-    var hp = Math.round(34 + 24 * G.stage);
+    var hp = Math.round(26 + 18 * G.stage);
     if (G.online) hp = Math.round(hp * 1.7);
     G.boss = { x: V.w * 0.5, y: -0.16 * V.h, r: 0.2 * VS(), hp: hp, max: hp, t: 0, fire: 1.2, flash: 0, appear: 0 };
     G.bossDone = false;
@@ -451,9 +451,15 @@
       var d = Math.hypot(dx, e.y - P.y);
       if (d < bd) { bd = d; best = e; }
     }
+    var bx, by;
     if (!best && G.boss && G.phase === 'boss' && Math.abs(G.boss.x - P.x) < 0.34 * V.w) best = G.boss;
     if (!best) return 0;
-    return clamp(Math.atan2(best.x - P.x, P.y - best.y), -0.32, 0.32);
+    /* 탄이 날아가는 동안 적이 움직이므로 그만큼 앞을 겨냥한다 */
+    bx = best.x; by = best.y;
+    var fly = Math.max(0, P.y - by) / (1.05 * V.h);
+    if (best === G.boss) bx += Math.cos(G.boss.t * 0.55) * 0.29 * V.w * 0.55 * fly;
+    else bx += (best.vx || 0) * fly;
+    return clamp(Math.atan2(bx - P.x, P.y - by), -0.34, 0.34);
   }
 
   function updatePlayer(dt) {
@@ -471,7 +477,7 @@
         var a = clamp(aim + s.ang, -0.55, 0.55);
         G.shots.push({
           x: P.x + s.dx * VS(), y: P.y - 0.03 * V.h,
-          vx: Math.sin(a) * 0.95 * V.h, vy: -Math.cos(a) * 0.95 * V.h,
+          vx: Math.sin(a) * 1.05 * V.h, vy: -Math.cos(a) * 1.05 * V.h,
           r: 0.014 * VS(), dmg: dmgFor(lv), t: 0
         });
       }
@@ -544,7 +550,9 @@
       e.t += dt;
       if (e.flash > 0) e.flash -= dt;
       e.y += e.vy * dt;
-      e.x = e.baseX + Math.sin(e.t * e.freq + e.phase) * e.amp;
+      var nx = e.baseX + Math.sin(e.t * e.freq + e.phase) * e.amp;
+      e.vx = (nx - e.x) / Math.max(dt, 0.001);
+      e.x = nx;
       if (e.kind === 'bomb') {
         e.bubbleT -= dt;
         if (e.bubbleT <= 0 && e.y > 0.1 * V.h) {
@@ -852,15 +860,29 @@
     var size = 0.2 * VS();
     var x = q.x * V.w, y = q.y * V.h;
     ctx.save();
-    ctx.globalAlpha = q.alive === false ? 0.22 : 0.55;
     ctx.translate(x, y);
+    // 짝꿍 표시 — 옅은 라벤더 고리로 내 비행기와 구분
+    ctx.globalAlpha = q.alive === false ? 0.18 : 0.5;
+    ctx.strokeStyle = '#8E6BE0';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(0, 0, size * 0.5, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = q.alive === false ? 0.22 : 0.6;
     if (planeReady) ctx.drawImage(planeImg, -size / 2, -size / 2, size, size);
     else drawPlaneFallback(size);
-    ctx.globalAlpha = q.alive === false ? 0.3 : 0.85;
-    ctx.fillStyle = '#7C3AED';
-    ctx.font = '700 ' + Math.round(0.024 * VS()) + 'px Pretendard, sans-serif';
+    ctx.globalAlpha = q.alive === false ? 0.3 : 0.92;
+    ctx.font = '700 ' + Math.round(0.022 * VS()) + 'px Pretendard, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(q.name || '짝꿍', 0, -size * 0.55);
+    var label = q.name || '짝꿍';
+    var tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,253,248,.86)';
+    ctx.beginPath();
+    var lw = tw + 14, lh = 0.032 * VS(), ly = -size * 0.62;
+    if (ctx.roundRect) { ctx.roundRect(-lw / 2, ly - lh * 0.78, lw, lh, lh / 2); ctx.fill(); }
+    else ctx.fillRect(-lw / 2, ly - lh * 0.78, lw, lh);
+    ctx.fillStyle = '#7C3AED';
+    ctx.fillText(label, 0, ly);
     ctx.restore();
   }
 
@@ -1411,7 +1433,7 @@
       var players = room.players || {};
       var other = null;
       Object.keys(players).forEach(function (k) { if (k !== me) other = players[k]; });
-      G.partner = other ? { x: other.x || 0.5, y: other.y || 0.8, score: other.score || 0, stage: other.stage || 1, hp: other.hp || 0, maxHp: other.maxHp || 3, alive: other.alive !== false, result: other.result || null, name: other.name || (other.seat === 0 ? '토실빠' : '토실맘') } : null;
+      G.partner = (other && typeof other.x === 'number') ? { x: other.x, y: other.y, score: other.score || 0, stage: other.stage || 1, hp: other.hp || 0, maxHp: other.maxHp || 3, alive: other.alive !== false, result: other.result || null, name: other.name || (other.seat === 0 ? '토실빠' : '토실맘') } : null;
 
       // 로비 표시
       var list = $('#roomPlayers');
