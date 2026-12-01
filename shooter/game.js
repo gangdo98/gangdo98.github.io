@@ -61,6 +61,9 @@
     }
   };
   function CH() { return CHARS[SAVE.char] || CHARS.balance; }
+  /* 인게임 기체 렌더 크기 배율 — 예전의 70%. 히트박스도 같은 비율로 줄인다. */
+  var SHIP_SCALE = 0.7;
+  var SHIP_HIT = 0.032 * SHIP_SCALE;
 
   /* ══════════════════ 난이도 ══════════════════ */
   var DIFFS = {
@@ -240,7 +243,7 @@
       P.x = clamp(P.x, 0.07 * V.w, 0.93 * V.w);
       P.y = clamp(P.y, minY(), 0.93 * V.h);
     }
-    buildStars();
+    buildBackdrop();
     if (!G.running) drawIdle();
   }
   function minY() { return 0.145 * V.h; }
@@ -271,22 +274,6 @@
     };
   }
 
-  /* ══════════════════ 들판 꽃·꽃잎 ══════════════════ */
-  function buildStars() {
-    var rng = mulberry(0x51ED);
-    G.stars = [];
-    var kinds = ['flower', 'flower', 'flower', 'grass', 'petal', 'bush'];
-    for (var i = 0; i < 78; i += 1) {
-      var kind = kinds[Math.floor(rng() * kinds.length)];
-      G.stars.push({
-        x: rng() * V.w, y: rng() * V.h,
-        r: (kind === 'bush' ? 9 : kind === 'grass' ? 7 : 3) + rng() * (kind === 'bush' ? 7 : 3.6),
-        a: 0.45 + rng() * 0.45, tw: rng() * TAU,
-        sp: 22 + rng() * 58, kind: kind, tone: Math.floor(rng() * 3)
-      });
-    }
-  }
-
   /* 스테이지 구간별 풍경: 1~2 아침 들판 → 3~4 노을 동산 → 5~6 벛꽃 언덕 → 그 뒤로 돌아가며 */
   function skyBand(stage) {
     var s = Math.max(1, stage);
@@ -302,11 +289,11 @@
     return {
       dur: Math.min(18 + (s - 1) * 3.6, 56),
       gap: Math.max(1.15, 2.05 - (s - 1) * 0.11),
-      hp: 2 + Math.floor((s - 1) * 0.8),
+      hp: 3 + Math.floor((s - 1) * 0.95),
       speed: Math.min(1.45, 0.86 + (s - 1) * 0.045),
       count: 1 + Math.min(3, Math.floor(s / 3)),
       drop: 1 + Math.min(0.5, (s - 1) * 0.03),
-      bossHp: Math.round((26 + 16 * s) * (1 + Math.max(0, s - 8) * 0.06))
+      bossHp: Math.round((34 + 21 * s) * (1 + Math.max(0, s - 8) * 0.07))
     };
   }
   function eSpdMul() { return stagePlan(G.stage).speed * DF().eSpd; }
@@ -536,7 +523,7 @@
     // 광역 데미지
     for (var j = G.enemies.length - 1; j >= 0; j -= 1) {
       var e = G.enemies[j];
-      e.hp -= 12; e.flash = 0.2;
+      e.hp -= 14; e.flash = 0.2;
       if (e.hp <= 0) killEnemy(j, true);
     }
     if (G.boss) {
@@ -698,7 +685,7 @@
     var d = DF();
     var plan = stagePlan(G.stage);
     var baseR = (ev.kind === 'bomb' ? 0.046 : ev.kind === 'dart' ? 0.036 : 0.056) * VS();
-    var hp = ev.kind === 'bomb' ? 2 + Math.floor(G.stage / 5) : ev.kind === 'dart' ? 2 + Math.floor(G.stage / 4) : plan.hp;
+    var hp = ev.kind === 'bomb' ? 3 + Math.floor(G.stage / 4) : ev.kind === 'dart' ? 3 + Math.floor(G.stage / 3) : plan.hp;
     hp = Math.max(1, Math.round(hp * d.eHp));
     G.enemies.push({
       kind: ev.kind,
@@ -770,7 +757,7 @@
   function pushShot(x, y, ang, dmg, small) {
     G.shots.push({
       x: x, y: y,
-      vx: Math.sin(ang) * 1.15 * V.h, vy: -Math.cos(ang) * 1.15 * V.h,
+      vx: Math.sin(ang) * 1.55 * V.h, vy: -Math.cos(ang) * 1.55 * V.h,
       r: (small ? 0.013 : 0.018) * VS(), dmg: dmg, t: 0,
       rot: ang, big: (dmg >= 2 || G.powerLv > 0)
     });
@@ -791,7 +778,7 @@
         var aim = aimAngle();
         G.shots.push({
           x: m.x, y: m.y - 0.02 * V.h,
-          vx: Math.sin(aim) * 1.1 * V.h, vy: -Math.cos(aim) * 1.1 * V.h,
+          vx: Math.sin(aim) * 1.45 * V.h, vy: -Math.cos(aim) * 1.45 * V.h,
           r: 0.013 * VS(), dmg: 1 * CH().dmg, t: 0, rot: aim, small: true
         });
         if (Math.random() < 0.5) tone('triangle', 900, 1100, 0.04, 0.012);
@@ -899,7 +886,7 @@
 
       if (e.y > V.h + e.r * 2 || (e.kind === 'dart' && e.mode === 'dash' && e.t > 2.2)) { G.enemies.splice(i, 1); continue; }
       if (P && P.alive && P.inv <= 0) {
-        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.78 + 0.032 * VS()) {
+        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.78 + SHIP_HIT * VS()) {
           G.enemies.splice(i, 1);
           boom(e.x, e.y, 8, '#FFC9CF');
           hurt();
@@ -930,7 +917,7 @@
       var b = G.ebullets[i];
       b.x += b.vx * dt; b.y += b.vy * dt; b.t += dt;
       if (b.y > V.h + 40 || b.y < -80 || b.x < -80 || b.x > V.w + 80) { G.ebullets.splice(i, 1); continue; }
-      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + 0.03 * VS()) {
+      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + SHIP_HIT * 0.95 * VS()) {
         G.ebullets.splice(i, 1);
         hurt();
       }
@@ -1046,7 +1033,7 @@
     }
 
     if (P && P.alive && P.inv <= 0 && b.appear > 0.6) {
-      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.72 + 0.032 * VS()) hurt();
+      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.72 + SHIP_HIT * VS()) hurt();
     }
     if (G.online && b.hp <= 0 && !G.bossDone) bossDefeated();
   }
@@ -1183,7 +1170,6 @@
   function drawIdle() {
     ctx.clearRect(0, 0, V.w, V.h);
     drawSky(0);
-    drawBgClouds(0);
   }
 
   function draw() {
@@ -1193,7 +1179,6 @@
     ctx.save();
     ctx.translate(sx, sy);
     drawSky(t);
-    drawBgClouds(t);
 
     drawPickups();
     drawEBullets();
@@ -1221,6 +1206,7 @@
   var SKY = [
     { /* 0 아침 들판 */
       name: '아침 들판',
+      path: 'rgba(255,251,236,.58)', pathEdge: 'rgba(150,180,120,.16)', water: 'rgba(176,226,246,.55)', water2: 'rgba(255,255,255,.55)', tree: '#A7D98D', tree2: '#DCF3BA',
       top: '#D6F0FF', mid: '#E6F8FF', mid2: '#F1FBEA', bot: '#E7F6DA',
       sun: '#FFFDF0', sun2: 'rgba(255,250,205,.72)', sun3: 'rgba(255,250,205,0)',
       far: '#DBF2C8', mid3: '#C7EAB2', near: '#B0DD98', edge: 'rgba(112,172,96,.20)',
@@ -1230,6 +1216,7 @@
     },
     { /* 1 노을 동산 */
       name: '노을 동산',
+      path: 'rgba(255,246,220,.6)', pathEdge: 'rgba(178,158,104,.16)', water: 'rgba(255,220,182,.5)', water2: 'rgba(255,252,236,.5)', tree: '#DFD296', tree2: '#F8F0C4',
       top: '#FFDCC0', mid: '#FFE3CE', mid2: '#FDEBD5', bot: '#F6EAD0',
       sun: '#FFF0C6', sun2: 'rgba(255,182,120,.7)', sun3: 'rgba(255,182,120,0)',
       far: '#F2E6B4', mid3: '#E2DC9C', near: '#CECB84', edge: 'rgba(160,150,80,.18)',
@@ -1239,6 +1226,7 @@
     },
     { /* 2 벚꽃 언덕 */
       name: '벚꽃 언덕',
+      path: 'rgba(255,252,247,.62)', pathEdge: 'rgba(190,160,180,.15)', water: 'rgba(206,230,255,.55)', water2: 'rgba(255,255,255,.6)', tree: '#F4BAD6', tree2: '#FFE6F0',
       top: '#E6F0FF', mid: '#F4ECFF', mid2: '#FFEBF4', bot: '#FFF1F7',
       sun: '#FFFAFC', sun2: 'rgba(255,226,240,.8)', sun3: 'rgba(255,226,240,0)',
       far: '#E4EFD8', mid3: '#D2E6C2', near: '#BFDAAB', edge: 'rgba(120,170,110,.20)',
@@ -1248,6 +1236,7 @@
     },
     { /* 3 민들레 들판 */
       name: '민들레 들판',
+      path: 'rgba(255,253,226,.6)', pathEdge: 'rgba(176,168,96,.16)', water: 'rgba(170,224,246,.55)', water2: 'rgba(255,255,255,.55)', tree: '#B6DC84', tree2: '#EAF6B6',
       top: '#DCF2FF', mid: '#EDFBFF', mid2: '#FBFCE4', bot: '#F8F8D6',
       sun: '#FFFCE8', sun2: 'rgba(255,244,180,.7)', sun3: 'rgba(255,244,180,0)',
       far: '#E6F3BC', mid3: '#D5EAA0', near: '#C2DE88', edge: 'rgba(140,175,90,.20)',
@@ -1257,6 +1246,7 @@
     },
     { /* 4 해질녘 들판 */
       name: '해질녘 들판',
+      path: 'rgba(240,255,250,.55)', pathEdge: 'rgba(120,165,150,.16)', water: 'rgba(166,214,228,.5)', water2: 'rgba(255,255,255,.5)', tree: '#9ECDBA', tree2: '#D6F1E4',
       top: '#D9E7FA', mid: '#E6F1FB', mid2: '#EAF7F4', bot: '#E4F5EC',
       sun: '#F2FBFF', sun2: 'rgba(198,232,248,.7)', sun3: 'rgba(198,232,248,0)',
       far: '#CDE6DA', mid3: '#B7D8CC', near: '#A2C8BA', edge: 'rgba(100,150,135,.18)',
@@ -1266,6 +1256,7 @@
     },
     { /* 5 안개 들판 */
       name: '안개 들판',
+      path: 'rgba(250,255,252,.6)', pathEdge: 'rgba(130,170,150,.15)', water: 'rgba(196,240,240,.55)', water2: 'rgba(255,255,255,.6)', tree: '#ACDAC2', tree2: '#E4F7EE',
       top: '#DEF5F0', mid: '#EAFAF6', mid2: '#F3FCF0', bot: '#E8F7E6',
       sun: '#F4FFFC', sun2: 'rgba(205,245,235,.7)', sun3: 'rgba(205,245,235,0)',
       far: '#D6EFDC', mid3: '#C3E7CD', near: '#AFD9BB', edge: 'rgba(110,165,135,.20)',
@@ -1275,96 +1266,227 @@
     }
   ];
 
-  /* 동산 능선 한 겹 — 부드러운 사인 곡선으로 채운다 */
-  function ridge(y0, amp, wl, color, phase, edge) {
-    var W = V.w, H = V.h, x, y;
-    ctx.beginPath();
-    ctx.moveTo(-12, H + 8);
-    for (x = -12; x <= W + 12; x += Math.max(8, W / 26)) {
-      y = y0 + Math.sin((x / wl) * TAU + phase) * amp + Math.sin((x / (wl * 0.43)) * TAU + phase * 1.7) * amp * 0.32;
-      ctx.lineTo(x, y);
+  /* ══════════════════ 배경 — 위에서 아래로 흐르는 세로 스크롤(패럴랙스) ══════════════════
+     · 원경: 하늘·해·둥실 구름·먼 파스텔 언덕        (가장 느리게)
+     · 중경: 초원 능선·굽이치는 오솔길·강물          (중간)
+     · 근경: 나무·덤불·꽃·풀숲·그림자                (가장 빠르게)
+     각 층은 '화면 높이 × 1.7'을 한 바퀴로 삼아 위치값을 modulo 로 돌려 쓰므로
+     위아래 이음매 없이 끊김 없이 계속 흐른다. 색은 모두 스테이지 팔레트(SKY)에서 나온다. */
+  var BG_SPD = { far: 0.019, mid: 0.055, near: 0.108 };   /* 초당 화면 높이 비율 */
+  var BG = { strip: 1, hills: [], meadow: [], props: [] };
+
+  function bgWrap(v, L) { var m = v % L; return m < 0 ? m + L : m; }
+
+  /* 배경 띠 구성 — 화면 크기가 바뀔 때마다 다시 깐다 */
+  function buildBackdrop() {
+    var L = V.h * 1.7, rng = mulberry(0x8A2D91), i;
+    BG.strip = L;
+
+    /* 먼 언덕 — 넓고 낮은 파스텔 돔 */
+    BG.hills = [];
+    for (i = 0; i < 8; i += 1) {
+      BG.hills.push({
+        x: rng() * V.w * 1.14 - V.w * 0.07,
+        y: rng() * L,
+        w: (0.74 + rng() * 0.86) * V.w,
+        h: (0.075 + rng() * 0.062) * V.h,
+        tone: rng()
+      });
     }
-    ctx.lineTo(W + 12, H + 8);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    if (edge) {
-      ctx.save();
-      ctx.beginPath();
-      for (x = -12; x <= W + 12; x += Math.max(8, W / 26)) {
-        y = y0 + Math.sin((x / wl) * TAU + phase) * amp + Math.sin((x / (wl * 0.43)) * TAU + phase * 1.7) * amp * 0.32;
-        if (x === -12) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = edge;
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.restore();
+
+    /* 중경 초원 능선 — 조금 더 진하고 작은 돔 */
+    BG.meadow = [];
+    for (i = 0; i < 9; i += 1) {
+      BG.meadow.push({
+        x: rng() * V.w * 1.12 - V.w * 0.06,
+        y: rng() * L,
+        w: (0.46 + rng() * 0.56) * V.w,
+        h: (0.055 + rng() * 0.055) * V.h,
+        tone: rng()
+      });
+    }
+
+    /* 근경 — 나무·덤불·꽃·풀숲·꽃잎 */
+    BG.props = [];
+    var kinds = ['tree', 'tree', 'bush', 'bush', 'bush', 'flower', 'flower', 'flower', 'flower',
+      'grass', 'grass', 'grass', 'petal', 'petal'];
+    for (i = 0; i < 66; i += 1) {
+      var kind = kinds[Math.floor(rng() * kinds.length)];
+      var base = kind === 'tree' ? 0.040 : kind === 'bush' ? 0.021 : kind === 'grass' ? 0.012 : 0.0065;
+      BG.props.push({
+        x: rng() * V.w,
+        y: rng() * L,
+        r: base * V.w * (0.72 + rng() * 0.7),
+        a: 0.34 + rng() * 0.42,
+        tw: rng() * TAU,
+        tone: Math.floor(rng() * 3),
+        kind: kind,
+        drift: 4 + rng() * 8
+      });
     }
   }
 
-  /* 들풀·들꽃 — 아래로 흐르며 화면을 감싼다 */
-  function drawMeadow(t, pal) {
-    var W = V.w, H = V.h, i, d, y, x;
-    for (i = 0; i < G.stars.length; i += 1) {
-      d = G.stars[i];
-      y = d.y + t * d.sp;
-      y = y % (H + 40);
-      x = d.x + Math.sin(t * 0.5 + d.tw) * 6;
-      if (d.kind === 'flower') {
-        var col = pal.flowers[d.tone % pal.flowers.length];
-        ctx.globalAlpha = d.a * 0.95;
-        ctx.fillStyle = col;
-        for (var p = 0; p < 5; p += 1) {
-          var ang = p * TAU / 5 + d.tw;
-          ctx.beginPath();
-          ctx.ellipse(x + Math.cos(ang) * d.r * 0.62, y + Math.sin(ang) * d.r * 0.62, d.r * 0.5, d.r * 0.36, ang, 0, TAU);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#FFE07A';
-        ctx.beginPath(); ctx.arc(x, y, d.r * 0.34, 0, TAU); ctx.fill();
-      } else if (d.kind === 'petal') {
-        ctx.globalAlpha = d.a * 0.75;
-        ctx.fillStyle = pal.petal;
-        ctx.beginPath();
-        ctx.ellipse(x, y, d.r * 0.72, d.r * 0.34, d.tw + t * 0.6, 0, TAU);
-        ctx.fill();
-      } else if (d.kind === 'bush') {
-        ctx.globalAlpha = d.a * (pal.blossom ? 0.8 : 0.55);
-        ctx.fillStyle = pal.blossom ? '#F7BBD3' : pal.near;
-        ctx.beginPath();
-        ctx.arc(x - d.r * 0.5, y + d.r * 0.16, d.r * 0.6, 0, TAU);
-        ctx.arc(x + d.r * 0.5, y + d.r * 0.2, d.r * 0.55, 0, TAU);
-        ctx.arc(x, y - d.r * 0.12, d.r * 0.72, 0, TAU);
-        ctx.fill();
-        ctx.globalAlpha = d.a * 0.4;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(x - d.r * 0.2, y - d.r * 0.3, d.r * 0.3, 0, TAU); ctx.fill();
-        if (pal.blossom) {
-          ctx.globalAlpha = d.a * 0.55;
-          ctx.fillStyle = '#9A7A62';
-          ctx.fillRect(x - d.r * 0.08, y + d.r * 0.5, d.r * 0.16, d.r * 0.5);
-        }
+  /* 부드러운 돔 하나 — 먼 언덕/중경 능선 공용 */
+  function bgDome(x, y, w, hh, col, alpha, hi) {
+    if (y - hh > V.h + 60 || y + hh * 0.7 < -60) return;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.5, y + hh * 0.16);
+    ctx.bezierCurveTo(x - w * 0.28, y - hh * 1.02, x + w * 0.28, y - hh * 1.02, x + w * 0.5, y + hh * 0.16);
+    ctx.quadraticCurveTo(x, y + hh * 0.6, x - w * 0.5, y + hh * 0.16);
+    ctx.closePath();
+    ctx.fill();
+    if (hi) {
+      ctx.globalAlpha = alpha * hi;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1.4, hh * 0.055);
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.24, y - hh * 0.4);
+      ctx.bezierCurveTo(x - w * 0.09, y - hh * 0.82, x + w * 0.09, y - hh * 0.82, x + w * 0.24, y - hh * 0.4);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 굽이치는 띠(오솔길·강물) — worldY 기준 사인 함수라 몇 바퀴를 돌아도 이음매가 없다 */
+  function bgWinding(t, L, o) {
+    var off = (t * BG_SPD.mid * V.h) % L;
+    var y0 = -0.08 * V.h, y1 = V.h * 1.08, steps = 30, s, pass, sy, x, wy;
+    for (pass = 0; pass < 2; pass += 1) {
+      ctx.beginPath();
+      for (s = 0; s <= steps; s += 1) {
+        sy = y0 + (y1 - y0) * (s / steps);
+        wy = sy - off;
+        x = o.base * V.w + o.amp * V.w * Math.sin(wy / L * TAU + o.ph)
+          + o.amp * 0.34 * V.w * Math.sin(wy / L * TAU * 2 + o.ph * 1.7);
+        if (s === 0) ctx.moveTo(x, sy); else ctx.lineTo(x, sy);
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (pass === 0) {
+        ctx.globalAlpha = o.alpha * 0.5;
+        ctx.strokeStyle = o.edge;
+        ctx.lineWidth = o.w * V.w * 1.26;
       } else {
-        /* 풀잎 몇 가닥 */
-        ctx.globalAlpha = d.a * 0.5;
-        ctx.strokeStyle = pal.edge;
-        ctx.lineWidth = Math.max(1.4, d.r * 0.5);
-        ctx.lineCap = 'round';
-        for (var k = -1; k <= 1; k += 1) {
-          ctx.beginPath();
-          ctx.moveTo(x + k * d.r * 0.9, y + d.r * 0.6);
-          ctx.quadraticCurveTo(x + k * d.r * 1.2, y, x + k * d.r * 1.9, y - d.r * 0.9);
-          ctx.stroke();
-        }
+        ctx.globalAlpha = o.alpha;
+        ctx.strokeStyle = o.col;
+        ctx.lineWidth = o.w * V.w;
+      }
+      ctx.stroke();
+    }
+    /* 흐르는 물결/자갈 — 띠 위에 짧은 점선을 periodic 하게 얹는다 */
+    if (o.dots) {
+      var n = 7, span = L / n;
+      ctx.globalAlpha = o.alpha * 0.55;
+      ctx.strokeStyle = o.dots;
+      ctx.lineWidth = Math.max(1.2, o.w * V.w * 0.09);
+      for (s = 0; s < n; s += 1) {
+        wy = s * span - off;
+        sy = wy;
+        if (sy < -40 || sy > V.h + 40) continue;
+        x = o.base * V.w + o.amp * V.w * Math.sin(wy / L * TAU + o.ph)
+          + o.amp * 0.34 * V.w * Math.sin(wy / L * TAU * 2 + o.ph * 1.7);
+        ctx.beginPath();
+        ctx.moveTo(x - o.w * V.w * 0.22, sy);
+        ctx.lineTo(x + o.w * V.w * 0.22, sy + 2);
+        ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
-    ctx.lineCap = 'butt';
   }
 
+  /* 근경 소품 하나 */
+  function bgProp(d, x, y, pal) {
+    if (y < -0.12 * V.h || y > V.h * 1.12) return;
+    var r = d.r, i, p, ang;
+    if (d.kind === 'tree') {
+      ctx.globalAlpha = d.a * 0.17;
+      ctx.fillStyle = '#4E7B5E';
+      ctx.beginPath();
+      ctx.ellipse(x + r * 0.36, y + r * 0.66, r * 1.05, r * 0.4, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = d.a * 0.92;
+      ctx.fillStyle = pal.tree;
+      ctx.beginPath();
+      ctx.arc(x - r * 0.44, y + r * 0.2, r * 0.72, 0, TAU);
+      ctx.arc(x + r * 0.46, y + r * 0.22, r * 0.66, 0, TAU);
+      ctx.arc(x + r * 0.02, y - r * 0.42, r * 0.8, 0, TAU);
+      ctx.arc(x + r * 0.02, y + r * 0.04, r * 0.66, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = d.a * 0.5;
+      ctx.fillStyle = pal.tree2;
+      ctx.beginPath();
+      ctx.arc(x - r * 0.22, y - r * 0.5, r * 0.42, 0, TAU);
+      ctx.arc(x + r * 0.4, y - r * 0.1, r * 0.26, 0, TAU);
+      ctx.fill();
+    } else if (d.kind === 'bush') {
+      ctx.globalAlpha = d.a * 0.16;
+      ctx.fillStyle = '#4E7B5E';
+      ctx.beginPath();
+      ctx.ellipse(x + r * 0.2, y + r * 0.5, r * 0.95, r * 0.32, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = d.a * (pal.blossom ? 0.8 : 0.6);
+      ctx.fillStyle = pal.blossom ? '#F7BBD3' : pal.near;
+      ctx.beginPath();
+      ctx.arc(x - r * 0.5, y + r * 0.16, r * 0.6, 0, TAU);
+      ctx.arc(x + r * 0.5, y + r * 0.2, r * 0.55, 0, TAU);
+      ctx.arc(x, y - r * 0.12, r * 0.72, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = d.a * 0.42;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.2, y - r * 0.3, r * 0.3, 0, TAU);
+      ctx.fill();
+    } else if (d.kind === 'flower') {
+      var col = pal.flowers[d.tone % pal.flowers.length];
+      ctx.globalAlpha = d.a * 0.95;
+      ctx.fillStyle = col;
+      for (p = 0; p < 5; p += 1) {
+        ang = p * TAU / 5 + d.tw;
+        ctx.beginPath();
+        ctx.ellipse(x + Math.cos(ang) * r * 0.66, y + Math.sin(ang) * r * 0.66, r * 0.56, r * 0.4, ang, 0, TAU);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FFE07A';
+      ctx.beginPath(); ctx.arc(x, y, r * 0.36, 0, TAU); ctx.fill();
+    } else if (d.kind === 'petal') {
+      ctx.globalAlpha = d.a * 0.62;
+      ctx.fillStyle = pal.petal;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 1.6, r * 0.8, d.tw, 0, TAU);
+      ctx.fill();
+    } else {
+      ctx.globalAlpha = d.a * 0.45;
+      ctx.strokeStyle = pal.edge;
+      ctx.lineWidth = Math.max(1.4, r * 0.5);
+      ctx.lineCap = 'round';
+      for (i = -1; i <= 1; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x + i * r * 0.9, y + r * 0.6);
+        ctx.quadraticCurveTo(x + i * r * 1.2, y, x + i * r * 1.9, y - r * 0.9);
+        ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function cloudShape(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x - r * 0.62, y + r * 0.16, r * 0.55, 0, TAU);
+    ctx.arc(x, y - r * 0.18, r * 0.72, 0, TAU);
+    ctx.arc(x + r * 0.66, y + r * 0.14, r * 0.52, 0, TAU);
+    ctx.arc(x - r * 0.1, y + r * 0.34, r * 0.5, 0, TAU);
+    ctx.arc(x + r * 0.4, y + r * 0.36, r * 0.45, 0, TAU);
+    ctx.fill();
+  }
+
+  /* 배경 전체 — 위에서 아래로 흐르는 세로 스크롤 + 패럴랙스 */
   function drawSky(t) {
     var pal = SKY[skyBand(G.stage)];
-    var W = V.w, H = V.h, i, x, y;
+    var W = V.w, H = V.h, L = BG.strip, i, d, y, x;
 
     /* 들판 바탕 */
     var g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1375,7 +1497,7 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    /* 해 — 위쪽에 살짝 은은하게 */
+    /* 해 — 위쪽에 살짝 은은하게 (하늘은 고정, 구름·언덕이 흐른다) */
     var sx = W * 0.78 + Math.sin(t * 0.06) * 8, sy = H * 0.09;
     var sg = ctx.createRadialGradient(sx, sy, W * 0.01, sx, sy, W * 0.44);
     sg.addColorStop(0, pal.sun);
@@ -1384,25 +1506,57 @@
     ctx.fillStyle = sg;
     ctx.beginPath(); ctx.arc(sx, sy, W * 0.44, 0, TAU); ctx.fill();
 
-    /* 먼 들판 띠 세 겹 — 깊이감 */
-    ridge(H * 0.20, H * 0.022, W * 1.15, pal.far, 0.4, null);
-    ridge(H * 0.34, H * 0.026, W * 0.86, pal.mid3, 2.1, pal.edge);
-    ridge(H * 0.52, H * 0.030, W * 0.66, pal.near, 4.0, pal.edge);
-
-    /* 구름 그림자 — 들판 위를 천천히 지나간다 */
-    for (i = 0; i < G.clouds.length; i += 1) {
-      var c = G.clouds[i];
-      if (i % 2) continue;
-      var cy = (c.y * 0.7 + t * c.sp * 0.5) % (H * 1.2);
-      ctx.globalAlpha = 0.5 * c.a;
-      cloudShape(c.x + Math.sin(t * 0.16 + c.wob) * 14, cy, c.r * 1.5, pal.shadow);
+    /* ── 원경 ①: 먼 파스텔 언덕 — 가장 느리게 ── */
+    var farOff = (t * BG_SPD.far * H) % L;
+    for (i = 0; i < BG.hills.length; i += 1) {
+      d = BG.hills[i];
+      y = bgWrap(d.y + farOff, L);
+      bgDome(d.x, y, d.w, d.h, pal.far, 0.85, 0.5);
+      bgDome(d.x, y - L, d.w, d.h, pal.far, 0.85, 0.5);
     }
-    ctx.globalAlpha = 1;
 
-    /* 들꽃·풀잎 */
-    drawMeadow(t, pal);
+    /* ── 원경 ②: 둥실둥실 구름 — 아주 느리게 아래로 ── */
+    var cloudOff = (t * BG_SPD.far * H * 0.72) % L;
+    for (i = 0; i < G.clouds.length; i += 1) {
+      d = G.clouds[i];
+      y = bgWrap((((d.y + 200) % 1200) + 1200) % 1200 / 1200 * L + cloudOff, L);
+      x = d.x + Math.sin(t * 0.2 + d.wob) * 12;
+      ctx.globalAlpha = Math.min(0.95, d.a * 1.6);
+      cloudShape(x, y, d.r * 1.15, pal.cloud);
+      cloudShape(x, y - L, d.r * 1.15, pal.cloud);
+      ctx.globalAlpha = 1;
+    }
 
-    /* 바람 결 */
+    /* ── 중경 ①: 초원 능선 — 중간 속도 ── */
+    var midOff = (t * BG_SPD.mid * H) % L;
+    for (i = 0; i < BG.meadow.length; i += 1) {
+      d = BG.meadow[i];
+      y = bgWrap(d.y + midOff, L);
+      bgDome(d.x, y, d.w, d.h, pal.mid3, 0.5, 0.35);
+      bgDome(d.x, y - L, d.w, d.h, pal.mid3, 0.5, 0.35);
+    }
+
+    /* ── 중경 ②: 강물 → 오솔길 (같은 속도로 흐른다) ── */
+    bgWinding(t, L, {
+      base: 0.79, amp: 0.085, ph: 2.4, w: 0.072, alpha: 0.55,
+      col: pal.water, edge: '#FFFFFF', dots: pal.water2
+    });
+    bgWinding(t, L, {
+      base: 0.46, amp: 0.128, ph: 0.6, w: 0.05, alpha: 0.55,
+      col: pal.path, edge: pal.pathEdge, dots: null
+    });
+
+    /* ── 근경: 나무·덤불·꽃·풀숲 — 가장 빠르게 ── */
+    var nearOff = (t * BG_SPD.near * H) % L;
+    for (i = 0; i < BG.props.length; i += 1) {
+      d = BG.props[i];
+      y = bgWrap(d.y + nearOff, L);
+      x = d.x + Math.sin(t * 0.6 + d.tw) * d.drift;
+      bgProp(d, x, y, pal);
+      bgProp(d, x, y - L, pal);
+    }
+
+    /* 바람 결 — 같은 방향으로 살랑 */
     for (i = 0; i < 9; i += 1) {
       var lx = ((i * 0.113 + 0.04) % 1) * W;
       var ly = ((i * 0.21 + t * 0.16) % 1.15 - 0.08) * H;
@@ -1422,29 +1576,6 @@
     vg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H * 0.2);
-  }
-
-  function drawBgClouds(t) {
-    var pal = SKY[skyBand(G.stage)];
-    var H = V.h;
-    for (var i = 0; i < G.clouds.length; i += 1) {
-      var c = G.clouds[i];
-      var y = (c.y * 0.46 + t * c.sp * 0.55) % (H * 0.5);
-      ctx.globalAlpha = c.a * 1.1;
-      cloudShape(c.x + Math.sin(t * 0.22 + c.wob) * 10, y, c.r, pal.cloud);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function cloudShape(x, y, r, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x - r * 0.62, y + r * 0.16, r * 0.55, 0, TAU);
-    ctx.arc(x, y - r * 0.18, r * 0.72, 0, TAU);
-    ctx.arc(x + r * 0.66, y + r * 0.14, r * 0.52, 0, TAU);
-    ctx.arc(x - r * 0.1, y + r * 0.34, r * 0.5, 0, TAU);
-    ctx.arc(x + r * 0.4, y + r * 0.36, r * 0.45, 0, TAU);
-    ctx.fill();
   }
 
   /* ══════════════════ 토실이 스프라이트 ══════════════════
@@ -1964,7 +2095,7 @@
   function drawPartner() {
     if (!G.online || !G.partner) return;
     var q = G.partner;
-    var size = 0.1 * VS();
+    var size = 0.1 * SHIP_SCALE * VS();
     var x = q.x * V.w, y = q.y * V.h;
     var pch = CHARS[q.ch] || CHARS.balance;
     ctx.save();
@@ -2001,7 +2132,7 @@
       ctx.beginPath(); ctx.arc(P.x, P.y, 0.18 * VS(), 0, TAU); ctx.fill();
       ctx.restore();
     }
-    drawShip(P.x, P.y, 0.11 * VS(), CH(), tilt, 1, blink ? 0.5 : 1, shield, false);
+    drawShip(P.x, P.y, 0.11 * SHIP_SCALE * VS(), CH(), tilt, 1, blink ? 0.5 : 1, shield, false);
   }
 
   function drawParticles() {
