@@ -85,7 +85,7 @@ input,select{font:inherit;color:inherit}
 .vs__me small,.vs__you small{color:var(--rose);letter-spacing:.5px;font-weight:700}
 .vs__mid{font-size:9px;font-weight:800;color:var(--muted)}
 
-.boardWrap{flex:1 1 auto;min-height:0;display:flex;align-items:flex-start;justify-content:center;position:relative;padding-top:2px}
+.boardWrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 .board{
   display:grid;width:100%;max-width:min(100%,calc(100dvh - 262px));aspect-ratio:1/1;
   border-radius:16px;overflow:hidden;background:#FFFDF7;
