@@ -22,7 +22,11 @@
     return a;
   }
   function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { } } }
-  function isForceLand() { return document.documentElement.classList.contains('force-land'); }
+  /* 강제 가로 회전은 '세로 화면 + force-land 클래스'일 때만.
+     진짜 가로(전체화면·가로 잠금)에서는 CSS도 안 돌고 좌표도 그대로다 */
+  function isForceLand() {
+    return document.documentElement.classList.contains('force-land') && window.innerHeight > window.innerWidth;
+  }
   function isPortrait() { return window.innerHeight > window.innerWidth; }
   function net() { return window.SDRoom || null; }
   function serverNow() { var n = net(); return n ? n.serverNow() : Date.now(); }
@@ -32,10 +36,12 @@
     order: [], idx: 0, lives: LIVES, found: [], bad: [],
     busy: true, over: false, t0: 0, base: 0, cleared: 0, best: 0,
     cur: null, curAr: 1.5,
+    hints: 2, hint: null,
     pid: '', room: null, isHost: false, started: false, myDone: false,
     rival: { stage: 0, lives: LIVES, cleared: 0, done: false },
     startAt: 0, state: null, resultShown: false, spectating: false
   };
+  var HINT_START = 2, HINT_MAX = 3;
 
   /* ───────── 화면 / 공통 UI ───────── */
   function show(id) {
@@ -67,25 +73,30 @@
     }, ms == null ? 750 : ms);
   }
 
-  /* ───────── 배치: 두 그림을 화면 끝까지 크게 ───────── */
+  /* ───────── 배치: 두 그림이 남는 자리 없이 패널을 꽉 채운다 ─────────
+     그림은 CSS(object-fit:fill)로 패널을 그대로 채우므로 여기서는
+     정보 패널 폭과 가로/세로 배치만 정한다. */
+  function isLandscapeLayout() {
+    if (isForceLand()) return true;
+    var board = $('board');
+    var w = board ? board.clientWidth : 0, h = board ? board.clientHeight : 0;
+    return w >= h;
+  }
+
   function layout() {
     var board = $('board');
     if (!board) return;
     var bw = board.clientWidth, bh = board.clientHeight;
     if (!bw || !bh) return;
-    var pw = Math.round(Math.min(96, Math.max(68, bw * 0.095)));
-    if (isPortrait() && !isForceLand()) pw = Math.round(Math.min(84, Math.max(56, bw * 0.16)));
-    document.documentElement.style.setProperty('--pw', pw + 'px');
-
-    var ar = S.curAr || 1.5;
-    [['paneA', 'frA'], ['paneB', 'frB']].forEach(function (pair) {
-      var pane = $(pair[0]), frame = $(pair[1]);
-      var w = pane.clientWidth, h = pane.clientHeight;
-      if (!w || !h) return;
-      var iw = Math.min(w, h * ar), ih = iw / ar;
-      frame.style.width = Math.floor(iw) + 'px';
-      frame.style.height = Math.floor(ih) + 'px';
-    });
+    var land = isLandscapeLayout();
+    board.setAttribute('data-o', land ? 'land' : 'port');
+    if (land) {
+      /* 가운데 띠는 얇게 — 줄인 만큼 그림이 커진다 */
+      var pw = Math.round(Math.min(58, Math.max(40, bw * 0.056)));
+      document.documentElement.style.setProperty('--pw', pw + 'px');
+    }
+    ['a', 'b'].forEach(function (k) { clampZoom(k); applyZoom(k); });
+    paintMarks();
   }
 
   /* ───────── 패널 ───────── */
@@ -113,8 +124,18 @@
       $('pRival').hidden = true;
     }
     paintTime();
+    paintHint();
   }
   function paintTime() { $('pTime').textContent = mmss(elapsed()); }
+
+  function paintHint() {
+    var b = $('btnHint');
+    if (!b) return;
+    $('hintNum').textContent = S.hints > 0 ? S.hints : 0;
+    b.disabled = S.hints <= 0 || !!S.hint || !S.cur || S.busy || S.over || S.myDone || S.spectating;
+    b.title = S.hint ? '이번 판 힌트를 보는 중이에요'
+      : (S.hints > 0 ? '힌트 ' + S.hints + '개 남음 (한 판에 ' + HINT_MAX + '개까지)' : '힌트를 다 썼어요');
+  }
 
   function renderBest() {
     $('bestNum').textContent = S.best || 0;
@@ -148,32 +169,69 @@
     if (net() && net().available()) net().pushBest(stage);
   }
 
-  /* ───────── 그림 그리기 ───────── */
+  /* ───────── 그림 그리기 ─────────
+     그림을 패널에 맞춰 늘리므로(object-fit:fill) 좌표는 화면 픽셀 기준으로 그린다.
+     x 는 그림 너비 비율, y 는 그림 너비 기준 비율(0~1/ar)이라
+     화면에서는 cx = x*W, cy = y*ar*H 가 된다. 동그라미는 화면에서 정원으로 보이게 그린다. */
+  function frameSize() {
+    var fr = $('frB');
+    var w = fr ? fr.clientWidth : 0, h = fr ? fr.clientHeight : 0;
+    if (!w || !h) { var im = $('imgB'); w = im ? im.offsetWidth : 0; h = im ? im.offsetHeight : 0; }
+    return { w: w || 1000, h: h || 667 };
+  }
+
+  /* 힌트 링은 양쪽 그림에 같이 그린다 — 어디가 다른지 바로 비교되게 */
+  function hintSvg() {
+    if (!S.hint || !S.cur) return '';
+    var hs = S.cur.spots.filter(function (sp) { return sp.id === S.hint; })[0];
+    if (!hs) return '';
+    if ((S.found || []).some(function (f) { return f.id === S.hint; })) return '';
+    var ar = S.curAr || 1.5, sz = frameSize(), W = sz.w, H = sz.h;
+    var k = Math.min(W, H * ar) / 640;
+    var hx = hs.x * W, hy = hs.y * ar * H;
+    var hr = Math.max(hs.r * W * 1.45, 26 * k);
+    return '<circle class="hintglow" cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (hr * 1.18).toFixed(1) + '" ' +
+      'fill="#FFD24B" fill-opacity=".22" stroke="none"/>' +
+      '<circle class="hintring" cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + hr.toFixed(1) + '" ' +
+      'fill="none" stroke="#FFD24B" stroke-width="' + (4.5 * k).toFixed(1) + '" ' +
+      'stroke-dasharray="' + (9 * k).toFixed(1) + ' ' + (7 * k).toFixed(1) + '" stroke-linecap="round"/>';
+  }
+
   function marksSvg(found, bad) {
+    var ar = S.curAr || 1.5;
+    var sz = frameSize();
+    var W = sz.w, H = sz.h;
+    var k = Math.min(W, H * ar) / 640;          /* 화면 크기에 따라 표식 굵기 조절 */
     var out = '';
     (found || []).forEach(function (sp, i) {
-      var cx = sp.x * 1000, cy = sp.y * 1000, r = Math.max(sp.r * 1000, 24);
+      var cx = sp.x * W, cy = sp.y * ar * H, r = Math.max(sp.r * W, 16 * k);
       out += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" ' +
-        'fill="#49E3D0" fill-opacity=".14" stroke="#49E3D0" stroke-width="5"/>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (cy + 9).toFixed(1) + '" text-anchor="middle" ' +
-        'font-size="28" font-weight="800" fill="#DFFFFA">' + (i + 1) + '</text>';
+        'fill="#49E3D0" fill-opacity=".14" stroke="#49E3D0" stroke-width="' + (4 * k).toFixed(1) + '"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (cy + 7 * k).toFixed(1) + '" text-anchor="middle" ' +
+        'font-size="' + (26 * k).toFixed(1) + '" font-weight="800" fill="#DFFFFA">' + (i + 1) + '</text>';
     });
     (bad || []).forEach(function (b) {
-      var x = b.x * 1000, y = b.y * 1000;
-      out += '<path d="M' + (x - 15) + ' ' + (y - 15) + ' L' + (x + 15) + ' ' + (y + 15) +
-        ' M' + (x + 15) + ' ' + (y - 15) + ' L' + (x - 15) + ' ' + (y + 15) + '" ' +
-        'stroke="#FF5B5B" stroke-width="8" stroke-linecap="round" opacity=".95"/>';
+      var x = b.x * W, y = b.y * ar * H, d = 14 * k;
+      out += '<path d="M' + (x - d).toFixed(1) + ' ' + (y - d).toFixed(1) + ' L' + (x + d).toFixed(1) + ' ' + (y + d).toFixed(1) +
+        ' M' + (x + d).toFixed(1) + ' ' + (y - d).toFixed(1) + ' L' + (x - d).toFixed(1) + ' ' + (y + d).toFixed(1) + '" ' +
+        'stroke="#FF5B5B" stroke-width="' + (7 * k).toFixed(1) + '" stroke-linecap="round" opacity=".95"/>';
     });
     return out;
   }
 
   function paintMarks() {
+    var ring = hintSvg();
     var svg = marksSvg(S.found, S.bad);
-    $('markB').innerHTML = svg;
-    $('markA').innerHTML = '';
+    var sz = frameSize();
+    var vb = '0 0 ' + sz.w + ' ' + sz.h;
+    $('markA').setAttribute('viewBox', vb);
+    $('markB').setAttribute('viewBox', vb);
+    $('markA').innerHTML = ring;
+    $('markB').innerHTML = ring + svg;
     var dots = '';
     for (var i = 0; i < NEED; i++) dots += '<i class="' + (i < S.found.length ? 'on' : '') + '"></i>';
     $('pDots').innerHTML = dots;
+    paintHint();
   }
 
   /* ───────── 판 시작 ───────── */
@@ -184,7 +242,9 @@
     S.curAr = scene.ar || 1.5;
     S.found = [];
     S.bad = [];
+    S.hint = null;
     S.busy = true;
+    resetZoom('a'); resetZoom('b');
     S.t0 = 0;
     S.spectating = false;
     $('spectate').hidden = true;
@@ -193,16 +253,10 @@
     $('imgB').src = scene.alt;
     $('imgA').alt = scene.name + ' 원본';
     $('imgB').alt = scene.name + ' 틀린 그림';
-    var vb = '0 0 1000 ' + (1000 / S.curAr).toFixed(1);
-    $('markA').setAttribute('viewBox', vb);
-    $('markB').setAttribute('viewBox', vb);
     $('markA').innerHTML = '';
     $('markB').innerHTML = '';
     $('flash').hidden = true;
     $('flash').classList.remove('flash--huge');
-
-    $('bgA').style.backgroundImage = 'url("' + scene.src + '")';
-    $('bgB').style.backgroundImage = 'url("' + scene.alt + '")';
 
     show('scrPlay');
     layout();
@@ -218,6 +272,7 @@
       layout();
       S.t0 = performance.now();
       S.busy = false;
+      paint();
     }
     function loaded(which) {
       if (which === 'a') okA = true; else okB = true;
@@ -248,15 +303,170 @@
     maybeRotateHint();
   }
 
-  /* ───────── 터치 판정 ───────── */
-  function localPoint(img, cx, cy) {
-    var r = img.getBoundingClientRect();
-    var W = img.offsetWidth || 1, H = img.offsetHeight || 1;
-    var dx = cx - (r.left + r.width / 2);
-    var dy = cy - (r.top + r.height / 2);
+  /* ───────── 확대 / 이동 (사진첩처럼) ─────────
+     틀(.frame)은 그대로 두고 안쪽 .zoombox 만 translate+scale 한다.
+     그림과 정답 마커가 같은 그룹이라 같이 움직이고, 좌표도 이 변환을 되돌려 계산한다. */
+  var MAXS = 3.5;
+  var Z = { a: { s: 1, tx: 0, ty: 0 }, b: { s: 1, tx: 0, ty: 0 } };
+
+  function zoomBox(k) { return $(k === 'a' ? 'zbA' : 'zbB'); }
+  function frameEl(k) { return $(k === 'a' ? 'frA' : 'frB'); }
+
+  function applyZoom(k) {
+    var z = Z[k], el = zoomBox(k);
+    if (!el) return;
+    var on = z.s > 1.0005 || z.tx || z.ty;
+    el.style.transform = on
+      ? 'translate(' + z.tx.toFixed(2) + 'px,' + z.ty.toFixed(2) + 'px) scale(' + z.s.toFixed(4) + ')'
+      : '';
+  }
+
+  function clampZoom(k) {
+    var z = Z[k], fr = frameEl(k);
+    if (!fr) return;
+    var W = fr.clientWidth || 1, H = fr.clientHeight || 1;
+    z.s = Math.min(MAXS, Math.max(1, z.s));
+    if (z.s <= 1.0005) { z.s = 1; z.tx = 0; z.ty = 0; return; }
+    z.tx = Math.min(0, Math.max(W * (1 - z.s), z.tx));
+    z.ty = Math.min(0, Math.max(H * (1 - z.s), z.ty));
+  }
+
+  function resetZoom(k) { Z[k].s = 1; Z[k].tx = 0; Z[k].ty = 0; applyZoom(k); }
+
+  /* 화면 좌표 → 틀 안 좌표(변환 전 픽셀). 강제 회전 중이면 90° 되돌린다 */
+  function toFrame(k, cx, cy) {
+    var fr = frameEl(k);
+    var r = fr.getBoundingClientRect();
+    var W = fr.clientWidth || 1, H = fr.clientHeight || 1;
+    var dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
     var lx = dx, ly = dy;
     if (isForceLand()) { lx = dy; ly = -dx; }
-    return { x: (lx + W / 2) / W, y: (ly + H / 2) / W };
+    return { x: lx + W / 2, y: ly + H / 2, W: W, H: H };
+  }
+
+  /* 화면 좌표 → 그림 좌표(x 는 너비 비율, y 는 너비 기준 비율 0~1/ar) */
+  function paneLocal(k, cx, cy) {
+    var f = toFrame(k, cx, cy), z = Z[k];
+    var ix = (f.x - z.tx) / z.s, iy = (f.y - z.ty) / z.s;
+    var ar = S.curAr || 1.5;
+    return { x: ix / f.W, y: (iy / f.H) / ar };
+  }
+
+  /* 그림이 늘어나 있어도 좌표가 어긋나지 않게, y 는 그림 높이 기준으로 잡고
+     그림 비율(ar)을 나눠 '그림 너비 기준' 좌표로 바꾼다. */
+  function localPoint(img, cx, cy) { return paneLocal('b', cx, cy); }
+
+  function bindPane(paneId, k, isHit) {
+    var pane = $(paneId);
+    if (!pane) return;
+    var ptrs = {}, pinch = null, tap = null;
+
+    function ids() { return Object.keys(ptrs); }
+
+    function startPinch() {
+      var p = ids().map(function (id) { return ptrs[id]; });
+      var a = p[0], b = p[1];
+      var d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      var mid = toFrame(k, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      pinch = { d: d, mid: { x: mid.x, y: mid.y } };
+    }
+
+    pane.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button) return;
+      if (e.cancelable) e.preventDefault();
+      try { pane.setPointerCapture(e.pointerId); } catch (err) { }
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var n = ids().length;
+      if (n === 1) { tap = { x: e.clientX, y: e.clientY, moved: false }; pinch = null; }
+      else { tap = null; if (n === 2) startPinch(); }
+    });
+
+    pane.addEventListener('pointermove', function (e) {
+      var p = ptrs[e.pointerId];
+      if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      var z = Z[k];
+      var n = ids().length;
+
+      if (n >= 2 && pinch) {
+        var q = ids().map(function (id) { return ptrs[id]; });
+        var a = q[0], b = q[1];
+        var d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        var mid = toFrame(k, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        var s0 = z.s;
+        z.s = Math.max(1, Math.min(MAXS, s0 * (d / pinch.d)));
+        var ratio = z.s / s0;
+        z.tx = mid.x - ratio * (pinch.mid.x - z.tx);
+        z.ty = mid.y - ratio * (pinch.mid.y - z.ty);
+        clampZoom(k); applyZoom(k);
+        pinch.d = d; pinch.mid = { x: mid.x, y: mid.y };
+        return;
+      }
+
+      if (n === 1 && tap) {
+        if (Math.abs(e.clientX - tap.x) > 8 || Math.abs(e.clientY - tap.y) > 8) tap.moved = true;
+        if (tap.moved && z.s > 1.0005) {
+          var lx = dx, ly = dy;
+          if (isForceLand()) { lx = dy; ly = -dx; }
+          z.tx += lx; z.ty += ly;
+          clampZoom(k); applyZoom(k);
+        }
+      }
+    });
+
+    function endPointer(e) {
+      var had = ptrs[e.pointerId];
+      delete ptrs[e.pointerId];
+      try { pane.releasePointerCapture(e.pointerId); } catch (err) { }
+      if (ids().length < 2) pinch = null;
+      var t = tap;
+      if (ids().length === 0) tap = null;
+      return { had: !!had, tap: t };
+    }
+
+    pane.addEventListener('pointerup', function (e) {
+      var r = endPointer(e);
+      if (!r.had || ids().length) return;
+      if (!r.tap || r.tap.moved) return;          /* 끌었거나 확대·이동 중이면 판정 안 함 */
+      if (isHit) judge(paneLocal(k, e.clientX, e.clientY));
+    });
+
+    pane.addEventListener('pointercancel', function (e) { endPointer(e); });
+    pane.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    pane.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* 마우스 휠로도 확대(데스크톱) */
+    pane.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && Math.abs(e.deltaY) < 2) return;
+      e.preventDefault();
+      var z = Z[k];
+      var m = toFrame(k, e.clientX, e.clientY);
+      var s0 = z.s;
+      z.s = Math.max(1, Math.min(MAXS, s0 * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      var ratio = z.s / s0;
+      z.tx = m.x - ratio * (m.x - z.tx);
+      z.ty = m.y - ratio * (m.y - z.ty);
+      clampZoom(k); applyZoom(k);
+    }, { passive: false });
+  }
+
+  function useHint() {
+    if (!S.cur || S.busy || S.over || S.myDone || S.spectating) return false;
+    if (S.hints <= 0) { toast('힌트를 다 썼어요'); return false; }
+    if (S.hint) { toast('이번 판 힌트를 보고 있어요'); return false; }
+    var left = S.cur.spots.filter(function (sp) {
+      return !S.found.some(function (f) { return f.id === sp.id; });
+    });
+    if (!left.length) return false;
+    var pick = left[Math.floor(Math.random() * left.length)];
+    S.hints -= 1;
+    S.hint = pick.id;
+    buzz(14);
+    paintMarks();
+    paint();
+    toast('힌트! 노란 링을 봐요 · ' + S.hints + '개 남았어요');
+    return true;
   }
 
   function judge(p) {
@@ -274,8 +484,10 @@
     if (hit) {
       S.found.push(hit);
       S.bad = [];
+      if (S.hint === hit.id) S.hint = null;
       buzz(18);
       paintMarks();
+      paint();
       if (S.found.length >= NEED) stageClear();
       return 'ok';
     }
@@ -348,6 +560,13 @@
     paint();
     flash('STAGE ' + (S.idx + 1) + ' CLEAR', '다음 판…', 700, function () {
       S.idx += 1;
+      /* 5판을 넘길 때마다 힌트 1개 (최대 3개) */
+      if (S.idx > 0 && S.idx % 5 === 0 && S.hints < HINT_MAX) {
+        S.hints = Math.min(HINT_MAX, S.hints + 1);
+        toast('힌트 +1 💡');
+        var hb = $('btnHint');
+        if (hb) { hb.classList.remove('used'); void hb.offsetWidth; hb.classList.add('used'); }
+      }
       startStage();
     });
   }
@@ -423,6 +642,8 @@
     S.resultShown = false;
     S.found = [];
     S.bad = [];
+    S.hints = HINT_START;
+    S.hint = null;
     paint();
     startStage();
   }
@@ -613,6 +834,8 @@
     S.found = [];
     S.bad = [];
     S.busy = true;
+    S.hints = HINT_START;
+    S.hint = null;
     S.startAt = st.startAt || 0;
     show('scrPlay');
     paint();
@@ -699,12 +922,10 @@
     } else fallback();
   }
 
-  /* ───────── 세로 / 전체화면 ───────── */
+  /* ───────── 세로 / 전체화면 ─────────
+     세로로 들어도 위/아래로 그림을 쌓아 꽉 차게 보여 주므로 회전 안내는 띄우지 않는다 */
   function maybeRotateHint() {
-    var dismissed = false;
-    try { dismissed = sessionStorage.getItem('sd.portraitOk') === '1'; } catch (e) { }
-    var playing = $('scrPlay').classList.contains('is-on');
-    $('rotateHint').hidden = !(playing && isPortrait() && !isForceLand() && !dismissed);
+    $('rotateHint').hidden = true;
   }
 
   function setForceLand(on) {
@@ -714,6 +935,7 @@
   }
 
   function onResize() {
+    if (window.innerWidth > window.innerHeight) document.documentElement.classList.remove('force-land');
     layout();
     if ($('scrPlay').classList.contains('is-on')) maybeRotateHint();
   }
@@ -742,31 +964,18 @@
         if (lp && lp.catch) lp.catch(function () { });
       }
     } catch (e) { }
-    setTimeout(layout, 250);
+    setTimeout(function () {
+      /* 실제로 가로가 됐으면 CSS 회전은 꺼 둔다(이중 회전 방지) */
+      if (window.innerWidth > window.innerHeight) document.documentElement.classList.remove('force-land');
+      layout();
+    }, 250);
+    setTimeout(layout, 600);
   }
 
   /* ───────── 이벤트 ───────── */
   function bindHit() {
-    var pane = $('paneB'), down = null, moved = false;
-    pane.addEventListener('pointerdown', function (e) {
-      if (e.button && e.button !== 0) return;
-      down = { x: e.clientX, y: e.clientY };
-      moved = false;
-    });
-    pane.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      if (Math.abs(e.clientX - down.x) > 12 || Math.abs(e.clientY - down.y) > 12) moved = true;
-    });
-    pane.addEventListener('pointerup', function (e) {
-      var d = down;
-      down = null;
-      if (!d || moved) return;
-      judge(localPoint($('imgB'), e.clientX, e.clientY));
-    });
-    pane.addEventListener('pointercancel', function () { down = null; });
-    pane.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    $('paneA').addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    $('paneA').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    bindPane('paneA', 'a', false);
+    bindPane('paneB', 'b', true);
   }
 
   function exitPlay() {
@@ -793,6 +1002,18 @@
     $('fsHome').addEventListener('click', toggleFs);
     $('btnFs').addEventListener('click', toggleFs);
     $('btnExit').addEventListener('click', exitPlay);
+    $('btnHint').addEventListener('click', function (e) { e.preventDefault(); useHint(); });
+
+    /* 메인·게임존 바로가기 — 전체화면이면 먼저 벗어난다 */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
+      a.addEventListener('click', function () {
+        var d = document;
+        var fs = d.fullscreenElement || d.webkitFullscreenElement;
+        if (fs && (d.exitFullscreen || d.webkitExitFullscreen)) {
+          try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (err) { }
+        }
+      });
+    });
 
     $('mBack').addEventListener('click', function () {
       leaveRoom();
@@ -887,7 +1108,8 @@
         mode: S.mode, stage: stageNo(), idx: S.idx, lives: S.lives, found: S.found.length,
         cleared: S.cleared, best: S.best, over: S.over, busy: S.busy, myDone: S.myDone,
         order: S.order.slice(0, 6), elapsed: Math.round(elapsed() * 10) / 10,
-        rival: S.rival, pid: S.pid, room: S.state && S.state.code, phase: S.state && S.state.phase
+        rival: S.rival, pid: S.pid, room: S.state && S.state.code, phase: S.state && S.state.phase,
+        hints: S.hints, hint: S.hint
       };
     },
     scene: function () {
@@ -935,6 +1157,34 @@
     layout: layout,
     forceLand: setForceLand,
     home: function () { show('scrHome'); renderBest(); },
+    hints: function () { return { left: S.hints, showing: S.hint }; },
+    setHints: function (n) { S.hints = n | 0; paint(); },
+    useHint: useHint,
+    zoom: function () {
+      return {
+        a: { s: Z.a.s, tx: Z.a.tx, ty: Z.a.ty },
+        b: { s: Z.b.s, tx: Z.b.tx, ty: Z.b.ty }
+      };
+    },
+    zoomTo: function (k, s, tx, ty) {
+      Z[k].s = s; Z[k].tx = tx || 0; Z[k].ty = ty || 0;
+      clampZoom(k); applyZoom(k);
+      return Z[k];
+    },
+    paneLocal: function (k, cx, cy) { return paneLocal(k, cx, cy); },
+    /* 지금 변환 상태에서 그 정답이 화면 어디에 있는지 (검증용) */
+    spotScreen: function (k, idx) {
+      var sp = S.cur && S.cur.spots[idx];
+      if (!sp) return null;
+      var fr = frameEl(k), r = fr.getBoundingClientRect();
+      var W = fr.clientWidth || 1, H = fr.clientHeight || 1, ar = S.curAr || 1.5;
+      var z = Z[k];
+      var lx = z.tx + z.s * sp.x * W - W / 2;
+      var ly = z.ty + z.s * sp.y * ar * H - H / 2;
+      var sx = lx, sy = ly;
+      if (isForceLand()) { sx = -ly; sy = lx; }
+      return { x: r.left + r.width / 2 + sx, y: r.top + r.height / 2 + sy };
+    },
     multi: {
       create: createRoom,
       join: joinRoom,

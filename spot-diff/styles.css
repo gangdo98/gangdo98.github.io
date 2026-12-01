@@ -24,11 +24,13 @@ img{-webkit-user-drag:none}
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,0) 1px 3px);
 }
 
-/* 강제 가로 회전 */
-html.force-land .app{
-  inset:auto;left:50%;top:50%;width:100dvh;height:100vw;
-  transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;
-  box-shadow:0 0 0 100vmax #000;
+/* 강제 가로 회전 — 세로 화면일 때만. 실제 가로/전체화면에서는 절대 돌리지 않는다 */
+@media (orientation: portrait){
+  html.force-land .app{
+    inset:auto;left:50%;top:50%;width:100dvh;height:100vw;
+    transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;
+    box-shadow:0 0 0 100vmax #000;
+  }
 }
 
 /* ── 화면 ── */
@@ -90,6 +92,15 @@ html.force-land .app{
   position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:8px;
   border:1px solid var(--line2);background:rgba(12,10,22,.8);color:var(--ink2);font-size:14px;line-height:1
 }
+/* 메인 · 게임존 바로가기 */
+.navbtns{position:absolute;left:8px;top:8px;z-index:5;display:flex;gap:6px}
+.navbtn{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;
+  font-size:10px;font-weight:700;letter-spacing:.01em;text-decoration:none;cursor:pointer;
+  border:1px solid var(--line2);background:rgba(14,11,26,.86);color:#CDBFFF;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)
+}
+.navbtn:active{transform:translateY(1px)}
 
 /* ═════════════ 2인용 방 ═════════════ */
 .scr-multi{
@@ -121,36 +132,47 @@ html.force-land .app{
 .players li .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .players li .tag{font-style:normal;margin-left:auto;font-size:9px;color:var(--cyan)}
 
-/* ═════════════ 플레이 보드 (3열) ═════════════ */
+/* ═════════════ 플레이 보드 (가로: 좌 그림 | 정보 | 우 그림) ═════════════ */
 .scr-play{overflow:hidden;background:#05040A}
 .board{
   position:absolute;inset:0;display:grid;
   grid-template-columns:1fr var(--pw) 1fr;
-  gap:3px;background:#05040A;
+  gap:2px;background:#05040A;
 }
+/* 세로로 들고 할 때는 위 그림 / 정보 / 아래 그림으로 쌓는다 */
+.board[data-o="port"]{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr}
 .pane{
   position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 45%,#12102a 0%,#07060f 68%),
-    repeating-linear-gradient(90deg,rgba(139,92,255,.05) 0 1px,transparent 1px 26px);
-}
-/* 그림이 위아래로 남는 자리는 같은 그림을 흐리게 깔아 오락실 베젤처럼 채운다 */
-.pane__bg{
-  position:absolute;inset:-10%;z-index:0;background-size:cover;background-position:center;
-  filter:blur(26px) saturate(.72) brightness(.4);opacity:.85;transform:scale(1.05);
+  background:#07060f;
 }
 .pane::before{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 50%,rgba(5,4,10,0) 38%,rgba(5,4,10,.55) 100%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(5,4,10,0) 62%,rgba(5,4,10,.30) 100%);
 }
-.frame{position:relative;z-index:2;line-height:0;box-shadow:0 0 0 1px #2B2348,0 0 26px rgba(110,70,255,.22)}
+/* 그림은 남는 자리 없이 패널을 그대로 채운다(object-fit: fill) */
+.frame{position:relative;z-index:2;width:100%;height:100%;line-height:0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(60,48,100,.75)}
 .frame img{display:block;width:100%;height:100%;object-fit:fill}
+/* 사진첩처럼 확대/이동하는 변환 그룹 — 그림과 정답 마커가 같이 움직인다 */
+.zoombox{position:absolute;inset:0;transform-origin:0 0;will-change:transform;touch-action:none}
+.pane{touch-action:none}
 .marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 힌트 링 — 점선이 돌고 바깥 원이 깜박인다 */
+.marks .hintring{animation:hintdash 1.05s linear infinite}
+.marks .hintglow{animation:hintpulse 1.05s ease-in-out infinite}
+@keyframes hintdash{to{stroke-dashoffset:-34}}
+@keyframes hintpulse{0%,100%{opacity:.16}50%{opacity:.62}}
 .tag{
-  position:absolute;left:4px;top:4px;padding:1px 5px;border-radius:4px;font-size:8px;font-style:normal;
-  letter-spacing:.04em;background:rgba(6,5,12,.66);color:#9C90C6;border:1px solid rgba(120,100,190,.35);pointer-events:none
+  position:absolute;left:5px;top:5px;z-index:3;padding:2px 8px;border-radius:999px;
+  font-size:10px;font-weight:800;line-height:1.25;letter-spacing:.02em;
+  color:#FFFFFF;
+  background:rgba(10,8,20,.82);
+  border:1px solid rgba(190,170,255,.55);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.95),1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;
+  box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);
+  pointer-events:none;
 }
-.tag--alt{background:rgba(139,92,255,.28);color:#E4DAFF;border-color:rgba(180,150,255,.55)}
+.tag--alt{color:#FFFFFF;background:rgba(88,44,190,.88);border-color:rgba(220,200,255,.75)}
 .pane--hit{cursor:crosshair}
 .pane--hit::after{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -164,38 +186,69 @@ html.force-land .app{
   70%{transform:translateX(-3px)}
 }
 
-/* ── 가운데 정보 패널 ── */
+/* ── 가운데 정보 패널 (얇은 띠) ── */
 .panel{
   position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(9px,3.2vh,24px);padding:14px 2px;
+  gap:clamp(5px,1.9vh,12px);padding:5px 0;
   background:linear-gradient(180deg,#151030,#0A0816 45%,#100C22);
   border-left:1px solid #241C3D;border-right:1px solid #241C3D;
   box-shadow:inset 0 0 26px rgba(139,92,255,.14);
 }
-.p-top,.p-mid,.p-bot{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
-.p-block{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
-.lab{font-size:7.5px;letter-spacing:.16em;color:var(--dim)}
+.p-top,.p-mid,.p-bot{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
+.p-block{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
+.lab{font-size:6px;letter-spacing:.08em;color:var(--dim)}
 .lab--rival{color:#B39BFF}
-.num{font-family:GalmuriMono11,Galmuri11,monospace;font-size:21px;line-height:1;color:#fff;text-shadow:0 0 10px rgba(139,92,255,.85)}
-.num--gold{color:var(--gold);text-shadow:0 0 10px rgba(255,194,75,.6)}
-.num--rival{font-size:15px;color:#D9C9FF;text-shadow:0 0 10px rgba(179,155,255,.7)}
-.num-total{font-size:8px;font-style:normal;color:var(--dim);margin-top:-1px}
-.rule{width:74%;height:1px;background:linear-gradient(90deg,transparent,#3A2F60,transparent);flex:0 0 auto}
-.p-dots{display:flex;gap:3px}
-.p-dots i{width:6px;height:6px;border-radius:50%;background:#2A2440;box-shadow:inset 0 0 0 1px #3D3462}
+.num{font-family:GalmuriMono11,Galmuri11,monospace;font-size:16px;line-height:1;color:#fff;text-shadow:0 0 10px rgba(139,92,255,.85)}
+.num--gold{font-size:13px;color:var(--gold);text-shadow:0 0 10px rgba(255,194,75,.6)}
+.num--rival{font-size:11px;color:#D9C9FF;text-shadow:0 0 10px rgba(179,155,255,.7)}
+.num-total{font-size:7px;font-style:normal;color:var(--dim);margin-top:-1px}
+.rule{width:80%;height:1px;background:linear-gradient(90deg,transparent,#3A2F60,transparent);flex:0 0 auto}
+.p-dots{display:flex;gap:2px}
+.p-dots i{width:5px;height:5px;border-radius:50%;background:#2A2440;box-shadow:inset 0 0 0 1px #3D3462}
 .p-dots i.on{background:var(--ok);box-shadow:0 0 7px var(--ok)}
-.p-hearts{display:flex;gap:0;font-size:12px;line-height:1;color:var(--heart);text-shadow:0 0 7px rgba(255,77,109,.75)}
+.p-hearts{display:flex;gap:0;font-size:8px;line-height:1;color:var(--heart);text-shadow:0 0 7px rgba(255,77,109,.75)}
 .p-hearts i{font-style:normal}
 .p-hearts i.off{color:#2E2748;text-shadow:none}
-.p-hearts--sm{font-size:9px}
-.p-rival{display:flex;flex-direction:column;align-items:center;gap:2px}
+.p-hearts--sm{font-size:6.5px}
+.p-rival{display:flex;flex-direction:column;align-items:center;gap:1px}
 .p-rival[hidden]{display:none}
-.p-time{font-family:GalmuriMono11,Galmuri11,monospace;font-size:10px;color:var(--ink2);letter-spacing:.04em}
-.p-btns{display:flex;gap:4px;margin-top:2px}
-.p-btns button{
-  width:24px;height:22px;padding:0;border-radius:6px;border:1px solid var(--line2);
-  background:#141029;color:#B9AEE0;font-size:11px;line-height:1
+.p-time{font-family:GalmuriMono11,Galmuri11,monospace;font-size:9px;color:var(--ink2);letter-spacing:.02em}
+.hintbtn{
+  display:flex;align-items:center;justify-content:center;gap:1px;
+  width:80%;max-width:42px;height:19px;padding:0;border-radius:6px;cursor:pointer;
+  border:1px solid #6E5A22;background:linear-gradient(180deg,#3D2F0E,#241B06);
+  color:#FFD24B;font-size:9px;line-height:1;
+  box-shadow:0 0 8px rgba(255,194,75,.22) inset;
 }
+.hintbtn b{font-family:GalmuriMono11,Galmuri11,monospace;font-size:9px;color:#FFE9A8}
+.hintbtn[disabled]{opacity:.34;pointer-events:none;box-shadow:none}
+.hintbtn.used{animation:hintbtn-pop .5s ease}
+@keyframes hintbtn-pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.p-btns{display:flex;gap:3px;margin-top:1px}
+.p-btns button{
+  width:18px;height:17px;padding:0;border-radius:5px;border:1px solid var(--line2);
+  background:#141029;color:#B9AEE0;font-size:9px;line-height:1
+}
+/* 세로: 정보 패널이 가로 띠가 된다 */
+.board[data-o="port"] .panel{
+  height:auto;flex-direction:row;gap:clamp(7px,2.6vw,14px);padding:6px 8px;
+  border-left:0;border-right:0;border-top:1px solid #241C3D;border-bottom:1px solid #241C3D;
+}
+.board[data-o="port"] .p-top,
+.board[data-o="port"] .p-mid,
+.board[data-o="port"] .p-bot{flex-direction:row;width:auto;gap:clamp(7px,2.6vw,14px)}
+.board[data-o="port"] .rule{width:1px;height:22px;background:linear-gradient(180deg,transparent,#3A2F60,transparent)}
+.board[data-o="port"] .p-btns{margin-top:0}
+.board[data-o="port"] .num{font-size:15px}
+.board[data-o="port"] .num--gold{font-size:12px}
+.board[data-o="port"] .lab{font-size:6.5px}
+.board[data-o="port"] .p-hearts{font-size:9px}
+.board[data-o="port"] .p-hearts--sm{font-size:7px}
+.board[data-o="port"] .p-dots i{width:6px;height:6px}
+.board[data-o="port"] .p-time{font-size:10px}
+.board[data-o="port"] .p-btns button{width:22px;height:20px;font-size:10px}
+.board[data-o="port"] .hintbtn{width:auto;max-width:none;height:22px;padding:0 7px;font-size:10px}
+.board[data-o="port"] .hintbtn b{font-size:10px}
 
 /* ── 플래시 / 관전 ── */
 .flash{
@@ -251,7 +304,7 @@ html.force-land .app{
   position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:70;margin:0;
   padding:8px 14px;border-radius:999px;font-size:11px;max-width:86vw;text-align:center;
   background:rgba(18,14,34,.96);color:#EDE7FF;border:1px solid var(--line2);
-  box-shadow:0 8px 24px rgba(0,0,0,.5)
+  box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none
 }
 .toast[hidden]{display:none}
 
