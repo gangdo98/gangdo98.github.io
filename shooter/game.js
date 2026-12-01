@@ -850,6 +850,18 @@
     }
   }
 
+  /* 구름 몬스터 몸통 — 안쪽 선이 겹치지 않는 한 붓질 모양 */
+  function cloudBody(r) {
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.12, r * 0.34);
+    ctx.bezierCurveTo(-r * 1.34, -r * 0.3, -r * 0.72, -r * 0.8, -r * 0.26, -r * 0.56);
+    ctx.bezierCurveTo(-r * 0.14, -r * 1.18, r * 0.58, -r * 1.12, r * 0.72, -r * 0.54);
+    ctx.bezierCurveTo(r * 1.22, -r * 0.62, r * 1.32, r * 0.08, r * 0.96, r * 0.4);
+    ctx.bezierCurveTo(r * 0.76, r * 0.88, r * 0.18, r * 0.98, -r * 0.12, r * 0.8);
+    ctx.bezierCurveTo(-r * 0.62, r * 1.02, -r * 1.08, r * 0.76, -r * 1.12, r * 0.34);
+    ctx.closePath();
+  }
+
   function drawCloudMonster(e) {
     var r = e.r;
     ctx.save();
@@ -861,11 +873,7 @@
     ctx.fillStyle = body;
     ctx.strokeStyle = 'rgba(150,90,120,.35)';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(-r * 0.55, r * 0.18, r * 0.55, 0, TAU);
-    ctx.arc(0, -r * 0.2, r * 0.72, 0, TAU);
-    ctx.arc(r * 0.58, r * 0.16, r * 0.52, 0, TAU);
-    ctx.arc(0, r * 0.42, r * 0.62, 0, TAU);
+    cloudBody(r);
     ctx.fill(); ctx.stroke();
 
     // 얼굴
@@ -964,12 +972,11 @@
     ctx.fillStyle = g;
     ctx.strokeStyle = 'rgba(110,85,150,.4)';
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(-r * 0.52, r * 0.16, r * 0.5, 0, TAU);
-    ctx.arc(0, -r * 0.16, r * 0.62, 0, TAU);
-    ctx.arc(r * 0.54, r * 0.14, r * 0.48, 0, TAU);
-    ctx.arc(0, r * 0.4, r * 0.55, 0, TAU);
+    ctx.save();
+    ctx.scale(0.92, 0.92);
+    cloudBody(r);
     ctx.fill(); ctx.stroke();
+    ctx.restore();
 
     // 왕관
     ctx.fillStyle = '#F7D477';

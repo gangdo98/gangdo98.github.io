@@ -105,9 +105,9 @@ const CORE = [
   './spot-diff/game.js?v=20261201k',
   './spot-diff/net.js?v=20261201k',
   './shooter/index.html',
-  './shooter/styles.css?v=20261201a',
-  './shooter/net.js?v=20261201a',
-  './shooter/game.js?v=20261201a',
+  './shooter/styles.css?v=20261201b',
+  './shooter/net.js?v=20261201b',
+  './shooter/game.js?v=20261201b',
   './shooter/img/tosil-plane.webp',
   './shooter/img/hero.webp',
   './playroom/app.js?v=20261201j'
