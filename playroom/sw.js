@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-01f';
+const VERSION = '2026-12-01g';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e'];
+const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 
@@ -19,10 +19,10 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261201k',
+  './styles.css?v=20261201l',
   './assets/banner-playroom.jpg',
-  './data.js?v=20261201e',
-  './app.js?v=20261201j',
+  './data.js?v=20261201f',
+  './app.js?v=20261201k',
   './assets/game-shooter.webp',
   './assets/game-memory-card.webp',
   './assets/game-hit-stay.webp',

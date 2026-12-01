@@ -63,9 +63,9 @@ const CORE = [
   './timeline/assets/banner-timeline.jpg',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261201k',
+  './playroom/styles.css?v=20261201l',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201e',
+  './playroom/data.js?v=20261201f',
   './playroom/assets/game-shooter.webp',
   './playroom/assets/game-memory-card.webp',
   './playroom/assets/game-hit-stay.webp',
@@ -110,7 +110,7 @@ const CORE = [
   './shooter/game.js?v=20261201i',
   './shooter/img/tosil-plane.webp',
   './shooter/img/hero.webp',
-  './playroom/app.js?v=20261201j'
+  './playroom/app.js?v=20261201k'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */

@@ -222,6 +222,64 @@ window.PLAYROOM = {
       ] }
   ],
 
+  /* 산전요가 — 시기(D-day)별 대표 영상(임베드 oembed 200 확인) + 검색 링크
+     videos[0] 이 기본 재생, 아래 영상 칩을 누르면 그 영상으로 바뀐다.
+     2026-12-01 기준 조회수 실측 · oembed 200 확인분만 수록.
+     출산예정일은 넣지 않고 D-130 같은 구간 라벨만 노출한다(공개 페이지). */
+  yogaStages: [
+    { id: 'd130', dday: 130, weeks: '21~22주', emoji: '🌱', name: '중기 초반 · 골반·허리',
+      desc: '배가 나오기 시작하는 때. 골반 정렬과 허리 부담을 미리 풀어 두기',
+      q: '임산부 요가 중기 허리 골반 스트레칭',
+      videos: [
+        { id: 't7j3p188jr4', title: '데일리 임산부 요가 20분', ch: '지음요가', len: '21분', views: '102만' },
+        { id: '7IvMwzS6hvg', title: '중기 허리통증 15분', ch: '요가테라스', len: '15분', views: '20.7만' },
+        { id: 'yeRl_4ixaFw', title: '환도·꼬리뼈 15분', ch: '빵느', len: '15분', views: '12.9만' }
+      ] },
+    { id: 'd100', dday: 100, weeks: '25~26주', emoji: '💧', name: '중기 후반 · 부종·순환',
+      desc: '몸이 붓고 다리가 무거워지는 때. 하체 순환과 붓기 빼기',
+      q: '임산부 부종 붓기 요가 하체순환',
+      videos: [
+        { id: 'Dehb96d3p5I', title: '다리붓기 20분', ch: '요가테라스', len: '20분', views: '16.3만' },
+        { id: 'F96RPs4mC7M', title: '부종완화 15분', ch: '빵느', len: '15분', views: '8.4만' },
+        { id: 'Zkx0qNYGjpk', title: '26주차 부종 마사지', ch: 'MYYOGA', len: '22분', views: '5.6만' }
+      ] },
+    { id: 'd70', dday: 70, weeks: '30주 전후', emoji: '🫧', name: '후기 초반 · 소화·숨',
+      desc: '배가 위를 밀어올려 속이 답답한 때. 소화·가스·갈비뼈 이완',
+      q: '임산부 소화불량 변비 요가 갈비뼈',
+      videos: [
+        { id: 'RvnkKM5qu0k', title: '변비·소화 13분', ch: '순산 필수 코스', len: '13분', views: '10.2만' },
+        { id: 'FTwywPTtOWQ', title: '소화 잘 되는 요가 15분', ch: '요가테라스', len: '14분', views: '8.6만' },
+        { id: '7ZF4duYp-mk', title: '소화불량·변비 10분', ch: '빵느', len: '10분', views: '6.4만' }
+      ] },
+    { id: 'd40', dday: 40, weeks: '34~35주', emoji: '🦴', name: '후기 · 골반 열기·치골통',
+      desc: '골반이 느슨해져 치골통·환도선다가 오는 때. 골반 열기와 출산호흡 시작',
+      q: '임산부 치골통 골반 열기 스트레칭',
+      videos: [
+        { id: 'Dfh4tCyuXlA', title: '골반 여는 스트레칭 15분', ch: '주부필라테스', len: '15분', views: '19.8만' },
+        { id: '5PcOvDiIX1w', title: '막달 치골통 10분', ch: '둘라 로지아', len: '10분', views: '4.4만' },
+        { id: 'fI_wuUvs6o8', title: 'Y존·치골 15분', ch: 'Jasmin', len: '15분', views: '3.2만' }
+      ] },
+    { id: 'd10', dday: 10, weeks: '37~40주', emoji: '🔥', name: '막달 · 순산·짐볼·호흡',
+      desc: '아기가 내려오도록 골반을 열고, 짐볼로 하강을 돕고, 진통 호흡을 익히기',
+      q: '순산요가 막달 짐볼 운동',
+      videos: [
+        { id: 'V793JNPVY1Q', title: '진통 부르는 막달운동', ch: '샤인킴', len: '17분', views: '82만' },
+        { id: 'UW_xU6SnQH8', title: '15분 막달요가', ch: '지음요가', len: '16분', views: '57.9만' },
+        { id: 'G1aw-t43KQM', title: '36주+ 짐볼 순산', ch: '요가테라스', len: '15분', views: '28.4만' },
+        { id: 'VgehUHIfldc', title: '출산호흡 연습', ch: '둘라 로지아', len: '11분', views: '3.3만' }
+      ] }
+  ],
+
+  /* 국내 산전요가 채널 6곳 — 맨 아래 링크 카드 */
+  yogaChannels: [
+    { name: '지음요가jiumyoga', url: 'https://www.youtube.com/@jiumyoga', subs: '10.5만', desc: '임신기 요가 32편 · 16~40주 증상별' },
+    { name: '요가테라스 Yogaterrace', url: 'https://www.youtube.com/@Yogaterrace', subs: '18.3만', desc: '강사 15년 · 허리·붓기·소화·짐볼 세분화' },
+    { name: '빵느', url: 'https://www.youtube.com/@bbangneu', subs: '78.4만', desc: '물리치료사 · 12~40주 부위별 10~25분' },
+    { name: '샤인킴', url: 'https://www.youtube.com/@ShineKimEnglish', subs: '6.71만', desc: '산전·산후 전문 · 막달 짐볼·진통 유도' },
+    { name: '둘라 로지아', url: 'https://www.youtube.com/@doula_loggia', subs: '3.66만', desc: '순산멘토 · 출산준비·치골통·출산호흡' },
+    { name: '주부필라테스', url: 'https://www.youtube.com/@jubupilates', subs: '2.85만', desc: '산전·산후 필라테스 · 골반 여는 15분' }
+  ],
+
   /* 문화·여가 위시 — 기본 목록 (부부가 추가·체크·삭제 가능) */
   wishDefaults: [
     { id: 'w1', kind: '영화', text: '영화의전당에서 영화 한 편 (부산)' },

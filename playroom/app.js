@@ -34,6 +34,10 @@
       id: null,
       idx: 0
     },
+    yoga: {          // 산전요가: 연 구간과 그 구간에서 몇 번째 영상인지
+      stage: null,
+      idx: 0
+    },
     roulette: {      // 할 일 고르고 토실빠/토실맘 뽑기
       task: null,    // 고른 할 일 id
       custom: {},    // 직접 추가한 할 일 { id: {label, at} }
@@ -44,8 +48,8 @@
   };
 
   /* 탭 해시 — #music 처럼, 짧게 #m 으로도 바로 열린다 */
-  const TAB_ALIAS = { stories: 'stories', games: 'games', music: 'music', wish: 'wish',
-    s: 'stories', g: 'games', m: 'music', w: 'wish' };
+  const TAB_ALIAS = { stories: 'stories', yoga: 'yoga', games: 'games', music: 'music', wish: 'wish',
+    s: 'stories', y: 'yoga', g: 'games', m: 'music', w: 'wish' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -743,6 +747,144 @@
     if (fresh) old.replaceWith(fresh);
   }
 
+  /* ───────── 화면: 산전요가 ───────── */
+  const YOGA = DATA.yogaStages || [];
+  const YOGA_CH = DATA.yogaChannels || [];
+  const YOGA_NOTE = '임신 중 운동은 주치의와 상의하고, 통증·출혈·어지럼이 있으면 바로 멈추세요.';
+
+  function yogaStage(id) { return YOGA.filter((s) => s.id === id)[0] || null; }
+  function yogaVideo(s) {
+    const list = (s && s.videos) || [];
+    if (!list.length) return null;
+    return list[state.yoga.idx % list.length];
+  }
+
+  /* 임베드 주소는 태교 음악과 같은 youtube-nocookie. 카드를 누른 제스처 안에서 재생 시작 */
+  function yogaPlayer(s) {
+    const v = yogaVideo(s);
+    if (!v) return '';
+    const list = s.videos || [];
+    const many = list.length > 1;
+    const idx = state.yoga.idx % list.length;
+
+    let picks = '';
+    if (many) {
+      picks = '<div class="ypicks" role="group" aria-label="이 구간 다른 영상">' + list.map(function (vv, i) {
+        return '<button class="ypick' + (i === idx ? ' is-on' : '') + '" type="button" data-act="yogapick" data-i="' + i + '"' +
+          ' aria-pressed="' + (i === idx ? 'true' : 'false') + '">' +
+          '<span class="ypick__n" aria-hidden="true">' + (i + 1) + '</span>' + esc(vv.title) + '</button>';
+      }).join('') + '</div>';
+    }
+
+    return '<div class="mplayer" id="yplayer">' +
+      '<div class="mplayer__frame">' +
+        '<iframe src="' + esc(embedUrl(v)) + '" title="' + esc(v.title) + '" loading="lazy"' +
+          ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
+          ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+      '</div>' +
+      '<div class="mplayer__bar">' +
+        '<span class="mplayer__meta">' +
+          '<span class="mplayer__title">' + esc(v.title) + '</span>' +
+          '<span class="mplayer__sub">' + esc(v.ch) + ' · ' + esc(v.len) + ' · 조회 ' + esc(v.views || '') + '</span>' +
+        '</span>' +
+        (many ? '<button class="mplayer__btn" type="button" data-act="yoganext">다른 영상</button>' : '') +
+        '<button class="mplayer__btn mplayer__btn--x" type="button" data-act="yogaclose" aria-label="플레이어 닫기">' +
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+      '</div>' +
+      picks +
+      '<p class="mplayer__fallback">소리가 안 나오면 플레이어의 ▶를 한 번 눌러 주세요 · ' +
+        '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener">유튜브에서 열기</a></p>' +
+    '</div>';
+  }
+
+  function yogaStageHtml(s) {
+    const on = state.yoga.stage === s.id;
+    const list = s.videos || [];
+    const chs = [];
+    list.forEach(function (v) { if (chs.indexOf(v.ch) === -1) chs.push(v.ch); });
+
+    return '<section class="ystage' + (on ? ' is-on' : '') + '" data-stage="' + esc(s.id) + '">' +
+      '<button class="ycard" type="button" data-act="yoga" data-id="' + esc(s.id) + '"' +
+        ' aria-expanded="' + (on ? 'true' : 'false') + '">' +
+        '<span class="ycard__top">' +
+          '<span class="ycard__emoji" aria-hidden="true">' + esc(s.emoji) + '</span>' +
+          '<span class="ycard__dday">D-' + esc(String(s.dday)) + '</span>' +
+          '<span class="ycard__weeks">' + esc(s.weeks) + '</span>' +
+          '<span class="ycard__go" aria-hidden="true">' + (on ? '■' : '▶') + '</span>' +
+        '</span>' +
+        '<span class="ycard__name">' + esc(s.name) + '</span>' +
+        '<span class="ycard__desc">' + esc(s.desc) + '</span>' +
+        '<span class="ycard__meta">🎬 ' + list.length + '편 · ' + esc(chs.join(' · ')) + '</span>' +
+      '</button>' +
+      (on ? yogaPlayer(s) : '') +
+      '<a class="ygosearch" href="' + esc(searchUrl(s)) + '" target="_blank" rel="noopener">이 구간 영상 유튜브에서 더 보기' +
+        '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>' +
+    '</section>';
+  }
+
+  function renderYoga() {
+    if (!YOGA.length) return '<p class="empty">산전요가 목록을 아직 준비 중이에요.</p>';
+
+    let h = '<div class="intro">몸이 달라지는 시기마다 맞는 요가가 달라서 출산까지 남은 날짜(<b>D-130 ~ D-10</b>)로 다섯 구간을 나눠 담았어요. ' +
+      '카드를 누르면 화면을 나가지 않고 <b>바로 아래에 작은 유튜브 플레이어</b>가 열려요. 같은 카드를 한 번 더 누르면 닫힙니다.</div>';
+
+    h += '<p class="yoganote"><span class="yoganote__i" aria-hidden="true">⚠️</span><span>' + esc(YOGA_NOTE) + '</span></p>';
+
+    h += YOGA.map(yogaStageHtml).join('');
+
+    if (YOGA_CH.length) {
+      h += '<div class="sechead ysechead"><h3 class="sechead__title">국내 산전요가 채널</h3>' +
+        '<span class="sechead__note">' + YOGA_CH.length + '곳 · 누르면<br>유튜브로 열려요</span></div>';
+      h += YOGA_CH.map(function (c, i) {
+        return '<a class="ych" href="' + esc(c.url) + '" target="_blank" rel="noopener">' +
+          '<span class="ych__num" aria-hidden="true">' + (i + 1) + '</span>' +
+          '<span class="ych__body"><span class="ych__name">' + esc(c.name) + '</span>' +
+            '<span class="ych__desc">' + esc(c.desc) + '</span></span>' +
+          '<span class="ych__subs">구독 ' + esc(c.subs) + '</span></a>';
+      }).join('');
+    }
+
+    h += '<div class="intro">영상이 지워져도 구간마다 <b>유튜브 검색 링크</b>가 남아 있어요. 조회수는 2026-12-01 기준입니다.</div>';
+    return h;
+  }
+
+  /* 구간을 열거나 닫을 때 — 스크롤을 크게 흔들지 않고 카드·플레이어가 보이게만 맞춘다 */
+  function renderYogaInto(showPlayer) {
+    if (state.tab !== 'yoga') return;
+    const board = $('#board');
+    const scrollY = window.scrollY;
+    const openId = state.yoga.stage;
+    board.innerHTML = renderYoga();
+    if (openId) {
+      const card = document.querySelector('.ystage[data-stage="' + openId + '"] .ycard');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        if (r.top < 10) { window.scrollTo({ top: Math.max(0, scrollY + r.top - 10), behavior: 'smooth' }); return; }
+        if (showPlayer) {
+          const pl = $('#yplayer');
+          if (pl) {
+            const pr = pl.getBoundingClientRect();
+            const down = Math.max(0, pr.bottom - (window.innerHeight - 96));
+            if (down > 0) { window.scrollTo({ top: scrollY + down, behavior: 'smooth' }); return; }
+          }
+        }
+      }
+    }
+    window.scrollTo({ top: scrollY, behavior: 'auto' });
+  }
+
+  /* 영상 칩·'다른 영상' — 플레이어만 갈아 끼워 스크롤이 튀지 않게 */
+  function refreshYogaPlayer() {
+    const s = yogaStage(state.yoga.stage);
+    const old = $('#yplayer');
+    if (!s || !old) return;
+    const box = document.createElement('div');
+    box.innerHTML = yogaPlayer(s);
+    const fresh = box.firstElementChild;
+    if (fresh) old.replaceWith(fresh);
+  }
+
   /* ───────── 화면: 위시 ───────── */
   function wishRow(w) {
     const done = !!state.wishChecks[w.id];
@@ -805,6 +947,7 @@
     const board = $('#board');
     if (!board) return;
     if (state.tab === 'stories') board.innerHTML = renderStories();
+    else if (state.tab === 'yoga') board.innerHTML = renderYoga();
     else if (state.tab === 'games') board.innerHTML = renderGames();
     else if (state.tab === 'music') board.innerHTML = renderMusic();
     else board.innerHTML = renderWish();
@@ -889,6 +1032,35 @@
         state.music.id = null;
         state.music.idx = 0;
         renderMusicInto(false);
+        return;
+      }
+
+      if (act === 'yoga') {
+        const wasOpen = state.yoga.stage === id;
+        state.yoga.stage = wasOpen ? null : id;
+        state.yoga.idx = 0;
+        renderYogaInto(!wasOpen);
+        return;
+      }
+
+      if (act === 'yoganext') {
+        const s = yogaStage(state.yoga.stage);
+        if (!s) return;
+        state.yoga.idx = (state.yoga.idx + 1) % Math.max(1, (s.videos || []).length);
+        refreshYogaPlayer();
+        return;
+      }
+
+      if (act === 'yogapick') {
+        state.yoga.idx = Math.abs(parseInt(btn.dataset.i, 10) || 0);
+        refreshYogaPlayer();
+        return;
+      }
+
+      if (act === 'yogaclose') {
+        state.yoga.stage = null;
+        state.yoga.idx = 0;
+        renderYogaInto(false);
         return;
       }
 
