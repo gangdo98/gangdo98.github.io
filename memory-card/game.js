@@ -795,9 +795,10 @@
       var total = matchedCount(st) + 1;
       var obj = {
         'state/open1': null, 'state/open2': null, 'state/moves': moves,
-        'state/matched/' + a: true, 'state/matched/' + b: true,
         'state/s0': s0, 'state/s1': s1
       };
+      obj['state/matched/' + a] = true;
+      obj['state/matched/' + b] = true;
       if (total >= S.pairs) {
         obj['state/ended'] = true;
         obj['state/winner'] = s0 === s1 ? 'tie' : (s0 > s1 ? 0 : 1);
