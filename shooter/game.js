@@ -1445,8 +1445,8 @@
   /* ── 내 기체: 살짝 위에서 내려다본 뒷모습 — 민트 토실이 + 파일럿 모자 + 스카프 ── */
   function drawShip(x, y, s, ch, tilt, thrust, alpha, shield, small) {
     var A = alpha === undefined ? 1 : alpha;
-    var hat = hat || '#7BD8AE', hatD = hatD || '#33996F', hatL = hatL || '#C8F5E1';
-    var strap = strap || '#8A6A48', glass = glass || '#CDEBFF';
+    var hat = ch.hat || '#7BD8AE', hatD = ch.hatD || '#33996F', hatL = ch.hatL || '#C8F5E1';
+    var strap = ch.strap || '#8A6A48', glass = ch.glass || '#CDEBFF';
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(tilt);
@@ -2238,8 +2238,8 @@
   function drawFace(c, w, h, ch, mood, t) {
     c.clearRect(0, 0, w, h);
     var cx = w * 0.5, cy = h * 0.58, r = Math.min(w, h) * 0.345;
-    var hat = hat || '#7BD8AE', hatD = hatD || '#33996F', hatL = hatL || '#C8F5E1';
-    var strap = strap || '#8A6A48', glass = glass || '#CDEBFF';
+    var hat = ch.hat || '#7BD8AE', hatD = ch.hatD || '#33996F', hatL = ch.hatL || '#C8F5E1';
+    var strap = ch.strap || '#8A6A48', glass = ch.glass || '#CDEBFF';
 
     /* 배경 빛 */
     var bg = c.createRadialGradient(cx, cy * 0.74, 2, cx, cy, w * 0.78);
