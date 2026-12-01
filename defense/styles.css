@@ -147,16 +147,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sbtn--pause{flex:0 0 40px}
 
 /* 선택한 타워 카드 */
-.inspect{position:absolute;inset:0;margin:0;z-index:12;display:flex;flex-direction:column;justify-content:center;
-  padding:8px 10px;border-radius:13px;background:linear-gradient(180deg,rgba(16,44,62,.98),rgba(9,26,38,.98));
+.inspect{position:absolute;left:0;right:0;bottom:46px;margin:0;z-index:12;
+  padding:6px 8px;border-radius:12px;background:linear-gradient(180deg,rgba(16,44,62,.98),rgba(9,26,38,.98));
   border:1.5px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.6)}
-.inspect__head{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.inspect__head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
 .inspect__head b{font-size:12px;font-weight:800;color:#FFF6DE}
 .inspect__head em{font-style:normal;font-size:9.5px;font-weight:800;color:#8FD8C6}
-.inspect__stats{display:flex;gap:8px;font-size:9.5px;color:#BFE4F2;font-weight:700;margin-bottom:6px}
+.inspect__stats{display:flex;gap:8px;font-size:9px;color:#BFE4F2;font-weight:700;margin-bottom:4px}
 .inspect__stats b{color:#FFFFFF}
 .inspect__btns{display:flex;gap:5px}
-.ibtn{flex:1 1 auto;height:32px;border-radius:9px;font-size:11px;font-weight:800;
+.ibtn{flex:1 1 auto;height:28px;border-radius:9px;font-size:11px;font-weight:800;
   background:linear-gradient(180deg,#35C98E,#128257);color:#04241A;border:1.5px solid rgba(255,255,255,.35)}
 .ibtn:disabled{opacity:.45}
 .ibtn--sell{flex:0 0 84px;background:linear-gradient(180deg,#FF8A8A,#C93B4B);color:#FFF}
