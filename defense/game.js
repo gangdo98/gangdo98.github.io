@@ -356,7 +356,7 @@
 
     /* 길 */
     drawRoad(c, ROUTES.main, true);
-    if (G.sideOpen) drawRoad(c, ROUTES.side, false);
+    if (G.sideOpen) drawRoad(c, makeRoute(SIDE_HEAD.concat([MAIN[MERGE_IDX]])), false);
 
     /* 기지 둥지 */
     var b = cellXY(BASE_CELL);
@@ -635,7 +635,7 @@
     G.jelly += jelly;
     G.earned += jelly;
     SAVE.stats.totalJelly += jelly;
-    G.score += Math.round(e.maxHp / 2 * 0.6) + KIND[e.kind].score * 3;
+    G.score += Math.round(e.maxHp * 0.3 + KIND[e.kind].score * 3);
     popup(e.x, e.y - V.tile * 0.12, '+' + jelly, '#FFDD6B', 0.75);
     boom(e.x, e.y, e.boss ? 26 : 8, e.color);
     G.combo += 1;
@@ -929,7 +929,7 @@
       if (seen[r.k]) return;
       seen[r.k] = 1;
       applySlotReward(r, mult);
-      msg.push(r.name + (mult > 1 ? ' ×' + mult : ''));
+      msg.push(r.final || r.name);
     });
     if (jackpot) {
       SAVE.stats.jackpots += 1;
@@ -958,16 +958,24 @@
       var n = Math.round((r.k === 'gem' ? 260 : 160) * mult);
       G.jelly += n; G.earned += n; SAVE.stats.totalJelly += n;
       popup(V.w * 0.5, V.h * 0.55, '+' + n + ' ★', '#FFDD6B', 1.4);
+      r.final = '별젤리 +' + n;
     } else if (r.k === 'atk') {
       G.buffs.atk += 0.12 * mult;
+      r.final = '공격력 +' + Math.round(12 * mult) + '%';
     } else if (r.k === 'spd') {
       G.buffs.spd = Math.min(1.8, G.buffs.spd + 0.12 * mult);
+      r.final = '공속 +' + Math.round(12 * mult) + '%';
     } else if (r.k === 'heal') {
-      G.hp = Math.min(G.maxHp, G.hp + Math.round(5 * mult));
+      var hv = Math.round(5 * mult);
+      G.hp = Math.min(G.maxHp, G.hp + hv);
+      r.final = '기지 +' + hv;
     } else if (r.k === 'nova') {
       G.skills.nova = 0;
+      r.final = '별똥별 준비 완료';
     } else if (r.k === 'twin') {
-      spawnTwin(mult >= 3 ? 2 : 1);
+      var tn = mult >= 3 ? 2 : 1;
+      spawnTwin(tn);
+      r.final = '쌍둥이 ' + tn + '기 출격';
     }
     updateSkills(true);
   }
@@ -1322,13 +1330,13 @@
     ctx.translate(b.x, b.y);
     /* 체력 고리 */
     ctx.beginPath();
-    ctx.arc(0, T * 0.1, T * 0.5, -Math.PI / 2, -Math.PI / 2 + TAU * hpPct);
+    ctx.arc(0, T * 0.06, T * 0.46, -Math.PI / 2, -Math.PI / 2 + TAU * hpPct);
     ctx.strokeStyle = hpPct > 0.5 ? '#5CF3B0' : (hpPct > 0.25 ? '#FFD23F' : '#FF5F6D');
     ctx.lineWidth = Math.max(2.5, T * 0.07);
     ctx.stroke();
     /* 병아리 */
     var bob = Math.sin(G.time * 2.2) * T * 0.02;
-    if (!drawSprite('mint', -T * 0.06, -T * 0.02 + bob, T * 0.92)) {
+    if (!drawSprite('mint', -T * 0.18, -T * 0.02 + bob, T * 0.86)) {
       drawFaceOn(ctx, 0, -T * 0.02 + bob, T * 0.3, {
         color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
       }, G.hp <= G.maxHp * 0.3 ? 'hurt' : 'normal', G.time, true);
@@ -2101,10 +2109,8 @@
         }
       }
 
-      if (G.running) {
-        updatePartnerHud();
-        if (!$('#result').hidden) renderDuel();
-      }
+      if (G.running) updatePartnerHud();
+      if (!$('#result').hidden) renderDuel();
     });
   }
 
