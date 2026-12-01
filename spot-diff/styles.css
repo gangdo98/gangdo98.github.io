@@ -265,7 +265,8 @@ html.force-land .app{
   .bestcard__sub{display:none}
   .mode{padding:9px 12px}
   .mode__txt b{font-size:13px}
-  .tiny{display:none}
+  .scr-home .tiny{display:none}
+  .scr-multi .tiny{font-size:9px;line-height:1.5}
   .over{padding:14px 18px;gap:6px}
   .over__big{font-size:28px}
   .over__rows{gap:4px}
