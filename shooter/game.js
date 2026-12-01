@@ -289,7 +289,7 @@
     var s = Math.max(1, stage);
     return {
       dur: Math.min(18 + (s - 1) * 3.6, 56),
-      gap: Math.max(1.15, 2.5 - (s - 1) * 0.15),
+      gap: Math.max(1.15, 2.05 - (s - 1) * 0.11),
       hp: 2 + Math.floor((s - 1) * 0.8),
       speed: Math.min(1.45, 0.86 + (s - 1) * 0.045),
       count: 1 + Math.min(3, Math.floor(s / 3)),
@@ -310,7 +310,7 @@
       var r = rng();
       var bombP = stage <= 2 ? 0.05 : Math.min(0.16, 0.08 + stage * 0.012);
       var kind = r < bombP ? 'bomb' : (stage >= 3 && r < bombP + 0.2 ? 'dart' : 'cloud');
-      var count = 1 + Math.floor(rng() * plan.count);
+      var count = 1 + Math.floor(rng() * Math.min(4, 2 + Math.floor(stage / 3)));
       var pattern = Math.floor(rng() * 3);
       var x0 = 0.16 + rng() * 0.68;
       for (var i = 0; i < count; i += 1) {
@@ -770,8 +770,8 @@
       var m = G.mates[i];
       m.life -= dt; m.t += dt;
       if (m.life <= 0) { G.mates.splice(i, 1); continue; }
-      var tx = P.x + m.side * 0.105 * VS();
-      var ty = P.y + 0.035 * V.h + Math.sin(m.t * 3 + m.side) * 0.008 * V.h;
+      var tx = P.x + m.side * 0.165 * VS();
+      var ty = P.y + 0.055 * V.h + Math.sin(m.t * 3 + m.side) * 0.008 * V.h;
       m.x += (tx - m.x) * Math.min(1, dt * 9);
       m.y += (ty - m.y) * Math.min(1, dt * 9);
       m.cool -= dt;
