@@ -95,11 +95,14 @@ input,select{font:inherit;color:inherit}
 .vs__me i u,.vs__you i u{display:block;height:100%;width:0;background:#5FB894;text-decoration:none;transition:width .3s}
 .vs__mid{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.06em}
 
-.boardWrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0}
-.board{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;touch-action:manipulation}
+.boardWrap{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;
+  padding:10px 8px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,251,242,.9),rgba(247,235,213,.75));
+  border:1px solid #F0E2C8;box-shadow:inset 0 2px 8px rgba(150,120,80,.07)}
+.board{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;touch-action:manipulation}
 
 .cell{position:relative;display:flex;align-items:flex-end;justify-content:center;
-  height:clamp(66px,19.2vw,96px);border-radius:14px;padding:4px 3px 5px;
+  height:clamp(72px,20.4vw,104px);border-radius:14px;padding:4px 3px 5px;
   background:linear-gradient(180deg,var(--wood) 0%,var(--wood-2) 62%,var(--wood-3) 100%);
   border:1.5px solid var(--wood-line);
   box-shadow:0 2px 0 var(--wood-deep),inset 0 2px 3px rgba(255,255,255,.42),inset 0 -4px 6px rgba(120,80,30,.18);
@@ -128,12 +131,12 @@ input,select{font:inherit;color:inherit}
 .band--hidden{border-style:dashed}
 
 .coin{position:relative;display:flex;align-items:center;justify-content:center;
-  width:clamp(36px,10.6vw,50px);height:clamp(36px,10.6vw,50px);border-radius:50%;
+  width:clamp(38px,11.2vw,52px);height:clamp(38px,11.2vw,52px);border-radius:50%;
   background:radial-gradient(circle at 34% 28%,#FFFFFF 0%,var(--face) 42%,var(--face) 68%,var(--rim) 100%);
   border:2.4px solid var(--rim);
   box-shadow:inset 0 -2px 3px rgba(150,110,50,.22),inset 0 2px 2px rgba(255,255,255,.85),0 2px 3px rgba(90,70,40,.22);
   transition:transform .14s ease,box-shadow .14s ease;flex:0 0 auto}
-.coin b{font-size:clamp(13px,3.9vw,17px);font-weight:900;color:var(--deep);letter-spacing:-.04em;
+.coin b{font-size:clamp(14px,4.1vw,18px);font-weight:900;color:var(--deep);letter-spacing:-.04em;
   font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .coin--big b{font-size:clamp(11px,3.2vw,14px)}
 .coin.is-sel{transform:translateY(-9px) scale(1.07);box-shadow:0 10px 14px -6px rgba(90,70,40,.5),inset 0 2px 2px rgba(255,255,255,.85);z-index:3}
