@@ -62,27 +62,27 @@
      1 쪽쪽이 → 2 젖병 → 3 딸랑이 → 4 카시트 → 5 유모차 */
   var TOWERS = {
     paci: {
-      stage: 1, name: '쪽쪽이', role: '1단계', ico: '🍼', cost: 50, dmg: 7, interval: 0.58, range: 1.9,
+      stage: 1, name: '쪽쪽이', role: '1단계', cue: '빠른 연사', ico: '🍼', cost: 50, dmg: 7, interval: 0.58, range: 1.9,
       proj: 'pacifier', color: '#4FD9C6', color2: '#177F79', pale: '#DEFFF9',
       desc: '빠른 연사 · 두 개를 모아 젖병으로'
     },
     bottle: {
-      stage: 2, name: '젖병', role: '2단계', ico: '🍼', cost: 0, value: 150, dmg: 19, interval: 0.7, range: 2.15,
+      stage: 2, name: '젖병', role: '2단계', cue: '묵직한 한 방', ico: '🍼', cost: 0, value: 150, dmg: 19, interval: 0.7, range: 2.15,
       proj: 'bottle', color: '#5FB8EE', color2: '#1F6390', pale: '#E4F5FF',
       desc: '묵직한 한 방 · 두 개를 모아 딸랑이로'
     },
     rattle: {
-      stage: 3, name: '딸랑이', role: '3단계', ico: '🪇', cost: 0, value: 380, dmg: 34, interval: 0.86, range: 2.45,
+      stage: 3, name: '딸랑이', role: '3단계', cue: '작은 폭발', ico: '🪇', cost: 0, value: 380, dmg: 34, interval: 0.86, range: 2.45,
       proj: 'rattle', color: '#FF8FA0', color2: '#AF2C42', pale: '#FFE6EC', splash: 0.55,
       desc: '작은 폭발 · 두 개를 모아 카시트로'
     },
     carseat: {
-      stage: 4, name: '카시트', role: '4단계', ico: '🪑', cost: 0, value: 760, dmg: 88, interval: 1.45, range: 2.8,
+      stage: 4, name: '카시트', role: '4단계', cue: '광역 강타', ico: '🪑', cost: 0, value: 760, dmg: 88, interval: 1.45, range: 2.8,
       proj: 'seat', color: '#7FA9E8', color2: '#25457E', pale: '#E8F1FF', splash: 1.05,
       desc: '광역 강타 · 두 개를 모아 유모차로'
     },
     stroller: {
-      stage: 5, name: '유모차', role: '5단계 · 최강', ico: '👶', cost: 0, value: 1520, dmg: 54, interval: 0.5, range: 3.05,
+      stage: 5, name: '유모차', role: '5단계 · 최강', cue: '다연발·주변 강화', ico: '👶', cost: 0, value: 1520, dmg: 54, interval: 0.5, range: 3.05,
       proj: 'stroller', color: '#A98BF5', color2: '#54389F', pale: '#F0E9FF', splash: 0.8,
       aura: true, desc: '압도적 다연발 · 주변 타워 강화'
     }
@@ -1805,7 +1805,7 @@
       var def = TOWERS[G.sel.type];
       var st = towerStat(G.sel);
       return {
-        kind: 'tower', name: def.name + ' 타워', role: def.role + ' · ' + def.desc, lv: stageOf(G.sel.type),
+        kind: 'tower', name: def.name + ' 타워', role: def.role + ' · ' + (def.cue || ''), lv: stageOf(G.sel.type),
         atk: Math.round(st.dmg), spd: st.interval > 0 ? (1 / st.interval) : '-', rng: st.range,
         labels: ['공격', '속도', '사거리'],
         color: def.color, color2: def.color2, pale: def.pale, kills: G.sel.kills
@@ -1830,6 +1830,12 @@
     if (force || hudCache.lv !== info.lv) {
       hudCache.lv = info.lv;
       $('#hudLv').textContent = info.lv ? info.lv + '단계' : '기지';
+      var pips = $('#hudPips');
+      if (pips) {
+        Array.prototype.forEach.call(pips.children, function (el, i) {
+          el.classList.toggle('is-on', i < (info.lv || 0));
+        });
+      }
     }
     if (force || hudCache.atk !== info.atk) {
       hudCache.atk = info.atk;
@@ -2706,6 +2712,7 @@
         closeCodex: function () { $('#codex').hidden = true; },
         setBadge: function (id) { SAVE.badges[id] = 1; checkCodex(); renderCodex(); },
         room: function () { return { O: O, online: G.online, partner: G.partner }; },
+        setPartner: function (p) { G.partner = p; updatePartnerHud(); },
         createRoom: createRoomNow,
         joinRoom: doJoin,
         state: function () {
