@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01f';
+const VERSION = '2026-12-01g';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -65,7 +65,35 @@ const CORE = [
   './playroom/manifest.webmanifest',
   './playroom/styles.css?v=20261130h',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201b',
+  './playroom/data.js?v=20261201c',
+  './memory-card/index.html',
+  './memory-card/styles.css?v=20261201a',
+  './memory-card/data.js?v=20261201a',
+  './memory-card/net.js?v=20261201a',
+  './memory-card/game.js?v=20261201a',
+  './memory-card/img/i01-bottle.webp',
+  './memory-card/img/i02-stroller.webp',
+  './memory-card/img/i03-carseat.webp',
+  './memory-card/img/i04-pacifier.webp',
+  './memory-card/img/i05-rattle.webp',
+  './memory-card/img/i06-bib.webp',
+  './memory-card/img/i07-diaper.webp',
+  './memory-card/img/i08-onesie.webp',
+  './memory-card/img/i09-socks.webp',
+  './memory-card/img/i10-formula.webp',
+  './memory-card/img/t00-smile.webp',
+  './memory-card/img/t01-heart.webp',
+  './memory-card/img/t02-sleepy.webp',
+  './memory-card/img/t03-surprised.webp',
+  './memory-card/img/t04-wink.webp',
+  './memory-card/img/t05-hungry.webp',
+  './memory-card/img/t06-angry.webp',
+  './memory-card/img/t07-teary.webp',
+  './memory-card/img/t08-cheer.webp',
+  './memory-card/img/t09-laugh.webp',
+  './memory-card/img/t10-sunglasses.webp',
+  './memory-card/img/t11-shy.webp',
+  './memory-card/icon-192.png',
   './spot-diff/index.html',
   './spot-diff/styles.css?v=20261201i',
   './spot-diff/scenes.js?v=20261201i',
@@ -83,6 +111,7 @@ const SUBPAGES = [
   '/playroom/',
   '/find-diff/',
   '/spot-diff/',
+  '/memory-card/',
 ];
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">

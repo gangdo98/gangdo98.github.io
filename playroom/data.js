@@ -129,6 +129,16 @@ window.PLAYROOM = {
   /* 게임존 — 앞으로 계속 추가 */
   games: [
     {
+      id: 'memory-card',
+      name: '토실이 메모리 카드',
+      emoji: '🃏',
+      tag: '같은 그림 짝맞추기 · 혼자/둘이',
+      desc: '아기용품과 토실이 표정 그림으로 같은 짝 두 장을 찾아요. 초급 6쌍에서 고급 24장까지, 부부가 한 폰으로 번갈아 대결도.',
+      url: 'https://gangdo98.github.io/memory-card/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
       id: 'hit-stay',
       name: 'HIT, STAY',
       emoji: '🎲',
