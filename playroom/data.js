@@ -207,6 +207,16 @@ window.PLAYROOM = {
       url: 'https://gangdo98.github.io/jump-action/',
       cta: '게임 열기',
       live: true
+    },
+    {
+      id: 'pocket-sort',
+      name: '토실이 포켓 정렬',
+      emoji: '🪙',
+      tag: '코인 정리 퍼즐 · 1,200판 · 데일리 · 2인 온라인',
+      desc: '같은 색 코인 10개를 모아 사르르 합치기',
+      url: 'https://gangdo98.github.io/pocket-sort/',
+      cta: '게임 열기',
+      live: true
     }
   ],
 

@@ -625,7 +625,8 @@
 
     $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 판을 다 풀었어요!' : G.mode === 'duel' ? '내가 먼저 채웠어요!' : '레벨 클리어!';
     $('#winStat').innerHTML = (G.mode === 'daily' ? '데일리 챌린지 · ' : 'Lv.' + G.lv + ' · ') +
-      G.spec.colors.length + '색 · 병합 ' + G.merges + '번 · ' + fmtTime(secs) + '<br>별 ' + '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      G.spec.colors.length + '색 · 병합 ' + G.merges + '번 · ' + fmtTime(secs) + ' · 별 ' +
+      '★'.repeat(stars) + '☆'.repeat(3 - stars);
     $('#winJelly').textContent = '별젤리 +' + reward + ' (모두 ' + save.jelly + '개)';
     if (G.mode === 'duel') {
       publishDuel(true, secs);
@@ -686,7 +687,7 @@
     var dk = LV.todayKey();
     $('#lobbyStat').textContent = doneCount
       ? ('Lv.' + lv + ' 까지 · 클리어 ' + doneCount + '판 · 별 ' + stars + '개')
-      : '첫 판이에요 · 3색 코인부터 천천히';
+      : '첫 판이에요 · 2색 코인부터 천천히';
     $('#dailySub').textContent = save.daily[dk] ? '오늘 완료 · 지난 날도 다시' : '매일 새 판';
     $('#levelTotal').textContent = (LV.MAX_LEVEL).toLocaleString('ko-KR');
   }
@@ -773,6 +774,10 @@
     var me = G.room.players[uid];
     return me ? (me.seat | 0) : 0;
   }
+  function roomUrl(code) {
+    var qa = /[?&]qa=([a-z0-9]{1,8})/i.exec(location.search || '');
+    return location.pathname + '?room=' + code + (qa ? '&qa=' + qa[1].toLowerCase() : '');
+  }
   function makeCode() {
     var abc = 'ACDEFGHJKLMNPQRTUVWXY34679';
     var s = '';
@@ -802,7 +807,7 @@
       $('#duelRoom').hidden = false;
       $('#roomState').textContent = '짝꿍을 기다리는 중…';
       wireRoom(code);
-      history.replaceState(null, '', location.pathname + '?room=' + code);
+      history.replaceState(null, '', roomUrl(code));
     }).catch(function () {
       toast('방을 만들지 못했어요 · 인터넷을 확인해 주세요');
     });
@@ -826,7 +831,7 @@
       $('#duelIntro').hidden = true;
       $('#duelRoom').hidden = false;
       wireRoom(code);
-      history.replaceState(null, '', location.pathname + '?room=' + code);
+      history.replaceState(null, '', roomUrl(code));
     }).catch(function () { toast('방을 찾지 못했어요'); });
   }
 

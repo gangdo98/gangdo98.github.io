@@ -146,6 +146,7 @@ input,select{font:inherit;color:inherit}
   background:radial-gradient(circle,#FFFDF8 30%,#C9B393 32%,#C9B393 48%,#FFFDF8 50%,#C9B393 62%,#FFFDF8 64%);
   border:1px solid #A2855F}
 .cell.is-drop{filter:brightness(1.06);box-shadow:0 0 0 2.5px rgba(63,163,130,.75),0 2px 0 var(--wood-deep),inset 0 -4px 6px rgba(120,80,30,.18)}
+.cell.is-source .band{opacity:.32}
 .cell.is-source{box-shadow:0 0 0 2.5px rgba(224,162,44,.85),0 2px 0 var(--wood-deep),inset 0 -4px 6px rgba(120,80,30,.18)}
 .cell.is-justfilled .coin{animation:pop .28s cubic-bezier(.2,1.5,.5,1)}
 .cell.is-merged{animation:flash .5s ease}
