@@ -118,7 +118,7 @@ const CORE = [
   './jump-action/manifest.webmanifest',
   './jump-action/styles.css?v=20261201a',
   './jump-action/net.js?v=20261201a',
-  './jump-action/game.js?v=20261201a',
+  './jump-action/game.js?v=20261201b',
   './jump-action/img/hero.webp',
   './jump-action/icon-192.png'
 ];

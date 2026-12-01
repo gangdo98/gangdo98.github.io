@@ -637,7 +637,8 @@
       var dx = Math.abs(p.x - e.x);
       var dy = Math.abs((p.y - PH / 2) - ey);
       if (dx < PW / 2 + e.w / 2 - 7 && dy < PH / 2 + e.h / 2 - 7) {
-        if (p.vy > 90 && p.prevY <= ey - e.h / 2 + 14) stomp(e);
+        /* 발이 적의 위쪽 절반에 있으면 밟은 것으로 (빠른 낙하에서도 놓치지 않게) */
+        if (p.vy > 40 && p.prevY <= ey + 2) stomp(e);
         else if (p.inv <= 0) hurt(e);
       }
     }
@@ -652,6 +653,7 @@
       P.vy = -540;
       P.jumpsLeft = Math.max(P.jumpsLeft, 1);
       P.grounded = false;
+      P.inv = Math.max(P.inv, 0.3);
     }
     SFX.stomp();
     G.shake = 4;
