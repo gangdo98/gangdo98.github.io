@@ -242,8 +242,8 @@
     var im = IMG[key];
     if (!im || !im.complete || !im.naturalWidth) return false;
     var sw = im.naturalWidth, sh = im.naturalHeight;
-    var sx = sw * 0.13, sy = sh * 0.02, ssw = sw * 0.74, ssh = sh * 0.6;
-    c.drawImage(im, sx, sy, ssw, ssh, 0, 0, size, size);
+    var sx = sw * 0.06, sy = sh * 0.04, ssw = sw * 0.88, ssh = sh * 0.72;
+    c.drawImage(im, sx, sy, ssw, ssh, -size * 0.04, -size * 0.04, size * 1.08, size * 1.08);
     return true;
   }
 
@@ -324,6 +324,36 @@
       c.stroke();
     }
 
+    /* 꽃밭 장식 — 길이 아닌 칸에만 */
+    var fr = mulberry(777123);
+    var free = [];
+    for (var rr = 0; rr < ROWS; rr += 1) {
+      for (var cc = 0; cc < COLS; cc += 1) {
+        if (!PATH_KEY[key(cc, rr)]) free.push([cc, rr]);
+      }
+    }
+    var FC = ['#FF8FA8', '#FFD86B', '#FFFFFF', '#C9A6FF', '#8FE9D0'];
+    for (var f = 0; f < 24; f += 1) {
+      if (!free.length) break;
+      var sp = free[Math.floor(fr() * free.length)];
+      var fx = (sp[0] + 0.5 + fr() * 0.62 - 0.31) * T;
+      var fy = (sp[1] + 0.5 + fr() * 0.62 - 0.31) * T;
+      var col = FC[Math.floor(fr() * FC.length)];
+      var pr = T * (0.05 + fr() * 0.03);
+      c.save();
+      c.translate(fx, fy);
+      c.fillStyle = 'rgba(10,80,45,.18)';
+      c.beginPath(); c.ellipse(0, pr * 1.6, pr * 1.5, pr * 0.7, 0, 0, TAU); c.fill();
+      c.fillStyle = col;
+      for (var pt = 0; pt < 5; pt += 1) {
+        var pa = pt / 5 * TAU;
+        c.beginPath(); c.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, pr * 0.78, 0, TAU); c.fill();
+      }
+      c.fillStyle = '#FFC53D';
+      c.beginPath(); c.arc(0, 0, pr * 0.62, 0, TAU); c.fill();
+      c.restore();
+    }
+
     /* 길 */
     drawRoad(c, ROUTES.main, true);
     if (G.sideOpen) drawRoad(c, ROUTES.side, false);
@@ -346,6 +376,13 @@
       c.stroke();
     }
     c.restore();
+
+    /* 가장자리 살짝 어둡게 */
+    var vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(4,40,26,0)');
+    vg.addColorStop(1, 'rgba(4,36,24,.28)');
+    c.fillStyle = vg;
+    c.fillRect(0, 0, W, H);
 
     /* 입구 문 */
     var en = cellXY(MAIN[1]);
@@ -383,17 +420,17 @@
     c.lineJoin = 'round';
     c.lineCap = 'round';
     /* 테두리 */
-    c.strokeStyle = isMain ? '#6F4213' : '#7A2A2A';
+    c.strokeStyle = isMain ? '#6B4A1E' : '#8A3A32';
     c.lineWidth = T * 0.94;
     c.beginPath();
     pts.forEach(function (p, i) { if (i === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); });
     c.stroke();
     /* 흙 */
-    c.strokeStyle = isMain ? '#F3C377' : '#F0B0A0';
+    c.strokeStyle = isMain ? '#EFE0BE' : '#F3D3C8';
     c.lineWidth = T * 0.78;
     c.stroke();
     /* 가운데 밝은 길 */
-    c.strokeStyle = isMain ? '#FFE0A8' : '#FFD6C8';
+    c.strokeStyle = isMain ? '#FFF7E4' : '#FFF0E6';
     c.lineWidth = T * 0.16;
     c.setLineDash([T * 0.2, T * 0.24]);
     c.stroke();
@@ -1291,7 +1328,7 @@
     ctx.stroke();
     /* 병아리 */
     var bob = Math.sin(G.time * 2.2) * T * 0.02;
-    if (!drawSprite('mint', 0, -T * 0.02 + bob, T * 1.06)) {
+    if (!drawSprite('mint', -T * 0.06, -T * 0.02 + bob, T * 0.92)) {
       drawFaceOn(ctx, 0, -T * 0.02 + bob, T * 0.3, {
         color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
       }, G.hp <= G.maxHp * 0.3 ? 'hurt' : 'normal', G.time, true);
@@ -1301,11 +1338,11 @@
     ctx.strokeStyle = '#B07A00';
     ctx.lineWidth = Math.max(1, T * 0.02);
     ctx.beginPath();
-    ctx.moveTo(-T * 0.18, -T * 0.34 + bob);
-    ctx.lineTo(-T * 0.11, -T * 0.46 + bob);
-    ctx.lineTo(-T * 0.02, -T * 0.36 + bob);
-    ctx.lineTo(T * 0.07, -T * 0.47 + bob);
-    ctx.lineTo(T * 0.16, -T * 0.35 + bob);
+    ctx.moveTo(-T * 0.15, -T * 0.4 + bob);
+    ctx.lineTo(-T * 0.09, -T * 0.52 + bob);
+    ctx.lineTo(-T * 0.01, -T * 0.42 + bob);
+    ctx.lineTo(T * 0.06, -T * 0.53 + bob);
+    ctx.lineTo(T * 0.13, -T * 0.41 + bob);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -1326,7 +1363,7 @@
     ctx.restore();
 
     var bob = Math.sin(G.time * 2 + (t.c + t.r)) * T * 0.012;
-    if (!drawSprite(t.type, t.x, t.y + T * 0.03 + bob, T * 0.94 * pop)) {
+    if (!drawSprite(t.type, t.x, t.y + T * 0.04 + bob, T * 1.0 * pop)) {
       drawTowerBody(t.x, t.y + bob, T * 0.33 * pop, def, t.lv, t.angle, t.pop, true);
     }
     /* 사격 방향 점 */
@@ -1765,7 +1802,7 @@
         return '<button class="tchip" type="button" data-tower="' + id + '" aria-label="' + d.name + ' ' + d.cost + '별젤리">' +
           '<span class="tchip__key">' + (i + 1) + '</span>' +
           '<canvas width="60" height="60" data-face="' + id + '" aria-hidden="true"></canvas>' +
-          '<span class="tchip__n">' + d.role + '</span>' +
+          '<span class="tchip__n">' + d.name.replace(' 토실이', '') + '</span>' +
           '<span class="tchip__c" data-cost="' + id + '">★' + d.cost + '</span>' +
           '</button>';
       }).join('');

@@ -57,11 +57,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ── HUD (스타크래프트식 상단 패널) ── */
 .hud{flex:0 0 auto;display:flex;gap:5px;padding:0;transition:opacity .15s ease}
 .hud__left{
-  flex:0 0 44%;display:flex;gap:6px;align-items:center;padding:5px 6px;border-radius:12px;
+  flex:0 0 47%;display:flex;gap:5px;align-items:center;padding:4px 5px;border-radius:12px;
   background:linear-gradient(180deg,rgba(14,40,56,.96),rgba(9,26,38,.96));
   border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)
 }
-.hud__frame{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:9px;overflow:hidden;
+.hud__frame{position:relative;flex:0 0 auto;width:50px;height:50px;border-radius:10px;overflow:hidden;
   background:radial-gradient(circle at 50% 35%,#1C4A63,#0A1E2B);
   border:1.5px solid rgba(255,197,61,.55);box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
 .hud__frame canvas{width:100%;height:100%;display:block}
@@ -71,15 +71,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hud__lv{position:absolute;right:1px;bottom:1px;padding:0 4px;border-radius:5px;background:rgba(8,20,28,.9);
   color:var(--gold2);font-size:9px;font-weight:800;line-height:13px;letter-spacing:-.02em}
 .hud__id{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
-.hud__name{font-size:11.5px;font-weight:800;color:#FFF6DE;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hud__role{font-size:9px;font-weight:700;color:#8FD8C6;letter-spacing:.02em}
-.hud__pips{display:flex;gap:2px;margin-top:1px}
-.hud__pips i{width:7px;height:7px;border-radius:2px;background:rgba(255,255,255,.16);display:block}
+.hud__name{font-size:11px;font-weight:800;color:#FFF6DE;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud__role{font-size:8.5px;font-weight:700;color:#8FD8C6;letter-spacing:.02em}
+.hud__pips{display:flex;gap:2px;margin:1px 0 0}
+.hud__pips i{width:5px;height:5px;border-radius:2px;background:rgba(255,255,255,.16);display:block}
 .hud__pips i.is-on{background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 4px rgba(255,197,61,.8)}
-.hud__stats{display:flex;gap:5px;margin-top:2px}
+.hud__stats{display:flex;gap:6px;margin-top:1px}
 .hud__stats span{display:flex;flex-direction:column;line-height:1.05}
-.hud__stats i{font-style:normal;font-size:7px;font-weight:800;color:#7FA8B8;letter-spacing:.06em}
-.hud__stats b{font-size:10.5px;font-weight:800;color:#EAFBFF}
+.hud__stats i{font-style:normal;font-size:6.5px;font-weight:800;color:#7FA8B8;letter-spacing:.06em}
+.hud__stats b{font-size:10px;font-weight:800;color:#EAFBFF}
 
 .hud__right{flex:1 1 auto;display:flex;flex-direction:column;gap:3px;padding:5px
   6px;border-radius:12px;background:linear-gradient(180deg,rgba(14,40,56,.96),rgba(9,26,38,.96));
@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   background:linear-gradient(180deg,#5CF3B0,#17A868);transition:width .18s linear}
 .hud__hp.is-low i{background:linear-gradient(180deg,#FF8A6B,#D8323C)}
 .hud__hp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:8.5px;font-weight:800;color:#04221A;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+  font-size:8.5px;font-weight:800;color:#03251C;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .hud__fever{position:relative;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}
 .hud__fever i{position:absolute;left:0;top:0;bottom:0;width:0%;
   background:linear-gradient(90deg,#FFD23F,#FF7A3D);transition:width .15s linear}
@@ -127,7 +127,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   border-radius:11px;background:linear-gradient(180deg,rgba(22,54,72,.95),rgba(11,30,44,.95));
   border:1.5px solid rgba(255,255,255,.14);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .tchip canvas{width:30px;height:30px;display:block}
-.tchip__n{font-size:8.5px;font-weight:800;color:#E7F7FF;line-height:1.1;white-space:nowrap}
+.tchip__n{font-size:9px;font-weight:800;color:#E7F7FF;line-height:1.1;white-space:nowrap}
 .tchip__c{font-size:9px;font-weight:800;color:#FFDD6B;line-height:1.1}
 .tchip.is-on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,197,61,.5);transform:translateY(-1px)}
 .tchip.is-poor{opacity:.45}
@@ -163,11 +163,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ibtn--x{flex:0 0 34px;background:rgba(255,255,255,.12);color:#DDEEF7;border-color:rgba(255,255,255,.2)}
 
 /* ── 시작 화면 ── */
-.splash{position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;
+.splash{position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;
   background:radial-gradient(120% 60% at 50% 0%,#1B5F62 0%,#0A2230 60%,#06141C 100%);
   opacity:0;pointer-events:none;transition:opacity .2s ease}
 .splash.is-on{opacity:1;pointer-events:auto}
-.splash__in{max-width:480px;margin:0 auto;padding:10px 12px 22px}
+.splash__in{width:100%;max-width:480px;margin:auto;padding:10px 12px 22px}
 .splash__art{position:relative;margin:0 -4px 8px;border-radius:16px;overflow:hidden;background:#0C2B33}
 .splash__art img{display:block;width:100%;height:auto}
 .splash__kicker{margin:0 0 2px;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:#7FE9C4;text-align:center}
