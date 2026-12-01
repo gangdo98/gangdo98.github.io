@@ -1294,7 +1294,7 @@
       ctx.rotate(-0.62);
       var mw = ctx.createLinearGradient(0, -0.24 * V.w, 0, 0.24 * V.w);
       mw.addColorStop(0, 'rgba(130,150,255,0)');
-      mw.addColorStop(0.5, 'rgba(160,175,255,.16)');
+      mw.addColorStop(0.5, 'rgba(160,175,255,.26)');
       mw.addColorStop(1, 'rgba(130,150,255,0)');
       ctx.fillStyle = mw;
       ctx.fillRect(-V.w, -0.24 * V.w, V.w * 2, 0.48 * V.w);
@@ -1310,7 +1310,7 @@
         ctx.fillRect(0, (0.2 + j * 0.28) * V.h, V.w, 0.03 * V.h);
       }
       // 고리 행성
-      var plx = V.w * 0.17, ply = V.h * 0.19, plr = 0.085 * V.w;
+      var plx = V.w * 0.15, ply = V.h * 0.62, plr = 0.095 * V.w;
       var plg = ctx.createRadialGradient(plx - plr * 0.4, ply - plr * 0.42, plr * 0.08, plx, ply, plr);
       plg.addColorStop(0, '#7C9BEE');
       plg.addColorStop(0.55, '#33499B');
