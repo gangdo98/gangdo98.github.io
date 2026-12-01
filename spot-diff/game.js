@@ -209,8 +209,9 @@
     paint();
     if (S.mode === 'multi') publishLive();
 
-    /* 두 장이 다 뜨면 시작. 느린 회선에서도 멈추지 않게 3초 뒤엔 그냥 시작한다 */
-    var readyCount = 0, started = false;
+    /* 두 장이 다 뜨면 시작. 느린 회선(서비스 워커 2.5초 제한 → 504)에서도
+       그림이 비지 않게 한 번씩 다시 시도하고, 3초가 지나면 그냥 시작한다 */
+    var okA = false, okB = false, started = false;
     function begin() {
       if (started) return;
       started = true;
@@ -218,12 +219,30 @@
       S.t0 = performance.now();
       S.busy = false;
     }
-    function one() { readyCount += 1; if (readyCount >= 2) begin(); }
-    [$('imgA'), $('imgB')].forEach(function (im) {
-      if (im.complete && im.naturalWidth) { one(); return; }
-      im.onload = one;
-      im.onerror = one;
-    });
+    function loaded(which) {
+      if (which === 'a') okA = true; else okB = true;
+      if (okA && okB) begin();
+    }
+    function loadImage(im, url, which) {
+      var tries = 0;
+      function go(u) {
+        var done = false;
+        im.onload = function () { if (done) return; done = true; loaded(which); };
+        im.onerror = function () {
+          if (done) return;
+          done = true;
+          if (tries >= 2) return;
+          tries += 1;
+          setTimeout(function () {
+            go(tries === 1 ? url : url + (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + tries);
+          }, 900);
+        };
+        im.src = u;
+      }
+      go(url);
+    }
+    loadImage($('imgA'), scene.src, 'a');
+    loadImage($('imgB'), scene.alt, 'b');
     setTimeout(begin, 3000);
 
     maybeRotateHint();
