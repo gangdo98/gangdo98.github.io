@@ -213,6 +213,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     e.preventDefault();
     deferred = e;
     showInstall();
+    /* 안내 창를 열어 둔 상태에서 설치 버튼이 준비되면 바로 바뀜 */
+    var sh = $('#howto');
+    if (sh && !sh.hidden) openHowto();
   });
 
   window.addEventListener('appinstalled', function () {

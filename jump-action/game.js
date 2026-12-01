@@ -296,7 +296,7 @@
     running: false, paused: false, over: false, clearing: false, finished: false,
     stage: 0, seed: 1, score: 0, coins: 0, time: 0, stageTime: 0, finishTime: 0,
     deaths: 0, shake: 0, sentAt: 0, lastFrame: 0, online: null, room: null, partner: null,
-    lastStartAt: 0, partnerPrev: null
+    lastStartAt: 0, partnerPrev: null, penalty: 0, raceStart: 0, hadPartner: false
   };
   var IN = { left: false, right: false, jump: false };
   var parts = [], pops = [];
@@ -339,8 +339,11 @@
     G.time = 0;
     G.deaths = 0;
     G.finishTime = 0;
+    G.penalty = 0;
+    G.raceStart = performance.now();
     G.partnerDone = false;
     G.partnerPrev = null;
+    G.hadPartner = false;
     hideSheets();
     $('#splash').classList.remove('is-on');
     $('#hud').hidden = false;
@@ -691,7 +694,7 @@
     G.shake = 11;
     SFX.fall();
     if (G.online) {
-      G.time += 6;
+      G.penalty += 6;
       respawnAt(3);
       banner('폴짝! 다시 일어나요\n(시간 +6초)');
       return;
@@ -789,7 +792,8 @@
   }
 
   function update(dt) {
-    G.time += dt;
+    if (G.online) G.time = G.penalty + (performance.now() - G.raceStart) / 1000;
+    else G.time += dt;
     updatePlayer(dt);
     updateEnemies(dt);
     updateCoins(dt);
@@ -1619,7 +1623,8 @@
         '<span>✦' + who.coins + ' · ' + who.score + '점</span></div>';
     }
     var say;
-    if (!theirs.done && mine.done) say = '짝꿍이 아직 달리는 중이에요 · 결과를 기다려요';
+    if (!G.partner && mine.done) say = '혼자 끝까지 완주했어요!';
+    else if (!theirs.done && mine.done) say = '짝꿍이 아직 달리는 중이에요 · 결과를 기다려요';
     else if (theirs.done && !mine.done) say = '짝꿍이 먼저 도착했어요 · 끝까지 달려 봐요';
     else if (win === 'mine') say = '이번 레이스는 ' + myName + ' 승리! 🏆';
     else if (win === 'theirs') say = '이번 레이스는 ' + theirs.name + ' 승리!';
@@ -1701,9 +1706,14 @@
           banner('짝꿍이 먼저 도착했어요!\n끝까지 달려 봐요');
         }
         G.partner = other;
+        G.hadPartner = true;
         updatePartnerHud();
         if (!$('#result').hidden) renderDuel();
       } else {
+        if (G.running && G.hadPartner && !G.partnerDone) {
+          G.partnerDone = true;
+          banner('짝꿍이 나갔어요\n혼자 끝까지 달려 봐요');
+        }
         G.partner = null;
         G.partnerPrev = null;
         updatePartnerHud();
@@ -2107,7 +2117,7 @@
         },
         jump: function () { pressJump(); setTimeout(releaseJump, 220); },
         put: function (x, y) { P.x = x; if (y) P.y = y; P.vx = 0; P.vy = 0; },
-        toEnd: function () { P.x = ST.flagX - 30; P.y = GROUND_Y; },
+        toEnd: function () { P.x = ST.flagX + 10; P.y = GROUND_Y; },
         setStage: function (i) { G.stage = i; loadStage(i, true); },
         heart: function (n) { P.hearts = n; updateHud(true); },
         bonkNearest: function () {
