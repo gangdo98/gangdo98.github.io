@@ -36,7 +36,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261201a">
+<link rel="stylesheet" href="styles.css?v=20261201b">
 </head>
 <body>
 
@@ -76,19 +76,19 @@
     <span class="top__date" id="topDate">2026.12.01</span>
   </header>
 
-  <!-- ───────── 디데이 3종 (Asia/Seoul 오늘 날짜로 자동 계산) ───────── -->
+  <!-- ───────── 디데이 3종 (빠른 날짜 순 · Asia/Seoul 오늘 날짜로 자동 계산) ───────── -->
   <section class="dday" aria-label="우리 집 디데이">
-    <div class="dday__cell dday__cell--tosil">
-      <span class="dday__label">토실이 예정일</span>
-      <strong class="dday__num" data-date="2027-04-12">D-132</strong>
-    </div>
     <div class="dday__cell dday__cell--cv">
       <span class="dday__label">CV 떠나는날</span>
-      <strong class="dday__num" data-date="2027-02-10">D-71</strong>
+      <strong class="dday__num" data-date="2027-02-10"><span class="dday__num-d">D-71</span><span class="dday__date">(2월 10일)</span></strong>
     </div>
     <div class="dday__cell dday__cell--leave">
       <span class="dday__label">출산휴가 예정일</span>
-      <strong class="dday__num" data-date="2027-03-02">D-91</strong>
+      <strong class="dday__num" data-date="2027-03-02"><span class="dday__num-d">D-91</span><span class="dday__date">(3월 2일)</span></strong>
+    </div>
+    <div class="dday__cell dday__cell--tosil">
+      <span class="dday__label">토실이 예정일</span>
+      <strong class="dday__num" data-date="2027-04-12"><span class="dday__num-d">D-132</span><span class="dday__date">(4월 12일)</span></strong>
     </div>
   </section>
 <script>
@@ -109,8 +109,13 @@
     var target = new Date(+p[0], +p[1] - 1, +p[2]);
     var diff = Math.round((target - t.d) / 86400000);
     var text = diff > 0 ? 'D-' + diff : (diff === 0 ? 'D-Day' : 'D+' + Math.abs(diff));
-    cells[i].textContent = text;
-    cells[i].setAttribute('aria-label', cells[i].parentNode.querySelector('.dday__label').textContent + ' ' + text);
+    var dayText = (+p[1]) + '월 ' + (+p[2]) + '일';   /* 날짜 표기는 data-date 에서 만듭니다 */
+    var numEl = cells[i].querySelector('.dday__num-d');
+    if (numEl) numEl.textContent = text;
+    else cells[i].textContent = text;
+    var dateEl = cells[i].querySelector('.dday__date');
+    if (dateEl) dateEl.textContent = '(' + dayText + ')';
+    cells[i].setAttribute('aria-label', cells[i].parentNode.querySelector('.dday__label').textContent + ' ' + text + ' ' + dayText);
   }
   var topDate = document.getElementById('topDate');
   if (topDate) topDate.textContent = t.y + '.' + ('0' + t.m).slice(-2) + '.' + ('0' + t.day).slice(-2);
