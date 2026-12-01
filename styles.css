@@ -47,15 +47,71 @@ html.unlocked .lock{display:none}
 .top{
   flex:0 0 auto;
   display:flex;
-  align-items:center;
+  align-items:baseline;
   justify-content:space-between;
   gap:8px;
-  padding:0 6px 2px;
+  padding:0 6px 1px;
   font-size:12px;
   color:var(--muted);
 }
-.top__mark{font-weight:700;color:var(--mint-deep);letter-spacing:-.02em;font-size:13px}
-.top__date{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.top__mark{
+  font-family:var(--serif);
+  font-weight:700;
+  color:var(--mint-deep);
+  letter-spacing:-.045em;
+  font-size:clamp(19px,5.4vw,23px);
+  line-height:1.16;
+  word-break:keep-all;
+}
+.top__date{font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:11px;font-weight:600;opacity:.8;white-space:nowrap}
+
+/* ───────── 디데이 3종 ─────────
+   라벨 + 남은 날짜만. 색은 1번 초록 · 2번 빨강(여행 계열) · 3번 파랑 계열로 살짝만 얹어요. */
+.dday{
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+.dday__cell{
+  --acc:#2F7F68;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  min-width:0;
+  padding:5px 6px 6px;
+  border-radius:14px;
+  background:rgba(255,253,248,.9);
+  border:1px solid rgba(84,66,40,.09);
+  box-shadow:inset 0 2px 0 var(--acc),0 1px 2px rgba(60,44,30,.04),0 10px 20px -20px rgba(60,44,30,.5);
+  text-align:center;
+}
+.dday__cell--tosil{--acc:#2F7F68}
+.dday__cell--cv{--acc:#C8402F}
+.dday__cell--leave{--acc:#2563EB}
+.dday__label{
+  display:block;
+  max-width:100%;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.24;
+  letter-spacing:-.03em;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.dday__num{
+  display:block;
+  font-size:clamp(19px,5.3vw,23px);
+  font-weight:800;
+  line-height:1.08;
+  letter-spacing:-.045em;
+  color:var(--acc);
+  font-variant-numeric:tabular-nums;
+}
 
 /* ───────── 배너 ─────────
    사이트별 액센트 색 (2026-11-30): 후쿠오카 #C8402F 빨강 · 토실이 출산·지원금 #2F7F68 초록
@@ -94,8 +150,8 @@ html.unlocked .lock{display:none}
 .banner__body{
   display:flex;
   flex-direction:column;
-  gap:3px;
-  padding:12px 16px 13px;
+  gap:2px;
+  padding:10px 15px 11px;
   min-width:0;
   max-width:100%;
   color:inherit;
@@ -196,15 +252,30 @@ html.unlocked .lock{display:none}
 @media (max-height:660px){
   .stage{gap:6px;padding-top:calc(env(safe-area-inset-top) + 7px);padding-bottom:calc(env(safe-area-inset-bottom) + 7px)}
   .top{font-size:11px;padding-bottom:0}
+  .top__mark{font-size:17px}
+  .dday{gap:5px}
+  .dday__cell{padding:3px 5px 4px;border-radius:11px}
+  .dday__label{font-size:9px}
+  .dday__num{font-size:17px}
   .banner{border-radius:18px}
-  .banner__body{padding:9px 14px 10px;gap:2px}
+  .banner__body{padding:8px 13px 9px;gap:1px}
   .banner__title{font-size:clamp(18px,5.2vw,24px)}
   .banner__sub{font-size:11.5px}
   .banner__go{top:9px;right:9px;padding:5px 9px;font-size:11px}
 }
 @media (max-height:520px){
+  .stage{gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
+  .top__mark{font-size:15px}
+  .top__date{font-size:10px}
+  .dday{gap:4px}
+  .dday__cell{padding:2px 4px 3px;border-radius:10px}
+  .dday__label{font-size:8.5px}
+  .dday__num{font-size:15px}
+  .banner{border-radius:14px}
+  .banner__body{padding:6px 12px 7px}
   .banner__sub{display:none}
-  .banner__title{font-size:clamp(18px,4.4vw,24px)}
+  .banner__title{font-size:clamp(16px,4vw,20px)}
+  .banner__go{top:6px;right:6px;padding:4px 8px;font-size:10.5px}
 }
 @media (max-width:360px){
   .banner__go-label{display:none}
@@ -221,12 +292,21 @@ html.unlocked .lock{display:none}
   .banner--home .banner__img{object-position:80% 58%}
   .banner--timeline .banner__img{object-position:76% 41%}
   .banner--playroom .banner__img{object-position:78% 36%}
+}
+/* 넓은 화면 크기 조정 — 가로로 눕힌 폰(높이 520px 이하)은 아래 낮은 화면 규칙이 이어받습니다 */
+@media (min-width:720px) and (min-height:521px){
   .stage{gap:12px;padding-left:20px;padding-right:20px}
   .banner{border-radius:26px}
-  .banner__body{padding:18px 26px 20px}
+  .banner__body{padding:16px 24px 18px}
   .banner__title{font-size:32px}
   .banner__sub{font-size:14.5px}
   .banner__go{top:16px;right:16px;padding:7px 12px;font-size:12.5px}
+  .top__mark{font-size:27px}
+  .top__date{font-size:12.5px}
+  .dday{gap:10px}
+  .dday__cell{padding:8px 10px 9px;border-radius:18px}
+  .dday__label{font-size:12.5px}
+  .dday__num{font-size:27px}
 }
 @media (prefers-reduced-motion:reduce){
   .banner,.banner__img{transition:none}

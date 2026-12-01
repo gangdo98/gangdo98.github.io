@@ -36,7 +36,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261130i">
+<link rel="stylesheet" href="styles.css?v=20261201a">
 </head>
 <body>
 
@@ -73,9 +73,49 @@
 
   <header class="top">
     <span class="top__mark">🐣 토실이네</span>
-    <span class="top__date">2026.11.30</span>
+    <span class="top__date" id="topDate">2026.12.01</span>
   </header>
 
+  <!-- ───────── 디데이 3종 (Asia/Seoul 오늘 날짜로 자동 계산) ───────── -->
+  <section class="dday" aria-label="우리 집 디데이">
+    <div class="dday__cell dday__cell--tosil">
+      <span class="dday__label">토실이 예정일</span>
+      <strong class="dday__num" data-date="2027-04-12">D-132</strong>
+    </div>
+    <div class="dday__cell dday__cell--cv">
+      <span class="dday__label">CV 떠나는날</span>
+      <strong class="dday__num" data-date="2027-02-10">D-71</strong>
+    </div>
+    <div class="dday__cell dday__cell--leave">
+      <span class="dday__label">출산휴가 예정일</span>
+      <strong class="dday__num" data-date="2027-03-02">D-91</strong>
+    </div>
+  </section>
+<script>
+(function () {
+  'use strict';
+  /* 오늘 날짜와 남은 날짜를 모두 Asia/Seoul 기준으로 계산합니다 */
+  function seoulDayStamp() {
+    var now = new Date();
+    var kst = new Date(now.getTime() + (9 * 3600000));
+    var y = kst.getUTCFullYear(), m = kst.getUTCMonth() + 1, d = kst.getUTCDate();
+    return { d: new Date(y, m - 1, d), y: y, m: m, day: d };
+  }
+  var t = seoulDayStamp();
+  var cells = document.querySelectorAll('.dday__num');
+  for (var i = 0; i < cells.length; i++) {
+    var p = (cells[i].getAttribute('data-date') || '').split('-');
+    if (p.length !== 3) continue;
+    var target = new Date(+p[0], +p[1] - 1, +p[2]);
+    var diff = Math.round((target - t.d) / 86400000);
+    var text = diff > 0 ? 'D-' + diff : (diff === 0 ? 'D-Day' : 'D+' + Math.abs(diff));
+    cells[i].textContent = text;
+    cells[i].setAttribute('aria-label', cells[i].parentNode.querySelector('.dday__label').textContent + ' ' + text);
+  }
+  var topDate = document.getElementById('topDate');
+  if (topDate) topDate.textContent = t.y + '.' + ('0' + t.m).slice(-2) + '.' + ('0' + t.day).slice(-2);
+})();
+</script>
   <a class="banner banner--trip" href="https://gangdo98.github.io/fukuoka-trip/" aria-label="후쿠오카 태교여행 — 2027년 1월 7일부터 10일, 3박 4일 여행 사이트 열기">
     <picture>
       <source srcset="assets/banner-fukuoka-v2.webp" type="image/webp">
