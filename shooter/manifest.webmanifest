@@ -1,7 +1,7 @@
 {
   "name": "토실이 비행기 슈팅",
   "short_name": "비행기 슈팅",
-  "description": "파스텔 하늘을 나는 종스크롤 슈팅. 구름 몬스터·졸음 폭탄·보스, 별젤리 장비 업그레이드, 방 코드 2인 협동.",
+  "description": "별빛 하늘·노을·우주를 지나는 종스크롤 슈팅. 3종 토실이 기체, 젖병 탄막, 콤보·피버·필살 폭탄, 쌍둥이 편대, 보너스 슬롯, 난이도와 비행 도감, 방 코드 2인 협동.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#DCEFFF",
-  "theme_color": "#DCEFFF",
+  "background_color": "#070B18",
+  "theme_color": "#0A1026",
   "categories": [
     "games",
     "entertainment"

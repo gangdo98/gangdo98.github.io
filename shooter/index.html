@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#DCEFFF">
+<meta name="theme-color" content="#0A1026">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비행기 슈팅">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="robots" content="noindex, nofollow">
-<title>토실이 비행기 슈팅 · 하늘 산책 · 토실이네</title>
-<meta name="description" content="비행기를 탄 토실이가 파스텔 하늘을 날며 구름 몬스터와 졸음 폭탄을 물리치는 아케이드 슈팅. 모은 별젤리로 유모차·카시트·젖병을 업그레이드하고, 방 코드로 둘이 함께 날 수 있어요.">
-<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23DCEFFF'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>토실이 비행기 슈팅 · 별빛 하늘 · 토실이네</title>
+<meta name="description" content="토실이가 밤하늘·노을·우주를 가로질러 구름 몬스터를 물리치는 아케이드 슈팅. 젖병 탄막·콤보·피버·필살 폭탄·쌍둥이 편대와 3종 기체, 난이도, 도감까지. 모은 별젤리로 유모차·카시트·젖병을 업그레이드하고 방 코드로 둘이 함께 날아요.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%230A1026'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261201j">
+<link rel="stylesheet" href="styles.css?v=20261201k">
 </head>
 <body>
 
@@ -37,31 +37,61 @@
   <main class="stagewrap" id="stageWrap">
     <canvas id="game" aria-label="토실이 비행기 슈팅 놀이 화면"></canvas>
 
-    <!-- 놀이 중 화면 위 정보 -->
+    <!-- 놀이 중 화면 위 정보 (스타크래프트식 초상화 패널) -->
     <div class="hud" id="hud" hidden>
-      <div class="hud__left">
-        <p class="hud__hearts" id="hearts" aria-label="남은 하트"></p>
-        <p class="hud__line"><span class="hud__stage" id="hudStage">1</span><span class="hud__stageUnit">스테이지</span></p>
+      <div class="hud__panel">
+        <div class="hud__portrait" id="hudPortraitBox">
+          <canvas id="portrait" width="120" height="120" aria-hidden="true"></canvas>
+          <span class="hud__badge" id="hudBadge">균형</span>
+        </div>
+        <div class="hud__stats">
+          <div class="hud__r1">
+            <b class="hud__ship" id="hudShip">균형 토실이</b>
+            <span class="hud__diff" id="hudDiff">보통</span>
+            <span class="hud__combo" id="hudCombo" hidden>x1</span>
+          </div>
+          <div class="hud__r2">
+            <span class="hud__hearts" id="hearts" aria-label="남은 하트"></span>
+            <span class="hud__shield" id="shieldPips" aria-label="실드"></span>
+          </div>
+          <div class="hud__fever" id="feverBox">
+            <i class="hud__feverFill" id="feverFill"></i>
+            <span class="hud__feverTxt" id="feverTxt">FEVER</span>
+          </div>
+          <div class="hud__r3">
+            <span class="hud__cell">★ <b id="hudScore">0</b></span>
+            <span class="hud__cell">S<b id="hudStage">1</b></span>
+            <span class="hud__cell hud__cell--kills">적 <b id="hudKills">0</b></span>
+          </div>
+        </div>
       </div>
-      <div class="hud__right">
-        <p class="hud__score"><span class="hud__star" aria-hidden="true">★</span><b id="hudScore">0</b></p>
-        <p class="hud__wallet">가방 <b id="hudWallet">0</b></p>
-      </div>
+
       <div class="partner" id="partner" hidden>
         <span class="partner__who"><i aria-hidden="true">🐣</i><b id="partnerName">토실맘</b></span>
         <span class="partner__hearts" id="partnerHearts"></span>
         <span class="partner__score">★ <b id="partnerScore">0</b></span>
         <span class="partner__stage">S<b id="partnerStage">1</b></span>
       </div>
+
       <div class="bossbar" id="bossWrap" hidden>
         <span class="bossbar__name" id="bossName">졸음 구름 대장</span>
-        <span class="bossbar__track"><i class="bossbar__fill" id="bossFill"></i></span>
+        <span class="bossbar__track"><i class="bossbar__fill" id="bossFill"></i><i class="bossbar__chip" id="bossChip"></i></span>
       </div>
+
+      <p class="combofx" id="comboFx" hidden></p>
       <p class="stagefx" id="stageFx" hidden></p>
+      <p class="feverfx" id="feverFx" hidden>FEVER!!</p>
+
+      <button class="bombbtn" id="bombBtn" type="button" aria-label="필살 폭탄 쓰기">
+        <span class="bombbtn__ico" aria-hidden="true">💣</span>
+        <span class="bombbtn__n" id="bombCount">1</span>
+        <span class="bombbtn__ring" aria-hidden="true"></span>
+      </button>
+
       <button class="pausebtn" id="pauseBtn" type="button" aria-label="잠시 멈추기">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
       </button>
-      <p class="draghint" id="dragHint">화면을 끌어서 토실이를 움직여요 · 총은 알아서 나가요</p>
+      <p class="draghint" id="dragHint">끌어서 토실이를 움직여요 · 젖병은 알아서 나가요</p>
     </div>
 
     <p class="srOnly" id="say" role="status" aria-live="polite"></p>
@@ -73,14 +103,45 @@
       <div class="splash__card">
         <div class="splash__art">
           <img src="img/hero.webp" alt="구름과 무지개 사이를 나는 토실이 비행기" width="1400" height="779">
+          <span class="splash__artFade" aria-hidden="true"></span>
         </div>
-        <p class="splash__kicker">토실이 놀이방 · 하늘 산책</p>
+        <p class="splash__kicker">토실이 놀이방 · 별빛 하늘</p>
         <h2 class="splash__title" id="splashTitle">토실이 비행기 슈팅</h2>
-        <p class="splash__lead">구름 몬스터와 졸음 폭탄을 피해 <b>별젤리</b>를 모아요.<br>모은 별로 비행기를 더 튼튼하게!</p>
+
+        <p class="splash__lead">젖병 탄막으로 구름 몬스터를 물리치고 <b>별젤리</b>를 모아요.<br>콤보를 잇고 피버를 터뜨리면 하늘이 터져요!</p>
 
         <div class="splash__stats">
           <div class="sstat"><span>가방</span><b><i aria-hidden="true">★</i><span id="spWallet">0</span></b></div>
           <div class="sstat"><span>최고</span><b><span id="spBest">0</span><em>점 · S<span id="spBestStage">1</span></em></b></div>
+          <div class="sstat sstat--title"><span>칭호</span><b><span id="spTitle">아직 없음</span></b></div>
+        </div>
+
+        <p class="splash__label">기체 고르기 <em>테마색과 성격이 달라요</em></p>
+        <div class="chars" id="charPick" role="group" aria-label="토실이 기체 고르기">
+          <button class="pchar is-on" type="button" data-char="balance" aria-pressed="true">
+            <canvas class="pchar__face" width="96" height="96" data-face="balance" aria-hidden="true"></canvas>
+            <span class="pchar__name">균형 토실이</span>
+            <span class="pchar__tag">밸런스</span>
+            <span class="pchar__desc">하트·이동·화력 고루</span>
+          </button>
+          <button class="pchar" type="button" data-char="speed" aria-pressed="false">
+            <canvas class="pchar__face" width="96" height="96" data-face="speed" aria-hidden="true"></canvas>
+            <span class="pchar__name">스피드 토실이</span>
+            <span class="pchar__tag">스피드</span>
+            <span class="pchar__desc">빠른 이동·연사</span>
+          </button>
+          <button class="pchar" type="button" data-char="power" aria-pressed="false">
+            <canvas class="pchar__face" width="96" height="96" data-face="power" aria-hidden="true"></canvas>
+            <span class="pchar__name">파워 토실이</span>
+            <span class="pchar__tag">파워</span>
+            <span class="pchar__desc">강한 젖병탄·묵직</span>
+          </button>
+        </div>
+
+        <div class="diffs" id="diffPick" role="group" aria-label="난이도 고르기">
+          <button class="diff" type="button" data-diff="easy">쉬움</button>
+          <button class="diff is-on" type="button" data-diff="normal">보통</button>
+          <button class="diff" type="button" data-diff="hard">어려움</button>
         </div>
 
         <div class="modes" id="modePick" role="group" aria-label="놀이 방식 고르기">
@@ -94,17 +155,23 @@
           </button>
         </div>
 
-        <button class="gear" id="openShop" type="button">
-          <span class="gear__head">
-            <span class="gear__title">🧸 아기용품 장비</span>
-            <span class="gear__go">업그레이드 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
-          </span>
-          <span class="gear__row">
-            <span class="gchip" data-up="stroller"><i aria-hidden="true">🍼</i>유모차 <b>Lv<span>0</span></b></span>
-            <span class="gchip" data-up="carseat"><i aria-hidden="true">🧺</i>카시트 <b>Lv<span>0</span></b></span>
-            <span class="gchip" data-up="bottle"><i aria-hidden="true">✨</i>젖병 <b>Lv<span>0</span></b></span>
-          </span>
-        </button>
+        <div class="splash__row">
+          <button class="gear" id="openShop" type="button">
+            <span class="gear__head">
+              <span class="gear__title">🧸 아기용품 장비</span>
+              <span class="gear__go">업그레이드 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+            </span>
+            <span class="gear__row">
+              <span class="gchip" data-up="stroller"><i aria-hidden="true">🍼</i>유모차 <b>Lv<span>0</span></b></span>
+              <span class="gchip" data-up="carseat"><i aria-hidden="true">🧺</i>카시트 <b>Lv<span>0</span></b></span>
+              <span class="gchip" data-up="bottle"><i aria-hidden="true">✨</i>젖병 <b>Lv<span>0</span></b></span>
+            </span>
+          </button>
+          <button class="dexbtn" id="openCodex" type="button">
+            <span class="dexbtn__ico" aria-hidden="true">🏅</span>
+            <span class="dexbtn__txt"><b>비행 도감</b><small><span id="dexCount">0</span>/16 배지</small></span>
+          </button>
+        </div>
 
         <div class="splash__btns">
           <a class="backbtn" id="backBtn" href="../playroom/#games">돌아가기</a>
@@ -125,6 +192,36 @@
       <p class="sheet__wallet">내 별젤리 <b><i aria-hidden="true">★</i><span id="shopWallet">0</span></b></p>
       <div class="upList" id="upList"></div>
       <p class="sheet__note">업그레이드는 다음 판부터 바로 적용돼요. 별젤리는 스테이지를 깰 때마다 쌓여요.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ 비행 도감 ═════════ -->
+  <section class="sheet" id="codex" hidden aria-labelledby="codexTitleEl">
+    <div class="sheet__card codex__card">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="codexTitleEl">토실이 비행 도감</h2>
+        <button class="xbtn" id="codexClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="codex__now">지금 칭호 · <b id="codexTitle">아직 없음</b></p>
+      <div class="codex__grid" id="codexGrid"></div>
+      <p class="sheet__note">조건을 채우면 배지가 열리고 별젤리와 칭호를 받아요.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ 보너스 슬롯 ═════════ -->
+  <section class="sheet" id="slot" hidden aria-labelledby="slotTitle">
+    <div class="sheet__card slot__card">
+      <p class="slot__kicker">STAGE CLEAR BONUS</p>
+      <h2 class="sheet__title slot__title" id="slotTitle">🎰 보너스 슬롯</h2>
+      <p class="slot__lead" id="slotLead">스테이지 5를 깼어요! 세 칸이 맞으면 보상이 커져요.</p>
+      <div class="slot__reels" aria-hidden="true">
+        <div class="reel" id="reel0"><span>🍼</span></div>
+        <div class="reel" id="reel1"><span>💣</span></div>
+        <div class="reel" id="reel2"><span>🛡️</span></div>
+      </div>
+      <p class="slot__result" id="slotResult">행운을 빌어요…</p>
+      <button class="rbtn rbtn--go" id="slotTake" type="button" disabled>돌리기</button>
+      <p class="slot__note">보상은 바로 이번 판에 적용돼요.</p>
     </div>
   </section>
 
@@ -180,12 +277,14 @@
       <h2 class="result__title" id="resTitle">토실이 비행기 슈팅</h2>
       <div class="result__score"><i aria-hidden="true">★</i><b id="resScore">0</b><em>별젤리</em></div>
       <p class="result__stats" id="resStats"></p>
+      <p class="result__badge" id="resBadge" hidden></p>
       <div class="result__duel" id="resDuel" hidden></div>
       <p class="result__best" id="resBest" hidden></p>
       <p class="result__wallet" id="resWallet"></p>
       <div class="result__btns">
         <button class="rbtn rbtn--go" id="againBtn" type="button">한 번 더</button>
         <button class="rbtn" id="resShop" type="button">장비 업그레이드</button>
+        <button class="rbtn rbtn--quiet" id="resCodex" type="button">비행 도감 보기</button>
         <button class="rbtn rbtn--quiet" id="homeBtn" type="button">처음 화면으로</button>
         <a class="rbtn rbtn--quiet" href="../playroom/#games">놀이방으로</a>
       </div>
@@ -198,8 +297,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="net.js?v=20261201j"></script>
-<script src="game.js?v=20261201j"></script>
+<script src="net.js?v=20261201k"></script>
+<script src="game.js?v=20261201k"></script>
 <script>
   /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
   if ('serviceWorker' in navigator) {
