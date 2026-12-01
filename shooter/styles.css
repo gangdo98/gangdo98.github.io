@@ -194,7 +194,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 
 /* 상대 정보 */
 .partner{
-  position:absolute;left:50%;top:68px;transform:translateX(-50%);
+  position:absolute;left:50%;top:80px;transform:translateX(-50%);
   display:flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;
   background:rgba(10,18,38,.86);border:1px solid rgba(167,139,250,.35);
   font-size:10px;font-weight:700;color:#C9B8F2;
@@ -208,10 +208,10 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 
 /* 보스 체력 */
 .bossbar{
-  position:absolute;left:50%;top:68px;transform:translateX(-50%);
+  position:absolute;left:50%;top:80px;transform:translateX(-50%);
   width:min(64%,280px);display:flex;flex-direction:column;gap:2px;align-items:center;
 }
-.partner:not([hidden]) + .bossbar{top:92px}
+.partner:not([hidden]) + .bossbar{top:106px}
 .bossbar__name{font-size:9.5px;font-weight:800;color:#FFC0CC;letter-spacing:.01em;text-shadow:0 1px 3px #000}
 .bossbar__track{
   position:relative;display:block;width:100%;height:9px;border-radius:999px;
