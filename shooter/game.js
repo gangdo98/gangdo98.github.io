@@ -1447,178 +1447,73 @@
     ctx.fill();
   }
 
-  /* ── 내 기체: 살짝 위에서 내려다본 뒷모습 — 민트 토실이 + 파일럿 모자 + 스카프 ── */
+  /* ══════════════════ 토실이 스프라이트 ══════════════════
+     · 정면(로비 카드·HUD 초상화): 크레용 낙서체 토실이 + 파일럿 모자
+     · 위에서 본 비행 모습(인게임 기체): 둥근 민트 몸통·작은 날개·꼬리깃·부리 끝
+     모자 색만 기체별로 민트 / 파랑 / 빨강. 그림은 전부 실제 이미지 파일이다. */
+  var FACE_SRC = {
+    balance: 'assets/tosili-pilot-mint.png',
+    speed: 'assets/tosili-pilot-blue.png',
+    power: 'assets/tosili-pilot-red.png'
+  };
+  var TOP_SRC = {
+    balance: 'assets/tosili-top-mint.png',
+    speed: 'assets/tosili-top-blue.png',
+    power: 'assets/tosili-top-red.png'
+  };
+  var SPRITE = { face: {}, top: {} };
+  function loadSprite(kind, map) {
+    Object.keys(map).forEach(function (k) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () {
+        if (typeof paintCharFaces === 'function') paintCharFaces();
+        drawPortrait(true);
+        if (!G.running) drawIdle();
+      };
+      im.src = map[k];
+      SPRITE[kind][k] = im;
+    });
+  }
+  loadSprite('face', FACE_SRC);
+  loadSprite('top', TOP_SRC);
+  function spriteFor(ch, kind) {
+    var set = SPRITE[kind || 'face'];
+    var im = set[(ch && ch.id) || 'balance'] || set.balance;
+    return (im && im.complete && im.naturalWidth) ? im : null;
+  }
+
+  /* ── 내 기체: 크레용 토실이 스프라이트 그대로 ── */
   function drawShip(x, y, s, ch, tilt, thrust, alpha, shield, small) {
     var A = alpha === undefined ? 1 : alpha;
-    var hat = ch.hat || '#7BD8AE', hatD = ch.hatD || '#33996F', hatL = ch.hatL || '#C8F5E1';
-    var strap = ch.strap || '#8A6A48', glass = ch.glass || '#CDEBFF';
+    var im = spriteFor(ch, 'top');
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(tilt);
+    if (tilt) ctx.rotate(tilt * 0.9);
     ctx.globalAlpha = A;
 
     /* 들판 위 그림자 */
     if (!small) {
       ctx.save();
-      ctx.globalAlpha = A * 0.12;
+      ctx.globalAlpha = A * 0.13;
       ctx.fillStyle = '#3F7A5E';
       ctx.beginPath();
-      ctx.ellipse(s * 0.02, s * 0.64, s * 0.54, s * 0.15, 0, 0, TAU);
+      ctx.ellipse(0, s * 1.05, s * 0.72, s * 0.2, 0, 0, TAU);
       ctx.fill();
       ctx.restore();
     }
 
-    /* 발 */
-    ctx.fillStyle = TOS.foot;
-    ctx.strokeStyle = TOS.footD;
-    ctx.lineWidth = Math.max(0.8, s * 0.013);
-    [-1, 1].forEach(function (sd) {
-      ctx.beginPath();
-      ctx.ellipse(sd * s * 0.17, s * 0.54, s * 0.08, s * 0.05, sd * 0.25, 0, TAU);
-      ctx.fill(); ctx.stroke();
-    });
-
-    /* 몸통 */
-    var bg = ctx.createLinearGradient(-s * 0.3, -s * 0.3, s * 0.26, s * 0.45);
-    bg.addColorStop(0, TOS.mintL);
-    bg.addColorStop(0.42, TOS.mint);
-    bg.addColorStop(1, TOS.mintD);
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = TOS.line;
-    ctx.lineWidth = Math.max(1, s * 0.026);
-    ctx.beginPath();
-    ctx.ellipse(0, s * 0.18, s * 0.34, s * 0.34, 0, 0, TAU);
-    ctx.fill(); ctx.stroke();
-    /* 배 — 크림빛 */
-    var bl = ctx.createRadialGradient(0, s * 0.28, s * 0.03, 0, s * 0.32, s * 0.26);
-    bl.addColorStop(0, '#FFFEF8');
-    bl.addColorStop(1, TOS.cream);
-    ctx.fillStyle = bl;
-    ctx.beginPath();
-    ctx.ellipse(0, s * 0.34, s * 0.22, s * 0.17, 0, 0, TAU);
-    ctx.fill();
-
-    /* 머리 — 몸 위에 얹힌 둥근 머리 */
-    var hc = -s * 0.16, hr = s * 0.33;
-    var hg = ctx.createRadialGradient(-s * 0.12, hc - s * 0.14, s * 0.04, 0, hc, hr * 1.2);
-    hg.addColorStop(0, TOS.mintL);
-    hg.addColorStop(0.42, TOS.mint);
-    hg.addColorStop(1, TOS.mintD);
-    ctx.fillStyle = hg;
-    ctx.strokeStyle = TOS.line;
-    ctx.lineWidth = Math.max(1, s * 0.026);
-    ctx.beginPath(); ctx.arc(0, hc, hr, 0, TAU); ctx.fill(); ctx.stroke();
-
-    /* 목 스카프 — 목에 두르고 한 갈래가 뒤로 펄럭인다 */
-    if (!small) {
-      var wav = Math.sin(G.time * 4.5) * s * 0.05;
-      /* 목띠 */
-      ctx.strokeStyle = '#FFB3C8';
-      ctx.lineWidth = Math.max(2, s * 0.1);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-hr * 0.86, hc + hr * 0.78);
-      ctx.quadraticCurveTo(0, hc + hr * 1.12, hr * 0.86, hc + hr * 0.78);
-      ctx.stroke();
-      ctx.lineCap = 'butt';
-      /* 펄럭이는 갈래 */
-      ctx.save();
-      ctx.translate(-s * 0.2, s * 0.1);
-      ctx.rotate(0.55 + Math.sin(G.time * 2.2) * 0.05);
-      ctx.fillStyle = '#FFC4D5';
-      ctx.strokeStyle = '#D9758F';
-      ctx.lineWidth = Math.max(1, s * 0.016);
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 0.05);
-      ctx.quadraticCurveTo(s * 0.1, s * 0.16 + wav, s * 0.0, s * 0.46);
-      ctx.quadraticCurveTo(-s * 0.13, s * 0.3, -s * 0.11, s * 0.06);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.beginPath(); ctx.arc(-s * 0.03, s * 0.14, s * 0.02, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(s * 0.0, s * 0.3, s * 0.018, 0, TAU); ctx.fill();
-      ctx.restore();
+    var w = s * 2.15, h = w;
+    if (im) {
+      ctx.drawImage(im, -w / 2, -h * 0.52, w, h);
     }
-
-    /* 날개 — 짧고 둥근 병아리 날개 (몸 옆) */
-    [-1, 1].forEach(function (sd) {
-      var wg = ctx.createLinearGradient(sd * s * 0.2, s * 0.1, sd * s * 0.66, s * 0.3);
-      wg.addColorStop(0, TOS.mint);
-      wg.addColorStop(0.55, TOS.mintD);
-      wg.addColorStop(1, TOS.mintDD);
-      ctx.fillStyle = wg;
-      ctx.strokeStyle = TOS.line;
-      ctx.lineWidth = Math.max(1, s * 0.022);
-      ctx.beginPath();
-      ctx.moveTo(sd * s * 0.2, s * 0.08);
-      ctx.bezierCurveTo(sd * s * 0.46, -s * 0.02, sd * s * 0.66, s * 0.06, sd * s * 0.66, s * 0.2);
-      ctx.bezierCurveTo(sd * s * 0.66, s * 0.32, sd * s * 0.5, s * 0.36, sd * s * 0.38, s * 0.32);
-      ctx.bezierCurveTo(sd * s * 0.28, s * 0.28, sd * s * 0.22, s * 0.2, sd * s * 0.2, s * 0.14);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      if (!small) {
-        ctx.strokeStyle = 'rgba(255,255,255,.45)';
-        ctx.lineWidth = Math.max(1, s * 0.016);
-        ctx.beginPath();
-        ctx.moveTo(sd * s * 0.3, s * 0.12);
-        ctx.quadraticCurveTo(sd * s * 0.48, s * 0.14, sd * s * 0.56, s * 0.22);
-        ctx.stroke();
-      }
-    });
-
-    /* 파일럿 모자 — 머리 위를 덮는 둥근 모자 + 크림 방석 */
-    var capCX = 0, capCY = hc - hr * 0.34, capRX = hr * 0.96, capRY = hr * 0.72;
-    var cg = ctx.createRadialGradient(-capRX * 0.32, capCY - capRY * 0.6, capRX * 0.1, 0, capCY, capRX * 1.25);
-    cg.addColorStop(0, hatL);
-    cg.addColorStop(0.5, hat);
-    cg.addColorStop(1, hatD);
-    ctx.fillStyle = cg;
-    ctx.strokeStyle = hatD;
-    ctx.lineWidth = Math.max(1.2, s * 0.024);
-    ctx.beginPath();
-    ctx.ellipse(capCX, capCY, capRX, capRY, 0, 0, TAU);
-    ctx.fill(); ctx.stroke();
-    /* 크림색 방석 테 — 모자 아랫단 */
-    ctx.strokeStyle = '#FFF7E7';
-    ctx.lineWidth = Math.max(1.8, s * 0.06);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(capCX - capRX * 0.92, capCY + capRY * 0.1);
-    ctx.quadraticCurveTo(capCX, capCY + capRY * 0.95, capCX + capRX * 0.92, capCY + capRY * 0.1);
-    ctx.stroke();
-    ctx.lineCap = 'butt';
-    if (!small) {
-      /* 고글 끈 — 머리 양옆으로 도는 가죽 밴드 (위에서 보면 옆선만 보인다) */
-      ctx.strokeStyle = strap;
-      ctx.lineWidth = Math.max(1.6, s * 0.045);
-      ctx.lineCap = 'round';
-      [-1, 1].forEach(function (sd) {
-        ctx.beginPath();
-        ctx.arc(0, hc, hr * 0.99, sd > 0 ? -0.5 : Math.PI + 0.5, sd > 0 ? 0.5 : Math.PI - 0.5, sd < 0);
-        ctx.stroke();
-        /* 고글 렌즈 — 머리 옆으로 살짝 보이는 한 짝 */
-        ctx.fillStyle = glass;
-        ctx.beginPath();
-        ctx.ellipse(sd * hr * 0.92, hc - hr * 0.16, s * 0.072, s * 0.085, sd * 0.3, 0, TAU);
-        ctx.fill();
-        ctx.strokeStyle = strap;
-        ctx.lineWidth = Math.max(1.2, s * 0.026);
-        ctx.stroke();
-        ctx.strokeStyle = strap;
-        ctx.lineWidth = Math.max(1.6, s * 0.045);
-      });
-      ctx.lineCap = 'butt';
-    }
-
-    /* 오른날개에 든 젖병포 */
-    drawBottle(s * 0.46, s * 0.16, s * 0.17, -0.28, false);
 
     if (shield > 0) {
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.16 * Math.sin(G.time * 3.4);
       ctx.strokeStyle = '#7FDCFF';
-      ctx.lineWidth = Math.max(2, s * 0.05);
-      ctx.beginPath(); ctx.arc(0, 0, s * 0.88, 0, TAU); ctx.stroke();
+      ctx.lineWidth = Math.max(2, s * 0.08);
+      ctx.beginPath(); ctx.arc(0, -s * 0.05, s * 1.05, 0, TAU); ctx.stroke();
       ctx.fillStyle = 'rgba(120,210,255,.1)';
       ctx.fill();
       ctx.restore();
@@ -1626,8 +1521,8 @@
     if (P && P.inv > 0 && P.alive && !small && P.inv > 1.8) {
       ctx.globalAlpha = A * (0.3 + 0.14 * Math.sin(G.time * 10));
       ctx.strokeStyle = '#FFF2B8';
-      ctx.lineWidth = Math.max(2, s * 0.045);
-      ctx.beginPath(); ctx.arc(0, 0, s * 0.86, 0, TAU); ctx.stroke();
+      ctx.lineWidth = Math.max(2, s * 0.07);
+      ctx.beginPath(); ctx.arc(0, -s * 0.05, s * 1.0, 0, TAU); ctx.stroke();
     }
     ctx.restore();
   }
@@ -2051,7 +1946,7 @@
   }
 
   function drawMates() {
-    var mpal = { hat: '#FFCF66', hatD: '#BE8420', hatL: '#FFEDBE', strap: '#8A6A48', glass: '#FFF6D6' };
+    var mpal = { id: 'balance' };
     for (var i = 0; i < G.mates.length; i += 1) {
       var m = G.mates[i];
       var fade = m.life < 1.2 ? clamp(m.life / 1.2, 0, 1) : 1;
@@ -2239,182 +2134,39 @@
     }
   }
 
-  /* 토실이 정면 얼굴 — 로비 카드·HUD 초상화 공용 (몸은 민트, 파일럿 모자 색만 기체별) */
+  /* 토실이 정면 얼굴 — 로비 카드·HUD 초상화 공용 (실제 크레용 스프라이트) */
   function drawFace(c, w, h, ch, mood, t) {
     c.clearRect(0, 0, w, h);
-    var cx = w * 0.5, cy = h * 0.58, r = Math.min(w, h) * 0.345;
-    var hat = ch.hat || '#7BD8AE', hatD = ch.hatD || '#33996F', hatL = ch.hatL || '#C8F5E1';
-    var strap = ch.strap || '#8A6A48', glass = ch.glass || '#CDEBFF';
+    var im = spriteFor(ch, 'face');
 
     /* 배경 빛 */
-    var bg = c.createRadialGradient(cx, cy * 0.74, 2, cx, cy, w * 0.78);
-    bg.addColorStop(0, mood === 'fever' ? 'rgba(255,186,120,.45)' : 'rgba(168,232,206,.34)');
+    var bg = c.createRadialGradient(w * 0.5, h * 0.52, 2, w * 0.5, h * 0.5, w * 0.8);
+    bg.addColorStop(0, mood === 'fever' ? 'rgba(255,186,120,.5)' : 'rgba(168,232,206,.34)');
     bg.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
 
     if (mood === 'fever') {
       c.save();
-      c.globalAlpha = 0.5 + 0.25 * Math.sin(t * 9);
+      c.globalAlpha = 0.45 + 0.25 * Math.sin(t * 9);
       c.strokeStyle = '#FFC46B';
       c.lineWidth = w * 0.04;
-      c.beginPath(); c.arc(cx, cy - r * 0.1, r * 1.3, 0, TAU); c.stroke();
+      c.beginPath(); c.arc(w * 0.5, h * 0.48, w * 0.42, 0, TAU); c.stroke();
       c.restore();
     }
 
-    /* 머리 — 민트 */
-    var hg = c.createRadialGradient(cx - r * 0.34, cy - r * 0.5, r * 0.1, cx, cy, r * 1.18);
-    hg.addColorStop(0, TOS.mintL);
-    hg.addColorStop(0.38, TOS.mint);
-    hg.addColorStop(1, TOS.mintD);
-    c.fillStyle = hg;
-    c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
-    c.strokeStyle = TOS.line;
-    c.lineWidth = Math.max(1.3, w * 0.013);
-    c.stroke();
-
-    /* 크림빛 얼굴 — 눈·볼을 감싸는 하트 모양 */
-    c.fillStyle = TOS.cream;
-    c.beginPath();
-    c.ellipse(cx - r * 0.21, cy - r * 0.08, r * 0.36, r * 0.3, 0, 0, TAU);
-    c.fill();
-    c.beginPath();
-    c.ellipse(cx + r * 0.21, cy - r * 0.08, r * 0.36, r * 0.3, 0, 0, TAU);
-    c.fill();
-    c.beginPath();
-    c.ellipse(cx, cy + r * 0.18, r * 0.48, r * 0.42, 0, 0, TAU);
-    c.fill();
-
-    /* 볼터치 */
-    [-1, 1].forEach(function (sd) {
-      c.fillStyle = 'rgba(248,165,184,.8)';
-      c.beginPath();
-      c.ellipse(cx + sd * r * 0.6, cy + r * 0.3, r * 0.185, r * 0.125, 0, 0, TAU);
-      c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.92)';
-      c.lineWidth = Math.max(1, r * 0.04);
-      c.lineCap = 'round';
-      [-1, 0, 1].forEach(function (k) {
-        c.beginPath();
-        c.moveTo(cx + sd * r * 0.6 + k * r * 0.065, cy + r * 0.24);
-        c.lineTo(cx + sd * r * 0.6 + k * r * 0.065, cy + r * 0.36);
-        c.stroke();
-      });
-      c.lineCap = 'butt';
-    });
-
-    /* 눈 */
-    var ey = cy - r * 0.08, ex = r * 0.3;
-    if (mood === 'hurt') {
-      c.strokeStyle = '#2A2233';
-      c.lineWidth = Math.max(2, r * 0.1);
-      c.lineCap = 'round';
-      [-1, 1].forEach(function (s) {
-        c.beginPath();
-        c.moveTo(cx + s * ex - r * 0.13, ey - r * 0.13);
-        c.lineTo(cx + s * ex + r * 0.13, ey + r * 0.13);
-        c.moveTo(cx + s * ex + r * 0.13, ey - r * 0.13);
-        c.lineTo(cx + s * ex - r * 0.13, ey + r * 0.13);
-        c.stroke();
-      });
-      c.lineCap = 'butt';
-      c.fillStyle = 'rgba(140,210,255,.9)';
-      c.beginPath();
-      c.moveTo(cx + r * 0.8, cy - r * 0.5);
-      c.quadraticCurveTo(cx + r * 0.94, cy - r * 0.16, cx + r * 0.8, cy - r * 0.1);
-      c.quadraticCurveTo(cx + r * 0.66, cy - r * 0.16, cx + r * 0.8, cy - r * 0.5);
-      c.fill();
-    } else if (mood === 'fever') {
-      c.fillStyle = '#3A1400';
-      c.beginPath();
-      c.moveTo(cx - ex - r * 0.19, ey - r * 0.13);
-      c.lineTo(cx - ex + r * 0.2, ey);
-      c.lineTo(cx - ex - r * 0.19, ey + r * 0.17);
-      c.closePath(); c.fill();
-      c.beginPath();
-      c.moveTo(cx + ex + r * 0.19, ey - r * 0.13);
-      c.lineTo(cx + ex - r * 0.2, ey);
-      c.lineTo(cx + ex + r * 0.19, ey + r * 0.17);
-      c.closePath(); c.fill();
-      c.fillStyle = '#FFE07A';
-      c.beginPath(); c.arc(cx - ex, ey, r * 0.07, 0, TAU); c.arc(cx + ex, ey, r * 0.07, 0, TAU); c.fill();
-    } else {
-      c.fillStyle = '#20313A';
-      c.beginPath(); c.ellipse(cx - ex, ey, r * 0.175, r * 0.225, 0, 0, TAU); c.fill();
-      c.beginPath(); c.ellipse(cx + ex, ey, r * 0.175, r * 0.225, 0, 0, TAU); c.fill();
-      c.fillStyle = '#FFFFFF';
-      c.beginPath(); c.arc(cx - ex - r * 0.03, ey - r * 0.1, r * 0.075, 0, TAU); c.fill();
-      c.beginPath(); c.arc(cx + ex - r * 0.03, ey - r * 0.1, r * 0.075, 0, TAU); c.fill();
-      c.beginPath(); c.arc(cx - ex + r * 0.07, ey + r * 0.09, r * 0.032, 0, TAU); c.fill();
-      c.beginPath(); c.arc(cx + ex + r * 0.07, ey + r * 0.09, r * 0.032, 0, TAU); c.fill();
+    if (im) {
+      var size = Math.min(w, h) * 1.02;
+      c.drawImage(im, (w - size) / 2, (h - size) / 2 + h * 0.01, size, size);
     }
 
-    /* 부리 — 노란 둥근 세모 */
-    c.fillStyle = TOS.beak;
-    c.strokeStyle = TOS.beakD;
-    c.lineWidth = Math.max(1, r * 0.045);
-    c.beginPath();
-    c.moveTo(cx - r * 0.16, cy + r * 0.17);
-    c.quadraticCurveTo(cx - r * 0.05, cy + r * 0.13, cx + r * 0.16, cy + r * 0.17);
-    c.quadraticCurveTo(cx + r * 0.11, cy + r * 0.37, cx, cy + r * 0.4);
-    c.quadraticCurveTo(cx - r * 0.11, cy + r * 0.37, cx - r * 0.16, cy + r * 0.17);
-    c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = 'rgba(150,90,20,.55)';
-    c.lineWidth = Math.max(1, r * 0.04);
-    c.beginPath();
-    if (mood === 'hurt') c.arc(cx, cy + r * 0.42, r * 0.1, Math.PI + 0.4, TAU - 0.4);
-    else c.arc(cx, cy + r * 0.26, r * 0.12, 0.5, Math.PI - 0.5);
-    c.stroke();
-
-    /* ── 고글 달린 파일럿 모자 ── */
-    var capY = cy - r * 0.45;
-    /* 모자 꼭대기 */
-    var cg = c.createRadialGradient(cx - r * 0.3, capY - r * 0.46, r * 0.08, cx, capY - r * 0.16, r * 1.15);
-    cg.addColorStop(0, hatL);
-    cg.addColorStop(0.5, hat);
-    cg.addColorStop(1, hatD);
-    c.fillStyle = cg;
-    c.strokeStyle = hatD;
-    c.lineWidth = Math.max(1, r * 0.045);
-    c.beginPath();
-    c.ellipse(cx, capY, r * 0.99, r * 0.72, 0, Math.PI, TAU);
-    c.closePath();
-    c.fill(); c.stroke();
-    /* 모자 테두리 띠 — 아치 끝을 둥글게 감싼다 */
-    c.strokeStyle = hatD;
-    c.lineWidth = Math.max(1.8, r * 0.15);
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(cx - r * 0.96, capY);
-    c.quadraticCurveTo(cx, capY + r * 0.22, cx + r * 0.96, capY);
-    c.stroke();
-    c.lineCap = 'butt';
-    /* 고글 — 모자 위에 올려 쓴 두 짝 */
-    var gy = capY - r * 0.3, gr = r * 0.26;
-    c.strokeStyle = strap;
-    c.lineWidth = Math.max(1.6, r * 0.085);
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(cx - r * 0.94, gy + r * 0.04);
-    c.quadraticCurveTo(cx, gy - r * 0.16, cx + r * 0.94, gy + r * 0.04);
-    c.stroke();
-    c.lineCap = 'butt';
-    [-1, 1].forEach(function (sd) {
-      var lx = cx + sd * r * 0.32;
-      c.fillStyle = glass;
-      c.beginPath(); c.arc(lx, gy, gr, 0, TAU); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.8)';
-      c.beginPath(); c.ellipse(lx - gr * 0.28, gy - gr * 0.3, gr * 0.4, gr * 0.26, -0.5, 0, TAU); c.fill();
-      c.strokeStyle = strap;
-      c.lineWidth = Math.max(1.5, r * 0.075);
-      c.beginPath(); c.arc(lx, gy, gr, 0, TAU); c.stroke();
-    });
-    c.strokeStyle = strap;
-    c.lineWidth = Math.max(1.3, r * 0.06);
-    c.beginPath();
-    c.moveTo(cx + r * 0.06, gy - r * 0.02);
-    c.lineTo(cx - r * 0.06, gy - r * 0.02);
-    c.stroke();
+    if (mood === 'hurt') {
+      c.save();
+      c.globalAlpha = 0.18;
+      c.fillStyle = '#FF5470';
+      c.fillRect(0, 0, w, h);
+      c.restore();
+    }
   }
 
   /* ══════════════════ 화면 전환 · 상점 ══════════════════ */
