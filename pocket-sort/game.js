@@ -480,11 +480,14 @@
       return;
     }
     if (!quiet) snapshot();
-    var k = 0;
-    while (G.si < G.supply.length && k < targets.length) {
-      G.stacks[targets[k]].push(cloneCoin(G.supply[G.si]));
-      G.anim[targets[k]] = 'fill';
-      G.si += 1; k += 1;
+    var k = 0, pass = 0, gave = 0;
+    while (G.si < G.supply.length && pass < 2) {
+      for (k = 0; k < targets.length && G.si < G.supply.length; k += 1) {
+        G.stacks[targets[k]].push(cloneCoin(G.supply[G.si]));
+        G.anim[targets[k]] = 'fill';
+        G.si += 1; gave += 1;
+      }
+      pass += 1;
     }
     G.deals += 1;
     sfx('deal');
@@ -492,7 +495,7 @@
     render();
     settle();
     afterAction();
-    if (!G.ended) tipText('새 코인 ' + k + '개를 나눠 줬어요');
+    if (!G.ended) tipText('새 코인 ' + gave + '개를 나눠 줬어요');
   }
 
   /* ── 아이템 ────────────────────────────────────────── */

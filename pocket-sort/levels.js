@@ -73,10 +73,10 @@
 
   /* ── 난이도 ──────────────────────────────────────────── */
   function shape(L) {
-    var colors = L <= 4 ? 3 : L <= 10 ? 4 : L <= 30 ? 5 : L <= 60 ? 6 :
-                 L <= 120 ? 7 : L <= 220 ? 8 : L <= 420 ? 9 : 10;
-    var groups = colors + Math.min(16 - colors, Math.floor((L - 1) / 35));
-    var depth = 2 + Math.min(3, Math.floor((L - 1) / 80));
+    var colors = L <= 3 ? 2 : L <= 8 ? 3 : L <= 20 ? 4 : L <= 40 ? 5 : L <= 80 ? 6 :
+                 L <= 140 ? 7 : L <= 240 ? 8 : L <= 400 ? 9 : 10;
+    var groups = colors + Math.min(16 - colors, Math.floor((L - 1) / 25));
+    var depth = 2 + Math.min(2, Math.floor((L - 1) / 90));
     var tiers = L <= 30 ? 1 : L <= 90 ? 2 : L <= 220 ? 3 : 5;
     return { colors: colors, groups: groups, depth: depth, tiers: tiers };
   }
@@ -123,13 +123,16 @@
       if (cells[pi] === 'open' || cells[pi] === 'free' || cells[pi] === 'timer') pockets.push(pi);
     }
 
-    /* 처음 판에 깔리는 코인 — 열린 포켓에 고르게 */
-    var startCount = Math.min(coins.length, pockets.length * sh.depth);
+    /* 처음 판에 깔리는 코인 — 열린 포켓 중 두 칸은 비워 둔다(DEAL 자리) */
+    var empties = pockets.length >= 4 ? 2 : (pockets.length >= 3 ? 1 : 0);
+    var fillOrder = shuffled(pockets, rnd);
+    var used = fillOrder.slice(0, Math.max(1, pockets.length - empties));
+    var startCount = Math.min(coins.length, used.length * sh.depth);
     var stacks = new Array(CELLS);
     for (var s = 0; s < CELLS; s += 1) stacks[s] = [];
     var cursor = 0;
     while (cursor < startCount) {
-      stacks[pockets[cursor % pockets.length]].push(coins[cursor]);
+      stacks[used[cursor % used.length]].push(coins[cursor]);
       cursor += 1;
     }
     var supply = coins.slice(cursor);
@@ -195,7 +198,7 @@
       supply: supply,
       target: target,
       groups: sh.groups,
-      parDeals: Math.max(1, Math.ceil(supply.length / Math.max(1, pockets.length))),
+      parDeals: Math.max(1, Math.ceil(supply.length / Math.max(1, pockets.length) / 2)),
       gimmick: gimmick,
       depth: sh.depth
     };
