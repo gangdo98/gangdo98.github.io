@@ -1506,10 +1506,10 @@
     ctx.beginPath(); ctx.arc(sx, sy, W * 0.44, 0, TAU); ctx.fill();
 
     /* ── 원경: 먼 파스텔 언덕 능선 (가장 느리게) ── */
-    bgBand(t, BG_SPD.far, 0.00, pal.far, 0.42, H * 0.05, W * 1.15, 0.5);
-    bgBand(t, BG_SPD.far, 0.26, pal.mid3, 0.34, H * 0.045, W * 0.92, 0.4);
-    bgBand(t, BG_SPD.far, 0.52, pal.far, 0.34, H * 0.05, W * 1.05, 0.45);
-    bgBand(t, BG_SPD.far, 0.78, pal.mid3, 0.28, H * 0.042, W * 0.85, 0.35);
+    bgBand(t, BG_SPD.far, 0.00, pal.far, 0.58, H * 0.05, W * 1.15, 0.85);
+    bgBand(t, BG_SPD.far, 0.26, pal.mid3, 0.46, H * 0.045, W * 0.92, 0.6);
+    bgBand(t, BG_SPD.far, 0.52, pal.far, 0.5, H * 0.05, W * 1.05, 0.75);
+    bgBand(t, BG_SPD.far, 0.78, pal.mid3, 0.4, H * 0.042, W * 0.85, 0.55);
 
     /* ── 원경: 둥실둥실 구름 (능선과 같은 속도감) ── */
     var cloudOff = (t * BG_SPD.far * H * 0.72) % L;
@@ -1524,9 +1524,9 @@
     }
 
     /* ── 중경: 초원 능선 (중간 속도) ── */
-    bgBand(t, BG_SPD.mid, 0.14, pal.near, 0.16, H * 0.05, W * 0.8, 0.3);
-    bgBand(t, BG_SPD.mid, 0.47, pal.near, 0.14, H * 0.045, W * 0.7, 0.25);
-    bgBand(t, BG_SPD.mid, 0.80, pal.near, 0.12, H * 0.04, W * 0.62, 0.2);
+    bgBand(t, BG_SPD.mid, 0.14, pal.near, 0.26, H * 0.05, W * 0.8, 0.5);
+    bgBand(t, BG_SPD.mid, 0.47, pal.near, 0.22, H * 0.045, W * 0.7, 0.42);
+    bgBand(t, BG_SPD.mid, 0.80, pal.near, 0.18, H * 0.04, W * 0.62, 0.35);
 
     /* ── 중경: 강물 → 오솔길 ── */
     bgWinding(t, {
