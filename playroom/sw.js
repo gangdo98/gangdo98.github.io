@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-01d';
+const VERSION = '2026-12-01e';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c'];
+const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 
@@ -19,10 +19,14 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261201i',
+  './styles.css?v=20261201j',
   './assets/banner-playroom.jpg',
   './data.js?v=20261201d',
-  './app.js?v=20261201i',
+  './app.js?v=20261201j',
+  './assets/game-memory-card.webp',
+  './assets/game-hit-stay.webp',
+  './assets/game-find-diff.webp',
+  './assets/game-spot-diff.webp',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'

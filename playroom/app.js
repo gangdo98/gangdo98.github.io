@@ -489,8 +489,8 @@
     let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, 새 게임은 아래 빈 자리에 하나씩 늘어납니다.</div>';
 
     DATA.games.forEach((g) => {
-      h += '<a class="gamecard" href="' + esc(g.url) + '">' +
-        '<span class="gamecard__emoji" aria-hidden="true">' + esc(g.emoji) + '</span>' +
+      h += '<a class="gamecard" data-id="' + esc(g.id) + '" href="' + esc(g.url) + '">' +
+        '<img class="gamecard__art" src="./assets/game-' + esc(g.id) + '.webp" alt="" width="58" height="58" decoding="async">' +
         '<span class="gamecard__body">' +
           '<span class="gamecard__tag">' + esc(g.tag) + '</span>' +
           '<span class="gamecard__name">' + esc(g.name) + '</span>' +
