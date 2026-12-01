@@ -678,8 +678,8 @@
         }
       }
     }
-    /* 3) 이미 놓인 토실이가 지워 주는 칸 */
-    for (var s = 0; s < stars.length; s++) {
+    /* 3) 이미 놓인 토실이가 지워 주는 칸 (판이 거의 다 찼을 때만) */
+    for (var s = 0; s < (empties <= Math.max(3, n) ? stars.length : 0); s++) {
       var si = stars[s], sr = Math.floor(si / n), sc = si % n;
       var cand = [];
       for (var cc = 0; cc < n; cc++) { var a1 = sr * n + cc; if (cells[a1] === 0) cand.push(a1); }
