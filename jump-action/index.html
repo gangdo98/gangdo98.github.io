@@ -20,10 +20,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="preload" as="image" href="./img/tosili/p-stand.webp" type="image/webp">
+<link rel="preload" as="image" href="./img/tosili/p-run1.webp" type="image/webp">
+<link rel="preload" as="image" href="./img/tosili/p-run2.webp" type="image/webp">
 <link rel="preload" as="image" href="./img/tosili/p-run.webp" type="image/webp">
 <link rel="preload" as="image" href="./img/tosili/p-jump.webp" type="image/webp">
 <link rel="preload" as="image" href="./img/tosili/f-normal.webp" type="image/webp">
-<link rel="stylesheet" href="styles.css?v=20261202c">
+<link rel="stylesheet" href="styles.css?v=20261202d">
 <script>
   /* 화면 오류를 조용히 기록해 두어 점검할 때 확인합니다 */
   window.__JA_ERR = null;
@@ -99,18 +101,20 @@
         <button class="actbtn actbtn--fever" id="feverBtn" type="button" aria-label="피버 모드 켜기">⚡</button>
       </div>
 
-      <p class="draghint" id="hint">← → 로 달리고, 점프는 두 번까지!</p>
+      <p class="draghint" id="hint">조이스틱으로 달리고, 점프는 두 번까지!</p>
     </div>
 
     <!-- 손가락 조작 -->
     <div class="pad" id="pad" hidden>
-      <div class="pad__side">
-        <button class="padbtn" id="btnLeft" type="button" data-act="left" aria-label="왼쪽으로 달리기">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <button class="padbtn" id="btnRight" type="button" data-act="right" aria-label="오른쪽으로 달리기">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
+      <div class="pad__side pad__side--stick">
+        <div class="stick" id="stick" role="application" aria-label="이동 조이스틱 — 좌우로 밀어 달리고, 아래로 끝까지 밀면 숙이기·찍기">
+          <span class="stick__ring" aria-hidden="true"></span>
+          <span class="stick__arrow stick__arrow--l" aria-hidden="true">‹</span>
+          <span class="stick__arrow stick__arrow--r" aria-hidden="true">›</span>
+          <span class="stick__arrow stick__arrow--d" aria-hidden="true">⌄</span>
+          <span class="stick__knob" id="stickKnob" aria-hidden="true"></span>
+          <span class="stick__hint" aria-hidden="true">밀어서 달리기</span>
+        </div>
       </div>
       <div class="pad__side pad__side--right">
         <button class="padbtn padbtn--down" id="btnDown" type="button" data-act="down" aria-label="쑤그리기·내려가기·엉덩이 찍기">
@@ -301,9 +305,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="net.js?v=20261202c"></script>
-<script src="art.js?v=20261202c"></script>
-<script src="game.js?v=20261202c"></script>
+<script src="net.js?v=20261202d"></script>
+<script src="art.js?v=20261202d"></script>
+<script src="game.js?v=20261202d"></script>
 <script>
   /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
   if ('serviceWorker' in navigator) {

@@ -536,7 +536,7 @@
     combo: 0, bestCombo: 0, feverReady: false, slotHold: 0,
     stats: null, noDamage: true, slotOpen: false, slotCb: null
   };
-  var IN = { left: false, right: false, jump: false, down: false };
+  var IN = { left: false, right: false, jump: false, down: false, axis: 0, axisMag: 0 };
   var parts = [], pops = [], ghosts = [], shots = [];
 
   function baseHearts() {
@@ -638,7 +638,7 @@
       hint.classList.remove('is-off');
       hint.textContent = G.online
         ? '상대와 같은 들판! 먼저 깃발에 닿으면 우승'
-        : (isTouch() ? '달리면 빨라져요 · 점프는 두 번, 아래로 찍기!' : '← → 달리기 · 스페이스 점프 · ↓ 쑤그리기/찍기');
+        : (isTouch() ? '조이스틱을 밀어 달려요 · 점프는 두 번, 아래로 찍기!' : '← → 달리기 · 스페이스 점프 · ↓ 쑤그리기/찍기');
       setTimeout(function () { if (hint) hint.classList.add('is-off'); }, 4600);
     }
     loadStage(Number(stageIdx) || 0, true);
@@ -704,7 +704,11 @@
       if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'z' || k === 'Z') releaseJump();
     });
     window.addEventListener('blur', function () {
-      IN.left = false; IN.right = false; IN.down = false; releaseJump();
+      IN.left = false; IN.right = false; IN.down = false; IN.axis = 0; IN.axisMag = 0; releaseJump();
+      var st = $('#stick');
+      if (st) st.classList.remove('is-active', 'is-push');
+      var kn = $('#stickKnob');
+      if (kn) kn.style.transform = 'translate(0px,0px)';
     });
   }
 
@@ -713,10 +717,10 @@
     var pad = $('#pad');
     if (!pad) return;
     var held = {};
-    var btns = { left: $('#btnLeft'), right: $('#btnRight'), jump: $('#btnJump'), down: $('#btnDown') };
+    var btns = { jump: $('#btnJump'), down: $('#btnDown') };
 
     function actAt(x, y) {
-      var acts = ['left', 'right', 'down', 'jump'];
+      var acts = ['down', 'jump'];
       for (var i = 0; i < acts.length; i += 1) {
         var el = btns[acts[i]];
         if (!el) continue;
@@ -727,23 +731,19 @@
       return null;
     }
     function apply() {
-      var left = false, right = false, jump = false, down = false;
+      var jump = false, down = false;
       Object.keys(held).forEach(function (id) {
         var a = held[id];
-        if (a === 'left') left = true;
-        if (a === 'right') right = true;
         if (a === 'jump') jump = true;
         if (a === 'down') down = true;
       });
-      IN.left = left;
-      IN.right = right;
       if (jump && !IN.jump) pressJump();
       if (!jump) releaseJump();
       if (down && !IN.down) pressDown();
       if (!down) releaseDown();
       Object.keys(btns).forEach(function (k) {
         if (btns[k]) btns[k].classList.toggle('is-down',
-          (k === 'left' && left) || (k === 'right' && right) || (k === 'jump' && jump) || (k === 'down' && down));
+          (k === 'jump' && jump) || (k === 'down' && down));
       });
     }
     pad.addEventListener('pointerdown', function (e) {
@@ -772,6 +772,74 @@
       if (held[e.pointerId] && e.pointerType === 'mouse') { delete held[e.pointerId]; apply(); }
     });
     pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  /* 가상 조이스틱 — 좌우로 밀면 그만큼 빨리 달리고, 끝까지 밀면 대시가 붙는다.
+     아래로 강하게 내리면 숙이기(땅) / 엉덩이 찍기(공중). */
+  function bindStick() {
+    var stick = $('#stick');
+    if (!stick) return;
+    var knob = $('#stickKnob');
+    var pid = null, cx = 0, cy = 0, R = 44, downOn = false;
+
+    function geom() {
+      var r = stick.getBoundingClientRect();
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+      R = Math.max(26, r.width * 0.36);
+    }
+    function setKnob(dx, dy) {
+      if (knob) knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    }
+    function reset() {
+      setKnob(0, 0);
+      IN.axis = 0;
+      IN.axisMag = 0;
+      stick.classList.remove('is-active', 'is-push');
+      if (downOn) { downOn = false; releaseDown(); }
+    }
+    function apply(x, y) {
+      var dx = x - cx, dy = y - cy;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      var maxPx = R * 1.15;
+      if (len > maxPx && len > 0) { dx = dx / len * maxPx; dy = dy / len * maxPx; }
+      var nx = dx / R, ny = dy / R;
+      var mag = Math.min(1, Math.max(0, (Math.abs(nx) - 0.14) / 0.86));   /* 살짝 밀면 아주 천천히 */
+      IN.axis = nx < 0 ? -mag : mag;
+      IN.axisMag = mag;
+      stick.classList.toggle('is-push', mag > 0.82);
+      /* 아래로 강하게 밀면 숙이기·찍기 (오른쪽 숙이기 버튼과 같은 동작) */
+      var wantDown = ny > 0.55 && Math.abs(nx) < 0.75;
+      if (wantDown && !downOn) { downOn = true; pressDown(); }
+      else if (!wantDown && downOn) { downOn = false; releaseDown(); }
+      setKnob(dx, dy);
+    }
+    stick.addEventListener('pointerdown', function (e) {
+      if (pid !== null) return;
+      pid = e.pointerId;
+      geom();
+      try { stick.setPointerCapture(pid); } catch (err) { }
+      stick.classList.add('is-active');
+      apply(e.clientX, e.clientY);
+      e.preventDefault();
+    });
+    stick.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== pid) return;
+      apply(e.clientX, e.clientY);
+      e.preventDefault();
+    });
+    function end(e) {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      reset();
+      e.preventDefault();
+    }
+    stick.addEventListener('pointerup', end);
+    stick.addEventListener('pointercancel', end);
+    stick.addEventListener('lostpointercapture', function (e) {
+      if (e.pointerId === pid) { pid = null; reset(); }
+    });
+    stick.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
   /* ══════════════════ 물리 ══════════════════ */
@@ -985,16 +1053,23 @@
     var locked = G.clearing || G.finished;
     p.crouch = !!IN.down && p.grounded && !p.pound && !locked;
 
-    var dir = (IN.right ? 1 : 0) - (IN.left ? 1 : 0);
+    var drive = IN.axis || 0;
+    if (!drive) drive = (IN.right ? 1 : 0) - (IN.left ? 1 : 0);
+    var mag = Math.min(1, Math.abs(drive));
+    var dir = drive > 0 ? 1 : (drive < 0 ? -1 : 0);
     var feverBoost = p.feverT > 0 ? 1.5 : 1;
     var dashBoost = 1 + p.dash * 0.34;
     var maxRun = BASE_RUN * tune.run * feverBoost * dashBoost * (p.crouch ? 0.45 : 1);
 
     if (dir && !locked) {
       rollingDir = dir;
-      p.vx += dir * ACC * dt * (p.dash > 0.4 ? 1.12 : 1);
+      /* 조이스틱을 밀마큼 속도가 바뀌고, 끝까지 밀면 최고 속도 */
+      var target = dir * maxRun * (0.34 + 0.66 * mag);
+      var acc = ACC * dt * (p.dash > 0.4 ? 1.12 : 1) * (1 + (1 - mag) * 0.55);
+      var dv = target - p.vx;
+      p.vx += Math.abs(dv) <= acc ? dv : (dv > 0 ? acc : -acc);
       p.face = dir;
-      p.walk += dt;
+      p.walk += dt * (0.62 + 0.38 * mag);
     } else if (!locked) {
       var d = DEC * dt * (p.grounded ? 1 : 0.42);
       if (Math.abs(p.vx) <= d) p.vx = 0;
@@ -1005,7 +1080,7 @@
     /* 가속 게이지 — 오래 달리면 붙는다 */
     var speedRatio = Math.abs(p.vx) / (BASE_RUN * tune.run);
     if (p.grounded && Math.abs(p.vx) > BASE_RUN * tune.run * 0.72 && !p.crouch) {
-      p.dash = Math.min(DASH_MAX, p.dash + dt * 0.85);
+      p.dash = Math.min(DASH_MAX, p.dash + dt * ((IN.axis && mag > 0.88) ? 1.5 : 0.85));
     } else if (!p.grounded) {
       p.dash = Math.max(0, p.dash - dt * 0.12);      /* 공중에서는 천천히 줄어 든다 */
     } else {
@@ -3185,6 +3260,7 @@
     bindUi();
     bindKeys();
     bindPad();
+    bindStick();
     requestFrame();
 
     /* 시작 화면 그림이 살아 있게 (세 토실이가 살짝 움직임) */
@@ -3259,6 +3335,7 @@
             coins: G.coins, time: Math.round(G.time * 100) / 100, running: G.running, over: G.over,
             skin: G.skin, diff: G.diff, power: P.power, crouch: P.crouch, pound: P.pound,
             dash: Math.round(P.dash * 100) / 100, fever: Math.round(P.fever), star: Math.round(P.star * 10) / 10,
+            axis: Math.round((IN.axis || 0) * 100) / 100,
             shield: P.shield, combo: G.combo, slot: G.slotOpen, clearing: G.clearing,
             flagX: ST.flagX, len: ST.len, poleH: ST.poleH,
             enemies: ST.enemies.filter(function (e) { return e.alive; }).length,

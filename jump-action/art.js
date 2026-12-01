@@ -46,7 +46,8 @@
      모두 이 그림 그대로 그립니다 — 코드 도형으로 새로 그리지 않습니다. */
   var SPRITE_DIR = 'img/tosili/';
   var SPRITE_FILES = {
-    'p-stand': 'p-stand.webp', 'p-run': 'p-run.webp', 'p-jump': 'p-jump.webp',
+    'p-stand': 'p-stand.webp', 'p-run': 'p-run.webp',
+    'p-run1': 'p-run1.webp', 'p-run2': 'p-run2.webp', 'p-jump': 'p-jump.webp',
     'p-fall': 'p-fall.webp', 'p-crouch': 'p-crouch.webp', 'p-pound': 'p-pound.webp',
     'p-hurt': 'p-hurt.webp', 'p-cheer': 'p-cheer.webp', 'p-fire': 'p-fire.webp',
     'f-normal': 'f-normal.webp', 'f-joy': 'f-joy.webp', 'f-hurt': 'f-hurt.webp',
@@ -83,13 +84,17 @@
     stand: 'p-stand', run: 'p-run', jump: 'p-jump', fall: 'p-fall',
     crouch: 'p-crouch', pound: 'p-pound', hurt: 'p-hurt'
   };
+  /* 옆모습 달리기 2프레임 — 걸음 위상(t)에 맞춰 앞뒤 다리를 번갈아 딛습니다 */
+  var RUN_FRAMES = ['p-run1', 'p-run2'];
+  var RUN_FPS = 13;
   var FACE_SPRITE = { normal: 'f-normal', joy: 'f-joy', hurt: 'f-hurt', star: 'f-star', fire: 'f-fire' };
 
   /* 스프라이트 그림 규격 — 260×200 캔버스, 발끝 y=196, 캐릭터 키 184 */
   var SPR_W = 260, SPR_H = 200, SPR_FOOT = 196, SPR_MX = 130, SPR_HGT = 184;
   /* 머리 위 작은 리본 자리 [x, y, 반지름] — 몸 색은 그대로 두고 표식만 얹습니다 */
   var RIBBON = {
-    'p-stand': [114, 40, 21], 'p-run': [110, 42, 21], 'p-jump': [126, 36, 21],
+    'p-stand': [114, 40, 21], 'p-run': [110, 42, 21],
+    'p-run1': [146, 39, 19], 'p-run2': [151, 43, 19], 'p-jump': [126, 36, 21],
     'p-fall': [124, 44, 20], 'p-crouch': [117, 62, 19], 'p-pound': [139, 46, 19],
     'p-hurt': [124, 40, 20]
   };
@@ -494,6 +499,11 @@
     var face = o.face < 0 ? -1 : 1;
     var alpha = o.alpha != null ? o.alpha : 1;
     var key = POSE_SPRITE[pose] || 'p-stand';
+    if (pose === 'run') {
+      /* 옆을 보고 달리는 두 장을 번갈아 — 한 장이라도 못 읽으면 예전 그림 */
+      var frame = RUN_FRAMES[Math.floor(t * RUN_FPS) % RUN_FRAMES.length];
+      key = sprite(frame) && sprite(RUN_FRAMES[0]) && sprite(RUN_FRAMES[1]) ? frame : 'p-run';
+    }
     var img = sprite(key);
     if (!img) { drawTosilVector(ctx, o); return; }
 
@@ -543,7 +553,7 @@
     var k = H / SPR_HGT;
     var bob = 0, tilt = 0, sx = 1, sy = 1;
     if (pose === 'stand') { bob = Math.sin(t * 2.6) * H * 0.012; }
-    if (pose === 'run') { bob = -Math.abs(Math.sin(t * 13)) * H * 0.055; tilt = -0.055; }
+    if (pose === 'run') { bob = -Math.abs(Math.sin(t * RUN_FPS)) * H * 0.05; tilt = -0.06; }
     if (pose === 'jump') { sy = 1.05; sx = 0.97; }
     if (pose === 'fall') { tilt = 0.05; }
     if (pose === 'hurt') { tilt = Math.sin(t * 26) * 0.10; }
