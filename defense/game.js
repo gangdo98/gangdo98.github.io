@@ -428,9 +428,9 @@
     c.lineWidth = T * 0.78;
     c.stroke();
     /* 가운데 밝은 길 */
-    c.strokeStyle = isMain ? '#FFF7E4' : '#FFF0E6';
-    c.lineWidth = T * 0.16;
-    c.setLineDash([T * 0.2, T * 0.24]);
+    c.strokeStyle = isMain ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.42)';
+    c.lineWidth = T * 0.1;
+    c.setLineDash([T * 0.18, T * 0.26]);
     c.stroke();
     c.setLineDash([]);
     c.restore();
@@ -1668,12 +1668,15 @@
       return {
         kind: 'tower', name: def.name, role: def.role, lv: G.sel.lv,
         atk: def.aura ? '-' : Math.round(st.dmg), spd: def.aura ? '-' : (1 / st.interval), rng: st.range,
+        labels: ['공격', '속도', '사거리'],
         color: def.color, color2: def.color2, pale: def.pale, kills: G.sel.kills
       };
     }
     return {
       kind: 'base', name: '토실이 기지', role: '우리 집 본진', lv: 0,
-      atk: '-', spd: '-', rng: '-', color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
+      atk: '♥' + Math.max(0, G.hp), spd: G.wave + '/' + WAVE_MAX, rng: G.towers.length + '개',
+      labels: ['체력', '웨이브', '타워'],
+      color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
     };
   }
 
@@ -1694,6 +1697,10 @@
     }
     if (force || hudCache.atk !== info.atk) {
       hudCache.atk = info.atk;
+      var lb = info.labels || ['공격', '속도', '사거리'];
+      $('#hudL1').textContent = lb[0];
+      $('#hudL2').textContent = lb[1];
+      $('#hudL3').textContent = lb[2];
       $('#hudAtk').textContent = info.atk === '-' ? '-' : info.atk;
       $('#hudSpd').textContent = info.spd === '-' ? '-' : (typeof info.spd === 'number' ? info.spd.toFixed(1) + '/s' : info.spd);
       $('#hudRng').textContent = info.rng === '-' ? '-' : (typeof info.rng === 'number' ? info.rng.toFixed(1) : info.rng);
@@ -1913,7 +1920,7 @@
     } else bd.hidden = true;
     $('#resBest').hidden = !bestNew;
     if (bestNew) $('#resBest').textContent = '🎉 내 최고 기록! 웨이브 ' + SAVE.best.wave;
-    $('#resWallet').textContent = '이번 판에 모은 별젤리 ★' + jl + ' · 보관함에 ★' + kept + ' 더했어요 (합계 ★' + SAVE.jelly + ')';
+    $('#resWallet').textContent = '이번 판에 모은 별젤리 ★' + jl + ' · 남은 ★' + kept + '은 보관함으로 (합계 ★' + SAVE.jelly + ')';
     $('#resDuel').hidden = !G.online;
     if (G.online) renderDuel();
     $('#hud').hidden = false;
