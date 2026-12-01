@@ -1234,7 +1234,7 @@
     // 성운/오로라
     var blobs = band === 0 ? [[0.2, 0.18, 0.55, '80,160,255', 0.16], [0.86, 0.3, 0.42, '120,90,255', 0.14]]
       : band === 1 ? [[0.7, 0.2, 0.6, '255,120,90', 0.18], [0.2, 0.55, 0.5, '255,60,120', 0.14]]
-        : [[0.3, 0.25, 0.7, '90,80,255', 0.2], [0.75, 0.55, 0.55, '200,70,255', 0.14], [0.5, 0.85, 0.5, '40,180,220', 0.1]];
+        : [[0.3, 0.25, 0.7, '90,80,255', 0.3], [0.75, 0.55, 0.55, '200,70,255', 0.22], [0.5, 0.85, 0.5, '40,180,220', 0.16]];
     for (var i = 0; i < blobs.length; i += 1) {
       var b = blobs[i];
       var cx = b[0] * V.w + Math.sin(t * 0.05 + i) * 10;
@@ -1288,16 +1288,45 @@
         ctx.fillRect(0, ly, V.w, 0.022 * V.h);
       }
     } else {
-      // 우주: 가로 광선 띠
+      // 우주: 은하수 띠
+      ctx.save();
+      ctx.translate(V.w * 0.5, V.h * 0.42);
+      ctx.rotate(-0.62);
+      var mw = ctx.createLinearGradient(0, -0.24 * V.w, 0, 0.24 * V.w);
+      mw.addColorStop(0, 'rgba(130,150,255,0)');
+      mw.addColorStop(0.5, 'rgba(160,175,255,.16)');
+      mw.addColorStop(1, 'rgba(130,150,255,0)');
+      ctx.fillStyle = mw;
+      ctx.fillRect(-V.w, -0.24 * V.w, V.w * 2, 0.48 * V.w);
+      ctx.restore();
+      // 가로 광선 띠
       for (var j = 0; j < 3; j += 1) {
         var rgba = j === 0 ? '255,120,180' : (j === 1 ? '120,160,255' : '120,255,220');
         var gg = ctx.createLinearGradient(0, 0, V.w, 0);
         gg.addColorStop(0, 'rgba(' + rgba + ',0)');
-        gg.addColorStop(0.5, 'rgba(' + rgba + ',.10)');
+        gg.addColorStop(0.5, 'rgba(' + rgba + ',.12)');
         gg.addColorStop(1, 'rgba(' + rgba + ',0)');
         ctx.fillStyle = gg;
         ctx.fillRect(0, (0.2 + j * 0.28) * V.h, V.w, 0.03 * V.h);
       }
+      // 고리 행성
+      var plx = V.w * 0.17, ply = V.h * 0.19, plr = 0.085 * V.w;
+      var plg = ctx.createRadialGradient(plx - plr * 0.4, ply - plr * 0.42, plr * 0.08, plx, ply, plr);
+      plg.addColorStop(0, '#7C9BEE');
+      plg.addColorStop(0.55, '#33499B');
+      plg.addColorStop(1, '#0B1136');
+      ctx.fillStyle = plg;
+      ctx.beginPath(); ctx.arc(plx, ply, plr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,195,255,.4)';
+      ctx.lineWidth = Math.max(1.2, plr * 0.04);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(plx, ply);
+      ctx.rotate(-0.34);
+      ctx.strokeStyle = 'rgba(175,205,255,.38)';
+      ctx.lineWidth = Math.max(1.5, plr * 0.055);
+      ctx.beginPath(); ctx.ellipse(0, 0, plr * 1.55, plr * 0.36, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
     }
 
     // 속도감 있는 세로 줄기
@@ -1729,7 +1758,7 @@
 
   function drawDart(e) {
     var r = e.r;
-    var ang = Math.atan2(e.vy || 1, e.vx || 0) - Math.PI / 2;
+    var ang = Math.atan2(e.vy || 1, e.vx || 0) + Math.PI / 2;
     ctx.save();
     ctx.translate(e.x, e.y);
     // 예고선
