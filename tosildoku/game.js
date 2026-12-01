@@ -615,6 +615,106 @@
     var names = ['민트', '하늘', '보라', '살구', '노랑', '분홍', '연두', '물빛', '모래', '라일락'];
     return names[v % names.length];
   }
+
+  /* 현재 판 상태에서 해답 개수 (limit까지) — 확정 칸 증명에 쓴다 */
+  function countSolutions(n, region, cells, limit) {
+    var fixed = {}, usedCol = [], usedReg = [], cols = new Array(n), cnt = 0, i;
+    for (i = 0; i < n; i++) { usedCol[i] = false; usedReg[i] = false; cols[i] = -1; }
+    var starRows = [];
+    for (i = 0; i < n * n; i++) {
+      if (cells[i] === 2) {
+        var r = Math.floor(i / n), c = i % n;
+        if (fixed[r] != null) return 0;
+        fixed[r] = c;
+        usedCol[c] = true;
+        usedReg[region[i]] = true;
+        cols[r] = c;
+        starRows.push(r);
+      }
+    }
+    for (var a = 0; a < starRows.length; a++) {
+      var r2 = starRows[a], c2 = fixed[r2];
+      if (r2 > 0 && cols[r2 - 1] >= 0 && Math.abs(c2 - cols[r2 - 1]) < 2) return 0;
+      if (r2 + 1 < n && cols[r2 + 1] >= 0 && Math.abs(c2 - cols[r2 + 1]) < 2) return 0;
+      if (r2 > 0 && fixed[r2 - 1] != null && Math.abs(c2 - cols[r2 - 1]) < 2) return 0;
+      if (r2 + 1 < n && fixed[r2 + 1] != null && Math.abs(c2 - cols[r2 + 1]) < 2) return 0;
+    }
+    function rec(row) {
+      if (cnt >= limit) return;
+      if (row === n) { cnt += 1; return; }
+      if (fixed[row] != null) { rec(row + 1); return; }
+      for (var c = 0; c < n; c++) {
+        var idx = row * n + c;
+        if (cells[idx] === 1) continue;          /* ✕ 표시는 못 씀 */
+        if (usedCol[c] || usedReg[region[idx]]) continue;
+        if (row > 0 && Math.abs(c - cols[row - 1]) < 2) continue;
+        if (row + 1 < n && fixed[row + 1] != null && Math.abs(c - fixed[row + 1]) < 2) continue;
+        cols[row] = c;
+        usedCol[c] = true;
+        usedReg[region[idx]] = true;
+        rec(row + 1);
+        usedCol[c] = false;
+        usedReg[region[idx]] = false;
+        cols[row] = -1;
+        if (cnt >= limit) return;
+      }
+    }
+    rec(0);
+    return cnt;
+  }
+
+  /* 지금 판에서 '이 칸은 반드시 토실이' 또는 '이 칸은 반드시 ✕'를 증명해서 알려 준다 */
+  function proveCell(n, region, cells) {
+    var i, empties = [], starCells = [];
+    for (i = 0; i < n * n; i++) { if (cells[i] === 0) empties.push(i); else if (cells[i] === 2) starCells.push(i); }
+    if (!empties.length) return null;
+    var base = countSolutions(n, region, cells, 2);
+    if (base === 0) {
+      /* 지금 ✕ 중에 정답 칸이 있다 → 그 칸을 알려 준다 */
+      for (var e = 0; e < n * n; e++) {
+        if (cells[e] !== 1) continue;
+        var t = cells.slice();
+        t[e] = 0;
+        if (countSolutions(n, region, t, 1) === 1) {
+          return {
+            kind: 'cross', target: e, zone: [e], crossCells: [], unmark: [e],
+            title: '✕ 표시 중에 정답 칸이 있어요',
+            text: '지금 상태로는 답이 나오지 않아요. <b>' + (Math.floor(e / n) + 1) + '번째 줄 ' + (e % n + 1) +
+              '번째 칸</b>의 ✕를 지우면 다시 풀려요.'
+          };
+        }
+      }
+      return null;
+    }
+    /* 반드시 토실이인 칸 */
+    for (var k = 0; k < empties.length; k++) {
+      var j = empties[k], trial = cells.slice();
+      trial[j] = 2;
+      if (countSolutions(n, region, trial, 2) === 1) {
+        return {
+          kind: 'place', target: j, zone: [j],
+          title: '여기밖에 답이 없어요',
+          text: '이 칸을 비워 두면 이 판은 답이 나오지 않아요.<br>그래서 <b>' +
+            (Math.floor(j / n) + 1) + '번째 줄 ' + (j % n + 1) + '번째 칸</b>에 토실이가 와요.'
+        };
+      }
+    }
+    /* 반드시 ✕인 칸 */
+    for (var k2 = 0; k2 < empties.length; k2++) {
+      var j2 = empties[k2], trial2 = cells.slice();
+      trial2[j2] = 1;
+      if (countSolutions(n, region, trial2, 2) === 0) {
+        return {
+          kind: 'cross', target: j2, zone: [j2], crossCells: [j2],
+          title: '여기엔 못 놓아요',
+          text: '이 칸에 토실이를 놓으면 이 판은 답이 나오지 않아요.<br>그래서 <b>' +
+            (Math.floor(j2 / n) + 1) + '번째 줄 ' + (j2 % n + 1) + '번째 칸</b>은 ✕로 지워도 돼요.'
+        };
+      }
+    }
+    return null;
+  }
+
   /* 지금 판에서 논리로 확실한 것 하나를 찾는다 (이유 설명 포함) */
   function findHint() {
     var n = G.n, cells = G.cells, region = G.region, u = unitsOf(n, region);
@@ -721,6 +821,10 @@
         };
       }
     }
+
+    /* 3.5) '이 칸을 비우면 답이 없다' 증명으로 확정 칸 찾기 */
+    var proof = proveCell(n, region, cells);
+    if (proof) return proof;
 
     /* 4) 판이 거의 다 찼을 때: 이미 놓인 토실이가 지워 주는 칸 */
     if (empties <= Math.max(3, n)) {
@@ -1065,6 +1169,15 @@
       markHint(h);
       if (h.kind === 'place') {
         setTimeout(function () { if (!G.given[h.target] && G.cells[h.target] !== 2) { G.cells[h.target] = 0; placeStar(h.target); } }, 120);
+      } else if (h.unmark && h.unmark.length) {
+        setTimeout(function () {
+          var mv = [];
+          for (var u2 = 0; u2 < h.unmark.length; u2++) {
+            var ju = h.unmark[u2];
+            if (G.cells[ju] === 1) { G.cells[ju] = 0; mv.push({ i: ju, prev: 1 }); }
+          }
+          if (mv.length) { pushHist(mv); refreshCells(); }
+        }, 140);
       } else if (h.kind === 'cross' && h.crossCells && h.crossCells.length) {
         setTimeout(function () {
           var move = [];
