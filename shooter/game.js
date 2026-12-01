@@ -98,7 +98,11 @@
   var SAVE_KEY = 'shooter.save.v2';
   var OLD_KEY = 'shooter.save.v1';
   var SAVE = {
-    v: 2, points: 0, upg: { stroller: 0, carseat: 0, bottle: 0 },
+    v: 2, points: 0,
+    upg: {
+      stroller: 0, carseat: 0, bottle: 0,
+      pacifier: 0, rattle: 0, carrier: 0, diaper: 0, bib: 0, thermo: 0
+    },
     best: { score: 0, stage: 1 }, sound: true,
     char: 'balance', diff: 'normal',
     runs: 0, maxStage: 1, hardMax: 0, bossKills: 0, bestCombo: 0,
@@ -115,9 +119,10 @@
     if (!o || typeof o !== 'object') return;
     SAVE.points = Math.max(0, Math.floor(o.points || 0));
     var u = o.upg || {};
-    SAVE.upg.stroller = clamp(Math.floor(u.stroller || 0), 0, 5);
-    SAVE.upg.carseat = clamp(Math.floor(u.carseat || 0), 0, 5);
-    SAVE.upg.bottle = clamp(Math.floor(u.bottle || 0), 0, 5);
+    /* 예전 저장(유모차·카시트·젖병만)에도 새 장비 키가 없으면 0레벨로 안전하게 채운다 */
+    Object.keys(SAVE.upg).forEach(function (k) {
+      SAVE.upg[k] = clamp(Math.floor(u[k] || 0), 0, 5);
+    });
     SAVE.best.score = Math.max(0, Math.floor((o.best && o.best.score) || 0));
     SAVE.best.stage = Math.max(1, Math.floor((o.best && o.best.stage) || 1));
     SAVE.sound = o.sound !== false;
@@ -148,31 +153,102 @@
     }, 1200);
   }
 
+  /* 아기용품 커스텀 아이콘 (로비 칩과 같은 그림 · index.html) */
+  var GEAR_ART = {
+    stroller: '<path d="M12 24L8 12h4" fill="none" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 25h27v4a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#BCE3FF" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 25a7.5 7.5 0 0 1 15 0z" fill="#FFB8CB" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 25V14" fill="none" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 34v3M33 34v3" fill="none" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="38" r="5.6" fill="#FFD98A" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="38" r="4.8" fill="#FFD98A" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    carseat: '<path d="M14 26a10 10 0 0 1 20 0" fill="none" stroke="#2B3A5C" stroke-width="3.6" stroke-linecap="round"/><path d="M10 25h28v5a14 14 0 0 1-28 0z" fill="#C9BFF7" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 25h14v3a7 7 0 0 1-14 0z" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 27l3 7M28.5 27l-3 7" fill="none" stroke="#2B3A5C" stroke-width="2"/><path d="M10 40h28" fill="none" stroke="#2B3A5C" stroke-width="3.2" stroke-linecap="round"/>',
+    bottle: '<path d="M21 8h6v3h-6z" fill="#FFD3E0" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 11h12v6H18z" fill="#A9C9F5" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17h16v20a8 8 0 0 1-16 0z" fill="#FDFEFF" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 28h16v9a8 8 0 0 1-8 8 8 8 0 0 1-8-8z" fill="#FFE0A3" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 21h3M30 25h3" fill="none" stroke="#2B3A5C" stroke-width="2" stroke-linecap="round"/>',
+    pacifier: '<circle cx="24" cy="32" r="8" fill="none" stroke="#FF9EB8" stroke-width="4.6"/><rect x="7" y="16" width="34" height="15" rx="7.5" fill="#A9E2CB" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16v-4a4 4 0 0 1 8 0v4z" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="23.5" r="1.6" fill="#2B3A5C" stroke="none"/><circle cx="35" cy="23.5" r="1.6" fill="#2B3A5C" stroke="none"/><path d="M18 31h12" fill="none" stroke="#2B3A5C" stroke-width="2.2" stroke-linecap="round"/>',
+    rattle: '<circle cx="24" cy="17" r="11.4" fill="#FFC1A3" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="14" r="1.7" fill="#2B3A5C" stroke="none"/><circle cx="28.5" cy="14" r="1.7" fill="#2B3A5C" stroke="none"/><path d="M21 21q3 2.4 6 0" fill="none" stroke="#2B3A5C" stroke-width="1.8"/><path d="M21 27h6v12a3 3 0 0 1-6 0z" fill="#A9E2CB" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 31h6" fill="none" stroke="#2B3A5C" stroke-width="2"/><circle cx="24" cy="43" r="2.6" fill="#FFD98A" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 8l2 4M35.5 8l-2 4" fill="none" stroke="#2B3A5C" stroke-width="2.2" stroke-linecap="round"/>',
+    carrier: '<path d="M16 5c0 9 2 13 5 16M32 5c0 9-2 13-5 16" fill="none" stroke="#2B3A5C" stroke-width="3.4" stroke-linecap="round"/><path d="M14 41l3-11M34 41l-3-11" fill="none" stroke="#2B3A5C" stroke-width="3" stroke-linecap="round"/><path d="M15 22c0-3 2-5 5-5h8c3 0 5 2 5 5v3c0 7-3 11-9 11s-9-4-9-11z" fill="#9EDCC6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="18" r="6.6" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.8" cy="18" r="1.1" fill="#2B3A5C" stroke="none"/><circle cx="26.2" cy="18" r="1.1" fill="#2B3A5C" stroke="none"/><path d="M22.4 21q1.6 1.4 3.2 0" fill="none" stroke="#2B3A5C" stroke-width="1.6"/><circle cx="14.5" cy="26" r="2.4" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="26" r="2.4" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    diaper: '<path d="M9 13h30v7c0 12-6 20-15 22-9-2-15-10-15-22z" fill="#FDFEFF" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 13h30v5H9z" fill="#A9C9F5" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 19h3M39 19h3" fill="none" stroke="#2B3A5C" stroke-width="2.8" stroke-linecap="round"/><path d="M20 26.5c1.5-1.6 4-1 4 1 0-2 2.5-2.6 4-1 1.7 1.8-.8 4.6-4 6.4-3.2-1.8-5.7-4.6-4-6.4z" fill="#FFB8CB" stroke="none"/>',
+    bib: '<circle cx="24" cy="13" r="5.4" fill="none" stroke="#2B3A5C" stroke-width="3"/><path d="M24 19c-7 0-13 2-13 8v3a13 13 0 0 0 26 0v-3c0-6-6-8-13-8z" fill="#FFC49B" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 25l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#FFF3D6" stroke="none"/>',
+    thermo: '<rect x="13" y="6" width="22" height="36" rx="9" fill="#FFF3D6" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="20" r="8.4" fill="#CFF3EF" stroke="#2B3A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20l4-3.6" fill="none" stroke="#2B3A5C" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="20" r="1.7" fill="#2B3A5C" stroke="none"/><path d="M18 34h12" fill="none" stroke="#8FD8CE" stroke-width="3" stroke-linecap="round"/>',
+  };
+  function gearIcon(id) {
+    var art = GEAR_ART[id];
+    if (!art) return '';
+    return '<svg class="gico" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">' + art + '</svg>';
+  }
+
   /* ══════════════════ 장비 상점 ══════════════════ */
   var UP = {
     stroller: {
-      name: '유모차', ico: '🍼', sub: '기체 · 부스터',
+      name: '유모차', sub: '기체 · 이동·연사',
       costs: [60, 120, 200, 320, 460],
       now: function (lv) { return '이동 ' + Math.round(100 + 14 * lv) + '% · 연사 ' + (0.24 * (1 - 0.05 * lv)).toFixed(2) + '초'; },
       next: function (lv) { return '이동 ' + Math.round(114 + 14 * lv) + '% · 연사 ' + (0.24 * (1 - 0.05 * (lv + 1))).toFixed(2) + '초'; }
     },
     carseat: {
-      name: '카시트', ico: '🧺', sub: '방어막 · 내구도',
+      name: '카시트', sub: '방어 · 하트·실드',
       costs: [70, 130, 210, 330, 470],
       now: function (lv) { return '하트 ' + (3 + lv) + '개 · 실드 ' + Math.floor(lv / 2) + '개'; },
       next: function (lv) { return '하트 ' + (4 + lv) + '개 · 실드 ' + Math.floor((lv + 1) / 2) + '개'; }
     },
     bottle: {
-      name: '젖병', ico: '✨', sub: '무기 · 탄막',
+      name: '젖병', sub: '무기 · 탄막·공격',
       costs: [80, 150, 240, 360, 520],
       now: function (lv) { return shotsFor(lv).length + '줄 탄 · 공격 ' + dmgFor(lv); },
       next: function (lv) { return shotsFor(lv + 1).length + '줄 탄 · 공격 ' + dmgFor(lv + 1); }
+    },
+    pacifier: {
+      name: '쪽쪽이', sub: '수집 · 자석·흡수',
+      costs: [50, 100, 170, 260, 380],
+      now: function (lv) { return '자석 ' + Math.round(magnetRangeAt(lv) * 100) + '% · 흡수 +' + Math.round((jellyGrabAt(lv) / 0.075 - 1) * 100) + '%'; },
+      next: function (lv) { return '자석 ' + Math.round(magnetRangeAt(lv + 1) * 100) + '% · 흡수 +' + Math.round((jellyGrabAt(lv + 1) / 0.075 - 1) * 100) + '%'; }
+    },
+    rattle: {
+      name: '딸랑이', sub: '점수 · 콤보·피버',
+      costs: [70, 140, 220, 340, 480],
+      now: function (lv) { return '콤보 ×' + (1 + 40 * comboStepAt(lv)).toFixed(1) + ' · 피버 ' + feverDurAt(lv).toFixed(1) + '초'; },
+      next: function (lv) { return '콤보 ×' + (1 + 40 * comboStepAt(lv + 1)).toFixed(1) + ' · 피버 ' + feverDurAt(lv + 1).toFixed(1) + '초'; }
+    },
+    carrier: {
+      name: '아기띠', sub: '지원 · 쌍둥이 편대',
+      costs: [90, 160, 250, 370, 540],
+      now: function (lv) { return '출격 ' + (mateChanceAt(lv) * 100).toFixed(1) + '% · ' + mateLifeAt(lv).toFixed(1) + '초'; },
+      next: function (lv) { return '출격 ' + (mateChanceAt(lv + 1) * 100).toFixed(1) + '% · ' + mateLifeAt(lv + 1).toFixed(1) + '초'; }
+    },
+    diaper: {
+      name: '기저귀', sub: '필살 · 폭탄',
+      costs: [60, 120, 190, 290, 420],
+      now: function (lv) { return '시작 폭탄 ' + bombsStartAt(lv) + '개 · 한도 ' + bombCapAt(lv) + '개'; },
+      next: function (lv) { return '시작 폭탄 ' + bombsStartAt(lv + 1) + '개 · 한도 ' + bombCapAt(lv + 1) + '개'; }
+    },
+    bib: {
+      name: '턱받이', sub: '방어 · 무적·점수',
+      costs: [80, 140, 220, 330, 470],
+      now: function (lv) { return '무적 ' + invulAt(lv).toFixed(1) + '초 · 점수 +' + Math.round((scoreBonusAt(lv) - 1) * 100) + '%'; },
+      next: function (lv) { return '무적 ' + invulAt(lv + 1).toFixed(1) + '초 · 점수 +' + Math.round((scoreBonusAt(lv + 1) - 1) * 100) + '%'; }
+    },
+    thermo: {
+      name: '온습도계', sub: '기체 · 민첩·보너스',
+      costs: [65, 125, 200, 300, 430],
+      now: function (lv) { return '민첩 +' + Math.round((dragGainAt(lv) / 1.22 - 1) * 100) + '% · 클리어 +' + Math.round((clearBonusAt(lv) - 1) * 100) + '%'; },
+      next: function (lv) { return '민첩 +' + Math.round((dragGainAt(lv + 1) / 1.22 - 1) * 100) + '% · 클리어 +' + Math.round((clearBonusAt(lv + 1) - 1) * 100) + '%'; }
     }
   };
   function maxHearts() { return clamp(3 + SAVE.upg.carseat + CH().hp, 2, 9); }
   function startShield() { return Math.floor(SAVE.upg.carseat / 2); }
   function fireInterval() { return Math.max(0.1, (0.24 * (1 - 0.05 * SAVE.upg.stroller)) / CH().fire); }
   function moveSpeed() { return (0.64 + 0.09 * SAVE.upg.stroller) * CH().speed; }   /* 화면 폭/초 */
+
+  /* ── 장비 레벨 → 실제 수치 (상점 표시와 인게임 로직이 같은 계산을 쓴다) ── */
+  function magnetRangeAt(lv) { return 0.62 + 0.045 * lv; }        /* 자석 반경(화면 폭 대비) */
+  function jellyGrabAt(lv) { return 0.075 + 0.012 * lv; }        /* 별젤리 흡수 반경(기체 크기 대비) */
+  function comboStepAt(lv) { return 0.05 + 0.004 * lv; }        /* 콤보 1당 점수 배수 */
+  function feverDurAt(lv) { return 6.5 + 0.5 * lv; }            /* 피버 지속(초) */
+  function mateChanceAt(lv) { return 0.03 * (1 + 0.25 * lv); }  /* 적 1처치당 편대 1기 */
+  function mateTwinChanceAt(lv) { return 0.01 * (1 + 0.25 * lv); } /* 한 번에 두 기 */
+  function mateLifeAt(lv) { return 7 + 0.9 * lv; }              /* 편대 지속(초) */
+  function bombsStartAt(lv) { return 1 + Math.round(lv * 0.6); } /* 판 시작 폭탄 */
+  function bombCapAt(lv) { return 6 + lv; }                     /* 폭탄 최대 보유 */
+  function invulAt(lv) { return 1.7 + 0.12 * lv; }              /* 피격 뒤 무적(초) */
+  function scoreBonusAt(lv) { return 1 + 0.02 * lv; }           /* 점수 보너스 */
+  function clearBonusAt(lv) { return 1 + 0.06 * lv; }           /* 스테이지 클리어 보너스 */
+  function dragGainAt(lv) { return 1.22 + 0.05 * lv; }          /* 끌기 민첩도 */
+  function dropBandAt(lv) { return 0.115 + 0.007 * lv; }        /* 일반 드랍 확률 구간 */
+  function maxBombs() { return Math.min(5, bombsStartAt(SAVE.upg.diaper) + (SAVE.upg.carseat >= 4 ? 1 : 0)); }
   function dmgFor(lv) { return (lv >= 4 ? 2 : 1) * CH().dmg; }
   function shotsFor(lv) {
     if (lv <= 0) return [{ dx: 0, ang: 0 }];
@@ -344,7 +420,7 @@
     G.boss = null; G.bossDmgQ = 0; G.bossFlushT = 0; G.bossDone = false;
     G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.feversRun = 0;
     G.fever = 0; G.feverT = 0; G.feverOn = false;
-    G.bombs = 1 + (SAVE.upg.carseat >= 4 ? 1 : 0);
+    G.bombs = maxBombs();
     G.powerLv = 0; G.powerT = 0; G.magnetT = 0; G.hurtT = 0;
     G.shake = 0; G.flash = 0; G.partner = null;
     G.slotStage = 0; G.slotOpen = false; G.slotReward = null; G.newBadges = [];
@@ -412,7 +488,7 @@
     G.bossDone = true;
     if (!G.boss) return;
     var b = G.boss;
-    var bonus = Math.round((20 + 15 * G.stage) * DF().score);
+    var bonus = Math.round((20 + 15 * G.stage) * DF().score * clearBonusAt(SAVE.upg.thermo));
     boom(b.x, b.y, 30, '#FFE0A8');
     boom(b.x, b.y, 16, '#FF9FB2');
     G.boss = null;
@@ -457,10 +533,11 @@
   }
 
   /* ══════════════════ 점수·콤보·피버 ══════════════════ */
-  function comboMult() { return 1 + Math.min(G.combo, 40) * 0.05; }
+  function comboMult() { return 1 + Math.min(G.combo, 40) * comboStepAt(SAVE.upg.rattle); }
+  function gearScoreMul() { return scoreBonusAt(SAVE.upg.bib) * (G.feverOn ? 1 + 0.05 * SAVE.upg.rattle : 1); }
   function addScore(n, popup) {
     if (!n) return;
-    var amount = Math.round(n * comboMult() * DF().score);
+    var amount = Math.round(n * comboMult() * DF().score * gearScoreMul());
     G.score += amount;
     SAVE.points += amount;
     SAVE.totalJelly += amount;
@@ -491,6 +568,7 @@
   }
 
   var FEVER_DUR = 6.5;
+  function feverDur() { return feverDurAt(SAVE.upg.rattle); }
   function gainFever(n) {
     if (G.feverOn) return;
     G.fever = clamp(G.fever + n, 0, 100);
@@ -498,8 +576,9 @@
     updateHud(true);
   }
   function startFever() {
-    G.feverOn = true; G.feverT = FEVER_DUR; G.fever = 100;
-    if (P) P.inv = Math.max(P.inv, FEVER_DUR + 0.2);
+    var dur = feverDur();
+    G.feverOn = true; G.feverT = dur; G.fever = 100;
+    if (P) P.inv = Math.max(P.inv, dur + 0.2);
     SAVE.fevers += 1; G.feversRun += 1; writeSave(); checkCodex(true);
     $('#feverFx').hidden = false;
     var el = $('#feverFx');
@@ -557,17 +636,18 @@
     var r = Math.random();
     if (r < 0.012) { dropItem(x, y, Math.random() < 0.5 ? 'bomb' : 'star'); return; }       /* 희귀 1% */
     if (r < 0.042) { dropItem(x, y, pick(['shield', 'heart', 'fever'])); return; }            /* 중급 3% */
-    if (r < 0.115) { dropItem(x, y, pick(['jelly', 'power', 'magnet'])); }                    /* 일반 7% */
+    if (r < dropBandAt(SAVE.upg.thermo)) { dropItem(x, y, pick(['jelly', 'power', 'magnet'])); } /* 일반 7% + 온습도계 */
   }
   function rollMate(x, y) {
     if (G.mates.length >= 2) return;
+    var lv = SAVE.upg.carrier;
     var r = Math.random();
-    if (r < 0.01) { spawnMate(-1); spawnMate(1); }
-    else if (r < 0.03) spawnMate(Math.random() < 0.5 ? -1 : 1);
+    if (r < mateTwinChanceAt(lv)) { spawnMate(-1); spawnMate(1); }
+    else if (r < mateChanceAt(lv)) spawnMate(Math.random() < 0.5 ? -1 : 1);
   }
   function spawnMate(side) {
     if (G.mates.some(function (m) { return m.side === side; })) return;
-    G.mates.push({ side: side, life: 7, t: 0, cool: 0.25, x: P.x + side * 0.1 * VS(), y: P.y + 0.03 * V.h });
+    G.mates.push({ side: side, life: mateLifeAt(SAVE.upg.carrier), t: 0, cool: 0.25, x: P.x + side * 0.1 * VS(), y: P.y + 0.03 * V.h });
     SAVE.twins += 1; writeSave(); checkCodex(true);
     banner(side < 0 ? '토실 1호 출격!' : '토실 2호 출격!');
     tone('sine', 700, 1100, 0.16, 0.045);
@@ -595,8 +675,9 @@
     if (!drag || !G.running || G.paused || !P) return;
     e.preventDefault();
     var p = posFromEvent(e);
-    P.x = clamp(drag.ox + (p.x - drag.px) * 1.22, 0.07 * V.w, 0.93 * V.w);
-    P.y = clamp(drag.oy + (p.y - drag.py) * 1.22, minY(), 0.93 * V.h);
+    var gain = dragGainAt(SAVE.upg.thermo);
+    P.x = clamp(drag.ox + (p.x - drag.px) * gain, 0.07 * V.w, 0.93 * V.w);
+    P.y = clamp(drag.oy + (p.y - drag.py) * gain, minY(), 0.93 * V.h);
   });
   function endDrag() { drag = null; }
   canvas.addEventListener('pointerup', endDrag);
@@ -634,7 +715,7 @@
 
     if (G.feverOn) {
       G.feverT -= dt;
-      G.fever = Math.max(0, 100 * (G.feverT / FEVER_DUR));
+      G.fever = Math.max(0, 100 * (G.feverT / feverDur()));
       if (G.feverT <= 0) { G.feverOn = false; G.fever = 0; updateHud(true); }
       updateHud();
     }
@@ -938,13 +1019,13 @@
       k.x += Math.sin(k.t * 3 + k.vx) * 0.5;
       if (G.magnetT > 0 && P && P.alive) {
         var dx = P.x - k.x, dy = P.y - k.y, dd = Math.hypot(dx, dy) || 1;
-        if (dd < 0.62 * V.w) {
+        if (dd < magnetRangeAt(SAVE.upg.pacifier) * V.w) {
           k.x += dx / dd * 0.5 * V.h * dt;
           k.y += dy / dd * 0.5 * V.h * dt;
         }
       }
       if (k.t > 12 || k.y > V.h + 30) { G.pickups.splice(i, 1); continue; }
-      if (P && P.alive && Math.hypot(P.x - k.x, P.y - k.y) < k.r + 0.075 * VS()) {
+      if (P && P.alive && Math.hypot(P.x - k.x, P.y - k.y) < k.r + jellyGrabAt(SAVE.upg.pacifier) * VS()) {
         applyPickup(k);
         spark(k.x, k.y, 7, '#FFE7A8');
         G.pickups.splice(i, 1);
@@ -981,7 +1062,7 @@
         popupAt(k.x, k.y - 20, '피버 +40', '#FFC08A');
         break;
       case 'bomb':
-        G.bombs = Math.min(6, G.bombs + 1);
+        G.bombs = Math.min(bombCapAt(SAVE.upg.diaper), G.bombs + 1);
         popupAt(k.x, k.y - 20, '폭탄+1', '#FFB08A');
         updateBombBtn();
         break;
@@ -1139,7 +1220,7 @@
     G.hurtT = 0.8;
     if (P.shield > 0) {
       P.shield -= 1;
-      P.inv = 0.9;
+      P.inv = 0.9 + 0.06 * SAVE.upg.bib;
       G.flash = 0.5; G.flashColor = '140,220,255';
       G.shake = 6;
       tone('sine', 520, 300, 0.18, 0.05);
@@ -1149,7 +1230,7 @@
       return;
     }
     P.hp -= 1;
-    P.inv = 1.7;
+    P.inv = invulAt(SAVE.upg.bib);
     G.flash = 0.9; G.flashColor = '255,90,90';
     G.shake = 12;
     G.combo = 0; G.comboT = 0;
@@ -2322,17 +2403,20 @@
     var host = $('#upList');
     var html = '';
     Object.keys(UP).forEach(function (id) {
-      var u = UP[id], lv = SAVE.upg[id], max = lv >= 5;
+      var u = UP[id], lv = SAVE.upg[id] || 0, max = lv >= 5;
       var price = max ? 0 : u.costs[lv];
       var can = !max && SAVE.points >= price;
       html += '<div class="upcard" data-max="' + (max ? 1 : 0) + '" data-up="' + id + '">' +
-        '<span class="upcard__ico" aria-hidden="true">' + u.ico + '</span>' +
-        '<div class="upcard__body">' +
-        '<p class="upcard__name">' + u.name + ' <em>Lv ' + lv + '</em></p>' +
-        '<p class="upcard__now">' + u.now(lv) + '</p>' +
-        (max ? '<p class="upcard__next">최고 단계예요 · 든든해요!</p>' : '<p class="upcard__next">다음: ' + u.next(lv) + '</p>') +
-        '<span class="upcard__dots">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < lv ? 'is-on' : '') + '"></i>'; }).join('') + '</span>' +
+        '<div class="upcard__head">' +
+        '<span class="upcard__ico" aria-hidden="true">' + gearIcon(id) + '</span>' +
+        '<div class="upcard__ttl">' +
+        '<p class="upcard__name">' + u.name + '<em>Lv ' + lv + '</em></p>' +
+        '<p class="upcard__sub">' + u.sub + '</p>' +
         '</div>' +
+        '</div>' +
+        '<p class="upcard__now">' + u.now(lv) + '</p>' +
+        (max ? '<p class="upcard__next">최고 단계 · 든든해요!</p>' : '<p class="upcard__next">다음 ' + u.next(lv) + '</p>') +
+        '<span class="upcard__dots">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < lv ? 'is-on' : '') + '"></i>'; }).join('') + '</span>' +
         (max
           ? '<button class="upcard__buy is-max" type="button" disabled>최고</button>'
           : '<button class="upcard__buy" type="button" data-buy="' + id + '"' + (can ? '' : ' disabled') + '><b><i>★</i>' + price + '</b><small>' + (can ? '사기' : '별 부족') + '</small></button>') +
@@ -2518,7 +2602,7 @@
       G.powerLv = 3; G.powerT = 30;
       banner('젖병 풀파워! 30초');
     } else if (item.k === 'bomb') {
-      G.bombs = Math.min(6, G.bombs + m);
+      G.bombs = Math.min(bombCapAt(SAVE.upg.diaper), G.bombs + m);
       updateBombBtn();
       banner('폭탄 +' + m);
     } else if (item.k === 'shield') {
