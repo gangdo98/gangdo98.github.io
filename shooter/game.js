@@ -1545,6 +1545,15 @@
       startSolo();
     });
     $('#resShop').addEventListener('click', function () { SFX.ui(); showSheet('shop'); });
+    $('#homeBtn').addEventListener('click', function () {
+      SFX.ui();
+      if (G.online) leaveRoom();
+      G.running = false; G.over = false; G.paused = false;
+      hideOverlays();
+      $('#hud').hidden = true;
+      $('#splash').classList.add('is-on');
+      renderSplashStats();
+    });
     $('#roomCreate').addEventListener('click', function () { ac(); createRoomNow(); });
     $('#roomJoinBtn').addEventListener('click', function () {
       var v = $('#roomCode').value;
