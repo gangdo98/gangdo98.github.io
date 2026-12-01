@@ -930,7 +930,8 @@
     var n = G.n, stars = 0;
     for (var i = 0; i < n * n; i++) if (G.cells[i] === 2) stars++;
     NET.playerSet(G.duel.code, {
-      stars: stars, hearts: G.hearts, done: !!done, t: Date.now(), seat: G.duel.seat
+      stars: stars, hearts: G.hearts, done: !!done, seat: G.duel.seat,
+      ms: done ? Math.max(0, Date.now() - G.startAt) : 0
     });
   }
   function paintVersus(room) {
@@ -939,8 +940,9 @@
     var mine = players[me] || {};
     var other = null;
     for (var k in players) if (k !== me) other = players[k];
-    $('#vsMe').textContent = (mine.stars | 0) + '/' + G.n;
-    $('#vsYou').textContent = other ? ((other.stars | 0) + '/' + G.n) : '—';
+    $('#vsMe').textContent = mine.done ? ('완료 ' + fmtTime(mine.ms | 0)) : ((mine.stars | 0) + '/' + G.n);
+    $('#vsYou').textContent = !other ? '—'
+      : (other.done ? ('완료 ' + fmtTime(other.ms | 0)) : ((other.stars | 0) + '/' + G.n));
     $('#vsMeHearts').textContent = heartsStr(mine.hearts);
     $('#vsYouHearts').textContent = other ? heartsStr(other.hearts) : '♥♥♥';
     if (other && other.done && !G.won && !G.lost) {
@@ -1035,8 +1037,10 @@
       var iWon = winner === G.duel.uid;
       $('#duelEndTitle').textContent = iWon ? '이겼어요! 🎉' : '아쉬워요…';
       var mt = players[G.duel.uid] || {}, ot = players[ids.filter(function (k) { return k !== G.duel.uid; })[0]] || {};
-      $('#duelEndStat').innerHTML = '내 기록 ' + ((mt.stars | 0) + '/' + G.n) + ' · 하트 ' + heartsStr(mt.hearts) +
-        '<br>짝꿍 ' + ((ot.stars | 0) + '/' + G.n) + ' · 하트 ' + heartsStr(ot.hearts);
+      var myTime = mt.done ? fmtTime(mt.ms | 0) : '미완주';
+      var otTime = ot.done ? fmtTime(ot.ms | 0) : '미완주';
+      $('#duelEndStat').innerHTML = '내 기록 <b>' + myTime + '</b> · ' + ((mt.stars | 0) + '/' + G.n) + ' · 하트 ' + heartsStr(mt.hearts) +
+        '<br>짝꿍 <b>' + otTime + '</b> · ' + ((ot.stars | 0) + '/' + G.n) + ' · 하트 ' + heartsStr(ot.hearts);
       showSheet('#sheetDuelEnd');
       G.on = false;
       stopTimer();

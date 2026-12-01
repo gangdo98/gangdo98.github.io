@@ -126,6 +126,7 @@
     ready().then(function (u) {
       if (!u) return;
       var patch = { stars: data.stars | 0, hearts: data.hearts | 0, done: !!data.done, t: now() };
+      if (data.ms != null) patch.ms = data.ms | 0;
       if (data.seat != null) patch.seat = data.seat | 0;
       if (data.lv != null) patch.lv = data.lv | 0;
       return d.ref(BASE + '/rooms/' + code + '/players/' + u).update(patch);
