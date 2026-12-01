@@ -507,15 +507,16 @@
     paintHud();
   }
 
-  function paintCross(i) {
-    if (G.won || G.lost) return;
-    if (G.given[i]) return;
-    if (G.cells[i] !== 0) return;
+  function paintCross(i, noHist) {
+    if (G.won || G.lost) return null;
+    if (G.given[i]) return null;
+    if (G.cells[i] !== 0) return null;
     var rec = setCell(i, 1);
-    if (!rec) return;
-    pushHist([rec]);
+    if (!rec) return null;
+    if (!noHist) pushHist([rec]);
     refreshCells();
     buzz(4);
+    return rec;
   }
 
   function checkWin() {
@@ -999,7 +1000,9 @@
     var meta = room.meta || {};
     if (G.duel && G.duel.code === code) {
       if (meta.status === 'waiting' && count >= 2) {
-        $('#roomState').textContent = '짝꿍이 들어왔어요! 시작을 눌러 주세요.';
+        $('#roomState').textContent = (G.duel && G.duel.host)
+          ? '짝꿍이 들어왔어요! 시작을 눌러 주세요.'
+          : '짝꿍이 시작하길 기다리는 중…';
       }
       if (meta.status === 'play') {
         $('#roomState').textContent = '지금 대전 중이에요.';
@@ -1099,14 +1102,20 @@
     /* 보드: 탭 = ✕ → 토실이 → 빈칸, 끌기 = ✕ */
     var board = $('#board');
     var drawn = null;
+    function paintDrag(i) {
+      if (!drawn || drawn.seen[i]) return;
+      drawn.seen[i] = 1;
+      var rec = paintCross(i, true);
+      if (rec) drawn.moves.push(rec);
+    }
     board.addEventListener('pointerdown', function (e) {
       var cell = e.target.closest ? e.target.closest('.cell') : null;
       if (!cell) return;
       e.preventDefault();
       var i = +cell.dataset.i;
-      drawn = { start: i, moved: false, seen: {} };
+      drawn = { start: i, moved: false, seen: {}, moves: [] };
       try { board.setPointerCapture(e.pointerId); } catch (err) { }
-      if (G.xmode) { paintCross(i); drawn.seen[i] = 1; drawn.painting = true; }
+      if (G.xmode) { drawn.painting = true; paintDrag(i); }
     });
     board.addEventListener('pointermove', function (e) {
       if (!drawn) return;
@@ -1115,16 +1124,20 @@
       if (!cell || !board.contains(cell)) return;
       var i = +cell.dataset.i;
       if (i === drawn.start) return;
-      if (!drawn.painting) { drawn.painting = true; paintCross(drawn.start); drawn.seen[drawn.start] = 1; }
-      if (!drawn.seen[i]) { drawn.seen[i] = 1; paintCross(i); }
+      if (!drawn.painting) { drawn.painting = true; paintDrag(drawn.start); }
+      paintDrag(i);
       drawn.moved = true;
     });
     board.addEventListener('pointerup', function (e) {
       if (!drawn) return;
-      if (!drawn.moved && !drawn.painting) cycleCell(drawn.start);
+      if (drawn.moves.length) pushHist(drawn.moves);       /* 끌어 그은 ✕는 한 번에 되돌린다 */
+      else if (!drawn.moved && !drawn.painting) cycleCell(drawn.start);
       drawn = null;
     });
-    board.addEventListener('pointercancel', function () { drawn = null; });
+    board.addEventListener('pointercancel', function () {
+      if (drawn && drawn.moves.length) pushHist(drawn.moves);
+      drawn = null;
+    });
 
     $('#playBtn').onclick = function () { newGame({ mode: 'level', lv: save.lv }); };
     $('#dailyBtn').onclick = function () {
