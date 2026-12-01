@@ -615,7 +615,7 @@
     var names = ['민트', '하늘', '보라', '살구', '노랑', '분홍', '연두', '물빛', '모래', '라일락'];
     return names[v % names.length];
   }
-  /* 지금 판에서 논리로 확실한 것 하나를 찾는다 */
+  /* 지금 판에서 논리로 확실한 것 하나를 찾는다 (이유 설명 포함) */
   function findHint() {
     var n = G.n, cells = G.cells, region = G.region, u = unitsOf(n, region);
     var i, stars = [], empties = 0;
@@ -631,85 +631,131 @@
       for (var k = 0; k < list.length; k++) if (cells[list[k]] === 2) return true;
       return false;
     }
-    /* 1) 남은 칸이 하나뿐인 줄/구역 */
+    function lineName(r, c, kind) {
+      if (kind === 'rows') return (r + 1) + '번째 가로줄';
+      return (c + 1) + '번째 세로줄';
+    }
+
+    /* 1) 남은 칸이 딱 하나뿐인 줄/구역 → 여기에 토실이 */
     var order = [['regs', '구역'], ['rows', '가로줄'], ['cols', '세로줄']];
     for (var oi = 0; oi < order.length; oi++) {
-      var kind = order[oi][0], label = order[oi][1], arr = u[kind];
+      var kind = order[oi][0], arr = u[kind];
       for (var k = 0; k < arr.length; k++) {
         if (hasStar(arr[k])) continue;
         var free = freeOf(arr[k]);
         if (free.length === 1) {
-          var cell = free[0], r = Math.floor(cell / n), c1 = cell % n;
-          var extra = '';
-          if (kind === 'regs') extra = ' ' + regionName(k) + '색 구역';
+          var cell = free[0], rr = Math.floor(cell / n), cc = cell % n;
+          var where = kind === 'regs' ? ' ' + regionName(k) + '색 구역' : (kind === 'rows' ? ' 가로줄' : ' 세로줄');
           return {
             kind: 'place', target: cell, zone: arr[k],
             title: '여기밖에 없어요',
-            text: '이' + (kind === 'rows' ? ' 가로줄' : kind === 'cols' ? ' 세로줄' : '') + extra +
-              '에는 아직 토실이가 없는데, 남은 칸이 <b>딱 1칸</b>이에요.<br>그래서 <b>' + (r + 1) + '번째 줄 ' + (c1 + 1) + '번째 칸</b>에 토실이가 와요.'
+            text: '이' + where + '에는 아직 토실이가 없는데 남은 칸이 <b>딱 1칸</b>이에요.<br>' +
+              '그래서 <b>' + (rr + 1) + '번째 줄 ' + (cc + 1) + '번째 칸</b>에 토실이가 와요.'
           };
         }
       }
     }
-    /* 2) 한 줄에 남은 후보가 한 구역에만 몰려 있음 → 그 구역은 이 줄에서만 */
-    var pairs = [['rows', '가로줄'], ['cols', '세로줄']];
-    for (var pi = 0; pi < pairs.length; pi++) {
-      var pk = pairs[pi][0], plabel = pairs[pi][1], parr = u[pk];
-      for (var k2 = 0; k2 < parr.length; k2++) {
-        if (hasStar(parr[k2])) continue;
-        var f2 = freeOf(parr[k2]);
-        if (f2.length < 2) continue;
-        var regsSet = {}, allSame = true, first = -1;
-        for (var q = 0; q < f2.length; q++) {
-          var rv = region[f2[q]];
-          if (first < 0) first = rv;
-          else if (rv !== first) { allSame = false; break; }
-          regsSet[rv] = 1;
-        }
-        if (allSame && first >= 0) {
-          var zone = [];
-          for (var z = 0; z < n * n; z++) if (region[z] === first) zone.push(z);
-          var frees = f2.map(function (x) { return (Math.floor(x / n) + 1) + '-' + (x % n + 1); });
-          return {
-            kind: 'cross', target: f2[0], zone: zone,
-            title: '구역이 줄을 정해요',
-            text: '이 ' + plabel + '에서 토실이가 들어갈 수 있는 칸이 모두 <b>' + regionName(first) + '색 구역</b>에 있어요.<br>그래서 <b>' + regionName(first) + '색 구역의 토실이는 이 ' + plabel + '에</b> 있고, 구역의 다른 칸은 ✕로 지워도 돼요.'
-          };
-        }
+
+    /* 2) 구역의 남은 칸이 모두 한 줄에 몰려 있음 → 그 줄의 토실이는 이 구역 것, 줄의 다른 칸은 ✕ */
+    for (var v = 0; v < n; v++) {
+      var regCells = u.regs[v];
+      if (hasStar(regCells)) continue;
+      var rf = freeOf(regCells);
+      if (rf.length < 2 || rf.length === regCells.length) continue;
+      var rowsSet = {}, colsSet = {}, oneRow = true, oneCol = true, r0 = -1, c0 = -1;
+      for (var q = 0; q < rf.length; q++) {
+        var qr = Math.floor(rf[q] / n), qc = rf[q] % n;
+        rowsSet[qr] = 1; colsSet[qc] = 1;
+        if (r0 < 0) { r0 = qr; c0 = qc; } else { if (qr !== r0) oneRow = false; if (qc !== c0) oneCol = false; }
       }
-    }
-    /* 3) 이미 놓인 토실이가 지워 주는 칸 (판이 거의 다 찼을 때만) */
-    for (var s = 0; s < (empties <= Math.max(3, n) ? stars.length : 0); s++) {
-      var si = stars[s], sr = Math.floor(si / n), sc = si % n;
-      var cand = [];
-      for (var cc = 0; cc < n; cc++) { var a1 = sr * n + cc; if (cells[a1] === 0) cand.push(a1); }
-      for (var rr = 0; rr < n; rr++) { var a2 = rr * n + sc; if (cells[a2] === 0) cand.push(a2); }
-      var regCells = u.regs[region[si]];
-      for (var rc = 0; rc < regCells.length; rc++) { var a3 = regCells[rc]; if (cells[a3] === 0) cand.push(a3); }
-      var adj = adjacentIdx(n, si);
-      for (var ad = 0; ad < adj.length; ad++) if (cells[adj[ad]] === 0) cand.push(adj[ad]);
-      if (cand.length) {
-        var pick = cand[0];
-        return {
-          kind: 'cross', target: pick, zone: [pick],
-          title: '이미 놓인 토실이 때문에',
-          text: '토실이는 같은 줄·같은 색 구역에 한 마리뿐이고, 서로 닿을 수 없어요.<br>그래서 <b>' +
-            (Math.floor(pick / n) + 1) + '번째 줄 ' + (pick % n + 1) + '번째 칸</b>은 ✕로 지워도 돼요.'
+      if (oneRow) {
+        var cross = [];
+        for (var cc2 = 0; cc2 < n; cc2++) {
+          var j = r0 * n + cc2;
+          if (region[j] !== v && cells[j] === 0) cross.push(j);
+        }
+        if (cross.length) return {
+          kind: 'cross', target: cross[0], zone: regCells, crossCells: cross,
+          title: '구역이 줄을 정했어요',
+          text: '이 <b>' + regionName(v) + '색 구역</b>에 남은 칸이 모두 <b>' + (r0 + 1) + '번째 가로줄</b>에 있어요.<br>' +
+            '구역마다 토실이는 한 마리니까, 그 가로줄의 토실이는 이 구역에서 나와요.<br>그래서 줄의 다른 칸 ' + cross.length + '개는 ✕로 지워도 돼요.'
+        };
+      }
+      if (oneCol) {
+        var cross2 = [];
+        for (var rr2 = 0; rr2 < n; rr2++) {
+          var j2 = rr2 * n + c0;
+          if (region[j2] !== v && cells[j2] === 0) cross2.push(j2);
+        }
+        if (cross2.length) return {
+          kind: 'cross', target: cross2[0], zone: regCells, crossCells: cross2,
+          title: '구역이 줄을 정했어요',
+          text: '이 <b>' + regionName(v) + '색 구역</b>에 남은 칸이 모두 <b>' + (c0 + 1) + '번째 세로줄</b>에 있어요.<br>' +
+            '구역마다 토실이는 한 마리니까, 그 세로줄의 토실이는 이 구역에서 나와요.<br>그래서 줄의 다른 칸 ' + cross2.length + '개는 ✕로 지워도 돼요.'
         };
       }
     }
-    /* 4) 마지막: 정답 칸을 살짝 */
-    for (var r3 = 0; r3 < n; r3++) {
+
+    /* 3) 한 줄의 남은 칸이 모두 한 구역에 몰려 있음 → 그 구역의 다른 칸은 ✕ */
+    var pairs = [['rows', '가로줄'], ['cols', '세로줄']];
+    for (var pi = 0; pi < pairs.length; pi++) {
+      var pk = pairs[pi][0], parr = u[pk];
+      for (var k3 = 0; k3 < parr.length; k3++) {
+        if (hasStar(parr[k3])) continue;
+        var f3 = freeOf(parr[k3]);
+        if (f3.length < 2 || f3.length === parr[k3].length) continue;
+        var rv = region[f3[0]], same = true;
+        for (var q3 = 1; q3 < f3.length; q3++) if (region[f3[q3]] !== rv) { same = false; break; }
+        if (!same) continue;
+        var zone = u.regs[rv].slice();
+        var cross3 = [];
+        for (var z = 0; z < zone.length; z++) if (cells[zone[z]] === 0 && f3.indexOf(zone[z]) < 0) cross3.push(zone[z]);
+        if (!cross3.length) continue;
+        var lineIdx = Math.floor(parr[k3][0] / n);
+        return {
+          kind: 'cross', target: cross3[0], zone: zone, crossCells: cross3,
+          title: '이 줄은 이 구역 것이에요',
+          text: '이 ' + (pk === 'rows' ? '가로줄' : '세로줄') + '에서 토실이가 들어갈 수 있는 칸이 모두 <b>' +
+            regionName(rv) + '색 구역</b>에 있어요.<br>그래서 <b>' + regionName(rv) + '색 구역의 토실이는 이 ' +
+            (pk === 'rows' ? '가로줄' : '세로줄') + '</b>에 있고, 구역의 다른 칸 ' + cross3.length + '개는 ✕로 지워도 돼요.'
+        };
+      }
+    }
+
+    /* 4) 판이 거의 다 찼을 때: 이미 놓인 토실이가 지워 주는 칸 */
+    if (empties <= Math.max(3, n)) {
+      for (var s = 0; s < stars.length; s++) {
+        var si = stars[s], sr = Math.floor(si / n), sc = si % n;
+        var cand = [];
+        for (var cc3 = 0; cc3 < n; cc3++) { var a1 = sr * n + cc3; if (cells[a1] === 0) cand.push(a1); }
+        for (var rr3 = 0; rr3 < n; rr3++) { var a2 = rr3 * n + sc; if (cells[a2] === 0) cand.push(a2); }
+        var regC = u.regs[region[si]];
+        for (var rc = 0; rc < regC.length; rc++) { if (cells[regC[rc]] === 0) cand.push(regC[rc]); }
+        var adj = adjacentIdx(n, si);
+        for (var ad = 0; ad < adj.length; ad++) if (cells[adj[ad]] === 0) cand.push(adj[ad]);
+        if (cand.length) {
+          return {
+            kind: 'cross', target: cand[0], zone: [cand[0]], crossCells: cand,
+            title: '이미 놓인 토실이 때문에',
+            text: '토실이는 같은 줄·같은 색 구역에 한 마리뿐이고, 서로 닿을 수 없어요.<br>' +
+              '그래서 지금 비어 있는 <b>' + cand.length + '칸</b>은 ✕로 지워도 돼요.'
+          };
+        }
+      }
+    }
+
+    /* 5) 마지막: 정답 칸을 살짝 */
+    for (var r5 = 0; r5 < n; r5++) {
       var hasRow = false;
-      for (var c3 = 0; c3 < n; c3++) if (cells[r3 * n + c3] === 2) hasRow = true;
+      for (var c5 = 0; c5 < n; c5++) if (cells[r5 * n + c5] === 2) hasRow = true;
       if (hasRow) continue;
-      var tgt = r3 * n + G.solution[r3];
+      var tgt = r5 * n + G.solution[r5];
       if (cells[tgt] !== 0) continue;
       return {
-        kind: 'place', target: tgt, zone: u.rows[r3].concat(u.regs[region[tgt]]),
+        kind: 'place', target: tgt, zone: u.rows[r5].concat(u.regs[region[tgt]]),
         title: '정답을 살짝 보여 드릴게요',
-        text: '지금 판에서 바로 풀리는 칸이 없어서 정답을 하나 알려 드려요.<br><b>' +
-          (r3 + 1) + '번째 줄 ' + (G.solution[r3] + 1) + '번째 칸</b>에 토실이가 와요.'
+        text: '지금 판에서 바로 풀리는 칸을 찾지 못해서 정답을 하나 알려 드려요.<br>' +
+          '<b>' + (r5 + 1) + '번째 줄 ' + (G.solution[r5] + 1) + '번째 칸</b>에 토실이가 와요.'
       };
     }
     return null;
@@ -757,7 +803,7 @@
     pendingHint = h;
     $('#hintTitle').textContent = h.title;
     $('#hintWhy').innerHTML = h.text;
-    $('#hintApply').textContent = h.kind === 'place' ? '그 칸 표시하고 바로 놓기' : '어디를 지울지 표시하기';
+    $('#hintApply').textContent = h.kind === 'place' ? '그 칸 표시하고 바로 놓기' : '표시하고 한 번에 ✕ 긋기';
     $('#hintApply').dataset.mode = h.kind;
     showSheet('#sheetHint');
   }
@@ -1019,8 +1065,22 @@
       markHint(h);
       if (h.kind === 'place') {
         setTimeout(function () { if (!G.given[h.target] && G.cells[h.target] !== 2) { G.cells[h.target] = 0; placeStar(h.target); } }, 120);
+      } else if (h.kind === 'cross' && h.crossCells && h.crossCells.length) {
+        setTimeout(function () {
+          var move = [];
+          for (var k = 0; k < h.crossCells.length; k++) {
+            var j = h.crossCells[k];
+            if (G.cells[j] === 0) {
+              G.cells[j] = 1;
+              var el = cellEl(j);
+              if (el) { el.classList.add('is-auto'); }
+              move.push({ i: j, prev: 0 });
+            }
+          }
+          if (move.length) { pushHist(move); refreshCells(); buzz(8); }
+        }, 140);
       }
-      setTimeout(clearZone, 2600);
+      setTimeout(clearZone, 3200);
     };
     $$('[data-close]').forEach(function (b) { b.onclick = closeSheets; });
     $$('.sheet').forEach(function (s) {
