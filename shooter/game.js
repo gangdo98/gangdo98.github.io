@@ -176,7 +176,7 @@
   function newPlayer() {
     return {
       x: V.w * 0.5, y: V.h * 0.8, hp: maxHearts(), maxHp: maxHearts(), shield: startShield(),
-      inv: 1.2, vx: 0, alive: true, deadT: 0, lastX: V.w * 0.5
+      inv: 2.2, vx: 0, alive: true, deadT: 0, lastX: V.w * 0.5
     };
   }
 
@@ -187,7 +187,7 @@
     var events = [];
     var t = 1.4;
     while (t < dur - 2.2) {
-      var kind = rng() < (0.2 + 0.035 * stage) ? 'bomb' : 'cloud';
+      var kind = rng() < (0.12 + 0.025 * stage) ? 'bomb' : 'cloud';
       var count = 1 + Math.floor(rng() * Math.min(2 + stage, 4));
       var pattern = Math.floor(rng() * 3);
       var x0 = 0.16 + rng() * 0.68;
@@ -437,6 +437,24 @@
     });
   }
 
+  /* 살짝 조준 보정 — 위쪽 가까운 적(또는 보스) 쪽으로 총이 기운다.
+     움직임·회피는 그대로 사람 몫이고, 한 손으로도 적을 맞힐 수 있게. */
+  function aimAngle() {
+    if (!P) return 0;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < G.enemies.length; i += 1) {
+      var e = G.enemies[i];
+      if (e.y > P.y - 0.02 * V.h) continue;
+      var dx = e.x - P.x;
+      if (Math.abs(dx) > 0.3 * V.w) continue;
+      var d = Math.hypot(dx, e.y - P.y);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (!best && G.boss && G.phase === 'boss' && Math.abs(G.boss.x - P.x) < 0.34 * V.w) best = G.boss;
+    if (!best) return 0;
+    return clamp(Math.atan2(best.x - P.x, P.y - best.y), -0.32, 0.32);
+  }
+
   function updatePlayer(dt) {
     if (!P) return;
     G.fireT -= dt;
@@ -446,11 +464,13 @@
       G.fireT = fireInterval();
       var lv = SAVE.upg.bottle;
       var shots = shotsFor(lv);
+      var aim = aimAngle();
       for (var i = 0; i < shots.length; i += 1) {
         var s = shots[i];
+        var a = clamp(aim + s.ang, -0.55, 0.55);
         G.shots.push({
-          x: P.x + s.dx * V.w, y: P.y - 0.03 * V.h,
-          vx: Math.sin(s.ang) * 0.55 * V.h, vy: -0.95 * V.h,
+          x: P.x + s.dx * VS(), y: P.y - 0.03 * V.h,
+          vx: Math.sin(a) * 0.95 * V.h, vy: -Math.cos(a) * 0.95 * V.h,
           r: 0.014 * VS(), dmg: dmgFor(lv), t: 0
         });
       }
@@ -527,13 +547,13 @@
       if (e.kind === 'bomb') {
         e.bubbleT -= dt;
         if (e.bubbleT <= 0 && e.y > 0.1 * V.h) {
-          e.bubbleT = rand(2.2, 3.6);
-          shootAim(e.x, e.y, 0.28 * V.h);
+          e.bubbleT = rand(3.2, 5.2);
+          shootAim(e.x, e.y, 0.21 * V.h);
         }
       }
       if (e.y > V.h + e.r * 2) { G.enemies.splice(i, 1); continue; }
       if (P && P.alive && P.inv <= 0) {
-        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.86 + 0.045 * VS()) {
+        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.8 + 0.036 * VS()) {
           G.enemies.splice(i, 1);
           boom(e.x, e.y, 7, '#FFDCE8');
           hurt();
@@ -558,7 +578,7 @@
       var b = G.ebullets[i];
       b.x += b.vx * dt; b.y += b.vy * dt; b.t += dt;
       if (b.y > V.h + 40 || b.y < -80 || b.x < -80 || b.x > V.w + 80) { G.ebullets.splice(i, 1); continue; }
-      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + 0.04 * VS()) {
+      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + 0.034 * VS()) {
         G.ebullets.splice(i, 1);
         hurt();
       }
@@ -628,7 +648,7 @@
       }
     }
     if (P && P.alive && P.inv <= 0 && b.appear > 0.6) {
-      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.8 + 0.045 * VS()) hurt();
+      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.75 + 0.034 * VS()) hurt();
     }
     if (G.online && b.hp <= 0 && !G.bossDone) bossDefeated();
   }
@@ -1627,6 +1647,7 @@
         bossNow: function () { G.stageT = G.wave.duration; enterBoss(); },
         hurt: function () { P.inv = 0; hurt(); },
         setHp: function (n) { P.hp = n; updateHud(true); },
+        move: function (fx, fy) { P.x = fx * V.w; P.y = fy * V.h; },
         forceClear: function () { if (G.phase === 'wave') { G.stageT = G.wave.duration; enterBoss(); } if (G.boss) { G.boss.hp = 0; bossDefeated(); } },
         stage: function () { return G.stage; },
         score: function () { return G.score; },
