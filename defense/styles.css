@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   border-radius:11px;background:linear-gradient(180deg,rgba(22,54,72,.95),rgba(11,30,44,.95));
   border:1.5px solid rgba(255,255,255,.14);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .tchip canvas{width:34px;height:34px;display:block}
-.tchip__n{font-size:9px;font-weight:800;color:#E7F7FF;line-height:1.1;white-space:nowrap}
+.tchip__n{font-size:9px;font-weight:800;color:#E7F7FF;line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .tchip__c{font-size:9px;font-weight:800;color:#FFDD6B;line-height:1.1}
 .tchip.is-on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,197,61,.5);transform:translateY(-1px)}
 .tchip.is-poor{opacity:.45}
