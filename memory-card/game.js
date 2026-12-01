@@ -173,13 +173,26 @@
       btn.innerHTML =
         '<span class="card__inner">' +
           '<span class="card__face card__face--back"><img src="img/t00-smile.webp" alt="" aria-hidden="true" width="120" height="120"></span>' +
-          '<span class="card__face card__face--front"><img src="' + card.img + '" alt="" aria-hidden="true" width="256" height="256" loading="eager" decoding="async"></span>' +
+          '<span class="card__face card__face--front"><img class="cardImg" data-base="' + card.img + '" src="' + card.img + '" alt="" aria-hidden="true" width="256" height="256" loading="eager" decoding="async"></span>' +
         '</span>';
+      var im = btn.querySelector('.cardImg');
+      if (im) im.addEventListener('error', function () { retryImg(this); });
       frag.appendChild(btn);
     });
     board.innerHTML = '';
     board.appendChild(frag);
     applyGrid();
+  }
+
+  /* 느린 회선에서 서비스 워커가 잠시 비운 자리 — 같은 그림을 몇 번 더 부른다 */
+  function retryImg(img) {
+    var n = Number(img.dataset.retry || 0);
+    if (n >= 4) return;
+    img.dataset.retry = n + 1;
+    var base = img.dataset.base || img.getAttribute('src');
+    setTimeout(function () {
+      img.src = base + '?r=' + (n + 1);
+    }, 400 * Math.pow(2, n));
   }
 
   /* ───────── 화면 갱신 ───────── */
@@ -248,6 +261,7 @@
 
   /* ───────── 게임 시작 ───────── */
   function startGame(level, mode) {
+    S.gen = (S.gen || 0) + 1;
     S.level = level || S.level;
     S.mode = mode || S.mode;
     S.pairs = LEVELS[S.level].pairs;
@@ -442,7 +456,9 @@
 
     paintBests();
     /* 마지막 짝의 반짝임을 보고 나서 결과가 덮이도록 잠깐 기다린다 */
+    var gen = S.gen;
     setTimeout(function () {
+      if (S.gen !== gen) return;
       showResult();
       confetti();
     }, 640);
