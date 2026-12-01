@@ -887,12 +887,15 @@
       var gx1 = segs[i + 1].x;
       if (gx1 <= gx0) continue;
       if (gx1 < cam.x - 40 || gx0 > cam.x + V.w + 40) continue;
-      var pitG = CTX.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 170);
-      pitG.addColorStop(0, 'rgba(112,88,58,.22)');
-      pitG.addColorStop(0.55, 'rgba(112,88,58,.10)');
-      pitG.addColorStop(1, 'rgba(112,88,58,0)');
+      var pitBottom = Math.max(0, cam.y + V.h - GROUND_Y + 4);
+      CTX.fillStyle = '#E7D5B2';
+      CTX.fillRect(gx0, GROUND_Y, gx1 - gx0, pitBottom);
+      var pitG = CTX.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 96);
+      pitG.addColorStop(0, 'rgba(96,74,46,.28)');
+      pitG.addColorStop(0.6, 'rgba(96,74,46,.10)');
+      pitG.addColorStop(1, 'rgba(96,74,46,0)');
       CTX.fillStyle = pitG;
-      CTX.fillRect(gx0, GROUND_Y, gx1 - gx0, 170);
+      CTX.fillRect(gx0, GROUND_Y, gx1 - gx0, 96);
     }
     for (i = 0; i < ST.solids.length; i += 1) {
       s = ST.solids[i];
