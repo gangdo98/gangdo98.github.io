@@ -116,7 +116,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 
 /* 상대 정보 */
 .partner{
-  position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  position:absolute;left:50%;top:34px;transform:translateX(-50%);
   display:flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;
   background:rgba(255,253,248,.88);border:1px solid rgba(124,58,237,.14);
   box-shadow:0 2px 8px rgba(84,66,40,.13);font-size:10px;font-weight:700;color:#6A6152;
@@ -133,7 +133,11 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   position:absolute;left:50%;top:35px;transform:translateX(-50%);
   width:min(62%,270px);display:flex;flex-direction:column;gap:2px;align-items:center;
 }
-.partner:not([hidden]) + .bossbar{top:46px}
+.partner:not([hidden]) + .bossbar{top:62px}
+@media (max-width:430px){
+  .partner{max-width:calc(100% - 190px);font-size:9.5px;gap:4px;padding:2px 8px 2px 5px}
+  .partner__hearts{font-size:8.5px}
+}
 .bossbar__name{font-size:9.5px;font-weight:800;color:#7B5EA7;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.9)}
 .bossbar__track{display:block;width:100%;height:7px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 1px 2px rgba(84,66,40,.14);overflow:hidden}
 .bossbar__fill{
