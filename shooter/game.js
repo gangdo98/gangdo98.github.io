@@ -136,6 +136,8 @@
   var canvas = $('#game'), ctx = canvas.getContext('2d');
   var wrap = $('#stageWrap');
   var V = { w: 1000, h: 640, scale: 1, dpr: 1 };
+  /* 화면비와 무관하게 그림·판정 크기를 잡는 기준 길이 */
+  function VS() { return Math.min(V.w, V.h * 0.72); }
   var planeImg = new Image();
   var planeReady = false;
   planeImg.onload = function () { planeReady = true; };
@@ -213,7 +215,7 @@
           layer: layer,
           x: rng() * V.w,
           y: rng() * V.h * 1.2 - V.h * 0.1,
-          r: (0.05 + rng() * 0.06) * V.w * (1 + layer * 0.25),
+          r: (0.045 + rng() * 0.055) * VS() * (1 + layer * 0.22),
           a: 0.28 + layer * 0.1 + rng() * 0.12,
           sp: (0.006 + layer * 0.008) * V.h,
           wob: rng() * TAU
@@ -270,7 +272,7 @@
     G.phase = 'boss';
     var hp = Math.round(34 + 24 * G.stage);
     if (G.online) hp = Math.round(hp * 1.7);
-    G.boss = { x: V.w * 0.5, y: -0.16 * V.h, r: 0.2 * V.w, hp: hp, max: hp, t: 0, fire: 1.2, flash: 0, appear: 0 };
+    G.boss = { x: V.w * 0.5, y: -0.16 * V.h, r: 0.2 * VS(), hp: hp, max: hp, t: 0, fire: 1.2, flash: 0, appear: 0 };
     G.bossDone = false;
     banner('보스 등장!\n' + bossName());
     SFX.boss();
@@ -423,7 +425,7 @@
   }
 
   function spawnFromEvent(ev) {
-    var baseR = (ev.kind === 'bomb' ? 0.043 : 0.052) * V.w;
+    var baseR = (ev.kind === 'bomb' ? 0.046 : 0.056) * VS();
     var hp = ev.kind === 'bomb' ? 2 : (2 + Math.floor(G.stage / 2));
     G.enemies.push({
       kind: ev.kind,
@@ -449,14 +451,14 @@
         G.shots.push({
           x: P.x + s.dx * V.w, y: P.y - 0.03 * V.h,
           vx: Math.sin(s.ang) * 0.55 * V.h, vy: -0.95 * V.h,
-          r: 0.013 * V.w, dmg: dmgFor(lv), t: 0
+          r: 0.014 * VS(), dmg: dmgFor(lv), t: 0
         });
       }
       SFX.shoot();
     }
     // engine sparkle
     if (Math.random() < 0.5) {
-      G.parts.push({ x: P.x + rand(-0.02, 0.02) * V.w, y: P.y + 0.035 * V.h, vx: rand(-12, 12), vy: rand(40, 90), life: 0.4, max: 0.4, r: rand(1.5, 3.2), c: 'rgba(255,255,255,.85)' });
+      G.parts.push({ x: P.x + rand(-0.02, 0.02) * VS(), y: P.y + 0.05 * VS(), vx: rand(-12, 12), vy: rand(40, 90), life: 0.4, max: 0.4, r: rand(1.5, 3.2), c: 'rgba(255,255,255,.85)' });
     }
   }
 
@@ -509,9 +511,9 @@
     // 가끔 하트·젤리
     var roll = Math.random();
     if (roll < 0.07 && P.hp < P.maxHp) {
-      G.pickups.push({ kind: 'heart', x: e.x, y: e.y, vy: 0.09 * V.h, r: 0.024 * V.w, t: 0 });
+      G.pickups.push({ kind: 'heart', x: e.x, y: e.y, vy: 0.09 * V.h, r: 0.026 * VS(), t: 0 });
     } else if (roll < 0.3) {
-      G.pickups.push({ kind: 'jelly', x: e.x, y: e.y, vy: 0.1 * V.h, r: 0.022 * V.w, t: 0 });
+      G.pickups.push({ kind: 'jelly', x: e.x, y: e.y, vy: 0.1 * V.h, r: 0.024 * VS(), t: 0 });
     }
   }
 
@@ -531,7 +533,7 @@
       }
       if (e.y > V.h + e.r * 2) { G.enemies.splice(i, 1); continue; }
       if (P && P.alive && P.inv <= 0) {
-        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.86 + 0.045 * V.w) {
+        if (Math.hypot(P.x - e.x, P.y - e.y) < e.r * 0.86 + 0.045 * VS()) {
           G.enemies.splice(i, 1);
           boom(e.x, e.y, 7, '#FFDCE8');
           hurt();
@@ -542,12 +544,12 @@
 
   function shootAim(x, y, speed) {
     var ang = Math.atan2((P ? P.y : V.h) - y, (P ? P.x : V.w / 2) - x);
-    G.ebullets.push({ x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, r: 0.017 * V.w, t: 0 });
+    G.ebullets.push({ x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, r: 0.018 * VS(), t: 0 });
   }
   function shootFan(x, y, speed, n, spread) {
     for (var i = 0; i < n; i += 1) {
       var a = Math.PI / 2 + (i - (n - 1) / 2) * spread;
-      G.ebullets.push({ x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: 0.017 * V.w, t: 0 });
+      G.ebullets.push({ x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: 0.018 * VS(), t: 0 });
     }
   }
 
@@ -556,7 +558,7 @@
       var b = G.ebullets[i];
       b.x += b.vx * dt; b.y += b.vy * dt; b.t += dt;
       if (b.y > V.h + 40 || b.y < -80 || b.x < -80 || b.x > V.w + 80) { G.ebullets.splice(i, 1); continue; }
-      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + 0.04 * V.w) {
+      if (P && P.alive && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + 0.04 * VS()) {
         G.ebullets.splice(i, 1);
         hurt();
       }
@@ -576,7 +578,7 @@
       k.y += k.vy * dt;
       k.x += Math.sin(k.t * 3) * 0.4;
       if (k.t > 9 || k.y > V.h + 30) { G.pickups.splice(i, 1); continue; }
-      if (P && P.alive && Math.hypot(P.x - k.x, P.y - k.y) < k.r + 0.06 * V.w) {
+      if (P && P.alive && Math.hypot(P.x - k.x, P.y - k.y) < k.r + 0.07 * VS()) {
         if (k.kind === 'heart') {
           P.hp = Math.min(P.maxHp, P.hp + 1);
           popupAt(k.x, k.y, '+하트');
@@ -626,7 +628,7 @@
       }
     }
     if (P && P.alive && P.inv <= 0 && b.appear > 0.6) {
-      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.8 + 0.045 * V.w) hurt();
+      if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 0.8 + 0.045 * VS()) hurt();
     }
     if (G.online && b.hp <= 0 && !G.bossDone) bossDefeated();
   }
@@ -775,7 +777,7 @@
     var dead = !P.alive;
     if (dead) return;
     var blink = P.inv > 0 && Math.floor(G.time * 12) % 2 === 0;
-    var size = 0.19 * V.w;
+    var size = 0.22 * VS();
     ctx.save();
     ctx.translate(P.x, P.y);
     var tilt = clamp((P.x - (P.lastX || P.x)) * 0.002, -0.16, 0.16);
@@ -826,7 +828,7 @@
   function drawPartner() {
     if (!G.online || !G.partner) return;
     var q = G.partner;
-    var size = 0.17 * V.w;
+    var size = 0.2 * VS();
     var x = q.x * V.w, y = q.y * V.h;
     ctx.save();
     ctx.globalAlpha = q.alive === false ? 0.22 : 0.55;
@@ -835,7 +837,7 @@
     else drawPlaneFallback(size);
     ctx.globalAlpha = q.alive === false ? 0.3 : 0.85;
     ctx.fillStyle = '#7C3AED';
-    ctx.font = '700 ' + Math.round(0.024 * V.w) + 'px Pretendard, sans-serif';
+    ctx.font = '700 ' + Math.round(0.024 * VS()) + 'px Pretendard, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(q.name || '짝꿍', 0, -size * 0.55);
     ctx.restore();
@@ -1104,7 +1106,7 @@
       var q = G.pops[i];
       ctx.globalAlpha = Math.min(1, q.life / 0.5);
       ctx.fillStyle = q.c;
-      ctx.font = '800 ' + Math.round(0.026 * V.w) + 'px Pretendard, sans-serif';
+      ctx.font = '800 ' + Math.round(0.026 * VS()) + 'px Pretendard, sans-serif';
       ctx.fillText(q.text, q.x, q.y);
     }
     ctx.globalAlpha = 1;

@@ -41,6 +41,7 @@ body{
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 a{color:var(--purple-deep);text-decoration:none}
 img{display:block;max-width:100%;-webkit-user-drag:none}
+[hidden]{display:none!important}
 .srOnly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .app{
@@ -87,7 +88,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 /* ───────── 놀이 중 정보 ───────── */
 .hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
 .hud__left{position:absolute;left:9px;top:8px;display:flex;flex-direction:column;gap:3px}
-.hud__hearts{display:flex;gap:2px;margin:0;font-size:15px;line-height:1;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))}
+.hud__hearts{display:flex;gap:2px;margin:0;font-size:15px;line-height:1;color:#E9726A;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))}
 .hud__hearts span{display:inline-block;transition:transform .18s ease,opacity .18s ease}
 .hud__hearts span.is-off{opacity:.28;transform:scale(.82);filter:grayscale(1)}
 .hud__line{display:flex;align-items:baseline;gap:3px;margin:0;padding:1px 8px 2px;border-radius:999px;background:rgba(255,253,248,.82);box-shadow:0 1px 3px rgba(84,66,40,.12);width:max-content}
@@ -122,7 +123,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   max-width:calc(100% - 150px);
 }
 .partner__who{display:inline-flex;align-items:center;gap:2px;color:var(--purple-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.partner__hearts{display:inline-flex;gap:1px;font-size:9px;letter-spacing:-.06em}
+.partner__hearts{display:inline-flex;gap:1px;font-size:9px;letter-spacing:-.06em;color:#E9726A}
 .partner__hearts .is-off{opacity:.25}
 .partner__score{color:#A8781B;white-space:nowrap}
 .partner__stage{color:var(--muted);white-space:nowrap}
