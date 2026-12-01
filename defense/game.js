@@ -2116,7 +2116,7 @@
     var p = G.partner;
     if (!p) { $('#hudMini').hidden = true; return; }
     $('#hudMini').hidden = false;
-    $('#partnerName').textContent = p.name;
+    $('#partnerName').textContent = p.name || '짝꿍';
     $('#partnerWave').textContent = 'W' + p.wave;
     var hpEl = $('#partnerHp');
     hpEl.textContent = '♥' + p.hp;
@@ -2162,7 +2162,9 @@
     var tl = G.towers.map(function (t) { return t.type + ',' + t.c + ',' + t.r; }).join(';');
     window.DFNet.sendPlayer(G.online.code, {
       wave: G.cleared, hp: Math.max(0, G.hp), maxHp: G.maxHp, score: G.score,
-      towers: tl, alive: true, at: window.DFNet.now()
+      towers: tl, alive: true, at: window.DFNet.now(),
+      /* 연결이 끊겼다 돌아오면 내 자리가 새로 생기므로 이름·자리도 함께 다시 적는다 */
+      name: G.online.seat === 0 ? '토실빠' : '토실맘', seat: G.online.seat
     });
   }
 
