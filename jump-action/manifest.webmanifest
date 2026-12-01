@@ -1,0 +1,42 @@
+{
+  "name": "토실이 점프 액션",
+  "short_name": "점프 액션",
+  "description": "토실이가 파스텔 들판을 폴짝폴짝 달려 아기방 깃발까지 가는 횡스크롤 플랫폼 게임. 스테이지 3개, 별젤리 모으기, 4자리 방 코드로 둘이 동시에 달리는 레이스.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
