@@ -1507,9 +1507,8 @@
 
     /* ── 원경: 먼 파스텔 언덕 능선 (가장 느리게) ── */
     bgBand(t, BG_SPD.far, 0.00, pal.far, 0.58, H * 0.05, W * 1.15, 0.85);
-    bgBand(t, BG_SPD.far, 0.26, pal.mid3, 0.46, H * 0.045, W * 0.92, 0.6);
-    bgBand(t, BG_SPD.far, 0.52, pal.far, 0.5, H * 0.05, W * 1.05, 0.75);
-    bgBand(t, BG_SPD.far, 0.78, pal.mid3, 0.4, H * 0.042, W * 0.85, 0.55);
+    bgBand(t, BG_SPD.far, 0.34, pal.mid3, 0.46, H * 0.045, W * 0.92, 0.6);
+    bgBand(t, BG_SPD.far, 0.67, pal.far, 0.5, H * 0.05, W * 1.05, 0.7);
 
     /* ── 원경: 둥실둥실 구름 (능선과 같은 속도감) ── */
     var cloudOff = (t * BG_SPD.far * H * 0.72) % L;
@@ -1518,15 +1517,14 @@
       y = bgWrap((((d.y + 200) % 1200) + 1200) % 1200 / 1200 * L + cloudOff, L);
       x = d.x + Math.sin(t * 0.2 + d.wob) * 12;
       ctx.globalAlpha = Math.min(0.9, d.a * 1.5);
-      cloudShape(x, y, d.r * 1.1, pal.cloud);
-      cloudShape(x, y - L, d.r * 1.1, pal.cloud);
+      if (y > -40 && y < H + 40) cloudShape(x, y, d.r * 1.1, pal.cloud);
+      if (y - L > -40 && y - L < H + 40) cloudShape(x, y - L, d.r * 1.1, pal.cloud);
       ctx.globalAlpha = 1;
     }
 
     /* ── 중경: 초원 능선 (중간 속도) ── */
-    bgBand(t, BG_SPD.mid, 0.14, pal.near, 0.26, H * 0.05, W * 0.8, 0.5);
-    bgBand(t, BG_SPD.mid, 0.47, pal.near, 0.22, H * 0.045, W * 0.7, 0.42);
-    bgBand(t, BG_SPD.mid, 0.80, pal.near, 0.18, H * 0.04, W * 0.62, 0.35);
+    bgBand(t, BG_SPD.mid, 0.17, pal.near, 0.26, H * 0.05, W * 0.8, 0.5);
+    bgBand(t, BG_SPD.mid, 0.60, pal.near, 0.2, H * 0.045, W * 0.7, 0.4);
 
     /* ── 중경: 강물 → 오솔길 ── */
     bgWinding(t, {
@@ -2073,7 +2071,7 @@
     for (var i = 0; i < G.mates.length; i += 1) {
       var m = G.mates[i];
       var fade = m.life < 1.2 ? clamp(m.life / 1.2, 0, 1) : 1;
-      drawShip(m.x, m.y, 0.072 * VS(), mpal, 0, 1, fade, 0, true);
+      drawShip(m.x, m.y, 0.055 * VS(), mpal, 0, 1, fade, 0, true);
       ctx.save();
       ctx.globalAlpha = fade * 0.9;
       ctx.fillStyle = '#FFE7A3';
@@ -2087,7 +2085,7 @@
   function drawPartner() {
     if (!G.online || !G.partner) return;
     var q = G.partner;
-    var size = 0.1 * SHIP_SCALE * VS();
+    var size = 0.11 * SHIP_SCALE * VS();
     var x = q.x * V.w, y = q.y * V.h;
     var pch = CHARS[q.ch] || CHARS.balance;
     ctx.save();
