@@ -1691,9 +1691,6 @@
     if (force || hudCache.lv !== info.lv) {
       hudCache.lv = info.lv;
       $('#hudLv').textContent = info.lv ? 'Lv ' + info.lv : '기지';
-      var pips = '';
-      for (var i = 0; i < 5; i += 1) pips += '<i class="' + (i < info.lv ? 'is-on' : '') + '"></i>';
-      $('#hudPips').innerHTML = pips;
     }
     if (force || hudCache.atk !== info.atk) {
       hudCache.atk = info.atk;
