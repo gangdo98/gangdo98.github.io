@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#DCEFFF">
+<meta name="robots" content="noindex, nofollow">
+<title>토실이 비행기 슈팅 · 하늘 산책 · 토실이네</title>
+<meta name="description" content="비행기를 탄 토실이가 파스텔 하늘을 날며 구름 몬스터와 졸음 폭탄을 물리치는 아케이드 슈팅. 모은 별젤리로 유모차·카시트·젖병을 업그레이드하고, 방 코드로 둘이 함께 날 수 있어요.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23DCEFFF'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261201a">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="top__back" href="../playroom/#games" aria-label="놀이방 게임존으로 돌아가기">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>놀이방</span>
+    </a>
+    <h1 class="top__title">토실이 비행기 슈팅</h1>
+    <button class="top__sound" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 끄기">🔊</button>
+  </header>
+
+  <main class="stagewrap" id="stageWrap">
+    <canvas id="game" aria-label="토실이 비행기 슈팅 놀이 화면"></canvas>
+
+    <!-- 놀이 중 화면 위 정보 -->
+    <div class="hud" id="hud" hidden>
+      <div class="hud__left">
+        <p class="hud__hearts" id="hearts" aria-label="남은 하트"></p>
+        <p class="hud__line"><span class="hud__stage" id="hudStage">1</span><span class="hud__stageUnit">스테이지</span></p>
+      </div>
+      <div class="hud__right">
+        <p class="hud__score"><span class="hud__star" aria-hidden="true">★</span><b id="hudScore">0</b></p>
+        <p class="hud__wallet">가방 <b id="hudWallet">0</b></p>
+      </div>
+      <div class="partner" id="partner" hidden>
+        <span class="partner__who"><i aria-hidden="true">🐣</i><b id="partnerName">토실맘</b></span>
+        <span class="partner__hearts" id="partnerHearts"></span>
+        <span class="partner__score">★ <b id="partnerScore">0</b></span>
+        <span class="partner__stage">S<b id="partnerStage">1</b></span>
+      </div>
+      <div class="bossbar" id="bossWrap" hidden>
+        <span class="bossbar__name" id="bossName">졸음 구름 대장</span>
+        <span class="bossbar__track"><i class="bossbar__fill" id="bossFill"></i></span>
+      </div>
+      <p class="stagefx" id="stageFx" hidden></p>
+      <button class="pausebtn" id="pauseBtn" type="button" aria-label="잠시 멈추기">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
+      </button>
+      <p class="draghint" id="dragHint">화면을 끌어서 토실이를 움직여요 · 총은 알아서 나가요</p>
+    </div>
+
+    <p class="srOnly" id="say" role="status" aria-live="polite"></p>
+  </main>
+
+  <!-- ═════════ 시작 화면 ═════════ -->
+  <section class="splash is-on" id="splash" aria-labelledby="splashTitle">
+    <div class="splash__scroll">
+      <div class="splash__card">
+        <div class="splash__art">
+          <img src="img/hero.webp" alt="구름과 무지개 사이를 나는 토실이 비행기" width="1400" height="779">
+        </div>
+        <p class="splash__kicker">토실이 놀이방 · 하늘 산책</p>
+        <h2 class="splash__title" id="splashTitle">토실이 비행기 슈팅</h2>
+        <p class="splash__lead">구름 몬스터와 졸음 폭탄을 피해 <b>별젤리</b>를 모아요.<br>모은 별로 비행기를 더 튼튼하게!</p>
+
+        <div class="splash__stats">
+          <div class="sstat"><span>가방</span><b><i aria-hidden="true">★</i><span id="spWallet">0</span></b></div>
+          <div class="sstat"><span>최고</span><b><span id="spBest">0</span><em>점 · S<span id="spBestStage">1</span></em></b></div>
+        </div>
+
+        <div class="modes" id="modePick" role="group" aria-label="놀이 방식 고르기">
+          <button class="mode is-on" type="button" data-mode="solo">
+            <span class="mode__ico" aria-hidden="true">☁️</span>
+            <span class="mode__txt"><b>혼자 날기</b><small>끝없이 이어지는 하늘 · 기록 도전</small></span>
+          </button>
+          <button class="mode" type="button" data-mode="online">
+            <span class="mode__ico" aria-hidden="true">💞</span>
+            <span class="mode__txt"><b>둘이 온라인</b><small>방 코드로 같은 하늘 · 협동+점수 대결</small></span>
+          </button>
+        </div>
+
+        <button class="gear" id="openShop" type="button">
+          <span class="gear__head">
+            <span class="gear__title">🧸 아기용품 장비</span>
+            <span class="gear__go">업그레이드 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+          </span>
+          <span class="gear__row">
+            <span class="gchip" data-up="stroller"><i aria-hidden="true">🍼</i>유모차 <b>Lv<span>0</span></b></span>
+            <span class="gchip" data-up="carseat"><i aria-hidden="true">🧺</i>카시트 <b>Lv<span>0</span></b></span>
+            <span class="gchip" data-up="bottle"><i aria-hidden="true">✨</i>젖병 <b>Lv<span>0</span></b></span>
+          </span>
+        </button>
+
+        <div class="splash__btns">
+          <a class="backbtn" id="backBtn" href="../playroom/#games">돌아가기</a>
+          <button class="startbtn" id="startBtn" type="button">출발하기</button>
+        </div>
+        <p class="splash__fam" id="famBest" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 장비 상점 ═════════ -->
+  <section class="sheet" id="shop" hidden aria-labelledby="shopTitle">
+    <div class="sheet__card">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="shopTitle">아기용품 장비 업그레이드</h2>
+        <button class="xbtn" id="shopClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="sheet__wallet">내 별젤리 <b><i aria-hidden="true">★</i><span id="shopWallet">0</span></b></p>
+      <div class="upList" id="upList"></div>
+      <p class="sheet__note">업그레이드는 다음 판부터 바로 적용돼요. 별젤리는 스테이지를 깰 때마다 쌓여요.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ 온라인 방 ═════════ -->
+  <section class="sheet" id="room" hidden aria-labelledby="roomTitle">
+    <div class="sheet__card room__card">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="roomTitle">둘이 온라인 · 같은 하늘</h2>
+        <button class="xbtn" id="roomClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="room__lead" id="roomMsg">방을 만들면 4자리 코드가 나와요.<br>상대는 코드나 초대 링크로 들어와요.</p>
+
+      <div id="roomJoin">
+        <button class="rbtn rbtn--go" id="roomCreate" type="button">방 만들기</button>
+        <div class="joinrow">
+          <input class="codeinput" id="roomCode" type="text" inputmode="latin" maxlength="4" placeholder="방 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드 4자리">
+          <button class="rbtn rbtn--sm" id="roomJoinBtn" type="button">참가</button>
+        </div>
+      </div>
+
+      <div id="roomLobby" hidden>
+        <p class="room__label">ROOM CODE</p>
+        <p class="room__code" id="roomCodeBig">····</p>
+        <button class="rbtn rbtn--sm rbtn--copy" id="roomCopy" type="button">초대 링크 복사</button>
+        <ul class="room__players" id="roomPlayers">
+          <li class="room__p" data-seat="0"><i aria-hidden="true">🐣</i><b>토실빠</b><em>나</em></li>
+          <li class="room__p" data-seat="1"><i aria-hidden="true">🐣</i><b>토실맘</b><em>기다리는 중</em></li>
+        </ul>
+        <button class="rbtn rbtn--go" id="roomStart" type="button">같이 출발!</button>
+        <p class="room__wait" id="roomWait" hidden>방장이 출발하길 기다리는 중…</p>
+        <button class="rbtn rbtn--quiet" id="roomLeave" type="button">방 나가기</button>
+      </div>
+
+      <button class="rbtn rbtn--quiet" id="roomSolo" type="button">그냥 혼자 날래요</button>
+    </div>
+  </section>
+
+  <!-- ═════════ 잠시 멈춤 ═════════ -->
+  <section class="sheet" id="pause" hidden aria-labelledby="pauseTitle">
+    <div class="sheet__card pausecard">
+      <h2 class="sheet__title" id="pauseTitle">잠시 쉬어 가요</h2>
+      <p class="pausecard__lead">토실이가 구름 위에서 숨을 고르는 중이에요.</p>
+      <button class="rbtn rbtn--go" id="resumeBtn" type="button">계속 날기</button>
+      <button class="rbtn" id="pauseShop" type="button">장비 구경하기</button>
+      <button class="rbtn rbtn--quiet" id="quitBtn" type="button">그만 날기</button>
+    </div>
+  </section>
+
+  <!-- ═════════ 결과 ═════════ -->
+  <section class="sheet" id="result" hidden aria-labelledby="resTitle">
+    <div class="sheet__card result__card">
+      <p class="result__kicker" id="resKicker">오늘의 비행</p>
+      <h2 class="result__title" id="resTitle">토실이 비행기 슈팅</h2>
+      <div class="result__score"><i aria-hidden="true">★</i><b id="resScore">0</b><em>별젤리</em></div>
+      <p class="result__stats" id="resStats"></p>
+      <div class="result__duel" id="resDuel" hidden></div>
+      <p class="result__best" id="resBest" hidden></p>
+      <p class="result__wallet" id="resWallet"></p>
+      <div class="result__btns">
+        <button class="rbtn rbtn--go" id="againBtn" type="button">한 번 더</button>
+        <button class="rbtn" id="resShop" type="button">장비 업그레이드</button>
+        <a class="rbtn rbtn--quiet" href="../playroom/#games">놀이방으로</a>
+      </div>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </section>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="net.js?v=20261201a"></script>
+<script src="game.js?v=20261201a"></script>
+</body>
+</html>

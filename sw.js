@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01n';
+const VERSION = '2026-12-01o';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -63,9 +63,10 @@ const CORE = [
   './timeline/assets/banner-timeline.jpg',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261201j',
+  './playroom/styles.css?v=20261201k',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201d',
+  './playroom/data.js?v=20261201e',
+  './playroom/assets/game-shooter.webp',
   './playroom/assets/game-memory-card.webp',
   './playroom/assets/game-hit-stay.webp',
   './playroom/assets/game-find-diff.webp',
@@ -103,6 +104,12 @@ const CORE = [
   './spot-diff/scenes.js?v=20261201k',
   './spot-diff/game.js?v=20261201k',
   './spot-diff/net.js?v=20261201k',
+  './shooter/index.html',
+  './shooter/styles.css?v=20261201a',
+  './shooter/net.js?v=20261201a',
+  './shooter/game.js?v=20261201a',
+  './shooter/img/tosil-plane.webp',
+  './shooter/img/hero.webp',
   './playroom/app.js?v=20261201j'
 ];
 
@@ -116,6 +123,7 @@ const SUBPAGES = [
   '/find-diff/',
   '/spot-diff/',
   '/memory-card/',
+  '/shooter/',
 ];
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">

@@ -129,6 +129,16 @@ window.PLAYROOM = {
   /* 게임존 — 앞으로 계속 추가 */
   games: [
     {
+      id: 'shooter',
+      name: '토실이 비행기 슈팅',
+      emoji: '✈️',
+      tag: '하늘 슈팅 · 장비 업그레이드 · 2인 온라인',
+      desc: '구름 몬스터를 물리치고 별젤리로 장비를 키워요',
+      url: 'https://gangdo98.github.io/shooter/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
       id: 'memory-card',
       name: '토실이 메모리 카드',
       emoji: '🃏',
