@@ -164,10 +164,10 @@ input,select{font:inherit;color:inherit}
 .ring em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;
   font-size:9.5px;font-weight:900;color:var(--mint-deep);font-variant-numeric:tabular-nums}
 
-.cheer{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:0;padding:14px 4px 4px}
+.cheer{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:10px 4px}
 .cheer img{width:clamp(48px,14vw,68px);height:auto;opacity:.92;filter:drop-shadow(0 6px 8px rgba(140,110,70,.14))}
 .cheer p{margin:0;font-size:11px;line-height:1.5;color:var(--muted);text-align:center;max-width:15em}
-.tip{margin:auto 0 0;text-align:center;font-size:10.5px;color:var(--muted);min-height:14px;flex:0 0 auto}
+.tip{margin:0;text-align:center;font-size:10.5px;color:var(--muted);min-height:14px;flex:0 0 auto}
 
 .tools{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:6px;flex:0 0 auto}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;
