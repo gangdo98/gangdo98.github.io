@@ -241,9 +241,7 @@
   function drawSpriteFace(c, key, size) {
     var im = IMG[key];
     if (!im || !im.complete || !im.naturalWidth) return false;
-    var sw = im.naturalWidth, sh = im.naturalHeight;
-    var sx = sw * 0.06, sy = sh * 0.04, ssw = sw * 0.88, ssh = sh * 0.72;
-    c.drawImage(im, sx, sy, ssw, ssh, -size * 0.04, -size * 0.04, size * 1.08, size * 1.08);
+    c.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, -size * 0.02, -size * 0.02, size * 1.04, size * 1.04);
     return true;
   }
 
@@ -1669,7 +1667,7 @@
       var st = towerStat(G.sel);
       return {
         kind: 'tower', name: def.name, role: def.role, lv: G.sel.lv,
-        atk: Math.round(st.dmg), spd: (st.interval > 0 ? (1 / st.interval) : 0), rng: st.range,
+        atk: def.aura ? '-' : Math.round(st.dmg), spd: def.aura ? '-' : (1 / st.interval), rng: st.range,
         color: def.color, color2: def.color2, pale: def.pale, kills: G.sel.kills
       };
     }

@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 
-.app{position:relative;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
+.app{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
   padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 8px);gap:6px}
 
 /* ── 머리 ── */
