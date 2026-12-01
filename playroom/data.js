@@ -129,46 +129,6 @@ window.PLAYROOM = {
   /* 게임존 — 앞으로 계속 추가 */
   games: [
     {
-      id: 'jump-action',
-      name: '토실이 점프 액션',
-      emoji: '🐣',
-      tag: '횡스크롤 플랫포머 · 별젤리 · 2인 레이스',
-      desc: '폴짝폴짝 아기방까지, 같은 들판에서 둘이 레이스',
-      url: 'https://gangdo98.github.io/jump-action/',
-      cta: '게임 열기',
-      live: true
-    },
-    {
-      id: 'shooter',
-      name: '토실이 비행기 슈팅',
-      emoji: '✈️',
-      tag: '하늘 슈팅 · 장비 업그레이드 · 2인 온라인',
-      desc: '구름 몬스터를 물리치고 별젤리로 장비를 키워요',
-      url: 'https://gangdo98.github.io/shooter/',
-      cta: '게임 열기',
-      live: true
-    },
-    {
-      id: 'defense',
-      name: '토실이 디펜스',
-      emoji: '🛡️',
-      tag: '타워 디펜스 · 별똥별 필살기 · 2인 온라인',
-      desc: '텃밭 길을 지켜라, 토실이 타워 5종과 슬롯 보너스',
-      url: 'https://gangdo98.github.io/defense/',
-      cta: '게임 열기',
-      live: true
-    },
-    {
-      id: 'memory-card',
-      name: '토실이 메모리 카드',
-      emoji: '🃏',
-      tag: '같은 그림 짝맞추기 · 혼자/둘이/온라인',
-      desc: '짝 맞추기, 한 폰서 번갈아·두 폰 대전',
-      url: 'https://gangdo98.github.io/memory-card/',
-      cta: '게임 열기',
-      live: true
-    },
-    {
       id: 'hit-stay',
       name: 'HIT, STAY',
       emoji: '🎲',
@@ -195,6 +155,56 @@ window.PLAYROOM = {
       tag: '오락실 · 생명 5개 · 2인 온라인 대전',
       desc: '생명 5개로 틀린그림 2인 대전',
       url: 'https://gangdo98.github.io/spot-diff/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
+      id: 'tosildoku',
+      name: '토실도쿠',
+      emoji: '🧩',
+      tag: '논리 퍼즐 · 5,500판 · 데일리 · 2인 온라인',
+      desc: '한 줄·한 칸·한 색에 토실이 한 마리, 서로 닿지 않게',
+      url: 'https://gangdo98.github.io/tosildoku/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
+      id: 'memory-card',
+      name: '토실이 메모리 카드',
+      emoji: '🃏',
+      tag: '같은 그림 짝맞추기 · 혼자/둘이/온라인',
+      desc: '짝 맞추기, 한 폰서 번갈아·두 폰 대전',
+      url: 'https://gangdo98.github.io/memory-card/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
+      id: 'shooter',
+      name: '토실이 비행기 슈팅',
+      emoji: '✈️',
+      tag: '하늘 슈팅 · 장비 업그레이드 · 2인 온라인',
+      desc: '구름 몬스터를 물리치고 별젤리로 장비를 키워요',
+      url: 'https://gangdo98.github.io/shooter/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
+      id: 'defense',
+      name: '토실이 디펜스',
+      emoji: '🛡️',
+      tag: '타워 디펜스 · 별똥별 필살기 · 2인 온라인',
+      desc: '텃밭 길을 지켜라, 토실이 타워 5종과 슬롯 보너스',
+      url: 'https://gangdo98.github.io/defense/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
+      id: 'jump-action',
+      name: '토실이 점프 액션',
+      emoji: '🐣',
+      tag: '횡스크롤 플랫포머 · 별젤리 · 2인 레이스',
+      desc: '폴짝폴짝 아기방까지, 같은 들판에서 둘이 레이스',
+      url: 'https://gangdo98.github.io/jump-action/',
       cta: '게임 열기',
       live: true
     }

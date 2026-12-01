@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-01m';
+const VERSION = '2026-12-01n';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f', 'tosil-pwa-playroom-2026-12-01g', 'tosil-pwa-playroom-2026-12-01h', 'tosil-pwa-playroom-2026-12-01i', 'tosil-pwa-playroom-2026-12-01j', 'tosil-pwa-playroom-2026-12-01k', 'tosil-pwa-playroom-2026-12-01l'];
+const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f', 'tosil-pwa-playroom-2026-12-01g', 'tosil-pwa-playroom-2026-12-01h', 'tosil-pwa-playroom-2026-12-01i', 'tosil-pwa-playroom-2026-12-01j', 'tosil-pwa-playroom-2026-12-01k', 'tosil-pwa-playroom-2026-12-01l', 'tosil-pwa-playroom-2026-12-01m'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 
@@ -23,8 +23,8 @@ const CORE = [
   './games.webmanifest',
   './styles.css?v=20261202a',
   './assets/banner-playroom.jpg',
-  './data.js?v=20261201h',
-  './app.js?v=20261201l',
+  './data.js?v=20261201i',
+  './app.js?v=20261201m',
   './assets/game-shooter.webp',
   './assets/game-memory-card.webp',
   './assets/game-hit-stay.webp',
@@ -32,6 +32,7 @@ const CORE = [
   './assets/game-jump-action.webp',
   './assets/game-spot-diff.webp',
   './assets/game-defense.webp',
+  './assets/game-tosildoku.webp',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'

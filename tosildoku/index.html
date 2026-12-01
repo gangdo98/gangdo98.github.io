@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="토실도쿠">
+<meta name="robots" content="noindex, nofollow">
+<title>토실도쿠 · 토실이 논리 퍼즐 · 토실이네</title>
+<meta name="description" content="한 줄에 한 마리, 한 칸에 한 마리, 한 색에 한 마리. 서로 닿지 않게 토실이를 놓는 논리 퍼즐. 5,500 스테이지와 매일 새 퍼즐, 2인 온라인 대전.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23EAFBF3'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261201a">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="top__back" href="../playroom/#g" aria-label="놀이방 게임존으로 돌아가기">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>놀이방</span>
+    </a>
+    <h1 class="top__title">토실도쿠</h1>
+    <button class="top__jelly" id="jellyChip" type="button" aria-label="별젤리 개수">
+      <span aria-hidden="true">🍬</span><b id="jellyNum">0</b>
+    </button>
+  </header>
+
+  <!-- ══════════════════ 로비 ══════════════════ -->
+  <section class="lobby" id="lobby">
+    <div class="hero">
+      <div class="hero__art">
+        <img src="img/tosili.webp" alt="공식 크레용 토실이" width="220" height="220" fetchpriority="high">
+      </div>
+      <p class="hero__kicker">토실이네 · 논리 퍼즐</p>
+      <h2 class="hero__title">토실도쿠</h2>
+      <p class="hero__lead">한 줄에 한 마리, 한 칸에 한 마리, 한 색에 한 마리.<br>토실이끼리 서로 닿지 않게 놓아 주세요.</p>
+    </div>
+
+    <div class="lobby__btns">
+      <button class="btn btn--main" id="playBtn" type="button">
+        <span class="btn__ico" aria-hidden="true">🐣</span>
+        <span class="btn__txt"><b id="playLabel">첫 판 시작</b><small id="playSub">Lv.1 · 4×4</small></span>
+        <span class="btn__go" aria-hidden="true">›</span>
+      </button>
+      <div class="row2">
+        <button class="btn btn--card" id="dailyBtn" type="button">
+          <span class="btn__ico" aria-hidden="true">📅</span>
+          <span class="btn__txt"><b>오늘의 퍼즐</b><small id="dailySub">매일 자정 새 퍼즐</small></span>
+        </button>
+        <button class="btn btn--card" id="duelBtn" type="button">
+          <span class="btn__ico" aria-hidden="true">📶</span>
+          <span class="btn__txt"><b>2인 대전</b><small>방 코드로 둘이서</small></span>
+        </button>
+      </div>
+      <button class="btn btn--ghost" id="levelsBtn" type="button">🗂️ 레벨 고르기 <b>5,500</b></button>
+      <button class="btn btn--ghost" id="howBtn" type="button">❓ 규칙 보기</button>
+    </div>
+
+    <p class="lobby__stat" id="lobbyStat"></p>
+
+    <div class="lobby__nav">
+      <a class="navbtn" href="../">🏠 메인</a>
+      <a class="navbtn" href="../playroom/#g">🎮 게임존</a>
+    </div>
+    <p class="foot">토실이 태교 및 놀이방 · 크레용 토실이와 함께하는 논리 퍼즐</p>
+  </section>
+
+  <!-- ══════════════════ 게임 ══════════════════ -->
+  <section class="game" id="game" hidden>
+    <div class="hud">
+      <div class="hud__cell"><span>레벨</span><b id="hudLv">1</b></div>
+      <div class="hud__cell"><span>하트</span><b id="hudHearts" class="hearts">♥♥♥</b></div>
+      <div class="hud__cell"><span>남은 토실이</span><b><span id="hudLeft">4</span><i>/<span id="hudTotal">4</span></i></b></div>
+      <div class="hud__cell"><span>시간</span><b id="hudTime">00:00</b></div>
+    </div>
+
+    <div class="versus" id="versus" hidden>
+      <div class="vs__row">
+        <span class="vs__me"><i aria-hidden="true">🐣</i><b>나</b><em id="vsMe">0/0</em><small id="vsMeHearts">♥♥♥</small></span>
+        <span class="vs__mid">VS</span>
+        <span class="vs__you"><i aria-hidden="true">🐥</i><b>짝꿍</b><em id="vsYou">0/0</em><small id="vsYouHearts">♥♥♥</small></span>
+      </div>
+    </div>
+
+    <main class="boardWrap">
+      <div class="board" id="board" role="grid" aria-label="토실도쿠 판"></div>
+      <div class="boardShade" id="boardShade" hidden></div>
+    </main>
+
+    <p class="tip" id="tip">칸을 두 번 누르면 토실이가 앉아요 · 끌면 ✕</p>
+
+    <div class="tools">
+      <button class="tool" id="undoBtn" type="button" aria-label="되돌리기">
+        <span aria-hidden="true">↩︎</span><small>되돌리기</small>
+      </button>
+      <button class="tool" id="xModeBtn" type="button" aria-pressed="false" aria-label="소거 붓">
+        <span aria-hidden="true">✕</span><small>소거 붓</small>
+      </button>
+      <button class="tool" id="hintBtn" type="button" aria-label="스마트 힌트">
+        <span aria-hidden="true">💡</span><small>힌트 <em id="hintNum">3</em></small>
+      </button>
+      <button class="tool" id="autoXBtn" type="button" aria-pressed="true" aria-label="자동 소거">
+        <span aria-hidden="true">✦</span><small>자동 ✕</small>
+      </button>
+      <button class="tool" id="menuBtn" type="button" aria-label="판 메뉴">
+        <span aria-hidden="true">☰</span><small>그만두기</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 시트들 ══════════════════ -->
+  <div class="sheet" id="sheetHint" hidden>
+    <div class="sheet__card">
+      <div class="sheet__head">
+        <h3 class="sheet__title" id="hintTitle">스마트 힌트</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <p class="hintwhy" id="hintWhy"></p>
+      <div class="hintmini" id="hintMini" hidden></div>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" type="button" data-close>닫기</button>
+        <button class="btn btn--main" id="hintApply" type="button">표시하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetWin" hidden>
+    <div class="sheet__card sheet__card--win">
+      <img class="winart" src="img/tosili.webp" alt="" width="140" height="140">
+      <h3 class="sheet__title" id="winTitle">판을 다 풀었어요!</h3>
+      <p class="winstat" id="winStat"></p>
+      <p class="winjelly" id="winJelly"></p>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="winLobby" type="button">로비로</button>
+        <button class="btn btn--main" id="winNext" type="button">다음 판</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetFail" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title">하트를 다 썼어요</h3>
+      <p class="sheet__lead">이 판을 다시 시작하거나, 별젤리로 하트를 채우고 이어서 할 수 있어요.</p>
+      <div class="sheet__btns sheet__btns--col">
+        <button class="btn btn--main" id="failRetry" type="button">처음부터 다시</button>
+        <button class="btn btn--jelly" id="failRevive" type="button">🍬 20로 하트 채우기</button>
+        <button class="btn btn--ghost" id="failQuit" type="button">그만두기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetMenu" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title">판 메뉴</h3>
+      <p class="sheet__lead" id="menuLead"></p>
+      <div class="sheet__btns sheet__btns--col">
+        <button class="btn btn--ghost" id="menuRestart" type="button">이 판 처음부터</button>
+        <button class="btn btn--ghost" id="menuQuit" type="button">로비로 나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetRules" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">토실도쿠 규칙</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <ul class="rules">
+        <li><b>한 줄에 한 마리</b> 가로줄마다 토실이가 딱 한 마리예요.</li>
+        <li><b>한 칸에 한 마리</b> 세로줄마다도 딱 한 마리예요.</li>
+        <li><b>한 색에 한 마리</b> 같은 색 구역마다도 딱 한 마리예요.</li>
+        <li><b>서로 닿지 않게</b> 토실이끼리 위·아래·옆·대각선으로 붙으면 안 돼요.</li>
+        <li><b>조작</b> 칸을 한 번 누르면 ✕, 두 번 누르면 토실이, 세 번이면 다시 빈 칸. 끌면 여러 칸에 ✕를 그을 수 있어요.</li>
+        <li><b>하트 3개</b> 정답이 아닌 칸에 토실이를 앉히면 하트가 하나 줄어요. 별젤리로 하트를 채울 수 있어요.</li>
+        <li><b>스마트 힌트</b> 지금 판에서 확실한 칸을 이유와 함께 알려 줘요.</li>
+      </ul>
+      <div class="sheet__btns">
+        <button class="btn btn--main" type="button" data-close>알겠어요</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetLevels" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">레벨 고르기</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <div class="lvsegs" id="lvSegs" role="group" aria-label="크기 고르기"></div>
+      <p class="lvnote" id="lvNote"></p>
+      <div class="lvpage">
+        <button class="lvnav" id="lvPrev" type="button" aria-label="이전">‹</button>
+        <div class="lvgrid" id="lvGrid"></div>
+        <button class="lvnav" id="lvNext" type="button" aria-label="다음">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2인 대전 -->
+  <div class="sheet" id="sheetDuel" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">2인 대전</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <div id="duelIntro">
+        <p class="sheet__lead">같은 판을 두 폰에서 동시에 풀어요. 먼저 다 놓는 사람이 이겨요.</p>
+        <div class="duel__pick">
+          <label for="duelLv">판 고르기</label>
+          <select id="duelLv"></select>
+        </div>
+        <button class="btn btn--main" id="duelCreate" type="button">방 만들기</button>
+        <div class="duel__or"><span>또는</span></div>
+        <div class="duel__join">
+          <input id="duelCode" type="text" inputmode="latin" maxlength="4" placeholder="방 코드 4자리" aria-label="방 코드">
+          <button class="btn btn--ghost" id="duelJoin" type="button">참가</button>
+        </div>
+      </div>
+      <div id="duelRoom" hidden>
+        <p class="duel__code">방 코드 <b id="roomCode">----</b></p>
+        <div class="duel__act">
+          <button class="btn btn--ghost" id="roomCopy" type="button">🔗 초대 링크 복사</button>
+          <button class="btn btn--ghost" id="roomLeave" type="button">나가기</button>
+        </div>
+        <p class="duel__state" id="roomState">짝꿍을 기다리는 중…</p>
+        <button class="btn btn--main" id="roomStart" type="button">이 판으로 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetDuelEnd" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title" id="duelEndTitle">대전 결과</h3>
+      <p class="winstat" id="duelEndStat"></p>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="duelEndExit" type="button">나가기</button>
+        <button class="btn btn--main" id="duelEndAgain" type="button">재대결</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="levels.js?v=20261201a"></script>
+<script src="net.js?v=20261201a"></script>
+<script src="game.js?v=20261201a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
