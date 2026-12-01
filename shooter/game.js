@@ -1573,6 +1573,7 @@
     $('#roomStart').addEventListener('click', function () {
       if (!O || !window.SHNet) return;
       var n = window.SHNet.newSeed();
+      if (G.room && Object.keys(G.room.players || {}).length < 2) { $('#roomMsg').textContent = '짝꿍이 들어오길 기다리는 중이에요'; return; }
       window.SHNet.patch(O.code, { 'meta/status': 'play', 'meta/seed': n, 'meta/startedAt': window.SHNet.now() });
       SFX.ui();
     });
@@ -1645,6 +1646,16 @@
       });
     }
     requestAnimationFrame(frame);
+
+    /* 초대 링크(?room=CODE)로 들어오면 바로 그 방에 참가 신청 */
+    var rm = /[?&]room=([A-Za-z0-9]{4})/.exec(location.search || '');
+    if (rm && window.SHNet) {
+      var c0 = window.SHNet.safeCode(rm[1]);
+      if (c0) {
+        $$('#modePick .mode').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-mode') === 'online'); });
+        openRoom();
+      }
+    }
 
     // QA 확인용 (주소에 ?qa= 가 있을 때만)
     if (/[?&]qa=/.test(location.search || '')) {
