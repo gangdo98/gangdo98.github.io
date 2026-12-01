@@ -352,9 +352,9 @@
       c.restore();
     }
 
-    /* 길 */
-    drawRoad(c, ROUTES.main, true);
+    /* 길 — 옆길을 먼저 깔고 본길을 덮어 합류부가 자연스럽게 */
     if (G.sideOpen) drawRoad(c, makeRoute(SIDE_HEAD.concat([MAIN[MERGE_IDX]])), false);
+    drawRoad(c, ROUTES.main, true);
 
     /* 기지 둥지 */
     var b = cellXY(BASE_CELL);
@@ -399,7 +399,7 @@
 
     /* 옆길 입구 표시 */
     if (G.sideOpen) {
-      var s0 = cellXY(SIDE_HEAD[1]);
+      var s0 = cellXY(SIDE_HEAD[2]);
       c.save();
       c.fillStyle = 'rgba(255,95,109,.85)';
       c.beginPath(); c.arc(s0.x, s0.y - T * 0.42, T * 0.14, 0, TAU); c.fill();
