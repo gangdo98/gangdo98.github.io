@@ -856,7 +856,7 @@
     var i, s;
     for (i = 0; i < ST.solids.length; i += 1) {
       s = ST.solids[i];
-      if (s.oneWay || s.kind === 'bar' === false && s.kind === 'plat') continue;
+      if (s.oneWay) continue;
       if (right <= s.x || left >= s.x + s.w || bottom <= s.y + 1 || top >= s.y + s.h) continue;
       if (p.vx > 0) p.x = s.x - p.w / 2;
       else if (p.vx < 0) p.x = s.x + s.w + p.w / 2;

@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-01j';
+const VERSION = '2026-12-01k';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f', 'tosil-pwa-playroom-2026-12-01g', 'tosil-pwa-playroom-2026-12-01h', 'tosil-pwa-playroom-2026-12-01i'];
+const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f', 'tosil-pwa-playroom-2026-12-01g', 'tosil-pwa-playroom-2026-12-01h', 'tosil-pwa-playroom-2026-12-01i', 'tosil-pwa-playroom-2026-12-01j'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 
@@ -21,7 +21,7 @@ const CORE = [
   './manifest.webmanifest',
   './games.html',
   './games.webmanifest',
-  './styles.css?v=20261201m',
+  './styles.css?v=20261202a',
   './assets/banner-playroom.jpg',
   './data.js?v=20261201h',
   './app.js?v=20261201l',

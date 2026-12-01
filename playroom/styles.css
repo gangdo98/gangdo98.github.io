@@ -334,11 +334,11 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* 게임마다 다른 파스텔 (민트에 한정하지 않음) */
 .gamecard[data-id="jump-action"]{
-  --g-accent:#7A5A12;
+  --g-accent:#2F8064;
   background:
     radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
-    linear-gradient(150deg,#FFF9EA 0%,#FFEFC9 100%);
-  border-color:#F2DFB4;
+    linear-gradient(150deg,#EFFAF7 0%,#DDF2EA 100%);
+  border-color:#C6E7DB;
 }
 .gamecard[data-id="shooter"]{
   --g-accent:#2F7FB8;
