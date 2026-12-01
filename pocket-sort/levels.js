@@ -13,16 +13,16 @@
 
   /* 코인 색 10가지 — 숫자를 읽기 좋게 밝은 바탕 + 진한 테두리 */
   var COLORS = [
-    { id: 'gold',   name: '노랑', face: '#FBE3AC', rim: '#E0A22C', deep: '#8A5A08' },
-    { id: 'rose',   name: '장미', face: '#FAD2D7', rim: '#DE6172', deep: '#8E2C39' },
-    { id: 'teal',   name: '청록', face: '#C3EDE7', rim: '#2FA394', deep: '#186A61' },
-    { id: 'sky',    name: '하늘', face: '#CBDEFA', rim: '#4A88DF', deep: '#28518D' },
-    { id: 'leaf',   name: '새싹', face: '#CCEECC', rim: '#54AD5D', deep: '#2D6B34' },
-    { id: 'grape',  name: '보라', face: '#E0D0FA', rim: '#9366D9', deep: '#573488' },
-    { id: 'coral',  name: '산호', face: '#FBD3C0', rim: '#E67B4C', deep: '#92431F' },
-    { id: 'pink',   name: '분홍', face: '#FAD2E5', rim: '#E170A6', deep: '#8F3D63' },
-    { id: 'silver', name: '은빛', face: '#E2E8EE', rim: '#93A0AC', deep: '#4E5A65' },
-    { id: 'cocoa',  name: '밤색', face: '#E2C9AE', rim: '#9A6D44', deep: '#5C3A1C' }
+    { id: 'gold',   name: '노랑', face: '#F8D57E', rim: '#D2950F', deep: '#7A4E02' },
+    { id: 'rose',   name: '장미', face: '#F7A6B1', rim: '#CB4353', deep: '#7E2330' },
+    { id: 'teal',   name: '청록', face: '#9DDCD4', rim: '#1C8C7E', deep: '#125E55' },
+    { id: 'sky',    name: '하늘', face: '#A6C7F6', rim: '#2F63BE', deep: '#1F4685' },
+    { id: 'leaf',   name: '새싹', face: '#A6DC9C', rim: '#3B8B44', deep: '#255E2C' },
+    { id: 'grape',  name: '보라', face: '#C6ADF0', rim: '#6E43B6', deep: '#4B2C7D' },
+    { id: 'coral',  name: '산호', face: '#F8B693', rim: '#D05F2B', deep: '#843A18' },
+    { id: 'pink',   name: '분홍', face: '#F5A6CB', rim: '#C04580', deep: '#80345C' },
+    { id: 'silver', name: '은빛', face: '#C7D2DB', rim: '#6F7C88', deep: '#45505A' },
+    { id: 'cocoa',  name: '밤색', face: '#DCB88F', rim: '#875A2F', deep: '#513215' }
   ];
 
   /* ── 시드 난수 ───────────────────────────────────────── */
