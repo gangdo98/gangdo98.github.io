@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="포켓 정렬">
+<meta name="robots" content="noindex, nofollow">
+<title>토실이 포켓 정렬 · 코인 합치기 퍼즐 · 토실이네</title>
+<meta name="description" content="같은 색 코인을 한 포켓에 10개씩 모으면 자동으로 합쳐져요. 3×5 포켓에 코인을 옮기고 DEAL 로 새 코인을 받아 목표를 채우는 정리 퍼즐. 1,200 레벨과 매일 새 판, 방 코드 2인 대전.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBF6EC'/%3E%3Ccircle cx='50' cy='54' r='30' fill='%23FBE3AC' stroke='%23E0A22C' stroke-width='7'/%3E%3Ctext x='50' y='66' font-size='34' font-weight='700' text-anchor='middle' fill='%238A5A08'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261201a">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="top__back" href="../playroom/#g" aria-label="놀이방 게임존으로 돌아가기">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>놀이방</span>
+    </a>
+    <h1 class="top__title" id="topTitle">포켓 정렬</h1>
+    <button class="top__jelly" id="jellyChip" type="button" aria-label="별젤리 개수">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.5l6-.8z" fill="#F2B33D" stroke="#C4831A" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <b id="jellyNum">0</b>
+    </button>
+    <button class="top__gear" id="settingsBtn" type="button" aria-label="설정">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 4.5l1.7 1.7M17.8 17.8l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.5 19.5l1.7-1.7M17.8 6.2l1.7-1.7"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ══════════════════ 로비 ══════════════════ -->
+  <section class="lobby" id="lobby">
+    <div class="hero">
+      <div class="hero__art">
+        <img src="img/tosili.webp" alt="공식 크레용 토실이" width="220" height="220" fetchpriority="high">
+      </div>
+      <p class="hero__kicker">토실이네 · 코인 정리 퍼즐</p>
+      <h2 class="hero__title">토실이 포켓 정렬</h2>
+      <p class="hero__lead">같은 색 코인을 한 포켓에 10개 모으면<br>사르르 합쳐져요. 옮기고, 받고, 비우고.</p>
+    </div>
+
+    <div class="lobby__btns">
+      <button class="btn btn--main" id="playBtn" type="button">
+        <span class="btn__txt"><b id="playLabel">첫 판 시작</b><small id="playSub">Lv.1 · 3색 포켓</small></span>
+        <span class="btn__go" aria-hidden="true">›</span>
+      </button>
+      <div class="row2">
+        <button class="btn btn--card" id="dailyBtn" type="button">
+          <span class="btn__txt"><b>데일리 챌린지</b><small id="dailySub">매일 새 판</small></span>
+        </button>
+        <button class="btn btn--card" id="duelBtn" type="button">
+          <span class="btn__txt"><b>2인 대전</b><small>방 코드로 둘이서</small></span>
+        </button>
+      </div>
+      <button class="btn btn--ghost" id="levelsBtn" type="button">레벨 고르기 <b id="levelTotal">1,200</b></button>
+      <button class="btn btn--ghost" id="howBtn" type="button">규칙 보기</button>
+    </div>
+
+    <p class="lobby__stat" id="lobbyStat"></p>
+
+    <div class="lobby__nav">
+      <a class="navbtn" href="../">메인</a>
+      <a class="navbtn" href="../playroom/#g">게임존</a>
+    </div>
+    <p class="foot">토실이 태교 및 놀이방 · 크레용 토실이와 함께하는 코인 정리 퍼즐</p>
+  </section>
+
+  <!-- ══════════════════ 게임 ══════════════════ -->
+  <section class="game" id="game" hidden>
+    <div class="hud">
+      <button class="hud__lv" id="hudLv" type="button">Lv.1</button>
+      <div class="hud__goal">
+        <div class="bar"><i id="goalFill"></i></div>
+        <b id="goalPct">0%</b>
+      </div>
+      <button class="hud__menu" id="menuBtn" type="button" aria-label="판 메뉴">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+    </div>
+
+    <div class="versus" id="versus" hidden>
+      <div class="vs__row">
+        <span class="vs__me"><b>나</b><em id="vsMe">0%</em><i><u id="vsMeBar"></u></i></span>
+        <span class="vs__mid">VS</span>
+        <span class="vs__you"><b>짝꿍</b><em id="vsYou">0%</em><i><u id="vsYouBar"></u></i></span>
+      </div>
+    </div>
+
+    <main class="boardWrap">
+      <div class="board" id="board" role="grid" aria-label="포켓 판"></div>
+    </main>
+
+    <p class="tip" id="tip">코인을 누르면 들리고, 옮길 포켓을 누르면 놓여요</p>
+
+    <div class="tools">
+      <button class="tool" id="undoBtn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 0 12h-1"/></svg>
+        <small>되돌리기</small>
+      </button>
+      <button class="tool" id="shuffleBtn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l8 10h4"/><path d="M4 17h4l2-2.5"/><path d="M14 9.5L16 7h4"/><path d="M17 4l3 3-3 3"/><path d="M17 14l3 3-3 3"/></svg>
+        <small>섞기 <em id="shuffleNum">2</em></small>
+      </button>
+      <button class="tool" id="slotBtn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M12 9v6M9 12h6"/></svg>
+        <small>슬롯 열기</small>
+      </button>
+      <button class="tool tool--deal" id="dealBtn" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="10" height="12" rx="2.4"/><path d="M17 4.5v8M13.5 8.5L17 5l3.5 3.5"/></svg>
+        <small id="dealLabel">DEAL</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 시트 ══════════════════ -->
+  <div class="sheet" id="sheetWin" hidden>
+    <div class="sheet__card sheet__card--win">
+      <img class="winart" src="img/tosili.webp" alt="" width="120" height="120">
+      <h3 class="sheet__title" id="winTitle">레벨 클리어!</h3>
+      <p class="winstat" id="winStat"></p>
+      <p class="winjelly" id="winJelly"></p>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="winLobby" type="button">로비로</button>
+        <button class="btn btn--main" id="winNext" type="button">다음 판</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetStuck" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title">자리가 꽉 찼어요</h3>
+      <p class="sheet__lead">코인을 놓을 빈 포켓이 없어요. 되돌리거나, 판을 섞거나, 이 판을 처음부터 다시 할 수 있어요. (코인은 사라지지 않아요)</p>
+      <div class="sheet__btns sheet__btns--col">
+        <button class="btn btn--main" id="stuckShuffle" type="button">판 섞기</button>
+        <button class="btn btn--ghost" id="stuckUndo" type="button">한 수 되돌리기</button>
+        <button class="btn btn--ghost" id="stuckRetry" type="button">이 판 처음부터</button>
+        <button class="btn btn--ghost" id="stuckQuit" type="button">로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetMenu" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title">판 메뉴</h3>
+      <p class="sheet__lead" id="menuLead"></p>
+      <div class="sheet__btns sheet__btns--col">
+        <button class="btn btn--main" id="menuResume" type="button">계속하기</button>
+        <button class="btn btn--ghost" id="menuRestart" type="button">이 판 처음부터</button>
+        <button class="btn btn--ghost" id="menuQuit" type="button">로비로 나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetRules" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">포켓 정렬 규칙</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <ul class="rules">
+        <li><b>코인 든 포켓을 누르면</b> 맨 위 코인이 들려요. 다시 누르면 제자리로 돌아가요.</li>
+        <li><b>옮길 포켓을 누르면</b> 코인이 놓여요. 빈 포켓이나 <b>같은 색</b> 코인 위에만 놓을 수 있어요.</li>
+        <li><b>같은 색 10개</b>가 한 포켓에 모이면 자동으로 합쳐져 목표 칸으로 들어가요. 자리가 비고 게이지가 차요.</li>
+        <li><b>DEAL</b> 은 빈 포켓마다 새 코인을 한 개씩 나눠 줘요. 빈 포켓이 없으면 받을 수 없어요.</li>
+        <li><b>슬롯 열기</b> 잠긴 포켓은 별젤리로 열 수 있어요. 별젤리는 레벨을 깰 때마다 쌓여요.</li>
+        <li><b>막히면</b> 되돌리기·섞기·처음부터. 섞기는 코인을 하나도 지우지 않고 판만 다시 깔아요.</li>
+        <li><b>기믹</b> 12레벨부터 <b>?</b> 코인(맨 위로 올라오면 정체가 보여요), 25레벨부터 <b>얼음</b> 코인(같은 색을 위에 얹으면 풀려요), 40레벨부터 <b>연결</b> 코인(두 개가 붙어 함께 움직여요)이 나와요.</li>
+      </ul>
+      <div class="sheet__btns">
+        <button class="btn btn--main" type="button" data-close>알겠어요</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetLevels" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">레벨 고르기</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <p class="lvnote" id="lvNote"></p>
+      <div class="lvpage">
+        <button class="lvnav" id="lvPrev" type="button" aria-label="이전">‹</button>
+        <div class="lvgrid" id="lvGrid"></div>
+        <button class="lvnav" id="lvNext" type="button" aria-label="다음">›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetDaily" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title" id="dailyTitle">데일리 챌린지</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <p class="sheet__lead" id="dailyLead"></p>
+      <div class="cal" id="cal"></div>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="dailyPrevMonth" type="button">‹ 이전 달</button>
+        <button class="btn btn--main" id="dailyPlay" type="button">오늘의 판 시작</button>
+        <button class="btn btn--ghost" id="dailyNextMonth" type="button">다음 달 ›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetDuel" hidden>
+    <div class="sheet__card sheet__card--tall">
+      <div class="sheet__head">
+        <h3 class="sheet__title">2인 대전</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <div id="duelIntro">
+        <p class="sheet__lead">같은 판을 두 폰에서 동시에 정리해요. 목표를 <b>먼저 채우는 사람</b>이 이겨요.</p>
+        <div class="duel__pick">
+          <label for="duelLv">판 고르기</label>
+          <select id="duelLv"></select>
+        </div>
+        <button class="btn btn--main" id="duelCreate" type="button">방 만들기</button>
+        <div class="duel__or"><span>또는</span></div>
+        <div class="duel__join">
+          <input id="duelCode" type="text" inputmode="latin" maxlength="4" placeholder="방 코드 4자리" aria-label="방 코드">
+          <button class="btn btn--ghost" id="duelJoin" type="button">참가</button>
+        </div>
+      </div>
+      <div id="duelRoom" hidden>
+        <p class="duel__code">방 코드 <b id="roomCode">----</b></p>
+        <div class="duel__act">
+          <button class="btn btn--ghost" id="roomCopy" type="button">초대 링크 복사</button>
+          <button class="btn btn--ghost" id="roomLeave" type="button">나가기</button>
+        </div>
+        <p class="duel__state" id="roomState">짝꿍을 기다리는 중…</p>
+        <button class="btn btn--main" id="roomStart" type="button">이 판으로 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetDuelEnd" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title" id="duelEndTitle">대전 결과</h3>
+      <p class="winstat" id="duelEndStat"></p>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="duelEndExit" type="button">나가기</button>
+        <button class="btn btn--main" id="duelEndAgain" type="button">재대결</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetSettings" hidden>
+    <div class="sheet__card">
+      <div class="sheet__head">
+        <h3 class="sheet__title">설정</h3>
+        <button class="sheet__x" type="button" data-close aria-label="닫기">✕</button>
+      </div>
+      <div class="setrow">
+        <span>효과음</span>
+        <button class="switch" id="sfxToggle" type="button" role="switch" aria-checked="true"><i></i></button>
+      </div>
+      <div class="setrow">
+        <span>배경음악</span>
+        <button class="switch" id="bgmToggle" type="button" role="switch" aria-checked="false"><i></i></button>
+      </div>
+      <p class="setnote">광고도, 결제도 없어요. 별젤리는 레벨을 깨서 모으는 것만 써요.</p>
+      <div class="sheet__btns">
+        <button class="btn btn--main" type="button" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetConfirm" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title" id="confirmTitle">확인</h3>
+      <p class="sheet__lead" id="confirmBody"></p>
+      <div class="sheet__btns">
+        <button class="btn btn--ghost" id="confirmNo" type="button">취소</button>
+        <button class="btn btn--main" id="confirmYes" type="button">좋아요</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="levels.js?v=20261201a"></script>
+<script src="net.js?v=20261201a"></script>
+<script src="game.js?v=20261201a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

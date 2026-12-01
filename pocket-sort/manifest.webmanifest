@@ -1,0 +1,19 @@
+{
+  "name": "토실이 포켓 정렬 · 코인 합치기 퍼즐",
+  "short_name": "포켓 정렬",
+  "description": "같은 색 코인 10개를 한 포켓에 모으면 자동 병합. 1,200 레벨과 매일 새 판, 방 코드 2인 대전.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
