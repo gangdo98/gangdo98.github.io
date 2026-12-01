@@ -1,0 +1,42 @@
+{
+  "name": "토실이 비행기 슈팅",
+  "short_name": "비행기 슈팅",
+  "description": "파스텔 하늘을 나는 종스크롤 슈팅. 구름 몬스터·졸음 폭탄·보스, 별젤리 장비 업그레이드, 방 코드 2인 협동.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#DCEFFF",
+  "theme_color": "#DCEFFF",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

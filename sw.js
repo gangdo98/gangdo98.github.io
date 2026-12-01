@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01p';
+const VERSION = '2026-12-01q';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o', 'tosil-pwa-2026-12-01p'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -62,10 +62,12 @@ const CORE = [
   './timeline/data/timeline.json?v=20261128a',
   './timeline/assets/banner-timeline.jpg',
   './playroom/index.html',
+  './playroom/games.html',
+  './playroom/games.webmanifest',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261201l',
+  './playroom/styles.css?v=20261201m',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201f',
+  './playroom/data.js?v=20261201g',
   './playroom/assets/game-shooter.webp',
   './playroom/assets/game-memory-card.webp',
   './playroom/assets/game-hit-stay.webp',
@@ -110,7 +112,15 @@ const CORE = [
   './shooter/game.js?v=20261201j',
   './shooter/img/tosil-plane.webp',
   './shooter/img/hero.webp',
-  './playroom/app.js?v=20261201k'
+  './playroom/app.js?v=20261201l',
+  './playroom/assets/game-jump-action.webp',
+  './jump-action/index.html',
+  './jump-action/manifest.webmanifest',
+  './jump-action/styles.css?v=20261201a',
+  './jump-action/net.js?v=20261201a',
+  './jump-action/game.js?v=20261201a',
+  './jump-action/img/hero.webp',
+  './jump-action/icon-192.png'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */
@@ -124,6 +134,7 @@ const SUBPAGES = [
   '/spot-diff/',
   '/memory-card/',
   '/shooter/',
+  '/jump-action/',
 ];
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">

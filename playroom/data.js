@@ -129,6 +129,16 @@ window.PLAYROOM = {
   /* 게임존 — 앞으로 계속 추가 */
   games: [
     {
+      id: 'jump-action',
+      name: '토실이 점프 액션',
+      emoji: '🐣',
+      tag: '횡스크롤 플랫포머 · 별젤리 · 2인 레이스',
+      desc: '폴짝폴짝 아기방까지, 같은 들판에서 둘이 레이스',
+      url: 'https://gangdo98.github.io/jump-action/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
       id: 'shooter',
       name: '토실이 비행기 슈팅',
       emoji: '✈️',

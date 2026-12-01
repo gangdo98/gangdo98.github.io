@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#DCEFFF">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="비행기 슈팅">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <title>토실이 비행기 슈팅 · 하늘 산책 · 토실이네</title>
 <meta name="description" content="비행기를 탄 토실이가 파스텔 하늘을 날며 구름 몬스터와 졸음 폭탄을 물리치는 아케이드 슈팅. 모은 별젤리로 유모차·카시트·젖병을 업그레이드하고, 방 코드로 둘이 함께 날 수 있어요.">
@@ -193,5 +200,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="net.js?v=20261201j"></script>
 <script src="game.js?v=20261201j"></script>
+<script>
+  /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
 </body>
 </html>

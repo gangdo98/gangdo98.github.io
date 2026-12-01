@@ -1,0 +1,42 @@
+{
+  "name": "토실이 게임 모음",
+  "short_name": "토실이 게임",
+  "description": "토실이네 여섯 게임을 한 곳에 모은 앱. 홈 화면에 추가하면 전체화면으로 바로 열려요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./games.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#FAF7F1",
+  "theme_color": "#FBF6EC",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

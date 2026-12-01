@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./games.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="토실이 게임">
+<meta name="robots" content="noindex, nofollow">
+<title>토실이 게임 모음 · 여섯 게임 한 곳에 · 토실이네</title>
+<meta name="description" content="토실이 점프 액션·비행기 슈팅·메모리 카드·HIT STAY·달라진 그림 찾기·틀린그림찾기를 한 화면에. 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBF6EC'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{
+  --cream:#FBF6EC; --paper:#FFFDF8; --lav:#EDE4FD; --lav-deep:#DDD1FB;
+  --purple:#7C3AED; --purple-deep:#6D28D9; --ink:#2C2A24; --ink-soft:#55503F;
+  --muted:#8A8377; --line:#EEE3D1;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(120% 55% at 50% 0%,#F1E9FD 0%,rgba(241,233,253,0) 62%),var(--cream);
+  color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+.app{min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-soft)}
+.top__title{flex:1 1 auto;margin:0;text-align:center;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.02em}
+.top__inst{width:34px;height:30px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:14px;line-height:1}
+.hint{margin:0 0 10px;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.5}
+.hint b{color:var(--purple-deep)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 auto;align-content:start}
+@media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:11px 8px 10px;border-radius:18px;background:var(--paper);
+  border:1px solid var(--line);box-shadow:0 2px 4px rgba(84,66,40,.05),0 12px 22px -18px rgba(84,66,40,.5);
+  text-align:center;transition:transform .12s ease}
+.card:active{transform:scale(.975)}
+.card__art{width:100%;max-width:132px;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+.card__name{font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:#2E2A33}
+.card__tag{font-size:9.5px;font-weight:700;color:var(--purple-deep);opacity:.9;line-height:1.3}
+.card__go{margin-top:3px;display:inline-flex;align-items:center;gap:3px;padding:5px 10px;border-radius:999px;
+  background:linear-gradient(150deg,#8E5BF0,#6D28D9);color:#FFFDF8;font-size:10.5px;font-weight:700}
+.install{border:0;margin-top:10px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(150deg,#F7F2FF,#EDE4FD);border:1px solid var(--lav-deep);
+  display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.install__ico{font-size:20px;line-height:1}
+.install__body{flex:1 1 auto;min-width:0}
+.install__title{display:block;font-size:12.5px;font-weight:800;color:#4B3577}
+.install__desc{display:block;margin-top:1px;font-size:10px;line-height:1.45;color:#7A6B96}
+.install__cta{flex:0 0 auto;padding:7px 12px;border-radius:999px;background:var(--purple-deep);color:#FFFDF8;font-size:11px;font-weight:700}
+.foot{margin:12px 0 0;text-align:center;font-size:10px;line-height:1.6;color:var(--muted)}
+.foot a{text-decoration:underline;text-underline-offset:2px;color:var(--purple-deep)}
+/* 안내 시트 */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;
+  padding:12px;background:rgba(52,42,66,.36);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet__card{width:min(430px,100%);background:var(--paper);border:1px solid var(--line);border-radius:22px;
+  padding:16px;box-shadow:0 24px 60px -24px rgba(45,30,60,.6)}
+.sheet__head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet__title{flex:1 1 auto;margin:0;font-family:var(--serif);font-size:16.5px;font-weight:700;color:#2E2A33}
+.sheet__x{width:30px;height:30px;border-radius:999px;background:#F7F1E6;color:#7A6E60;font-size:12px}
+.sheet__list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.sheet__list li{display:flex;gap:8px;font-size:12px;line-height:1.55;color:#5D5445}
+.sheet__list b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:999px;background:var(--lav);color:var(--purple-deep);font-size:11px;font-weight:800}
+.sheet__note{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:#FFF6E4;border:1px solid #F2DDB8;
+  font-size:10.5px;line-height:1.5;color:#8A6A2F}
+.sheet__go{margin-top:11px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:13px;
+  background:linear-gradient(160deg,#8E5BF0,#6D28D9);color:#FFFDF8;font-size:14px;font-weight:800;width:100%}
+.sheet__quiet{margin-top:7px;width:100%;height:36px;font-size:11.5px;color:#8A8377;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:560px){
+  .card__art{max-width:158px}
+  .card__name{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <a class="back" href="./">← 놀이방</a>
+    <h1 class="top__title">토실이 게임 모음</h1>
+    <button class="top__inst" id="topInst" type="button" aria-label="홈 화면에 추가 안내">📲</button>
+  </header>
+
+  <p class="hint" id="hint">여섯 게임을 한 곳에 모았어요.<br><b>홈 화면에 추가</b>하면 앱처럼 전체화면으로 열려요.</p>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <button class="install" id="installBtn" type="button" hidden>
+    <span class="install__ico" aria-hidden="true">📲</span>
+    <span class="install__body">
+      <span class="install__title">홈 화면에 추가</span>
+      <span class="install__desc" id="installDesc">누르면 게임 앱으로 설치돼요</span>
+    </span>
+    <span class="install__cta" id="installCta">설치</span>
+  </button>
+
+  <footer class="foot">
+    <p>게임은 각자 주소에서도 열 수 있어요 · <a href="./#games">놀이방 전체 보기</a> · <a href="https://gangdo98.github.io/">메인</a></p>
+  </footer>
+</div>
+
+<!-- 설치 안내 -->
+<section class="sheet" id="howto" hidden aria-labelledby="howtoTitle">
+  <div class="sheet__card">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="howtoTitle">홈 화면에 게임 앱 추가</h2>
+      <button class="sheet__x" id="howtoX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <ol class="sheet__list" id="howtoList"></ol>
+    <p class="sheet__note" id="howtoNote" hidden></p>
+    <button class="sheet__go" id="howtoGo" type="button" hidden>지금 설치하기</button>
+    <button class="sheet__quiet" id="howtoClose" type="button">닫기</button>
+  </div>
+</section>
+
+<script src="data.js?v=20261201g"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = window.PLAYROOM || { games: [] };
+  var games = DATA.games || [];
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* ── 게임 카드 ── */
+  var grid = $('#grid');
+  if (grid) {
+    var h = '';
+    games.filter(function (g) { return g.live !== false; }).forEach(function (g) {
+      h += '<a class="card" data-id="' + esc(g.id) + '" href="' + esc(g.url) + '">' +
+        '<img class="card__art" src="./assets/game-' + esc(g.id) + '.webp" alt="" width="120" height="120" decoding="async" loading="lazy">' +
+        '<span class="card__name">' + esc(g.name) + '</span>' +
+        '<span class="card__tag">' + esc(g.tag) + '</span>' +
+        '<span class="card__go">' + esc(g.cta || '게임 열기') + ' ›</span>' +
+        '</a>';
+    });
+    grid.innerHTML = h;
+    grid.addEventListener('error', function (e) {
+      var img = e.target;
+      if (img && img.tagName === 'IMG') { img.style.visibility = 'hidden'; }
+    }, true);
+  }
+
+  /* ── 설치 ── */
+  var deferred = null;
+  var standalone = false;
+  try {
+    standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  } catch (e) { standalone = false; }
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  var isAndroid = /Android/.test(ua);
+  var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytime/i.test(ua);
+
+  var btn = $('#installBtn');
+  var desc = $('#installDesc');
+  var cta = $('#installCta');
+
+  function showInstall() {
+    if (!btn) return;
+    if (standalone) {
+      btn.hidden = false;
+      desc.textContent = '지금 앱으로 열고 있어요 · 홈 화면 아이콘으로 바로 열려요';
+      cta.textContent = '앱';
+      return;
+    }
+    btn.hidden = false;
+    if (deferred) {
+      desc.textContent = '아래 버튼을 누르면 홈 화면에 추가돼요';
+      cta.textContent = '설치';
+    } else if (isIOS) {
+      desc.textContent = '사파리 공유 → 「홈 화면에 추가」';
+      cta.textContent = '방법 보기';
+    } else if (isAndroid) {
+      desc.textContent = '크롬 오른쪽 위 ⋮ → 「홈 화면에 추가」';
+      cta.textContent = '방법 보기';
+    } else {
+      desc.textContent = '브라우저 메뉴에서 「홈 화면에 추가」';
+      cta.textContent = '방법 보기';
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    showInstall();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    standalone = true;
+    showInstall();
+    if (btn) btn.hidden = true;
+    if ($('#hint')) $('#hint').innerHTML = '홈 화면에 추가됐어요!<br>아이콘을 누르면 <b>앱처럼 전체화면</b>으로 열려요.';
+  });
+
+  function stepsFor() {
+    if (standalone) return [];
+    if (isIOS) {
+      return [
+        '사파리 아래쪽 가운데 <b>공유</b> 버튼(□에 ↑)을 눌러요',
+        '목록에서 <b>「홈 화면에 추가」</b>를 골라요',
+        '오른쪽 위 <b>「추가」</b>를 누르면 끝!'
+      ];
+    }
+    if (isAndroid) {
+      return [
+        '크롬 오른쪽 위 <b>⋮</b> 메뉴를 열어요',
+        '<b>「홈 화면에 추가」</b>(또는 「앱 설치」)를 골라요',
+        '<b>「추가」</b>를 누르면 홈 화면에 생겨요'
+      ];
+    }
+    return [
+      '브라우저 오른쪽 위 메뉴를 열어요',
+      '<b>「저장 및 공유」→「홈 화면에 추가」</b> 또는 주소창의 설치 아이콘을 눌러요',
+      '<b>「추가」</b>를 누르면 끝!'
+    ];
+  }
+
+  function openHowto() {
+    var sheet = $('#howto');
+    if (!sheet) return;
+    var list = $('#howtoList');
+    var steps = stepsFor();
+    list.innerHTML = steps.map(function (t, i) {
+      return '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>';
+    }).join('');
+    var note = $('#howtoNote');
+    var go = $('#howtoGo');
+    if (standalone) {
+      list.innerHTML = '<li><b>✓</b><span>이미 앱으로 열고 있어요. 홈 화면 아이콘으로 바로 열 수 있어요.</span></li>';
+      if (note) { note.hidden = false; note.textContent = '다른 폰에서도 같은 방법으로 추가할 수 있어요.'; }
+    } else if (inApp) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = '카카오톡·인스타그램 같은 앱 안에서는 설치가 안 돼요. 사파리나 크롬으로 열어 주세요.';
+      }
+    } else if (note) {
+      note.hidden = true;
+    }
+    if (go) go.hidden = !deferred || standalone;
+    sheet.hidden = false;
+  }
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (deferred) {
+        try {
+          deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; showInstall(); }).catch(function () {});
+        } catch (e) { openHowto(); }
+        return;
+      }
+      if (standalone) { return; }
+      openHowto();
+    });
+  }
+  var topInst = $('#topInst');
+  if (topInst) topInst.addEventListener('click', function () {
+    if (deferred) { try { deferred.prompt(); return; } catch (e) {} }
+    openHowto();
+  });
+  var go = $('#howtoGo');
+  if (go) go.addEventListener('click', function () {
+    if (!deferred) { openHowto(); return; }
+    try { deferred.prompt(); deferred = null; } catch (e) {}
+    $('#howto').hidden = true;
+  });
+  var x = $('#howtoX');
+  if (x) x.addEventListener('click', function () { $('#howto').hidden = true; });
+  var cl = $('#howtoClose');
+  if (cl) cl.addEventListener('click', function () { $('#howto').hidden = true; });
+  var sheet = $('#howto');
+  if (sheet) sheet.addEventListener('click', function (e) {
+    if (e.target === sheet) sheet.hidden = true;
+  });
+
+  showInstall();
+
+  /* ?install=1 로 들어오면 설치 안내를 바로 펼쳐요 */
+  if (/[?&]install=1/.test(location.search || '')) {
+    if (standalone) showInstall();
+    else setTimeout(openHowto, 260);
+  }
+})();
+</script>
+<script>
+  /* PWA — 서비스 워커는 놀이방 공용(./sw.js)을 씁니다 */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>

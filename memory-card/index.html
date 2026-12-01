@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="메모리 카드">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <title>토실이 메모리 카드 · 짝맞추기 · 토실이네</title>
 <meta name="description" content="아기용품과 토실이 표정 그림으로 같은 짝을 찾는 메모리 카드. 초급·중급·고급, 혼자 기록 도전, 한 폰 2인, 방 코드로 두 폰 실시간 대결까지.">
@@ -173,5 +180,15 @@
 <script src="data.js?v=20261201d"></script>
 <script src="net.js?v=20261201d"></script>
 <script src="game.js?v=20261201d"></script>
+<script>
+  /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
 </body>
 </html>

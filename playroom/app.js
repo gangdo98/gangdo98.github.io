@@ -489,8 +489,31 @@
       '</section>';
   }
 
+  /* 게임 앱 — 게임만 모아 여는 앱(games.html)을 홈 화면에 추가하는 안내 카드 */
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function installCardHtml() {
+    const on = isStandalone();
+    return '<a class="installcard' + (on ? ' is-on' : '') + '" href="./games.html' + (on ? '' : '?install=1') + '">' +
+      '<span class="installcard__ico" aria-hidden="true">📲</span>' +
+      '<span class="installcard__body">' +
+        '<span class="installcard__title">게임 앱으로 홈 화면에 추가</span>' +
+        '<span class="installcard__desc">' + (on
+          ? '지금 앱으로 열고 있어요 · 게임 모음 보기'
+          : '게임만 모아 여는 앱 · 한 번 설치하면 전체화면으로 바로 열려요') + '</span>' +
+      '</span>' +
+      '<span class="installcard__cta">' + (on ? '열기' : '설치 안내') + '</span>' +
+      '</a>';
+  }
+
   function renderGames() {
     let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, 새 게임은 아래 빈 자리에 하나씩 늘어납니다.</div>';
+
+    h += installCardHtml();
 
     DATA.games.forEach((g) => {
       h += '<a class="gamecard" data-id="' + esc(g.id) + '" href="' + esc(g.url) + '">' +

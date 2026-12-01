@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="달라진 그림">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <title>유배지 달라진 그림 찾기 · 토실이네</title>
 <meta name="description" content="데블스 플랜3 유배지 매치 「달라진 그림 찾기」. 3분 관찰, 10초 암전, 2분 안에 달라진 5곳을 찾아 겨루는 실시간 멀티 웹 게임.">
@@ -200,5 +207,15 @@
 <script src="scenes.js?v=20261130f"></script>
 <script src="net.js?v=20261130f"></script>
 <script src="game.js?v=20261130f"></script>
+<script>
+  /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
 </body>
 </html>

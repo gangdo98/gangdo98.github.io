@@ -176,7 +176,7 @@
     /* ── 땅 조각 + 웅덩이 ── */
     while (x < len && guard < 80) {
       guard += 1;
-      var w = 300 + r() * 380;
+      var w = (segs.length === 0 ? 520 : 300) + r() * 380;
       if (x + w > len) w = len - x;
       segs.push({ x0: x, x1: Math.min(len, x + w) });
       if (x + w >= len) break;
@@ -656,7 +656,7 @@
 
   function hurt(e) {
     var p = P;
-    if (!p || G.clearing || G.finished) return;
+    if (!p || G.clearing || G.finished || p.inv > 0) return;
     p.hearts -= 1;
     p.inv = 1.8;
     p.vx = (p.x < e.x ? -1 : 1) * 250;
@@ -665,28 +665,43 @@
     SFX.hurt();
     G.shake = 9;
     updateHud(true);
-    if (p.hearts <= 0) fallOut(true);
+    if (p.hearts <= 0) die();
   }
 
-  function fallOut(hitZero) {
+  function fallOut() {
+    /* 웅덩이에 빠짐 — 하트 하나를 잃고 마지막으로 딛던 땅에서 다시 */
     var p = P;
     if (!p) return;
+    p.hearts -= 1;
+    updateHud(true);
+    SFX.fall();
+    G.shake = 8;
+    if (p.hearts <= 0) { die(); return; }
+    respawnAt(Math.max(1, p.hearts));
+    banner('폴짝! 다시 일어나요');
+  }
+
+  function die() {
     G.deaths += 1;
-    G.shake = 10;
+    G.shake = 11;
     SFX.fall();
     if (G.online) {
-      /* 레이스에서는 죽어도 계속 달린다 — 이 스테이지 처음으로, 시간 6초 벌칙 */
       G.time += 6;
-      p.hearts = 3;
-      p.inv = 1.6;
-      var again = newPlayer(p.checkpoint.x, GROUND_Y);
-      again.checkpoint = { x: 70, y: GROUND_Y };
-      P = again;
+      respawnAt(3);
       banner('폴짝! 다시 일어나요\n(시간 +6초)');
-      updateHud(true);
       return;
     }
     endRun(false);
+  }
+
+  function respawnAt(hearts) {
+    var cp = P ? P.checkpoint : { x: 70, y: GROUND_Y };
+    var np = newPlayer(cp.x, Math.max(20, cp.y - 70));
+    np.hearts = Math.max(1, hearts || 3);
+    np.inv = 1.8;
+    np.checkpoint = { x: cp.x, y: cp.y };
+    P = np;
+    updateHud(true);
   }
 
   function updateCoins(dt) {
@@ -822,13 +837,13 @@
   function drawHills() {
     CTX.save();
     CTX.translate(cam.x * 0.55, 0);
-    var y = GROUND_Y + 26;
-    for (var i = 0; i < 12; i += 1) hill(i * 430 - 100, y, 186, '#CFEBD9');
+    var y = GROUND_Y + 18;
+    for (var i = 0; i < 22; i += 1) hill(i * 330 - 90, y, 124, '#D7EEDF');
     CTX.restore();
     CTX.save();
     CTX.translate(cam.x * 0.28, 0);
-    var y2 = GROUND_Y + 46;
-    for (var j = 0; j < 9; j += 1) hill(j * 560 + 120, y2, 250, '#BEE4CE');
+    var y2 = GROUND_Y + 28;
+    for (var j = 0; j < 14; j += 1) hill(j * 470 + 90, y2, 168, '#C8E8D5');
     CTX.restore();
   }
 
@@ -2019,6 +2034,8 @@
     P = newPlayer(70, GROUND_Y);
     $('#partner').hidden = true;
     onResize();
+    setTimeout(onResize, 120);
+    window.addEventListener('load', onResize);
     renderSplash();
     bindUi();
     bindKeys();

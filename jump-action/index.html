@@ -203,10 +203,10 @@
 <script src="net.js?v=20261201a"></script>
 <script src="game.js?v=20261201a"></script>
 <script>
-  /* PWA — 서비스 워커 등록. 실패해도 화면 기능은 그대로입니다. */
+  /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (e) {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function (e) {
         console.warn('서비스 워커 등록 실패', e);
       });
     });
