@@ -1242,7 +1242,7 @@
       top: '#E6F0FF', mid: '#F4ECFF', mid2: '#FFEBF4', bot: '#FFF1F7',
       sun: '#FFFAFC', sun2: 'rgba(255,226,240,.8)', sun3: 'rgba(255,226,240,0)',
       far: '#E4EFD8', mid3: '#D2E6C2', near: '#BFDAAB', edge: 'rgba(120,170,110,.20)',
-      cloud: 'rgba(255,255,255,.95)', shadow: 'rgba(160,150,190,.12)',
+      cloud: 'rgba(255,255,255,.95)', shadow: 'rgba(160,150,190,.12)', blossom: 1,
       flowers: ['#FFC9DF', '#FFFFFF', '#FFDCE8'], petal: 'rgba(255,196,222,.9)',
       haze: 'rgba(255,252,255,.55)'
     },
@@ -1329,8 +1329,8 @@
         ctx.ellipse(x, y, d.r * 0.72, d.r * 0.34, d.tw + t * 0.6, 0, TAU);
         ctx.fill();
       } else if (d.kind === 'bush') {
-        ctx.globalAlpha = d.a * 0.55;
-        ctx.fillStyle = pal.near;
+        ctx.globalAlpha = d.a * (pal.blossom ? 0.8 : 0.55);
+        ctx.fillStyle = pal.blossom ? '#F7BBD3' : pal.near;
         ctx.beginPath();
         ctx.arc(x - d.r * 0.5, y + d.r * 0.16, d.r * 0.6, 0, TAU);
         ctx.arc(x + d.r * 0.5, y + d.r * 0.2, d.r * 0.55, 0, TAU);
@@ -1339,6 +1339,11 @@
         ctx.globalAlpha = d.a * 0.4;
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath(); ctx.arc(x - d.r * 0.2, y - d.r * 0.3, d.r * 0.3, 0, TAU); ctx.fill();
+        if (pal.blossom) {
+          ctx.globalAlpha = d.a * 0.55;
+          ctx.fillStyle = '#9A7A62';
+          ctx.fillRect(x - d.r * 0.08, y + d.r * 0.5, d.r * 0.16, d.r * 0.5);
+        }
       } else {
         /* 풀잎 몇 가닥 */
         ctx.globalAlpha = d.a * 0.5;
