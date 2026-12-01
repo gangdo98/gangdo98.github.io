@@ -13,13 +13,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <title>토실이 디펜스 · 별빛 텃밭을 지켜라 · 토실이네</title>
-<meta name="description" content="토실이 타워 디펜스. 민트·블루·파워·범위·지원 토실이 타워를 세우고 젖병·쪽쪽이·딸랑이를 날려 몰려오는 몬스터를 막아요. 5웨이브마다 보너스 슬롯, 2% 쌍둥이 지원 출격, 업적 도감, 방 코드로 둘이 함께 지키는 온라인 협동까지.">
+<meta name="description" content="토실이 디펜스. 쪽쪽이 타워를 세우고 같은 것 두 개를 합성해 젖병 → 딸랑이 → 카시트 → 유모차로 진화시켜 몰려오는 몬스터를 막아요. 토실이는 기지를 지키는 메인 영웅. 5웨이브마다 보너스 슬롯, 2% 쌍둥이 지원 출격, 업적 도감, 방 코드로 둘이 함께 지키는 온라인 협동까지.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23082B25'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261201i">
+<link rel="stylesheet" href="styles.css?v=20261201j">
 </head>
 <body>
 
@@ -39,11 +39,11 @@
       <div class="hud__left">
         <div class="hud__frame" id="hudFrame">
           <canvas id="portrait" width="128" height="128" aria-hidden="true"></canvas>
-          <span class="hud__lv" id="hudLv">Lv 1</span>
+          <span class="hud__lv" id="hudLv">기지</span>
         </div>
         <div class="hud__id">
           <b class="hud__name" id="hudName">토실이 기지</b>
-          <span class="hud__role" id="hudRole">우리 집 본진</span>
+          <span class="hud__role" id="hudRole">아기방 요새 · 우리 집 본진</span>
           <span class="hud__stats">
             <span><i id="hudL1">공격</i><b id="hudAtk">-</b></span>
             <span><i id="hudL2">속도</i><b id="hudSpd">-</b></span>
@@ -82,11 +82,11 @@
     <section class="splash is-on" id="splash" aria-labelledby="splashTitle">
       <div class="splash__in">
         <div class="splash__art">
-          <img src="img/hero.webp" alt="별빛 텃밭 길을 지키는 토실이 타워들" width="1200" height="720">
+          <img src="img/hero.webp" alt="크레용으로 그린 별빛 텃밭 — 아기방 요새 앞에 선 토실이와 아기용품 지킴이들" width="1200" height="589">
         </div>
         <p class="splash__kicker">토실이 놀이방 · 별빛 텃밭</p>
         <h2 class="splash__title" id="splashTitle">토실이 디펜스</h2>
-        <p class="splash__lead">텃밭 길로 몰려오는 몬스터를 토실이 타워로 막아요.<br>젖병·쪽쪽이·딸랑이를 날려 <b>별젤리</b>를 모으고, 20웨이브 끝까지 기지를 지켜요!</p>
+        <p class="splash__lead">쪽쪽이를 세우고 <b>같은 것 두 개를 합성</b>하면 젖병 → 딸랑이 → 카시트 → 유모차로 진화해요.<br>토실이는 아기방 요새를 지키는 메인 영웅! 20웨이브 끝까지 지켜요.</p>
 
         <div class="sstats">
           <div class="sstat"><span>내 별젤리</span><b><i>★</i><span id="spJelly">0</span></b></div>
@@ -94,7 +94,7 @@
           <div class="sstat"><span>칭호</span><b id="spTitle">아직 없음</b></div>
         </div>
 
-        <p class="slabel">토실이 타워 <em>다섯 가지 성격</em></p>
+        <p class="slabel">아기용품 5단계 <em>같은 것 두 개 = 다음 단계</em></p>
         <div class="roster" id="roster" role="group" aria-label="토실이 타워 소개"></div>
 
         <p class="slabel">난이도</p>
@@ -233,19 +233,19 @@
   <div class="dock" id="dock" hidden>
     <div class="inspect" id="inspect" hidden>
       <div class="inspect__head">
-        <b id="insName">민트 토실이</b>
-        <em id="insRole">균형</em>
+        <b id="insName">쪽쪽이 타워</b>
+        <em id="insRole">1단계</em>
         <span style="flex:1 1 auto"></span>
-        <em id="insLv">Lv 1</em>
+        <em id="insLv">1단계 / 5</em>
       </div>
       <div class="inspect__stats">
         <span>공격 <b id="insAtk">-</b></span>
         <span>속도 <b id="insSpd">-</b></span>
         <span>사거리 <b id="insRng">-</b></span>
-        <span>콤보 <b id="insKill">0</b></span>
+        <span>처치 <b id="insKill">0</b></span>
       </div>
       <div class="inspect__btns">
-        <button class="ibtn" id="insUp" type="button">업그레이드 ★60</button>
+        <button class="ibtn" id="insUp" type="button">합성 → 젖병</button>
         <button class="ibtn ibtn--sell" id="insSell" type="button">팔기 +30</button>
         <button class="ibtn ibtn--x" id="insClose" type="button" aria-label="닫기">✕</button>
       </div>
@@ -279,7 +279,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="net.js?v=20261201e"></script>
-<script src="game.js?v=20261201k"></script>
+<script src="game.js?v=20261201m"></script>
 <script>
   /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
   if ('serviceWorker' in navigator) {

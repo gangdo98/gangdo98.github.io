@@ -122,11 +122,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ── 하단 독 ── */
 .dock{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;position:relative}
-.towers{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.tchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 3px;
+.towers{display:flex;gap:5px}
+.tchip--summon{flex:1 1 62%}
+.tchip--merge{flex:1 1 38%;justify-content:center}
+.tchip--merge .tchip__ico{font-size:17px;line-height:1.1}
+.tchip--merge.is-on{border-color:#8BFFD8;box-shadow:0 0 0 1px #8BFFD8,0 0 14px rgba(90,255,210,.45)}
+.tchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 3px;min-width:0;
   border-radius:11px;background:linear-gradient(180deg,rgba(22,54,72,.95),rgba(11,30,44,.95));
   border:1.5px solid rgba(255,255,255,.14);box-shadow:0 3px 8px rgba(0,0,0,.35)}
-.tchip canvas{width:30px;height:30px;display:block}
+.tchip canvas{width:34px;height:34px;display:block}
 .tchip__n{font-size:9px;font-weight:800;color:#E7F7FF;line-height:1.1;white-space:nowrap}
 .tchip__c{font-size:9px;font-weight:800;color:#FFDD6B;line-height:1.1}
 .tchip.is-on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,197,61,.5);transform:translateY(-1px)}

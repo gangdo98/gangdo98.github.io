@@ -57,35 +57,43 @@
   buildPathIndex();
   buildRoutes();
 
-  /* ══════════════════ 타워 정의 ══════════════════ */
+  /* ══════════════════ 타워 정의 — 아기용품 5단계 ══════════════════
+     같은 단계 타워 두 개를 합성하면 다음 단계로 진화한다.
+     1 쪽쪽이 → 2 젖병 → 3 딸랑이 → 4 카시트 → 5 유모차 */
   var TOWERS = {
-    mint: {
-      name: '민트 토실이', role: '균형', ico: '🍼', cost: 60, dmg: 10, interval: 0.85, range: 2.1,
-      proj: 'bottle', color: '#2FE0AE', color2: '#0B8F68', pale: '#C9FFF0',
-      desc: '고른 공격·무난한 사거리'
+    paci: {
+      stage: 1, name: '쪽쪽이', role: '1단계', ico: '🍼', cost: 50, dmg: 7, interval: 0.58, range: 1.9,
+      proj: 'pacifier', color: '#4FD9C6', color2: '#177F79', pale: '#DEFFF9',
+      desc: '빠른 연사 · 두 개를 모아 젖병으로'
     },
-    blue: {
-      name: '스피드 토실이', role: '스피드', ico: '🍼', cost: 50, dmg: 5, interval: 0.33, range: 1.85,
-      proj: 'pacifier', color: '#4FB0FF', color2: '#1A63B8', pale: '#D6EEFF',
-      desc: '빠른 연사·약한 한 방'
+    bottle: {
+      stage: 2, name: '젖병', role: '2단계', ico: '🍼', cost: 0, value: 150, dmg: 19, interval: 0.7, range: 2.15,
+      proj: 'bottle', color: '#5FB8EE', color2: '#1F6390', pale: '#E4F5FF',
+      desc: '묵직한 한 방 · 두 개를 모아 딸랑이로'
     },
-    red: {
-      name: '파워 토실이', role: '파워', ico: '🔨', cost: 110, dmg: 30, interval: 1.45, range: 2.35,
-      proj: 'rattle', color: '#FF5F6D', color2: '#BE2233', pale: '#FFD9DD',
-      splash: 0.55, desc: '묵직한 한 방·작은 폭발'
+    rattle: {
+      stage: 3, name: '딸랑이', role: '3단계', ico: '🪇', cost: 0, value: 380, dmg: 34, interval: 0.86, range: 2.45,
+      proj: 'rattle', color: '#FF8FA0', color2: '#AF2C42', pale: '#FFE6EC', splash: 0.55,
+      desc: '작은 폭발 · 두 개를 모아 카시트로'
     },
-    lilac: {
-      name: '보라 토실이', role: '범위', ico: '🥣', cost: 130, dmg: 13, interval: 1.05, range: 2.65,
-      proj: 'spoon', color: '#BE8CFF', color2: '#6E2FC9', pale: '#EBDAFF',
-      splash: 1.0, slow: 0.5, desc: '넓은 폭발·느려짐'
+    carseat: {
+      stage: 4, name: '카시트', role: '4단계', ico: '🪑', cost: 0, value: 760, dmg: 88, interval: 1.45, range: 2.8,
+      proj: 'seat', color: '#7FA9E8', color2: '#25457E', pale: '#E8F1FF', splash: 1.05,
+      desc: '광역 강타 · 두 개를 모아 유모차로'
     },
-    sun: {
-      name: '노랑 토실이', role: '지원', ico: '🎵', cost: 90, dmg: 0, interval: 0, range: 2.2,
-      proj: null, color: '#FFD23F', color2: '#C58900', pale: '#FFF4C2',
-      aura: true, desc: '주변 타워 공격·공속 강화'
+    stroller: {
+      stage: 5, name: '유모차', role: '5단계 · 최강', ico: '👶', cost: 0, value: 1520, dmg: 54, interval: 0.5, range: 3.05,
+      proj: 'stroller', color: '#A98BF5', color2: '#54389F', pale: '#F0E9FF', splash: 0.8,
+      aura: true, desc: '압도적 다연발 · 주변 타워 강화'
     }
   };
-  var ORDER = ['mint', 'blue', 'red', 'lilac', 'sun'];
+  var ORDER = ['paci', 'bottle', 'rattle', 'carseat', 'stroller'];
+  var STAGE_MAX = 5;
+  function stageOf(type) { var d = TOWERS[type]; return d ? d.stage : 1; }
+  function nextType(type) { var s = stageOf(type); return s >= STAGE_MAX ? null : ORDER[s]; }
+  function canMerge(a, b) {
+    return !!a && !!b && a !== b && stageOf(a.type) < STAGE_MAX && stageOf(a.type) === stageOf(b.type);
+  }
 
   var DIFFS = {
     easy: { name: '쉬움', hp: 0.78, spd: 0.9, jelly: 1.25, hpBase: 25, start: 150 },
@@ -107,8 +115,10 @@
     { id: 'w10', ico: '🌙', name: '10웨이브', title: '밤샘 파수꾼', reward: 100, desc: '10웨이브를 막아내기', test: function () { return SAVE.stats.bestWave >= 10; } },
     { id: 'w15', ico: '🔥', name: '15웨이브', title: '텃밭의 방패', reward: 150, desc: '15웨이브를 막아내기', test: function () { return SAVE.stats.bestWave >= 15; } },
     { id: 'w20', ico: '👑', name: '20웨이브 완주', title: '별빛 수호자', reward: 300, desc: '마지막 20웨이브를 지켜내기', test: function () { return SAVE.stats.wins >= 1; } },
-    { id: 't10', ico: '🏡', name: '타워 10개', title: '텃밭 건축가', reward: 70, desc: '한 판에 토실이 타워 10개 세우기', test: function () { return SAVE.stats.maxTowers >= 10; } },
-    { id: 'lv5', ico: '⭐', name: 'Lv 5 타워', title: '단련된 토실이', reward: 90, desc: '타워 하나를 Lv 5까지 키우기', test: function () { return SAVE.stats.maxLv >= 5; } },
+    { id: 't10', ico: '🏡', name: '타워 10개', title: '텃밭 건축가', reward: 70, desc: '한 판에 아기용품 타워 10개 세우기', test: function () { return SAVE.stats.maxTowers >= 10; } },
+    { id: 'm10', ico: '✨', name: '합성 10번', title: '합성 장인', reward: 80, desc: '아기용품 타워를 10번 합성하기', test: function () { return (SAVE.stats.merges || 0) >= 10; } },
+    { id: 'st3', ico: '🪇', name: '딸랑이 완성', title: '텃밭 진화왕', reward: 90, desc: '3단계 딸랑이 타워 만들기', test: function () { return (SAVE.stats.maxStage || 1) >= 3; } },
+    { id: 'st5', ico: '👶', name: '유모차 완성', title: '텃밭의 자랑', reward: 150, desc: '5단계 유모차 타워 만들기', test: function () { return (SAVE.stats.maxStage || 1) >= 5; } },
     { id: 'jack', ico: '🎰', name: '슬롯 잭팟', title: '행운의 텃밭', reward: 120, desc: '보너스 슬롯 세 칸을 맞추기', test: function () { return SAVE.stats.jackpots >= 1; } },
     { id: 'twin', ico: '🐥', name: '쌍둥이 출격', title: '쌍둥이의 은혜', reward: 110, desc: '토실 1호·2호 지원 출격을 보기', test: function () { return SAVE.stats.twins >= 1; } },
     { id: 'combo', ico: '💫', name: '콤보 25', title: '손맛 장인', reward: 80, desc: '콤보 25를 달성하기', test: function () { return SAVE.stats.maxCombo >= 25; } },
@@ -116,8 +126,6 @@
     { id: 'full', ico: '❤️', name: '무결점 10', title: '철벽 텃밭', reward: 140, desc: '기지 체력을 하나도 잃지 않고 10웨이브까지', test: function () { return SAVE.stats.perfect10 >= 1; } },
     { id: 'hard', ico: '💀', name: '어려움 10', title: '겁 없는 파수꾼', reward: 160, desc: '어려움 난이도에서 10웨이브 통과', test: function () { return SAVE.stats.hard10 >= 1; } },
     { id: 'duo', ico: '💞', name: '둘이 5웨이브', title: '우리 둘 텃밭', reward: 130, desc: '온라인 둘이서 5웨이브를 함께 지키기', test: function () { return SAVE.stats.onlineWaves >= 5; } },
-    { id: 'money', ico: '💎', name: '별젤리 3000', title: '별젤리 부자', reward: 100, desc: '별젤리를 모두 합쳐 3000개 모으기', test: function () { return SAVE.stats.totalJelly >= 3000; } },
-    { id: 'perf3', ico: '🛡️', name: '노데미지 3', title: '새끼 방패', reward: 50, desc: '기지 체력 그대로 3웨이브 통과', test: function () { return SAVE.stats.perfect3 >= 1; } }
   ];
 
   /* ══════════════════ 저장 ══════════════════ */
@@ -126,7 +134,8 @@
     jelly: 0, best: { wave: 0, score: 0 }, badges: {}, title: '', sound: true, diff: 'normal',
     stats: {
       totalJelly: 0, kills: 0, twins: 0, jackpots: 0, bestWave: 0, wins: 0, onlineWaves: 0,
-      maxTowers: 0, maxLv: 0, maxCombo: 0, fever3: 0, perfect10: 0, hard10: 0, perfect3: 0
+      maxTowers: 0, maxLv: 0, maxCombo: 0, fever3: 0, perfect10: 0, hard10: 0, perfect3: 0,
+      merges: 0, maxStage: 1
     }
   };
   function loadSave() {
@@ -280,6 +289,7 @@
     buffs: { atk: 0, spd: 1, rushT: 0 },
     skills: { nova: 0, heal: 2, rush: 0 },
     sel: null, build: null, hover: null,
+    maxStage: 0, novaFx: 0, mergeHinted: false,
     shake: 0, flash: 0, flashColor: '255,90,90',
     slotOpen: false, slotDone: false, slotReward: null,
     built: 0, maxLv: 0, twinSeen: 0, noDamage: true, newBadges: [],
@@ -450,25 +460,20 @@
     if (towerAt(c, r)) return false;
     return true;
   }
-  function upgradeCost(t) { return Math.round(TOWERS[t.type].cost * (0.62 + 0.36 * t.lv)); }
+  function towerValue(t) { var d = TOWERS[t.type]; return d.value || Math.round((d.cost || 50) * 1.5); }
   function auraBonus(t) {
-    var d = 0, r = 0, n = 0;
+    var n = 0;
     for (var i = 0; i < G.towers.length; i += 1) {
       var o = G.towers[i];
-      if (o.type !== 'sun') continue;
-      var od = TOWERS.sun;
-      var rr = od.range * (1 + 0.05 * (o.lv - 1));
-      if (Math.hypot(o.x1 - t.x1, o.y1 - t.y1) <= rr) { n += 1; if (n >= 2) break; }
+      if (o === t || o.type !== 'stroller') continue;
+      if (Math.hypot(o.x1 - t.x1, o.y1 - t.y1) <= TOWERS.stroller.range) { n += 1; if (n >= 2) break; }
     }
-    d = 0.16 * n; r = 0.1 * n;
-    return { dmg: d, rate: r, n: n };
+    return { dmg: 0.16 * n, rate: 0.1 * n, n: n };
   }
   function towerStat(t) {
-    var def = TOWERS[t.type], lv = t.lv;
-    var dmg = def.dmg * (1 + 0.45 * (lv - 1));
-    var interval = def.interval * (1 - 0.055 * (lv - 1));
-    var range = def.range * (1 + 0.05 * (lv - 1));
-    if (!def.aura) {
+    var def = TOWERS[t.type];
+    var dmg = def.dmg, interval = def.interval, range = def.range;
+    if (def.dmg > 0) {
       var ab = auraBonus(t);
       dmg *= (1 + ab.dmg + G.buffs.atk);
       interval *= (1 - Math.min(0.4, ab.rate));
@@ -480,45 +485,88 @@
 
   function placeTower(type, c, r) {
     var def = TOWERS[type];
-    if (!def) return false;
+    if (!def || def.stage !== 1) return false;
     if (!canBuild(c, r)) return false;
     if (G.jelly < def.cost) { SFX.ui(); banner('별젤리가 모자라요'); return false; }
     G.jelly -= def.cost;
     var p = cellXY([c, r]);
     var t = {
-      type: type, c: c, r: r, x: p.x, y: p.y, x1: c, y1: r, lv: 1, cd: 0.2,
+      type: type, c: c, r: r, x: p.x, y: p.y, x1: c, y1: r, cd: 0.2,
       angle: -Math.PI / 2, spent: def.cost, kills: 0, pop: 0
     };
     G.towers.push(t);
     G.built += 1;
     SAVE.stats.maxTowers = Math.max(SAVE.stats.maxTowers, G.built);
-    if (t.lv > G.maxLv) G.maxLv = t.lv;
+    SAVE.stats.maxStage = Math.max(SAVE.stats.maxStage || 1, 1);
     SFX.build();
     ring(p.x, p.y, def.color, 0.45);
     G.sel = t; G.build = null;
     if (window.navigator.vibrate) { try { window.navigator.vibrate(12); } catch (e) { } }
+    if (stageOf(t.type) === 1 && !G.mergeHinted) {
+      G.mergeHinted = true;
+      setTimeout(function () { banner('같은 쪽쪽이 두 개를 탭해서 합성해요!'); }, 900);
+    }
     checkCodex();
     renderDock();
     updateHud(true);
     return true;
   }
 
-  function upgradeTower(t) {
-    if (!t || t.lv >= 5) return;
-    var cost = upgradeCost(t);
-    if (G.jelly < cost) { SFX.ui(); banner('별젤리가 모자라요'); return; }
-    G.jelly -= cost;
-    t.lv += 1;
-    t.spent += cost;
-    t.pop = 0.5;
-    G.maxLv = Math.max(G.maxLv, t.lv);
-    SAVE.stats.maxLv = Math.max(SAVE.stats.maxLv, t.lv);
-    SFX.up();
-    ring(t.x, t.y, '#FFD23F', 0.5);
-    checkCodex();
-    showInspect(t);
-    updateHud(true);
-    renderDock();
+  /* 같은 단계 타워 두 개를 하나로 — 다음 단계로 진화 */
+  function mergeTowers(a, b) {
+    if (!canMerge(a, b)) return false;
+    var next = nextType(a.type);
+    var def = TOWERS[next];
+    var keep = b;
+    var t = {
+      type: next, c: keep.c, r: keep.r, x: keep.x, y: keep.y, x1: keep.c, y1: keep.r,
+      cd: 0.12, angle: keep.angle, spent: (a.spent || 0) + (b.spent || 0),
+      kills: (a.kills || 0) + (b.kills || 0), pop: 0.45
+    };
+    G.towers = G.towers.filter(function (x) { return x !== a && x !== b; });
+    G.towers.push(t);
+    G.jelly += 6 * def.stage;
+    G.earned += 6 * def.stage;
+    SAVE.stats.merges = (SAVE.stats.merges || 0) + 1;
+    SAVE.stats.maxStage = Math.max(SAVE.stats.maxStage || 1, def.stage);
+    G.maxStage = Math.max(G.maxStage || 1, def.stage);
+    G.score += 60 * def.stage;
+    G.sel = t;
+    SFX.up(); SFX.twin();
+    ring(t.x, t.y, def.color, 0.55);
+    ring(t.x, t.y, '#FFE066', 0.9, V.tile * 1.25);
+    popup(t.x, t.y - V.tile * 0.5, def.name + ' 완성!', '#FFF3B0', 1.2);
+    boom(t.x, t.y, 10, def.color);
+    banner(def.name + ' 완성! ' + (def.stage === 5 ? '🎉 최강 유모차!' : ''));
+    if (def.stage >= 4) flashScreen('255,220,120', 0.3);
+    if (window.navigator.vibrate) { try { window.navigator.vibrate([10, 26, 16]); } catch (e) { } }
+    checkCodex(); writeSave(); queueCloud();
+    showInspect(t); updateHud(true); renderDock(); drawPortrait(true);
+    return true;
+  }
+
+  function nearestMergePartner(t) {
+    if (!t || stageOf(t.type) >= STAGE_MAX) return null;
+    var best = null, bd = Infinity;
+    for (var i = 0; i < G.towers.length; i += 1) {
+      var o = G.towers[i];
+      if (!canMerge(t, o)) continue;
+      var d = Math.hypot(o.x - t.x, o.y - t.y);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+
+  function mergeSelected() {
+    if (!G.sel || G.towers.indexOf(G.sel) === -1) { SFX.ui(); banner('합성할 타워를 먼저 탭해 주세요'); return false; }
+    if (stageOf(G.sel.type) >= STAGE_MAX) { SFX.ui(); banner('유모차는 최고 단계예요!'); return false; }
+    var p = nearestMergePartner(G.sel);
+    if (!p) {
+      SFX.ui();
+      banner(TOWERS[G.sel.type].name + '를 하나 더 세워야 ' + TOWERS[nextType(G.sel.type)].name + '로 합성돼요');
+      return false;
+    }
+    return mergeTowers(G.sel, p);
   }
 
   function sellTower(t) {
@@ -714,7 +762,7 @@
     G.buffs = { atk: 0, spd: 1, rushT: 0 };
     G.skills = { nova: 0, heal: 2, rush: 0 };
     G.sel = null; G.build = null; G.hover = null;
-    G.built = 0; G.maxLv = 0; G.twinSeen = 0; G.noDamage = true; G.newBadges = [];
+    G.built = 0; G.maxStage = 0; G.novaFx = 0; G.mergeHinted = false; G.twinSeen = 0; G.noDamage = true; G.newBadges = [];
     G.sideOpen = false; G.slotOpen = false; G.slotDone = false;
     G.partner = null; G.sentAt = 0;
     SAVE.stats.bestWave = Math.max(SAVE.stats.bestWave, G.cleared);
@@ -730,8 +778,8 @@
     updateSkills(true);
     updateHud(true);
     drawPortrait(true);
-    banner('텃밭을 지켜요! 타워를 세워 주세요');
-    say('게임을 시작했어요. 아래 타워를 골라 텃밭에 세워 주세요.');
+    banner('쪽쪽이를 세우고 두 개씩 합성해요!');
+    say('게임을 시작했어요. 아래 쪽쪽이 소환을 눌러 텃밭에 세우고, 같은 단계 두 개를 합성해 진화시켜요.');
     if (window.DFNet) window.DFNet.ready();
   }
 
@@ -792,6 +840,7 @@
     ring(V.w * 0.5, V.h * 0.5, '#8BFFD8', 0.7);
     flashScreen('255,230,120', 0.45);
     G.shake = 0.4;
+    G.novaFx = 0.9;
     banner('🌟 별똥별 세례!');
     SFX.nova();
     updateSkills(true);
@@ -1013,6 +1062,7 @@
     }
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
     if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.4);
+    if (G.novaFx > 0) G.novaFx = Math.max(0, G.novaFx - dt);
 
     /* 웨이브 */
     if (G.phase === 'prep') {
@@ -1051,7 +1101,7 @@
       var t = G.towers[j];
       if (t.pop > 0) t.pop = Math.max(0, t.pop - dt);
       var st = towerStat(t);
-      if (TOWERS[t.type].aura) { t.angle += dt * 0.9; continue; }
+      if (!TOWERS[t.type].proj) { t.angle += dt * 0.9; continue; }
       t.cd -= dt;
       if (t.cd > 0) continue;
       var target = findTarget(t, st.range);
@@ -1204,11 +1254,18 @@
         ctx.beginPath(); ctx.arc(hp.x, hp.y, rr, 0, TAU); ctx.fill();
         ctx.strokeStyle = def.color; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(hp.x, hp.y, rr, 0, TAU); ctx.stroke();
-        ctx.globalAlpha = 0.55;
-        if (!drawSprite(G.build, hp.x, hp.y + T * 0.03, T * 0.9)) {
-          drawTowerBody(hp.x, hp.y, T * 0.36, def, 1, 0, 0, false);
+        /* 실제 타워와 같은 스프라이트를 반투명으로 — 코드 도형은 쓰지 않는다 */
+        ctx.globalAlpha = 0.62;
+        if (!drawSprite(G.build, hp.x, hp.y + T * 0.02, T * 1.02)) {
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = def.color;
+          ctx.beginPath(); ctx.arc(hp.x, hp.y, T * 0.4, 0, TAU); ctx.fill();
         }
         ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.strokeStyle = def.color2;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, T * 0.46, 0, TAU); ctx.stroke();
       }
     }
 
@@ -1232,6 +1289,51 @@
 
     /* 타워 */
     for (var i = 0; i < G.towers.length; i += 1) drawTower(G.towers[i]);
+
+    /* 합성 짝 하이라이트 — 같은 단계 타워 위에 뜬다 */
+    if (G.sel && stageOf(G.sel.type) < STAGE_MAX) {
+      var pulse = 0.5 + 0.5 * Math.sin(G.time * 5);
+      for (var hi = 0; hi < G.towers.length; hi += 1) {
+        var ht = G.towers[hi];
+        if (!canMerge(G.sel, ht)) continue;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,226,120,' + (0.5 + 0.4 * pulse).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(2, T * 0.065);
+        ctx.setLineDash([T * 0.16, T * 0.12]);
+        ctx.beginPath(); ctx.arc(ht.x, ht.y, T * (0.45 + 0.05 * pulse), 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.55 + 0.4 * pulse;
+        ctx.fillStyle = '#FFE066';
+        ctx.font = '900 ' + Math.round(T * 0.26) + "px 'Pretendard Variable',sans-serif";
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('+', ht.x, ht.y - T * 0.5 - pulse * T * 0.05);
+        ctx.restore();
+      }
+    }
+
+    /* 끌어서 합성 중인 타워 */
+    if (drag && drag.active && drag.t && G.towers.indexOf(drag.t) !== -1) {
+      var dc = cellOf(drag.x, drag.y);
+      var over = towerAt(dc.c, dc.r);
+      var okDrop = over && canMerge(drag.t, over);
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = okDrop ? 'rgba(255,226,120,.35)' : 'rgba(0,0,0,.18)';
+      roundRect(ctx, (dc.c + 0.06) * T, (dc.r + 0.06) * T, T * 0.88, T * 0.88, T * 0.16);
+      ctx.fill();
+      ctx.globalAlpha = 0.9;
+      drawSprite(drag.t.type, drag.x, drag.y, T * 1.04);
+      ctx.restore();
+    }
+
+    /* 별똥별 — 크레용 토실이가 크게 내려앉는 연출 */
+    if (G.novaFx > 0) {
+      var nk = 1 - G.novaFx / 0.9;
+      ctx.save();
+      ctx.globalAlpha = clamp(G.novaFx / 0.9, 0, 1) * 0.95;
+      drawSprite('tosili', V.w * 0.5, V.h * 0.42 - nk * V.h * 0.06, V.tile * (2.2 + nk * 1.6));
+      ctx.restore();
+    }
 
     /* 쌍둥이 지원 */
     for (var k = 0; k < G.twins.length; k += 1) drawTwin(G.twins[k]);
@@ -1324,31 +1426,51 @@
     var T = V.tile;
     var b = cellXY(BASE_CELL);
     var hpPct = G.running ? clamp(G.hp / G.maxHp, 0, 1) : 1;
+    var bob = Math.sin(G.time * 2.2) * T * 0.02;
+    var hurt = G.hp <= G.maxHp * 0.3;
+    var heroY = b.y - T * 0.04 + bob;
+    var heroH = T * 1.16;
     ctx.save();
     ctx.translate(b.x, b.y);
     /* 체력 고리 */
     ctx.beginPath();
-    ctx.arc(0, T * 0.06, T * 0.46, -Math.PI / 2, -Math.PI / 2 + TAU * hpPct);
+    ctx.arc(0, T * 0.04, T * 0.5, -Math.PI / 2, -Math.PI / 2 + TAU * hpPct);
     ctx.strokeStyle = hpPct > 0.5 ? '#5CF3B0' : (hpPct > 0.25 ? '#FFD23F' : '#FF5F6D');
     ctx.lineWidth = Math.max(2.5, T * 0.07);
     ctx.stroke();
-    /* 병아리 */
-    var bob = Math.sin(G.time * 2.2) * T * 0.02;
-    if (!drawSprite('mint', -T * 0.18, -T * 0.02 + bob, T * 0.86)) {
-      drawFaceOn(ctx, 0, -T * 0.02 + bob, T * 0.3, {
+    /* 영웅 자리 빛 */
+    var gb = ctx.createRadialGradient(0, 0, T * 0.1, 0, 0, T * 0.62);
+    gb.addColorStop(0, 'rgba(255,240,180,.34)');
+    gb.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = gb;
+    ctx.beginPath(); ctx.arc(0, 0, T * 0.62, 0, TAU); ctx.fill();
+    /* 그림자 */
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(0, T * 0.34, T * 0.33, T * 0.11, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    /* 크레용 손그림 원본 토실이 — 기지를 지키는 메인 영웅 */
+    ctx.save();
+    if (hurt) ctx.globalAlpha = 0.82 + 0.18 * Math.abs(Math.sin(G.time * 3));
+    if (!drawSprite('tosili', b.x, heroY, heroH)) {
+      drawFaceOn(ctx, b.x, b.y, T * 0.34, {
         color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
-      }, G.hp <= G.maxHp * 0.3 ? 'hurt' : 'normal', G.time, true);
+      }, hurt ? 'hurt' : 'normal', G.time, true);
     }
+    ctx.restore();
+
     /* 왕관 */
+    ctx.save();
+    ctx.translate(b.x, heroY - heroH * 0.47);
     ctx.fillStyle = '#FFD23F';
-    ctx.strokeStyle = '#B07A00';
-    ctx.lineWidth = Math.max(1, T * 0.02);
+    ctx.strokeStyle = '#8A5E00';
+    ctx.lineWidth = Math.max(1.2, T * 0.023);
     ctx.beginPath();
-    ctx.moveTo(-T * 0.15, -T * 0.4 + bob);
-    ctx.lineTo(-T * 0.09, -T * 0.52 + bob);
-    ctx.lineTo(-T * 0.01, -T * 0.42 + bob);
-    ctx.lineTo(T * 0.06, -T * 0.53 + bob);
-    ctx.lineTo(T * 0.13, -T * 0.41 + bob);
+    ctx.moveTo(-T * 0.15, 0);
+    ctx.lineTo(-T * 0.1, -T * 0.12);
+    ctx.lineTo(-T * 0.01, -T * 0.05);
+    ctx.lineTo(T * 0.06, -T * 0.13);
+    ctx.lineTo(T * 0.14, -T * 0.01);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -1369,8 +1491,8 @@
     ctx.restore();
 
     var bob = Math.sin(G.time * 2 + (t.c + t.r)) * T * 0.012;
-    if (!drawSprite(t.type, t.x, t.y + T * 0.04 + bob, T * 1.0 * pop)) {
-      drawTowerBody(t.x, t.y + bob, T * 0.33 * pop, def, t.lv, t.angle, t.pop, true);
+    if (!drawSprite(t.type, t.x, t.y + T * 0.03 + bob, T * 1.04 * pop)) {
+      drawTowerBody(t.x, t.y + bob, T * 0.33 * pop, def, stageOf(t.type), t.angle, t.pop, true);
     }
     /* 사격 방향 점 */
     if (def.proj && t.pop > 0) {
@@ -1380,20 +1502,18 @@
       ctx.beginPath(); ctx.arc(mx, my, T * 0.07 * (t.pop / 0.16), 0, TAU); ctx.fill();
     }
 
-    /* 레벨 점 */
-    if (t.lv > 1) {
-      var n = t.lv;
-      var w = n * T * 0.09;
-      for (var i = 0; i < n; i += 1) {
-        ctx.fillStyle = '#FFD23F';
-        ctx.beginPath();
-        ctx.arc(t.x - w / 2 + i * T * 0.09 + T * 0.045, t.y + T * 0.36, T * 0.032, 0, TAU);
-        ctx.fill();
-      }
+    /* 단계 핍 (1~5) */
+    var stage = stageOf(t.type);
+    var w = stage * T * 0.085;
+    for (var si = 0; si < stage; si += 1) {
+      ctx.fillStyle = stage >= 5 ? '#FFDD6B' : (si + 1 === stage ? '#FFD23F' : 'rgba(255,255,255,.55)');
+      ctx.beginPath();
+      ctx.arc(t.x - w / 2 + si * T * 0.085 + T * 0.042, t.y + T * 0.36, T * 0.03, 0, TAU);
+      ctx.fill();
     }
     if (TOWERS[t.type].aura) {
       ctx.save();
-      ctx.globalAlpha = 0.25 + 0.12 * Math.sin(G.time * 3 + t.c);
+      ctx.globalAlpha = 0.22 + 0.12 * Math.sin(G.time * 3 + t.c);
       ctx.strokeStyle = '#FFD23F';
       ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(t.x, t.y, T * 2.2, 0, TAU); ctx.stroke();
@@ -1494,8 +1614,8 @@
     ctx.beginPath(); ctx.advance ? 0 : 0;
     ctx.arc(tw.x, tw.y, T * 0.4 + Math.sin(G.time * 5) * 2, 0, TAU);
     ctx.stroke();
-    drawSprite('mint', tw.x - T * 0.08, tw.y + T * 0.04, T * 0.6, { alpha: alpha });
-    drawSprite('blue', tw.x + T * 0.16, tw.y + T * 0.12, T * 0.52, { alpha: alpha });
+    drawSprite('tosili', tw.x - T * 0.1, tw.y + T * 0.02, T * 0.66, { alpha: alpha });
+    drawSprite('tosili2', tw.x + T * 0.18, tw.y + T * 0.12, T * 0.56, { alpha: alpha });
     ctx.restore();
   }
 
@@ -1561,6 +1681,8 @@
     if (sh.type === 'bottle') drawBottle(ctx, T * 0.13);
     else if (sh.type === 'pacifier') drawPacifier(ctx, T * 0.12);
     else if (sh.type === 'rattle') drawRattle(ctx, T * 0.14);
+    else if (sh.type === 'seat') drawSeat(ctx, T * 0.16);
+    else if (sh.type === 'stroller') drawStrollerShot(ctx, T * 0.15);
     else drawSpoon(ctx, T * 0.14);
     ctx.restore();
   }
@@ -1592,6 +1714,23 @@
     c.beginPath(); c.arc(0, 0, s * 0.66, 0, TAU); c.fill(); c.stroke();
     c.fillStyle = '#FFFFFF';
     c.beginPath(); c.arc(-s * 0.2, -s * 0.2, s * 0.2, 0, TAU); c.fill();
+  }
+  function drawSeat(c, s) {
+    c.fillStyle = '#CFE1FF';
+    c.strokeStyle = '#2A4C88';
+    c.lineWidth = Math.max(1, s * 0.16);
+    roundRect(c, -s * 0.75, -s * 0.55, s * 1.5, s * 1.1, s * 0.35);
+    c.fill(); c.stroke();
+    c.fillStyle = '#FFE066';
+    c.beginPath(); c.arc(-s * 0.35, s * 0.4, s * 0.24, 0, TAU); c.arc(s * 0.35, s * 0.4, s * 0.24, 0, TAU); c.fill();
+  }
+  function drawStrollerShot(c, s) {
+    c.fillStyle = '#E6D9FF';
+    c.strokeStyle = '#54389F';
+    c.lineWidth = Math.max(1, s * 0.16);
+    c.beginPath(); c.arc(0, -s * 0.1, s * 0.62, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#FFE066';
+    c.beginPath(); c.arc(-s * 0.4, s * 0.5, s * 0.2, 0, TAU); c.arc(s * 0.4, s * 0.5, s * 0.2, 0, TAU); c.fill();
   }
   function drawSpoon(c, s) {
     c.fillStyle = '#E9D6FF';
@@ -1666,14 +1805,14 @@
       var def = TOWERS[G.sel.type];
       var st = towerStat(G.sel);
       return {
-        kind: 'tower', name: def.name, role: def.role, lv: G.sel.lv,
-        atk: def.aura ? '-' : Math.round(st.dmg), spd: def.aura ? '-' : (1 / st.interval), rng: st.range,
+        kind: 'tower', name: def.name + ' 타워', role: def.role + ' · ' + def.desc, lv: stageOf(G.sel.type),
+        atk: Math.round(st.dmg), spd: st.interval > 0 ? (1 / st.interval) : '-', rng: st.range,
         labels: ['공격', '속도', '사거리'],
         color: def.color, color2: def.color2, pale: def.pale, kills: G.sel.kills
       };
     }
     return {
-      kind: 'base', name: '토실이 기지', role: '우리 집 본진', lv: 0,
+      kind: 'base', name: '토실이 기지', role: '아기방 요새 · 우리 집 본진', lv: 0,
       atk: '♥' + Math.max(0, G.hp), spd: G.wave + '/' + WAVE_MAX, rng: G.towers.length + '개',
       labels: ['체력', '웨이브', '타워'],
       color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF'
@@ -1690,7 +1829,7 @@
     }
     if (force || hudCache.lv !== info.lv) {
       hudCache.lv = info.lv;
-      $('#hudLv').textContent = info.lv ? 'Lv ' + info.lv : '기지';
+      $('#hudLv').textContent = info.lv ? info.lv + '단계' : '기지';
     }
     if (force || hudCache.atk !== info.atk) {
       hudCache.atk = info.atk;
@@ -1752,9 +1891,9 @@
     pctx.fillRect(0, 0, w, h);
     var mood = G.hp <= G.maxHp * 0.3 ? 'hurt' : 'normal';
     if (info.kind === 'base') {
-      if (!drawSpriteFace(pctx, 'mint', w)) drawFaceOn(pctx, w / 2, h * 0.56, h * 0.3, { color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF' }, mood, G.time, true);
+      if (!drawSpriteFace(pctx, 'tosili', w)) drawFaceOn(pctx, w / 2, h * 0.56, h * 0.3, { color: '#FFF2C9', color2: '#E8C97A', pale: '#FFFFFF' }, mood, G.time, true);
     } else {
-      if (!drawSpriteFace(pctx, G.sel ? G.sel.type : 'mint', w)) {
+      if (!drawSpriteFace(pctx, G.sel ? G.sel.type : 'tosili', w)) {
         drawFaceOn(pctx, w / 2, h * 0.56, h * 0.3, info, mood, G.time, false);
       }
     }
@@ -1807,28 +1946,34 @@
     var host = $('#towerDock');
     if (!host) return;
     if (!host.children.length) {
-      host.innerHTML = ORDER.map(function (id, i) {
-        var d = TOWERS[id];
-        return '<button class="tchip" type="button" data-tower="' + id + '" aria-label="' + d.name + ' ' + d.cost + '별젤리">' +
-          '<span class="tchip__key">' + (i + 1) + '</span>' +
-          '<canvas width="60" height="60" data-face="' + id + '" aria-hidden="true"></canvas>' +
-          '<span class="tchip__n">' + d.name.replace(' 토실이', '') + '</span>' +
-          '<span class="tchip__c" data-cost="' + id + '">★' + d.cost + '</span>' +
-          '</button>';
-      }).join('');
-      $$('#towerDock canvas').forEach(function (cv) {
-        var id = cv.getAttribute('data-face');
+      var d0 = TOWERS.paci;
+      host.innerHTML =
+        '<button class="tchip tchip--summon" type="button" data-tower="paci" aria-label="쪽쪽이 소환 ' + d0.cost + '별젤리">' +
+        '<span class="tchip__key">1</span>' +
+        '<canvas width="60" height="60" data-face="paci" aria-hidden="true"></canvas>' +
+        '<span class="tchip__n">쪽쪽이 소환</span>' +
+        '<span class="tchip__c" data-cost="paci">★' + d0.cost + '</span>' +
+        '</button>' +
+        '<button class="tchip tchip--merge" type="button" id="mergeBtn" aria-label="같은 단계 타워 두 개 합성">' +
+        '<span class="tchip__ico" aria-hidden="true">✨</span>' +
+        '<span class="tchip__n" id="mergeName">합성</span>' +
+        '<span class="tchip__c" id="mergeHint">타워 탭</span>' +
+        '</button>';
+      var cv = host.querySelector('canvas[data-face="paci"]');
+      if (cv) {
         var c2 = cv.getContext('2d');
         c2.clearRect(0, 0, cv.width, cv.height);
-        var im2 = IMG[id];
+        var im2 = IMG.paci;
         if (im2 && im2.complete && im2.naturalWidth) c2.drawImage(im2, 0, 0, cv.width, cv.height);
-        else drawFaceOn(c2, cv.width / 2, cv.height * 0.55, cv.width * 0.3, TOWERS[id], 'normal', 0, false);
-      });
+        else drawFaceOn(c2, cv.width / 2, cv.height * 0.55, cv.width * 0.3, TOWERS.paci, 'normal', 0, false);
+      }
       host.addEventListener('click', function (e) {
-        var btn = e.target.closest ? e.target.closest('[data-tower]') : null;
+        var btn = e.target.closest ? e.target.closest('button') : null;
         if (!btn) return;
         ac();
+        if (btn.id === 'mergeBtn') { mergeSelected(); return; }
         var id = btn.getAttribute('data-tower');
+        if (!id) return;
         G.build = (G.build === id) ? null : id;
         G.sel = null;
         hideInspect();
@@ -1836,11 +1981,31 @@
         SFX.ui();
       });
     }
-    $$('#towerDock .tchip').forEach(function (btn) {
-      var id = btn.getAttribute('data-tower');
-      btn.classList.toggle('is-on', G.build === id);
-      btn.classList.toggle('is-poor', G.jelly < TOWERS[id].cost);
-    });
+    var sumBtn = host.querySelector('[data-tower="paci"]');
+    if (sumBtn) {
+      sumBtn.classList.toggle('is-on', G.build === 'paci');
+      sumBtn.classList.toggle('is-poor', G.jelly < TOWERS.paci.cost);
+    }
+    var mBtn = host.querySelector('#mergeBtn');
+    if (mBtn) {
+      var nm = host.querySelector('#mergeName');
+      var nh = host.querySelector('#mergeHint');
+      var ready = false, txt = '합성', hint = '타워 탭';
+      if (G.sel && G.towers.indexOf(G.sel) !== -1) {
+        var st = stageOf(G.sel.type);
+        if (st >= STAGE_MAX) { txt = '최고 단계'; hint = TOWERS[G.sel.type].name; }
+        else {
+          var partner = nearestMergePartner(G.sel);
+          txt = '합성 → ' + TOWERS[nextType(G.sel.type)].name;
+          hint = partner ? TOWERS[G.sel.type].name + ' 2개' : '짝 필요';
+          ready = !!partner;
+        }
+      }
+      if (nm) nm.textContent = txt;
+      if (nh) nh.textContent = hint;
+      mBtn.classList.toggle('is-on', ready);
+      mBtn.classList.toggle('is-poor', !ready);
+    }
   }
 
   function showInspect(t) {
@@ -1848,20 +2013,18 @@
     var el = $('#inspect');
     if (!el || !t) return;
     var def = TOWERS[t.type], st = towerStat(t);
-    $('#insName').textContent = def.name;
+    var stage = stageOf(t.type);
+    $('#insName').textContent = def.name + ' 타워';
     $('#insRole').textContent = def.role + ' · ' + def.desc;
-    $('#insLv').textContent = 'Lv ' + t.lv;
-    $('#insAtk').textContent = def.aura ? '-' : Math.round(st.dmg);
-    $('#insSpd').textContent = def.aura ? '-' : (1 / st.interval).toFixed(1) + '/s';
+    $('#insLv').textContent = stage + '단계 / ' + STAGE_MAX;
+    $('#insAtk').textContent = Math.round(st.dmg);
+    $('#insSpd').textContent = st.interval > 0 ? (1 / st.interval).toFixed(1) + '/s' : '-';
     $('#insRng').textContent = st.range.toFixed(1);
     $('#insKill').textContent = t.kills;
     var up = $('#insUp');
-    if (t.lv >= 5) { up.textContent = '최고 레벨'; up.disabled = true; }
-    else {
-      var cost = upgradeCost(t);
-      up.textContent = '업그레이드 ★' + cost;
-      up.disabled = G.jelly < cost;
-    }
+    if (stage >= STAGE_MAX) { up.textContent = '최고 단계'; up.disabled = true; }
+    else if (nearestMergePartner(t)) { up.textContent = '합성 → ' + TOWERS[nextType(t.type)].name; up.disabled = false; }
+    else { up.textContent = '합성 (짝 필요)'; up.disabled = false; }
     $('#insSell').textContent = '팔기 +' + Math.round(t.spent * 0.6);
     el.hidden = false;
     drawPortrait(true);
@@ -2149,9 +2312,11 @@
       p.towers.split(';').forEach(function (item) {
         var bits = item.split(',');
         if (bits.length < 3) return;
-        var col = TOWERS[bits[0]] ? TOWERS[bits[0]].color : '#FFF';
+        var d0 = TOWERS[bits[0]];
+        var col = d0 ? d0.color : '#FFF';
+        var rs = d0 ? 1.2 + d0.stage * 0.7 : 1.5;
         c.fillStyle = col;
-        c.fillRect((Number(bits[1]) + 0.5) * sx - 1.5, (Number(bits[2]) + 0.5) * sy - 1.5, 3, 3);
+        c.fillRect((Number(bits[1]) + 0.5) * sx - rs / 2, (Number(bits[2]) + 0.5) * sy - rs / 2, rs, rs);
       });
     }
     c.fillStyle = '#FF7A59';
@@ -2187,6 +2352,8 @@
     return { x: cx, y: cy };
   }
 
+  var drag = null;
+
   function onDown(e) {
     if (!G.running || G.paused || G.over) return;
     var p = pointFrom(e);
@@ -2209,29 +2376,60 @@
     }
     var t = towerAt(cell.c, cell.r);
     if (t) {
+      /* 이미 한 타워를 고른 상태에서 같은 단계를 탭하면 바로 합성 */
+      if (G.sel && G.sel !== t && canMerge(G.sel, t)) {
+        mergeTowers(G.sel, t);
+        e.preventDefault();
+        return;
+      }
       showInspect(t);
+      drag = { t: t, x0: p.x, y0: p.y, x: p.x, y: p.y, active: false };
+      try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) { }
       SFX.ui();
     } else {
       G.sel = null;
+      drag = null;
       hideInspect();
       drawPortrait(true);
       updateHud(true);
+      renderDock();
     }
     e.preventDefault();
   }
 
   function onMove(e) {
-    if (!G.build) return;
     var p = pointFrom(e);
+    if (drag) {
+      drag.x = p.x; drag.y = p.y;
+      if (!drag.active && Math.hypot(p.x - drag.x0, p.y - drag.y0) > V.tile * 0.3) drag.active = true;
+      return;
+    }
+    if (!G.build) return;
     var cell = cellOf(p.x, p.y);
     if (!G.hover || G.hover.c !== cell.c || G.hover.r !== cell.r) {
       G.hover = cell;
     }
   }
 
+  function onUp(e) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    if (!d.active) return;
+    var p = pointFrom(e);
+    var cell = cellOf(p.x, p.y);
+    var over = towerAt(cell.c, cell.r);
+    if (over && canMerge(d.t, over)) mergeTowers(d.t, over);
+    else if (G.sel !== d.t) showInspect(d.t);
+    else { renderDock(); updateHud(true); }
+    e.preventDefault();
+  }
+
   function bind() {
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', function () { drag = null; });
     canvas.addEventListener('pointerleave', function () { G.hover = null; });
 
     $$('#diffPick button').forEach(function (btn) {
@@ -2284,7 +2482,7 @@
       ac();
       if (G.phase === 'prep' && !G.paused) startWave(true);
     });
-    $('#insUp').addEventListener('click', function () { upgradeTower(G.sel); });
+    $('#insUp').addEventListener('click', function () { ac(); mergeSelected(); });
     $('#insSell').addEventListener('click', function () { sellTower(G.sel); });
     $('#insClose').addEventListener('click', function () { G.sel = null; hideInspect(); drawPortrait(true); updateHud(true); });
     $('#slotTake').addEventListener('click', function () { ac(); spinSlot(); });
@@ -2360,11 +2558,8 @@
     });
     window.addEventListener('keydown', function (e) {
       if (!G.running || G.over) return;
-      if (e.key === '1') { G.build = G.build === 'mint' ? null : 'mint'; renderDock(); }
-      else if (e.key === '2') { G.build = G.build === 'blue' ? null : 'blue'; renderDock(); }
-      else if (e.key === '3') { G.build = G.build === 'red' ? null : 'red'; renderDock(); }
-      else if (e.key === '4') { G.build = G.build === 'lilac' ? null : 'lilac'; renderDock(); }
-      else if (e.key === '5') { G.build = G.build === 'sun' ? null : 'sun'; renderDock(); }
+      if (e.key === '1') { G.build = G.build === 'paci' ? null : 'paci'; renderDock(); }
+      else if (e.key === '2') { mergeSelected(); }
       else if (e.key === ' ') { e.preventDefault(); if (G.phase === 'prep') startWave(true); }
       else if (e.key === 'q') useNova();
       else if (e.key === 'w') useHeal();
@@ -2420,7 +2615,8 @@
   /* ══════════════════ 시작 ══════════════════ */
   function init() {
     loadSave();
-    ['mint', 'blue', 'red', 'lilac', 'sun', 'mob-normal', 'mob-fast', 'mob-tank', 'mob-boss'].forEach(function (n) {
+    ['tosili', 'tosili2', 'paci', 'bottle', 'rattle', 'carseat', 'stroller',
+      'mob-normal', 'mob-fast', 'mob-tank', 'mob-boss'].forEach(function (n) {
       loadImg(n, n);
     });
     soundOn = SAVE.sound;
@@ -2483,7 +2679,13 @@
         stop: function () { G.paused = true; },
         setJelly: function (n) { G.jelly = n; updateHud(true); renderDock(); },
         place: function (type, c, r) { return placeTower(type, c, r); },
-        towers: function () { return G.towers.map(function (t) { return { type: t.type, c: t.c, r: t.r, lv: t.lv }; }); },
+        towers: function () { return G.towers.map(function (t) { return { type: t.type, c: t.c, r: t.r, stage: stageOf(t.type) }; }); },
+        select: function (c, r) { var t = towerAt(c, r); if (t) showInspect(t); else { G.sel = null; hideInspect(); } renderDock(); return t ? t.type : null; },
+        merge: function (a, b) { return mergeTowers(a, b); },
+        mergeAt: function (c1, r1, c2, r2) { return mergeTowers(towerAt(c1, r1), towerAt(c2, r2)); },
+        mergeSelected: mergeSelected,
+        cellOf: function (x, y) { return cellOf(x, y); },
+        toScreen: function (c, r) { var p = cellXY([c, r]); var rect = canvas.getBoundingClientRect(); return { x: rect.left + p.x / V.w * rect.width, y: rect.top + p.y / V.h * rect.height }; },
         killAll: function () { G.enemies.forEach(function (e) { if (e.alive) killEnemy(e); }); },
         spawn: function (n, kind) { for (var i = 0; i < (n || 1); i += 1) spawnEnemy(kind || 'normal', 'main'); },
         skipWave: function () {
@@ -2495,7 +2697,7 @@
         spinSlot: spinSlot,
         finishSlot: function () { finishSlot([SLOT_ITEMS[0], SLOT_ITEMS[0], SLOT_ITEMS[0]]); },
         closeSlot: closeSlot,
-        upgrade: function () { G.towers.forEach(function (t) { while (t.lv < 5) { G.jelly += 9999; upgradeTower(t); } }); },
+        upgrade: function () { /* 합성 체계로 바뀌어 업그레이드는 없습니다 */ return false; },
         twins: function (n) { spawnTwin(n || 2); },
         nova: useNova, heal: useHeal, rush: useRush,
         hurt: function (n) { G.hp = Math.max(1, G.hp - (n || 1)); updateHud(true); },
@@ -2523,10 +2725,10 @@
   function buildRoster() {
     var host = $('#roster');
     if (!host) return;
-    host.innerHTML = ORDER.map(function (id) {
+    host.innerHTML = ORDER.map(function (id, i) {
       var d = TOWERS[id];
       return '<div class="rcard"><canvas width="80" height="80" data-rface="' + id + '" aria-hidden="true"></canvas>' +
-        '<b>' + d.name.replace(' 토실이', '') + '</b><span>★' + d.cost + ' · ' + d.role + '</span></div>';
+        '<b>' + d.name + '</b><span>' + d.stage + '단계' + (i === 0 ? ' · ★' + d.cost : ' · 합성') + '</span></div>';
     }).join('');
     $$('#roster canvas').forEach(function () { });
     repaintChips();
