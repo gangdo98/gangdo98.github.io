@@ -560,6 +560,19 @@
     var start = $('#startBtn');
     if (start) start.addEventListener('click', function () { startGame(S.level, S.mode); });
 
+    /* 돌아가기 — 같은 사이트에서 들어왔으면 뒤로, 아니면 놀이방 게임존으로 */
+    var back = $('#backBtn');
+    if (back) back.addEventListener('click', function (e) {
+      var sameSite = false;
+      try {
+        var ref = document.referrer || '';
+        sameSite = !!ref && new URL(ref).origin === location.origin;
+      } catch (err) { sameSite = false; }
+      if (!sameSite || window.history.length <= 1) return;   /* href(../playroom/#g) 로 이동 */
+      e.preventDefault();
+      history.back();
+    });
+
     var again = $('#againBtn');
     if (again) again.addEventListener('click', function () { startGame(S.level, S.mode); });
     var change = $('#changeBtn');

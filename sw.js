@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01i';
+const VERSION = '2026-12-01k';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -63,14 +63,14 @@ const CORE = [
   './timeline/assets/banner-timeline.jpg',
   './playroom/index.html',
   './playroom/manifest.webmanifest',
-  './playroom/styles.css?v=20261130h',
+  './playroom/styles.css?v=20261201i',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201c',
+  './playroom/data.js?v=20261201d',
   './memory-card/index.html',
-  './memory-card/styles.css?v=20261201a',
-  './memory-card/data.js?v=20261201a',
-  './memory-card/net.js?v=20261201a',
-  './memory-card/game.js?v=20261201a',
+  './memory-card/styles.css?v=20261201b',
+  './memory-card/data.js?v=20261201b',
+  './memory-card/net.js?v=20261201b',
+  './memory-card/game.js?v=20261201b',
   './memory-card/img/i01-bottle.webp',
   './memory-card/img/i02-stroller.webp',
   './memory-card/img/i03-carseat.webp',
@@ -99,7 +99,7 @@ const CORE = [
   './spot-diff/scenes.js?v=20261201k',
   './spot-diff/game.js?v=20261201k',
   './spot-diff/net.js?v=20261201k',
-  './playroom/app.js?v=20261130f'
+  './playroom/app.js?v=20261201i'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */

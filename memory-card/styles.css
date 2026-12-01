@@ -291,6 +291,18 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   box-shadow:0 10px 20px -12px rgba(109,40,217,.9), 0 1px 0 rgba(255,255,255,.35) inset;
 }
 .startbtn:active{transform:translateY(1px)}
+
+/* 시작 줄: 돌아가기 30% · 시작하기 70% */
+.splash__btns{display:flex;gap:8px;margin-top:4px}
+.splash__btns .backbtn{
+  flex:0 0 30%;display:inline-flex;align-items:center;justify-content:center;
+  padding:0 8px;border-radius:16px;white-space:nowrap;
+  background:var(--lav-50);border:1.5px solid var(--lav-200);color:var(--purple-deep);
+  font-size:13.5px;font-weight:700;letter-spacing:-.02em;
+  transition:background .18s,border-color .18s,transform .12s;
+}
+.splash__btns .backbtn:active{transform:translateY(1px);background:var(--lav-100);border-color:var(--lav-200)}
+.splash__btns .startbtn{flex:1 1 0;width:auto;margin-top:0}
 .splash__fam{
   margin:9px 0 0;font-size:11px;color:var(--muted);
 }
@@ -363,6 +375,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   .mode{padding:8px 10px}
   .mode__txt small{font-size:10.5px}
   .startbtn{padding:10px;font-size:13.5px}
+  .splash__btns .backbtn{font-size:12.5px}
   .result__card{max-width:480px}
   .result__btns{flex-direction:row}
   .result__btns .rbtn{flex:1 1 0}
