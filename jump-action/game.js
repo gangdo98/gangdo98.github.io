@@ -1852,22 +1852,33 @@
         var is = ST.islands[i];
         if (is.x < cam.x - 200 || is.x > cam.x + V.w + 200) continue;
         var bob = Math.sin(t * 0.7 + i) * 3;
-        var w = 62 * is.s, h = 14 * is.s;
-        CTX.globalAlpha = set.night ? 0.55 : 0.7;
-        CTX.fillStyle = set.night ? '#3B4570' : '#A9DCC2';
+        var w = 62 * is.s, h = 15 * is.s;
+        var iy = is.y + bob;
+        CTX.globalAlpha = set.night ? 0.55 : 0.72;
+        /* 아래쪽 흙 뿌리 — 사발이 아니라 뾰족한 섬 밑동 */
+        CTX.fillStyle = set.night ? '#2B3357' : '#D9C39A';
         CTX.beginPath();
-        CTX.ellipse(is.x, is.y + bob, w, h, 0, 0, Math.PI * 2);
-        CTX.fill();
-        CTX.fillStyle = set.night ? '#2E3760' : '#8AC6A6';
-        CTX.beginPath();
-        CTX.moveTo(is.x - w * 0.72, is.y + bob + 2);
-        CTX.quadraticCurveTo(is.x, is.y + bob + h * 2.6, is.x + w * 0.72, is.y + bob + 2);
+        CTX.moveTo(is.x - w * 0.68, iy + h * 0.30);
+        CTX.quadraticCurveTo(is.x - w * 0.30, iy + h * 1.55, is.x, iy + h * 2.15);
+        CTX.quadraticCurveTo(is.x + w * 0.30, iy + h * 1.55, is.x + w * 0.68, iy + h * 0.30);
         CTX.closePath();
         CTX.fill();
-        CTX.fillStyle = set.night ? '#4A5480' : '#C8ECDA';
+        /* 풀윗면 */
+        CTX.fillStyle = set.night ? '#3B4570' : '#8FD3AE';
         CTX.beginPath();
-        CTX.ellipse(is.x, is.y + bob - 2, w * 0.86, h * 0.62, 0, 0, Math.PI * 2);
+        CTX.ellipse(is.x, iy, w * 0.72, h * 0.62, 0, 0, Math.PI * 2);
         CTX.fill();
+        /* 풀 술 — 위로 솟은 잔디 결 */
+        CTX.fillStyle = set.night ? '#4A5480' : '#B6E6C8';
+        for (var gi = -2; gi <= 2; gi += 1) {
+          var gx = is.x + gi * w * 0.26;
+          var gh = h * (0.55 + (gi === 0 ? 0.35 : 0));
+          CTX.beginPath();
+          CTX.moveTo(gx - w * 0.10, iy - h * 0.18);
+          CTX.quadraticCurveTo(gx, iy - gh, gx + w * 0.10, iy - h * 0.18);
+          CTX.closePath();
+          CTX.fill();
+        }
         CTX.globalAlpha = 1;
       }
       CTX.restore();

@@ -152,20 +152,23 @@
       ctx.rotate(tilt);
       ctx.fillStyle = '#F2A32B';
       ctx.beginPath();
-      ctx.ellipse(-H * 0.020, H * 0.014, H * 0.070, H * 0.030, 0, 0, Math.PI * 2);
+      ctx.ellipse(-H * 0.018, H * 0.004, H * 0.052, H * 0.026, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#FFC24F';
       for (var i = -1; i <= 1; i += 1) {
         ctx.beginPath();
-        ctx.ellipse(H * 0.030 + i * H * 0.026, H * 0.012 + Math.abs(i) * H * 0.005,
-          H * 0.030, H * 0.023, i * 0.40, 0, Math.PI * 2);
+        ctx.ellipse(H * 0.028 + i * H * 0.024, H * 0.004 + Math.abs(i) * H * 0.004,
+          H * 0.026, H * 0.020, i * 0.42, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(186,110,12,.40)';
+      ctx.strokeStyle = 'rgba(186,110,12,.55)';
       ctx.lineWidth = 0.9 * k;
-      ctx.beginPath();
-      ctx.ellipse(-H * 0.020, H * 0.014, H * 0.070, H * 0.030, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      for (var t2 = -1; t2 <= 1; t2 += 1) {
+        ctx.beginPath();
+        ctx.ellipse(H * 0.028 + t2 * H * 0.024, H * 0.004 + Math.abs(t2) * H * 0.004,
+          H * 0.026, H * 0.020, t2 * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
     var swing = pose === 'run' ? Math.sin(t * 13) * H * 0.085 : 0;
@@ -182,8 +185,8 @@
       foot(-H * 0.115, -H * 0.002, -0.60);
       foot(H * 0.115, H * 0.002, 0.55);
     } else {
-      foot(-H * 0.075 + swing, H * 0.004, 0.05);
-      foot(H * 0.085 - swing, H * 0.004, -0.04);
+      foot(-H * 0.070 + swing, H * 0.010, 0.05);
+      foot(H * 0.080 - swing, H * 0.010, -0.04);
     }
 
     /* ── 꼬리 깃 (뒤) ── */
@@ -223,10 +226,10 @@
     ctx.ellipse(rx * 0.34, cy - ry * 0.36, H * 0.195, H * 0.225, -0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();                                   /* 배 */
-    ctx.ellipse(rx * 0.34, cy + ry * 0.46, H * 0.185, H * 0.180, 0.05, 0, Math.PI * 2);
+    ctx.ellipse(rx * 0.38, cy + ry * 0.44, H * 0.165, H * 0.170, 0.05, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();                                   /* 이어 주는 목 */
-    ctx.ellipse(rx * 0.35, cy + ry * 0.04, H * 0.190, H * 0.265, 0, 0, Math.PI * 2);
+    ctx.ellipse(rx * 0.38, cy + ry * 0.04, H * 0.170, H * 0.255, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -329,7 +332,7 @@
     /* ── 볼터치 (눈 아래 볼) ── */
     ctx.fillStyle = 'rgba(246,146,162,.48)';
     ctx.beginPath();
-    ctx.ellipse(rx * 0.44, cy - ry * 0.11, H * 0.038, H * 0.026, 0.10, 0, Math.PI * 2);
+    ctx.ellipse(rx * 0.38, cy - ry * 0.17, H * 0.048, H * 0.032, 0.10, 0, Math.PI * 2);
     ctx.fill();
 
     /* ── 부리 (짧고 둥근 노란 세모) ── */
