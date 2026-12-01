@@ -166,7 +166,7 @@ const CORE = [
   './playroom/assets/game-pocket-sort.webp',
   './pocket-sort/index.html',
   './pocket-sort/manifest.webmanifest',
-  './pocket-sort/styles.css?v=20261202d',
+  './pocket-sort/styles.css?v=20261202e',
   './pocket-sort/levels.js?v=20261202a',
   './pocket-sort/net.js?v=20261202b',
   './pocket-sort/game.js?v=20261202c',
