@@ -21,7 +21,7 @@ const CORE = [
   './manifest.webmanifest',
   './styles.css?v=20261130h',
   './assets/banner-playroom.jpg',
-  './data.js?v=20261130j',
+  './data.js?v=20261201b',
   './app.js?v=20261130f',
   './icon-192.png',
   './icon-512.png',

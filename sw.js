@@ -65,7 +65,7 @@ const CORE = [
   './playroom/manifest.webmanifest',
   './playroom/styles.css?v=20261130h',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201a',
+  './playroom/data.js?v=20261201b',
   './spot-diff/index.html',
   './spot-diff/styles.css?v=20261201h',
   './spot-diff/scenes.js?v=20261201h',
