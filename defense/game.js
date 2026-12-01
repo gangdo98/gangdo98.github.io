@@ -1508,7 +1508,7 @@
     ctx.beginPath(); ctx.ellipse(e.x, e.y + r * 0.85, r * 0.8, r * 0.26, 0, 0, TAU); ctx.fill();
     var mobKey = 'mob-' + e.kind;
     if (spriteReady(mobKey)) {
-      var hh = e.r * T * 2.3 * (e.hitT > 0 ? 1.06 : 1);
+      var hh = e.r * T * (e.boss ? 1.95 : 2.3) * (e.hitT > 0 ? 1.06 : 1);
       ctx.save();
       ctx.drawImage(IMG[mobKey], e.x - hh / 2, e.y + bob - hh / 2, hh, hh);
       if (e.slowT > 0) {
