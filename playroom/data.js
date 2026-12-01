@@ -133,7 +133,7 @@ window.PLAYROOM = {
       name: '토실이 메모리 카드',
       emoji: '🃏',
       tag: '같은 그림 짝맞추기 · 혼자/둘이/온라인',
-      desc: '아기용품과 토실이 표정 그림으로 같은 짝 두 장을 찾아요. 초급 6쌍부터 고급 24장까지, 한 폰서 번갈아 대결도, 방 코드로 두 폰 실시간 대결도.',
+      desc: '짝 맞추기, 한 폰서 번갈아·두 폰 대전',
       url: 'https://gangdo98.github.io/memory-card/',
       cta: '게임 열기',
       live: true
@@ -143,7 +143,7 @@ window.PLAYROOM = {
       name: 'HIT, STAY',
       emoji: '🎲',
       tag: '실시간 멀티 2~5인',
-      desc: '데블스 플랜3 메인매치. 방 코드로 부부·지인과 함께, AI 봇과 혼자서도.',
+      desc: '방 코드로 2~5인, AI 봇과 혼자 대전',
       url: 'https://gangdo98.github.io/hit-stay/',
       cta: '게임 열기',
       live: true
@@ -153,7 +153,7 @@ window.PLAYROOM = {
       name: '달라진 그림 찾기',
       emoji: '🔍',
       tag: '데블스 플랜3 유배지 · 실시간 대전',
-      desc: '그림 30장 · 3분 관찰 → 10초 암전 → 2분에 5곳. 방 코드로 같이, 판 수·벌칙도 골라요.',
+      desc: '3분 관찰 뒤 달라진 5곳, 방 코드 대전',
       url: 'https://gangdo98.github.io/find-diff/',
       cta: '게임 열기',
       live: true
@@ -163,7 +163,7 @@ window.PLAYROOM = {
       name: '그냥 틀린그림찾기',
       emoji: '🕹️',
       tag: '오락실 · 생명 5개 · 2인 온라인 대전',
-      desc: '왼쪽 원본·오른쪽 틀린 그림을 나란히 놓고 다른 5곳 찾기. 생명 5개로 몇 판까지 가는지 겨루고, 방 코드로 2인 실시간 대결도 돼요.',
+      desc: '생명 5개로 틀린그림 2인 대전',
       url: 'https://gangdo98.github.io/spot-diff/',
       cta: '게임 열기',
       live: true

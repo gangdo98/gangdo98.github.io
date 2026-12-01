@@ -491,9 +491,11 @@
     DATA.games.forEach((g) => {
       h += '<a class="gamecard" href="' + esc(g.url) + '">' +
         '<span class="gamecard__emoji" aria-hidden="true">' + esc(g.emoji) + '</span>' +
-        '<span class="gamecard__tag">' + esc(g.tag) + '</span>' +
-        '<span class="gamecard__name">' + esc(g.name) + '</span>' +
-        '<span class="gamecard__desc">' + esc(g.desc) + '</span>' +
+        '<span class="gamecard__body">' +
+          '<span class="gamecard__tag">' + esc(g.tag) + '</span>' +
+          '<span class="gamecard__name">' + esc(g.name) + '</span>' +
+          '<span class="gamecard__desc">' + esc(g.desc) + '</span>' +
+        '</span>' +
         '<span class="gamecard__cta">' + esc(g.cta) +
           '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' +
         '</span></a>';

@@ -292,52 +292,67 @@ input,textarea,select{font:inherit;color:inherit}
   filter:saturate(.9);opacity:.9;
 }
 
-/* ───────── 게임존 ───────── */
+/* ───────── 게임존 (한 줄 컴팩트 배너) ───────── */
 .gamecard{
-  position:relative;display:block;overflow:hidden;
-  padding:16px 16px 15px;margin-bottom:9px;
-  border-radius:20px;
+  position:relative;display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;column-gap:9px;
+  padding:9px 11px 10px;margin-bottom:6px;
+  border-radius:16px;
   color:#F4F1E8;
   background:
     radial-gradient(120% 120% at 88% 6%,rgba(139,92,246,.45) 0%,rgba(139,92,246,0) 58%),
     linear-gradient(152deg,#20313B 0%,#24343A 46%,#2E2A33 100%);
   border:1px solid rgba(255,255,255,.08);
-  box-shadow:0 3px 6px rgba(30,24,18,.14),0 22px 40px -26px rgba(30,24,18,.7);
+  box-shadow:0 2px 4px rgba(30,24,18,.1),0 12px 22px -18px rgba(30,24,18,.6);
   -webkit-tap-highlight-color:transparent;
+  text-decoration:none;
 }
 .gamecard:active{transform:scale(.994)}
+.gamecard__emoji{
+  display:grid;place-items:center;
+  width:34px;height:34px;border-radius:11px;
+  background:rgba(255,255,255,.09);
+  font-size:18px;line-height:1;opacity:.95;
+}
+.gamecard__body{display:block;min-width:0}
 .gamecard__tag{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:2px 8px;border-radius:999px;
-  background:rgba(255,255,255,.14);color:#EDE4FD;
-  font-size:9.5px;font-weight:700;letter-spacing:.02em;
+  display:block;max-width:100%;
+  font-size:9.5px;font-weight:700;letter-spacing:.015em;line-height:1.3;
+  color:#C9B6F6;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .gamecard__name{
-  display:block;margin-top:8px;
-  font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.02em;
+  display:block;margin-top:1px;
+  font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.01em;line-height:1.25;
   color:#FBF6EC;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.gamecard__desc{display:block;margin-top:4px;font-size:11.5px;line-height:1.6;color:rgba(251,246,236,.82);word-break:keep-all;overflow-wrap:anywhere;max-width:22em}
+.gamecard__desc{
+  display:block;margin-top:1px;
+  font-size:10px;line-height:1.35;color:rgba(251,246,236,.66);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .gamecard__cta{
-  display:inline-flex;align-items:center;gap:5px;margin-top:11px;
-  padding:7px 13px;border-radius:999px;
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+  padding:6px 9px;border-radius:999px;
   background:#FBF6EC;color:#22303A;
-  font-size:11.5px;font-weight:700;
+  font-size:10px;font-weight:700;line-height:1;white-space:nowrap;
 }
-.gamecard__emoji{position:absolute;right:14px;top:12px;font-size:28px;line-height:1;opacity:.92}
+.gamecard__cta svg{width:10px;height:10px}
 
 /* 빈 자리 — 다음 게임 */
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
 .slot{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:76px;padding:10px;
-  border-radius:16px;border:1.5px dashed #DCCFF8;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:52px;padding:7px;
+  border-radius:13px;border:1.5px dashed #DCCFF8;
   background:rgba(255,253,248,.5);
   color:var(--muted);text-align:center;
 }
-.slot__plus{font-size:16px;line-height:1;color:#C9B79C}
-.slot__label{font-size:10.5px;font-weight:600;line-height:1.4}
-.slot__sub{font-size:9.5px;color:#A79C8C}
+.slot__plus{font-size:13px;line-height:1;color:#C9B79C}
+.slot__label{font-size:10px;font-weight:600;line-height:1.3}
+.slot__sub{font-size:9px;color:#A79C8C}
 
 /* ───────── 룰렛 ───────── */
 .roulette{
@@ -590,6 +605,8 @@ button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
   .stat__value{font-size:17px}
   .story__line{display:none}
   .addwish{grid-template-columns:72px minmax(0,1fr) auto}
+  .gamecard__tag{font-size:8.5px}
+  .gamecard__desc{font-size:9px}
 }
 @media (min-width:600px){
   .hero{padding:24px 22px 20px;border-radius:0 0 32px 32px}
