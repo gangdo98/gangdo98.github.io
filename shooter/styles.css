@@ -346,7 +346,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   padding:2px 4px 2px 2px;border-radius:8px;background:rgba(10,16,36,.8);border:1px solid rgba(120,170,255,.12);
   font-size:8px;font-weight:700;color:#B9C8E4;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;
 }
-.gchip .gico{flex:0 0 14px;width:14px;height:14px}
+.gchip .gico{flex:0 0 15px;width:15px;height:15px;border-radius:4px;background:#FFF6E6;box-shadow:inset 0 0 0 1px rgba(43,58,92,.18)}
 .gchip b{flex:0 0 auto;margin-left:auto;font-size:7px;font-weight:800;color:#C4B0FF;letter-spacing:0}
 .gchip b span{font-size:7.5px}
 .dexbtn{
@@ -401,8 +401,8 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 }
 .upcard[data-max="1"]{background:linear-gradient(150deg,rgba(48,38,12,.95),rgba(30,24,10,.95));border-color:rgba(255,206,107,.4)}
 .upcard__head{display:flex;align-items:center;gap:6px;min-width:0}
-.upcard__ico{flex:0 0 34px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(20,32,64,.95)}
-.upcard__ico .gico{width:27px;height:27px}
+.upcard__ico{flex:0 0 36px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:linear-gradient(160deg,#FFF8EC,#F1E4CB);box-shadow:inset 0 0 0 1px rgba(43,58,92,.16),0 2px 6px -3px rgba(0,0,0,.5)}
+.upcard__ico .gico{width:31px;height:31px}
 .upcard__ttl{min-width:0}
 .upcard__name{display:flex;align-items:center;gap:3px;margin:0;font-size:11.5px;font-weight:800;color:#EDF3FF;white-space:nowrap;letter-spacing:-.02em}
 .upcard__name em{flex:0 0 auto;font-style:normal;font-size:8px;font-weight:800;color:#C4B0FF;background:rgba(60,44,120,.7);border-radius:999px;padding:1px 5px}
