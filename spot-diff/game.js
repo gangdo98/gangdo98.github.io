@@ -231,11 +231,11 @@
         im.onerror = function () {
           if (done) return;
           done = true;
-          if (tries >= 2) return;
+          if (tries >= 4) return;
           tries += 1;
-          setTimeout(function () {
-            go(tries === 1 ? url : url + (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + tries);
-          }, 900);
+          /* 주소를 바꾸지 않고 같은 주소로 다시 시도한다 —
+             서비스 워커가 뒤에서 받아 둔 사본을 두 번째 요청부터 쓸 수 있다 */
+          setTimeout(function () { go(url); }, 1200);
         };
         im.src = u;
       }
