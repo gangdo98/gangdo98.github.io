@@ -485,7 +485,10 @@
     p.jumpsLeft = 2;
     p.coyote = COYOTE;
     if (!wasGrounded && vy > 260) puff(p.x, s.y, 3);
-    if (s.kind === 'ground' && p.x > p.checkpoint.x) p.checkpoint = { x: p.x, y: s.y };
+    /* 웅덩이 가장자리에서 떨어지지 않도록 끝에서 44 만큼 떨어진 곳까지만 체크포인트 */
+    if (s.kind === 'ground' && p.x < s.x + s.w - 44 && p.x > p.checkpoint.x) {
+      p.checkpoint = { x: p.x, y: s.y };
+    }
   }
 
   function moveX(dt) {
