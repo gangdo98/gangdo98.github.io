@@ -189,6 +189,11 @@
     $('#dealBtn').disabled = left <= 0 || empty === 0;
     $('#dealLabel').textContent = left <= 0 ? 'DEAL' : 'DEAL';
     $('#jellyNum').textContent = save.jelly;
+    var cheer = document.getElementById('cheerText');
+    if (cheer) cheer.textContent = pct >= 80 ? '거의 다 왔어요! 한 번만 더 모으면 돼요'
+      : pct >= 50 ? '절반 넘었어요 · 이대로 쭉 모아 보세요'
+      : pct > 0 ? '좋아요, 같은 색끼리 모으고 있어요'
+      : '같은 색 코인 10개를 한 포켓에 모아 보세요';
     if (G.duel && G.duel.me) {
       $('#vsMe').textContent = pct + '%';
       $('#vsMeBar').style.width = pct + '%';
