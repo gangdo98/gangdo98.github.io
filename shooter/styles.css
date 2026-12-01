@@ -229,6 +229,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   overflow-y:auto;
 }
 .sheet[hidden]{display:none}
+#shop{z-index:34}
 .sheet__card{
   width:min(430px,100%);max-height:calc(100dvh - 30px);overflow-y:auto;
   background:var(--paper);border:1px solid var(--line);border-radius:22px;
