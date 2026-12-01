@@ -333,7 +333,7 @@
     SAVE.points += n;
     if (popup) popupAt(P.x, P.y - 0.06 * V.h, '+' + n);
     updateHud();
-    queueCloudSave();
+    writeSave();
   }
 
   /* ══════════════════ 입력 ══════════════════ */
@@ -372,6 +372,7 @@
     if (e.key === ' ' && G.running) { e.preventDefault(); togglePause(); }
   });
   window.addEventListener('keyup', function (e) { keys[e.key] = false; });
+  window.addEventListener('pagehide', function () { try { writeSave(); } catch (e) { } });
 
   var hintT = 0;
   function showHint() {
