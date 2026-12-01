@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-01z';
+const VERSION = '2026-12-01aa';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o', 'tosil-pwa-2026-12-01p', 'tosil-pwa-2026-12-01q', 'tosil-pwa-2026-12-01r', 'tosil-pwa-2026-12-01s', 'tosil-pwa-2026-12-01t', 'tosil-pwa-2026-12-01u', 'tosil-pwa-2026-12-01v', 'tosil-pwa-2026-12-01w', 'tosil-pwa-2026-12-01x'];
+const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o', 'tosil-pwa-2026-12-01p', 'tosil-pwa-2026-12-01q', 'tosil-pwa-2026-12-01r', 'tosil-pwa-2026-12-01s', 'tosil-pwa-2026-12-01t', 'tosil-pwa-2026-12-01u', 'tosil-pwa-2026-12-01v', 'tosil-pwa-2026-12-01w', 'tosil-pwa-2026-12-01x', 'tosil-pwa-2026-12-01z'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 2500;
 
@@ -67,7 +67,7 @@ const CORE = [
   './playroom/manifest.webmanifest',
   './playroom/styles.css?v=20261201p',
   './playroom/assets/banner-playroom.jpg',
-  './playroom/data.js?v=20261201g',
+  './playroom/data.js?v=20261201h',
   './playroom/assets/game-shooter.webp',
   './playroom/assets/game-memory-card.webp',
   './playroom/assets/game-hit-stay.webp',
@@ -120,7 +120,24 @@ const CORE = [
   './jump-action/net.js?v=20261201b',
   './jump-action/art.js?v=20261201b',
   './jump-action/game.js?v=20261201b',
-  './jump-action/icon-192.png'
+  './jump-action/icon-192.png',
+  './defense/index.html',
+  './defense/manifest.webmanifest',
+  './defense/styles.css?v=20261201a',
+  './defense/net.js?v=20261201a',
+  './defense/game.js?v=20261201a',
+  './defense/img/hero.webp',
+  './defense/img/mint.webp',
+  './defense/img/blue.webp',
+  './defense/img/red.webp',
+  './defense/img/lilac.webp',
+  './defense/img/sun.webp',
+  './defense/img/mob-normal.webp',
+  './defense/img/mob-fast.webp',
+  './defense/img/mob-tank.webp',
+  './defense/img/mob-boss.webp',
+  './defense/icon-192.png',
+  './playroom/assets/game-defense.webp'
 ];
 
 /* 하위 사이트 주소 → 그 사이트 index.html */
@@ -135,6 +152,7 @@ const SUBPAGES = [
   '/memory-card/',
   '/shooter/',
   '/jump-action/',
+  '/defense/',
 ];
 
 const OFFLINE_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">

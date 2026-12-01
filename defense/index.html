@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#08202B">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="토실이 디펜스">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="robots" content="noindex, nofollow">
+<title>토실이 디펜스 · 별빛 텃밭을 지켜라 · 토실이네</title>
+<meta name="description" content="토실이 타워 디펜스. 민트·블루·파워·범위·지원 토실이 타워를 세우고 젖병·쪽쪽이·딸랑이를 날려 몰려오는 몬스터를 막아요. 5웨이브마다 보너스 슬롯, 2% 쌍둥이 지원 출격, 업적 도감, 방 코드로 둘이 함께 지키는 온라인 협동까지.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23082B25'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261201a">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="top__back" href="../playroom/#games" aria-label="놀이방 게임존으로 돌아가기">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>놀이방</span>
+    </a>
+    <h1 class="top__title">토실이 디펜스</h1>
+    <button class="top__sound" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 끄기">🔊</button>
+  </header>
+
+  <!-- ═════ 놀이 중 상단 HUD (스타크래프트식 초상화 패널) ═════ -->
+  <div class="hud" id="hud" hidden>
+      <div class="hud__left">
+        <div class="hud__frame" id="hudFrame">
+          <canvas id="portrait" width="128" height="128" aria-hidden="true"></canvas>
+          <span class="hud__lv" id="hudLv">Lv 1</span>
+        </div>
+        <div class="hud__id">
+          <b class="hud__name" id="hudName">토실이 기지</b>
+          <span class="hud__role" id="hudRole">우리 집 본진</span>
+          <span class="hud__pips" id="hudPips" aria-hidden="true"></span>
+          <span class="hud__stats">
+            <span><i>ATK</i><b id="hudAtk">-</b></span>
+            <span><i>SPD</i><b id="hudSpd">-</b></span>
+            <span><i>RNG</i><b id="hudRng">-</b></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hud__right">
+        <div class="hud__row">
+          <span class="chip chip--wave">WAVE <b id="hudWave">0</b>/<span id="hudWaveMax">20</span></span>
+          <span class="chip chip--jelly">★ <b id="hudJelly">0</b></span>
+        </div>
+        <div class="hud__hp" id="hudHpBox"><i id="hudHpFill"></i><span id="hudHpTxt">20 / 20</span></div>
+        <div class="hud__row">
+          <span class="chip chip--combo">COMBO <b id="hudCombo">0</b></span>
+          <span class="chip chip--fever" id="hudFeverChip">FEVER <b id="hudFever">0%</b></span>
+        </div>
+        <div class="hud__fever" aria-hidden="true"><i id="hudFeverFill"></i></div>
+        <div class="hud__mini" id="hudMini" hidden>
+          <canvas id="miniMap" width="68" height="44" aria-hidden="true"></canvas>
+          <span><b id="partnerName">토실맘</b> <span id="partnerWave">W0</span> <span id="partnerHp">♥0</span></span>
+        </div>
+      </div>
+    </div>
+
+  <main class="stagewrap" id="stageWrap">
+    <canvas id="game" aria-label="토실이 디펜스 놀이 화면"></canvas>
+
+    <p class="stagefx" id="stageFx" hidden></p>
+    <p class="combofx" id="comboFx" hidden></p>
+    <p class="feverfx" id="feverFx" hidden>FEVER!!</p>
+    <p class="srOnly" id="say" role="status" aria-live="polite"></p>
+
+    <!-- ═════ 시작 화면 ═════ -->
+    <section class="splash is-on" id="splash" aria-labelledby="splashTitle">
+      <div class="splash__in">
+        <div class="splash__art">
+          <img src="img/hero.webp" alt="별빛 텃밭 길을 지키는 토실이 타워들" width="1200" height="720">
+        </div>
+        <p class="splash__kicker">토실이 놀이방 · 별빛 텃밭</p>
+        <h2 class="splash__title" id="splashTitle">토실이 디펜스</h2>
+        <p class="splash__lead">텃밭 길로 몰려오는 몬스터를 토실이 타워로 막아요.<br>젖병·쪽쪽이·딸랑이를 날려 <b>별젤리</b>를 모으고, 20웨이브 끝까지 기지를 지켜요!</p>
+
+        <div class="sstats">
+          <div class="sstat"><span>내 별젤리</span><b><i>★</i><span id="spJelly">0</span></b></div>
+          <div class="sstat"><span>최고 웨이브</span><b><span id="spBest">0</span><em style="font-style:normal;font-size:9px;color:#8FB8C4">/20</em></b></div>
+          <div class="sstat"><span>칭호</span><b id="spTitle">아직 없음</b></div>
+        </div>
+
+        <p class="slabel">토실이 타워 <em>다섯 가지 성격</em></p>
+        <div class="roster" id="roster" role="group" aria-label="토실이 타워 소개"></div>
+
+        <p class="slabel">난이도</p>
+        <div class="seg" id="diffPick" role="group" aria-label="난이도 고르기">
+          <button type="button" data-diff="easy">쉬움</button>
+          <button type="button" data-diff="normal" class="is-on">보통</button>
+          <button type="button" data-diff="hard">어려움</button>
+        </div>
+
+        <p class="slabel">놀이 방식</p>
+        <div class="modes" id="modePick" role="group" aria-label="놀이 방식 고르기">
+          <button class="mode is-on" type="button" data-mode="solo">
+            <span class="mode__ico" aria-hidden="true">🌱</span>
+            <span class="mode__txt"><b>혼자 지키기</b><small>20웨이브 · 내 기록 도전</small></span>
+          </button>
+          <button class="mode" type="button" data-mode="online">
+            <span class="mode__ico" aria-hidden="true">💞</span>
+            <span class="mode__txt"><b>둘이 온라인</b><small>방 코드로 같은 웨이브 · 함께 지키고 점수 겨루기</small></span>
+          </button>
+        </div>
+
+        <div class="srow">
+          <button class="dexbtn" id="openCodex" type="button">
+            <span class="dexbtn__ico" aria-hidden="true">🏅</span>
+            <span class="dexbtn__txt"><b>업적 도감</b><small><span id="dexCount">0</span>/16 배지 · 칭호와 보너스</small></span>
+          </button>
+        </div>
+
+        <div class="sbtns">
+          <a class="backbtn" href="../playroom/#games">돌아가기</a>
+          <button class="startbtn" id="startBtn" type="button">텃밭 지키기</button>
+        </div>
+        <p class="splash__fam" id="famBest" hidden></p>
+      </div>
+    </section>
+
+    <!-- ═════ 업적 도감 ═════ -->
+    <section class="sheet" id="codex" hidden aria-labelledby="codexTitleEl">
+      <div class="sheet__card codex__card">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="codexTitleEl">토실이 업적 도감</h2>
+          <button class="xbtn" id="codexClose" type="button" aria-label="닫기">✕</button>
+        </div>
+        <p class="codex__now">지금 칭호 · <b id="codexTitle">아직 없음</b></p>
+        <div class="codex__grid" id="codexGrid"></div>
+        <p class="sheet__note">조건을 채우면 배지가 열리고 별젤리와 칭호를 받아요. 배지는 두 폰에 함께 저장돼요.</p>
+      </div>
+    </section>
+
+    <!-- ═════ 보너스 슬롯 (5웨이브마다) ═════ -->
+    <section class="sheet" id="slot" hidden aria-labelledby="slotTitle">
+      <div class="sheet__card slot__card">
+        <p class="slot__kicker">WAVE CLEAR BONUS</p>
+        <h2 class="sheet__title slot__title" id="slotTitle">🎰 보너스 슬롯</h2>
+        <p class="slot__lead" id="slotLead">5웨이브를 막았어요! 세 칸이 맞으면 보상이 커져요.</p>
+        <div class="reels" aria-hidden="true">
+          <div class="reel" id="reel0"><span>🍼</span></div>
+          <div class="reel" id="reel1"><span>🌟</span></div>
+          <div class="reel" id="reel2"><span>🛡️</span></div>
+        </div>
+        <p class="slot__result" id="slotResult">돌려서 보너스를 받아요</p>
+        <button class="rbtn rbtn--go" id="slotTake" type="button">돌리기</button>
+        <p class="sheet__note">보상은 이번 판에 바로 적용돼요.</p>
+      </div>
+    </section>
+
+    <!-- ═════ 온라인 방 ═════ -->
+    <section class="sheet" id="room" hidden aria-labelledby="roomTitle">
+      <div class="sheet__card room__card">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="roomTitle">둘이 온라인 · 같은 텃밭</h2>
+          <button class="xbtn" id="roomClose" type="button" aria-label="닫기">✕</button>
+        </div>
+        <p class="room__lead" id="roomMsg">방을 만들면 4자리 코드가 나와요.<br>짝꿍은 코드나 초대 링크로 들어와요.</p>
+
+        <div id="roomJoin">
+          <button class="rbtn rbtn--go" id="roomCreate" type="button">방 만들기</button>
+          <div class="joinrow">
+            <input class="codeinput" id="roomCode" type="text" inputmode="latin" maxlength="4" placeholder="방 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드 4자리">
+            <button class="rbtn rbtn--sm" id="roomJoinBtn" type="button" style="flex:0 0 84px">참가</button>
+          </div>
+        </div>
+
+        <div id="roomLobby" hidden>
+          <p class="room__label">ROOM CODE</p>
+          <p class="room__code" id="roomCodeBig">····</p>
+          <button class="rbtn rbtn--sm rbtn--copy" id="roomCopy" type="button">초대 링크 복사</button>
+          <ul class="room__players" id="roomPlayers">
+            <li class="room__p" data-seat="0"><i aria-hidden="true">🐣</i><b>토실빠</b><em>나</em></li>
+            <li class="room__p" data-seat="1"><i aria-hidden="true">🐣</i><b>토실맘</b><em>기다리는 중</em></li>
+          </ul>
+          <button class="rbtn rbtn--go" id="roomStart" type="button">같이 지키기!</button>
+          <p class="room__wait" id="roomWait" hidden>방장이 시작하길 기다리는 중…</p>
+          <button class="rbtn rbtn--quiet" id="roomLeave" type="button">방 나가기</button>
+        </div>
+
+        <button class="rbtn rbtn--quiet" id="roomSolo" type="button">그냥 혼자 지킬래요</button>
+      </div>
+    </section>
+
+    <!-- ═════ 잠시 멈춤 ═════ -->
+    <section class="sheet" id="pause" hidden aria-labelledby="pauseTitle">
+      <div class="sheet__card pausecard">
+        <h2 class="sheet__title" id="pauseTitle">잠시 쉬어 가요</h2>
+        <p class="pausecard__lead">토실이들이 텃밭에서 숨을 고르는 중이에요.</p>
+        <button class="rbtn rbtn--go" id="resumeBtn" type="button">계속 지키기</button>
+        <button class="rbtn rbtn--quiet" id="quitBtn" type="button">그만두기</button>
+      </div>
+    </section>
+
+    <!-- ═════ 결과 ═════ -->
+    <section class="sheet" id="result" hidden aria-labelledby="resTitle">
+      <div class="sheet__card result__card">
+        <p class="result__kicker" id="resKicker">오늘의 텃밭</p>
+        <h2 class="result__title" id="resTitle">텃밭을 지켰어요!</h2>
+        <div class="result__wave"><b id="resWave">0</b><em>웨이브</em></div>
+        <p class="result__stats" id="resStats"></p>
+        <p class="result__badge" id="resBadge" hidden></p>
+        <div class="result__duel" id="resDuel" hidden></div>
+        <p class="result__best" id="resBest" hidden></p>
+        <p class="result__wallet" id="resWallet"></p>
+        <div class="result__btns">
+          <button class="rbtn rbtn--go" id="againBtn" type="button">한 번 더</button>
+          <button class="rbtn rbtn--quiet" id="resCodex" type="button">업적 도감 보기</button>
+          <button class="rbtn rbtn--quiet" id="homeBtn" type="button">처음 화면으로</button>
+          <a class="rbtn rbtn--quiet" href="../playroom/#games">놀이방으로</a>
+        </div>
+      </div>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </section>
+
+  </main>
+
+  <!-- ═════ 하단 독 (타워 · 필살기) ═════ -->
+  <div class="dock" id="dock" hidden>
+    <div class="inspect" id="inspect" hidden>
+      <div class="inspect__head">
+        <b id="insName">민트 토실이</b>
+        <em id="insRole">균형</em>
+        <span style="flex:1 1 auto"></span>
+        <em id="insLv">Lv 1</em>
+      </div>
+      <div class="inspect__stats">
+        <span>공격 <b id="insAtk">-</b></span>
+        <span>속도 <b id="insSpd">-</b></span>
+        <span>사거리 <b id="insRng">-</b></span>
+        <span>콤보 <b id="insKill">0</b></span>
+      </div>
+      <div class="inspect__btns">
+        <button class="ibtn" id="insUp" type="button">업그레이드 ★60</button>
+        <button class="ibtn ibtn--sell" id="insSell" type="button">팔기 +30</button>
+        <button class="ibtn ibtn--x" id="insClose" type="button" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="towers" id="towerDock"></div>
+    <div class="skills">
+      <button class="sbtn" id="skNova" type="button">
+        <span class="sbtn__ico" aria-hidden="true">🌟</span><span class="sbtn__n">별똥별</span>
+        <span class="sbtn__cd" id="skNovaCd" hidden>45</span>
+      </button>
+      <button class="sbtn" id="skHeal" type="button">
+        <span class="sbtn__ico" aria-hidden="true">🍼</span><span class="sbtn__n">기지 회복</span>
+        <span class="sbtn__cd" id="skHealCd" hidden>×2</span>
+      </button>
+      <button class="sbtn" id="skRush" type="button">
+        <span class="sbtn__ico" aria-hidden="true">⚡</span><span class="sbtn__n">가속 버프</span>
+        <span class="sbtn__cd" id="skRushCd" hidden>50</span>
+      </button>
+      <button class="sbtn is-go" id="waveBtn" type="button">
+        <span class="sbtn__ico" aria-hidden="true">▶</span><span class="sbtn__n">웨이브</span>
+      </button>
+      <button class="sbtn sbtn--pause" id="pauseBtn" type="button" aria-label="잠시 멈추기">
+        <span class="sbtn__ico" aria-hidden="true">❚❚</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="net.js?v=20261201a"></script>
+<script src="game.js?v=20261201a"></script>
+<script>
+  /* PWA — 홈 화면에 추가하면 앱처럼 전체화면으로 열립니다. 서비스 워커는 사이트 공용(../sw.js)을 씁니다. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>

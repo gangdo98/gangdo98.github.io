@@ -149,6 +149,16 @@ window.PLAYROOM = {
       live: true
     },
     {
+      id: 'defense',
+      name: '토실이 디펜스',
+      emoji: '🛡️',
+      tag: '타워 디펜스 · 별똥별 필살기 · 2인 온라인',
+      desc: '텃밭 길을 지켜라, 토실이 타워 5종과 슬롯 보너스',
+      url: 'https://gangdo98.github.io/defense/',
+      cta: '게임 열기',
+      live: true
+    },
+    {
       id: 'memory-card',
       name: '토실이 메모리 카드',
       emoji: '🃏',
