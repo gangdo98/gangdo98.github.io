@@ -876,6 +876,24 @@
 
   function drawGround() {
     var i, s;
+    /* 웅덩이 — 아래로 갈수록 흐려지는 그늘로 깊어 보이게 */
+    var segs = [];
+    for (i = 0; i < ST.solids.length; i += 1) {
+      if (ST.solids[i].kind === 'ground') segs.push(ST.solids[i]);
+    }
+    segs.sort(function (a, b) { return a.x - b.x; });
+    for (i = 0; i + 1 < segs.length; i += 1) {
+      var gx0 = segs[i].x + segs[i].w;
+      var gx1 = segs[i + 1].x;
+      if (gx1 <= gx0) continue;
+      if (gx1 < cam.x - 40 || gx0 > cam.x + V.w + 40) continue;
+      var pitG = CTX.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 170);
+      pitG.addColorStop(0, 'rgba(112,88,58,.22)');
+      pitG.addColorStop(0.55, 'rgba(112,88,58,.10)');
+      pitG.addColorStop(1, 'rgba(112,88,58,0)');
+      CTX.fillStyle = pitG;
+      CTX.fillRect(gx0, GROUND_Y, gx1 - gx0, 170);
+    }
     for (i = 0; i < ST.solids.length; i += 1) {
       s = ST.solids[i];
       if (s.kind !== 'ground') continue;
