@@ -312,11 +312,13 @@
     }).join('');
 
     $('btnNext').hidden = !isHost;
+    $('btnNext').disabled = false;
     $('rvNote').textContent = isHost ? '모두 확인했으면 다음으로 넘어가요.' : '방장이 다음 라운드를 시작하기를 기다리는 중…';
 
     /* 혼자 연습 — 라운드가 끝날 때마다 토실이 축하 파티 */
     if (App.role === 'solo' && window.TosiliParty && App.celebrated !== st.round) {
       App.celebrated = st.round;
+      $('btnNext').disabled = true;
       var meSolo = st.players[App.me.id] || {};
       var got = (meSolo.rounds && meSolo.rounds[st.round]) || 0;
       setTimeout(function () {
@@ -445,6 +447,7 @@
   function startSolo() {
     pickNick();
     App.role = 'solo';
+    App.celebrated = -1;
     App.solo = makeSolo();
     $('btnCreate').disabled = false;
   }

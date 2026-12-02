@@ -774,6 +774,8 @@
 
   /* ───────── 결과 시트 ───────── */
   function maybeSheet(pub) {
+    /* 새 게임은 라운드가 1부터 다시 시작 — 축하 기록도 리셋 */
+    if (pub.round < (App.celebrated || 0)) App.celebrated = 0;
     if (pub.results && pub.phase === 'showdown') {
       var key = 'r' + pub.round + ':' + (pub.results.kind || '');
       if (App.shownResult !== key) {
