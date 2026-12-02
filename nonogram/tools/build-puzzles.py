@@ -97,6 +97,16 @@ def char_crop(im):
     return Image.fromarray(a[ys2.min():ys2.max() + 1, xs2.min():xs2.max() + 1])
 
 
+def trim(im):
+    """글자 없는 투명 이미지 — 알파 경계만 잘라 낸다."""
+    a = np.array(im.convert('RGBA'))
+    al = a[:, :, 3] > 40
+    ys, xs = np.where(al)
+    if len(ys) == 0:
+        return im.convert('RGBA')
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+
+
 def place(im, margin=0.05):
     a = np.array(im.convert('RGBA')).astype(np.float32)
     al = a[:, :, 3] / 255.0
@@ -408,69 +418,113 @@ def rows_to_str(g):
     return [''.join('#' if v else '.' for v in row) for row in g]
 
 
-def build(src_dir, out_path, extra_path=None):
+def sources(src_dir):
+    """퍼즐 원본 목록 — 낙서체 스티커 32종 + 크레용 포즈 100종."""
+    out = []
+    for num, name in STICKERS:
+        f = os.path.join(src_dir, num + '.png')
+        if os.path.exists(f):
+            out.append({'key': 's' + num, 'name': name, 'crop': char_crop, 'file': f,
+                        'art': '../assets/tosili/stickers/%s.png' % num})
+    poses_dir = os.path.join(os.path.dirname(src_dir), 'poses-100')
+    man = os.path.join(poses_dir, 'manifest.json')
+    if os.path.exists(man):
+        with open(man, encoding='utf-8') as fh:
+            data = json.load(fh)
+        for pose in data.get('poses', []):
+            fn = pose['file']
+            f = os.path.join(poses_dir, fn)
+            if not os.path.exists(f):
+                continue
+            pid = int(pose['id'])
+            out.append({'key': 'p%03d' % pid, 'name': pose.get('title') or pose.get('name') or fn,
+                        'crop': trim, 'file': f,
+                        'art': '../assets/tosili/poses-100/%s' % fn})
+    return out
+
+
+def build(src_dir, out_path, cache_path=None, limit_sec=240):
+    import time
+    t0 = time.time()
+    cache = {}
+    if cache_path and os.path.exists(cache_path):
+        with open(cache_path, encoding='utf-8') as fh:
+            cache = json.load(fh)
+
+    def save_cache():
+        if cache_path:
+            with open(cache_path, 'w', encoding='utf-8') as fh:
+                json.dump(cache, fh)
+
     entries = []
     stats = {'easy': 0, 'normal': 0, 'hard': 0, 'expert': 0}
     report = []
-
-    sticker_art = {}
-    for num, name in STICKERS:
-        p = os.path.join(src_dir, num + '.png')
-        if not os.path.exists(p):
-            continue
-        sticker_art[num] = {'name': name, 'path': '../assets/tosili/stickers/%s.png' % num}
+    srcs = sources(src_dir)
+    by_key = {s['key']: s for s in srcs}
 
     # 5×5 — 손도안
-    for pid, name, art, sticker in ICONS_5:
-        g = np.array([[c == '#' for c in r] for r in art])
-        ok = is_unique(g)
+    for pid, name, art5, sticker in ICONS_5:
+        g = np.array([[c == '#' for c in r] for r in art5])
+        src = by_key.get('s' + sticker, {})
         entries.append({
             'id': 'e-' + pid, 'size': 5, 'level': 'easy', 'name': name,
-            'art': sticker_art.get(sticker, {}).get('path', ''),
-            'tag': sticker_art.get(sticker, {}).get('name', ''),
+            'art': src.get('art', ''), 'tag': src.get('name', ''),
             'grid': rows_to_str(g),
         })
         stats['easy'] += 1
-        if not ok:
+        if not is_unique(g):
             report.append('5x5 %s 유일해 아님' % pid)
 
-    # 10×10 — 실루엣 + 눈
-    for num, meta in sticker_art.items():
-        p = os.path.join(src_dir, num + '.png')
-        g = sil_pattern(char_crop(Image.open(p)), 10)
-        g, ok, tries = repair(g)
-        entries.append({
-            'id': 'n-' + num, 'size': 10, 'level': 'normal', 'name': meta['name'],
-            'art': meta['path'], 'tag': meta['name'], 'grid': rows_to_str(g),
-        })
-        stats['normal'] += 1
-        if not ok:
-            report.append('10x10 %s 유일해 아님' % num)
+    def get(size, level, s, maker):
+        cid = '%s-%d' % (s['key'], size)
+        if cid in cache:
+            g = np.array([[c == '#' for c in r] for r in cache[cid]])
+            if g.sum() >= 8:
+                return g, True
+        g = maker()
+        if g is not None and g.sum() >= 8:
+            cache[cid] = rows_to_str(g)
+            save_cache()
+        return g, False
 
-    # 15×15 · 20×20 — 크레용 선도안
-    for num, meta in sticker_art.items():
-        p = os.path.join(src_dir, num + '.png')
-        im = char_crop(Image.open(p))
-        for size, level in ((15, 'hard'), (20, 'expert')):
+    for s in srcs:
+        if time.time() - t0 > limit_sec:
+            report.append('시간 제한 — %s 부터 다음 실행에서' % s['key'])
+            break
+        try:
+            im = s['crop'](Image.open(s['file']))
+        except Exception as e:  # noqa
+            report.append('%s 이미지 오류 %s' % (s['key'], e))
+            continue
+
+        def mk10(im=im):
+            g, ok, _ = repair(sil_pattern(im, 10))
+            return g
+
+        def mkink(size, im=im):
             g, cfg, ok = pick_ink(im, size)
             if g is None:
-                # 마지막 수단: 실루엣+눈 도안
                 g, ok, _ = repair(sil_pattern(im, size, th=0.5))
-            if g is None or g.sum() < 12:
-                report.append('%dx%d %s 도안 실패' % (size, size, num))
+            return g
+
+        for size, level in ((10, 'normal'), (15, 'hard'), (20, 'expert')):
+            maker = (lambda im=im: mk10()) if size == 10 else (lambda s=size, im=im: mkink(s, im))
+            g, cached = get(size, level, s, maker)
+            if g is None:
+                report.append('%dx%d %s 도안 실패' % (size, size, s['key']))
                 continue
+            if not cached and not is_unique(g):
+                report.append('%dx%d %s 유일해 아님' % (size, size, s['key']))
             entries.append({
-                'id': ('h-' if size == 15 else 'x-') + num, 'size': size, 'level': level,
-                'name': meta['name'], 'art': meta['path'], 'tag': meta['name'],
-                'grid': rows_to_str(g),
+                'id': ('n-' if size == 10 else 'h-' if size == 15 else 'x-') + s['key'],
+                'size': size, 'level': level, 'name': s['name'],
+                'art': s['art'], 'tag': s['name'], 'grid': rows_to_str(g),
             })
             stats[level] += 1
-            if not ok:
-                report.append('%dx%d %s 유일해 아님' % (size, size, num))
 
     data = {
-        'version': '2026-12-02a',
-        'note': '공식 낙서체 토실이 스티커에서 만든 네모네모 도안. tools/build-puzzles.py 로 다시 만들 수 있다.',
+        'version': '2026-12-02b',
+        'note': '공식 낙서체 토실이 스티커·포즈에서 만든 네모네모 도안. tools/build-puzzles.py 로 다시 만들 수 있다.',
         'levels': [
             {'id': 'easy', 'name': '쉬움', 'size': 5, 'color': '#7BC96A'},
             {'id': 'normal', 'name': '보통', 'size': 10, 'color': '#4FA3F7'},
@@ -483,6 +537,7 @@ def build(src_dir, out_path, extra_path=None):
         'tools/build-puzzles.py', json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(js)
+    save_cache()
     return stats, report
 
 
@@ -490,11 +545,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', default=DEFAULT_SRC)
     ap.add_argument('--out', default=os.path.join(GAME, 'puzzles-data.js'))
+    ap.add_argument('--cache', default=os.path.join(HERE, '.cache-patterns.json'))
+    ap.add_argument('--limit', type=int, default=240)
     ap.add_argument('--check', action='store_true')
     args = ap.parse_args()
 
     if args.check:
-        ns = {}
         with open(args.out, encoding='utf-8') as f:
             txt = f.read()
         js = txt.split('window.TOSIL_NONOGRAM = ', 1)[1].rstrip().rstrip(';')
@@ -508,8 +564,8 @@ def main():
         print('puzzles', len(data['puzzles']), 'non-unique', bad)
         return 0 if bad == 0 else 1
 
-    stats, report = build(args.src, args.out)
-    print('생성:', stats)
+    stats, report = build(args.src, args.out, args.cache, args.limit)
+    print('생성:', stats, 'cache', len(json.load(open(args.cache)) ))
     for r in report:
         print(' -', r)
     return 0

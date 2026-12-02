@@ -145,7 +145,7 @@
       for (var k = 0; k < cells.length; k += 1) {
         var v = grid[cells[k]];
         if (!v) continue;
-        if (seen[v]) { bad[cells[k]] = 1; bad[seen[v]] = 1; }
+        if (seen[v]) { bad[cells[k]] = 1; bad[seen[v] - 1] = 1; }
         else seen[v] = cells[k] + 1;
       }
     }

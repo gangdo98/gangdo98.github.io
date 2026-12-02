@@ -61,7 +61,12 @@
     var n = Math.floor(d.getTime() / 86400000);
     return ['easy', 'medium', 'hard'][((n % 3) + 3) % 3];
   }
-  function dailyIndex(key) { return E.hashStr('daily:' + key) % PER; }
+  function dailyIndex(key) {
+    /* 날마다 37씩 건너뛰어 1,800일(약 5년) 동안 같은 판이 다시 나오지 않는다 */
+    var d = parseDay(key);
+    var n = Math.floor(d.getTime() / 86400000);
+    return ((n * 37) % PER + PER) % PER;
+  }
 
   function toast(msg) {
     var el = $('toast');

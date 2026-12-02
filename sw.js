@@ -167,7 +167,7 @@ const CORE = [
   './playroom/assets/game-sudoku.webp',
   './pocket-sort/index.html',
   './pocket-sort/manifest.webmanifest',
-  './pocket-sort/styles.css?v=20261202t',
+  './pocket-sort/styles.css?v=20261202u',
   './pocket-sort/levels.js?v=20261202b',
   './pocket-sort/net.js?v=20261202b',
   './pocket-sort/game.js?v=20261202e',
