@@ -196,7 +196,7 @@ input,select{font:inherit;color:inherit}
    동전 색 → 어두운 아래 경계'가 흘러 동전이 한 장씩 착착 겹쳐 보인다. 맨 위층도 같은 원판이라
    돔처럼 부풀지 않고 얇은 타원 테두리로 더미가 끝난다. 위로 갈수록(--i 증가) 조금씩 좁아진다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .95 - var(--i) * .5px);
+  width:calc(var(--coin) * .90 - var(--i) * .45px);
   height:var(--band-h);
   bottom:calc(var(--coin-drop) + var(--coin-h) + (var(--i) + 1) * var(--band-step) - var(--band-h));
   border-radius:50%;
@@ -216,9 +216,9 @@ input,select{font:inherit;color:inherit}
 /* 원판 명암 — 가운데는 밝고 양옆은 어둡게 (얇은 띠라 옅게) */
 .band::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(90deg,
-    rgba(64,36,8,.18) 0%,rgba(64,36,8,.04) 13%,
-    rgba(255,255,255,.14) 36%,rgba(255,255,255,.03) 55%,
-    rgba(64,36,8,.06) 85%,rgba(64,36,8,.17) 100%)}
+    rgba(64,36,8,.11) 0%,rgba(64,36,8,.02) 14%,
+    rgba(255,255,255,.09) 36%,rgba(255,255,255,.02) 55%,
+    rgba(64,36,8,.04) 85%,rgba(64,36,8,.10) 100%)}
 /* 맨 위 원판 — 더미의 꼭대기. 돔 대신 얇은 타원 테두리로 끝나고, 윗면이 빛을 받아 밝다. */
 .band--top{
   background:
@@ -232,7 +232,7 @@ input,select{font:inherit;color:inherit}
       rgba(70,42,10,.20) calc(var(--band-step) - .2px),
       rgba(70,42,10,.10) 100%),
     var(--face);
-  box-shadow:inset 0 1.4px 0 rgba(255,255,255,.5),0 1px 2px -1px rgba(110,74,30,.35)}
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.35),0 1px 2px -1px rgba(110,74,30,.30)}
 .band--top::before{border-radius:inherit}
 .band--hidden{--face:#DCD3C1;--rim:#AB9D83}
 .band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;height:var(--band-step);
