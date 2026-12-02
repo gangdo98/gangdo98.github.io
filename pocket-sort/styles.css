@@ -18,7 +18,7 @@
   --coin-drop:3px;                  /* 동전이 홈에 앉아 옆면 두께가 보이도록 띄우는 높이 — fitBoard 가 조정 */
   --gap:6px;                        /* 판 칸 사이 간격 — fitBoard 가 조정 */
   --band-step:9px;                  /* 한 층이 보이는 두께 */
-  --band-arc:5px;                   /* 동전 윗면의 둥근 호 높이 */
+  --band-h:15px;                    /* 한 층(얇은 타원 원판)의 높이 — fitBoard 가 조정 */
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
 }
@@ -190,55 +190,52 @@ input,select{font:inherit;color:inherit}
   box-shadow:inset 0 5px 7px -2px rgba(140,92,44,.42),inset 0 -2px 0 rgba(255,255,255,.85),
     0 1px 0 rgba(255,255,255,.6)}
 
-/* 동전 원판 한 층 — 얼굴 코인과 같은 타원을 한 층(--band-step)씩 위로 올려 두고,
-   얼굴·앞층이 아래를 가려 위쪽 초승달만 보이게 한다. 그래서 층마다 타원의 윗호를 따라
-   원판 두께 선이 생기고, 옆으로는 미세한 계단이 생겨 '동전 롤'의 원근이 산다.
-   위로 갈수록(--i 증가) 뒤로 물러난다. */
-/* 동전 원판 한 층. 보이는 부분은 타원의 윗호를 따라 생기는 초승달(--band-step 두께)뿐이라,
-   그 초승달 안에서 '위는 빛(광택) → 가운데는 동전 색 → 아래는 그늘(옆면 경계)'로 흐르게 칠한다.
-   그래서 층마다 밝은 선과 어두운 선이 번갈아 생겨 매끈한 원기둥 롤의 마디가 된다. */
 /* 동전 원판 한 층 — 얼굴 코인 뒤로 쌓인 코인의 옆면.
-   층마다 같은 폭의 띄라서 옆선이 곧게 서고, 맨 위 층만 둥근 돔으로 덮혀 '원기둥 동전 롤'이 된다.
-   한 층 안은 '위는 빛나는 모서리 → 동전 색 → 아래는 그늘' 로 흐르고, 좌우에는 원기둥의 명암을 덮는다. */
+   실물 동전 더미처럼 '얇고 납작한 타원 원판' 하나를 한 층으로 둔다. 앞 코인·앞층이 그 원판의
+   아래를 가리므로 층마다 윗호를 따라 미소 모양의 얇은 띠만 남고, 띠마다 '밝은 윗모서리 →
+   동전 색 → 어두운 아래 경계'가 흘러 동전이 한 장씩 착착 겹쳐 보인다. 맨 위층도 같은 원판이라
+   돔처럼 부풀지 않고 얇은 타원 테두리로 더미가 끝난다. 위로 갈수록(--i 증가) 조금씩 좁아진다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .97);
-  height:calc(var(--band-step) + 2px);
-  bottom:calc(var(--coin-drop) + var(--coin-h) * .5 - 1px + var(--i) * var(--band-step));
-  border-radius:3px;
+  width:calc(var(--coin) * .97 - var(--i) * .6px);
+  height:var(--band-h);
+  bottom:calc(var(--coin-drop) + var(--coin-h) + (var(--i) + 1) * var(--band-step) - var(--band-h));
+  border-radius:50%;
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.95) 0,
-      rgba(255,255,255,.95) 1.2px,
-      rgba(255,255,255,.30) calc(var(--band-step) * .5),
-      rgba(255,255,255,0) calc(var(--band-step) * .85),
-      rgba(58,32,6,.20) calc(100% - 2.2px),
-      rgba(58,32,6,.42) 100%),
+      rgba(255,255,255,.92) 0,
+      rgba(255,255,255,.92) 1px,
+      rgba(255,255,255,.30) calc(var(--band-step) * .34),
+      rgba(255,255,255,0) calc(var(--band-step) * .58),
+      var(--face) calc(var(--band-step) * .60),
+      rgba(72,44,12,.10) calc(var(--band-step) * .84),
+      rgba(72,44,12,.38) calc(var(--band-step) - .6px),
+      rgba(72,44,12,.16) 100%),
     var(--face);
-  box-shadow:0 1px 1px -1px rgba(110,74,30,.45)}
-/* 원기둥 명암 — 가운데는 밝고 양옆은 어둡게 */
+  box-shadow:0 1px 1px -1px rgba(110,74,30,.35)}
+/* 원판 명암 — 가운데는 밝고 양옆은 어둡게 (얇은 띠라 옅게) */
 .band::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(90deg,
-    rgba(64,36,8,.26) 0%,rgba(64,36,8,.06) 15%,
-    rgba(255,255,255,.26) 38%,rgba(255,255,255,.06) 56%,
-    rgba(64,36,8,.10) 82%,rgba(64,36,8,.24) 100%)}
-/* 맨 위 층 — 맨 위 동전의 앞면 둘레를 따라 둥글게 덮이는 돔. 그 아래가 원기둥 몸통이 된다.
-   (얼굴 코인의 위호가 돔의 아래를 가려, 위로 삐져나온 초승달만 보인다 = 맨 위 동전의 옆면) */
-.band--top{height:calc(var(--band-step) + var(--coin-h) * .5);
-  border-radius:50% 50% 3px 3px / calc(var(--coin-h) * .5) calc(var(--coin-h) * .5) 3px 3px;
+    rgba(64,36,8,.16) 0%,rgba(64,36,8,.03) 14%,
+    rgba(255,255,255,.16) 38%,rgba(255,255,255,.04) 56%,
+    rgba(64,36,8,.06) 84%,rgba(64,36,8,.15) 100%)}
+/* 맨 위 원판 — 더미의 꼭대기. 돔 대신 얇은 타원 테두리로 끝나고, 윗면이 빛을 받아 밝다. */
+.band--top{
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.85) 0,
-      rgba(255,255,255,.38) calc(var(--band-step) * .55),
-      rgba(255,255,255,.06) calc(var(--band-step) * 1.7),
-      rgba(255,255,255,0) calc(var(--coin-h) * .34),
-      rgba(58,32,6,.10) calc(100% - 2px),
-      rgba(58,32,6,.26) 100%),
-    var(--face)}
+      rgba(255,255,255,.96) 0,
+      rgba(255,255,255,.96) 1.1px,
+      rgba(255,255,255,.42) calc(var(--band-step) * .40),
+      rgba(255,255,255,.12) calc(var(--band-step) * .80),
+      rgba(255,255,255,0) calc(var(--band-step) * 1.04),
+      rgba(72,44,12,.18) calc(var(--band-step) + 1px),
+      rgba(72,44,12,.06) 100%),
+    var(--face);
+  box-shadow:inset 0 1.4px 0 rgba(255,255,255,.5),0 1px 2px -1px rgba(110,74,30,.4)}
 .band--top::before{border-radius:inherit}
 .band--hidden{--face:#DCD3C1;--rim:#AB9D83}
-.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;bottom:0;
+.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;height:var(--band-step);
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--coin)*.15);font-weight:900;color:#7E6E55;line-height:1}
+  font-size:calc(var(--coin)*.12);font-weight:900;color:#7E6E55;line-height:1}
 .band--ice{--face:#CFEAF9;--rim:#7FB6D4}
 
 /* 코인 얼굴 — 정원에 가까운(0.92) 동전 앞면.
