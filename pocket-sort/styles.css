@@ -251,7 +251,7 @@ input,select{font:inherit;color:inherit}
     radial-gradient(30% 20% at 66% 82%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 70%),
     radial-gradient(84% 70% at 50% 108%,rgba(70,40,10,.30) 0%,rgba(70,40,10,0) 68%),
     radial-gradient(circle at 50% 46%,var(--face) 0 64%,var(--rim) 78% 100%);
-  border:calc(var(--coin) * .045) solid var(--rim);
+  border:calc(var(--coin) * .05) solid var(--rim);
   box-shadow:
     0 -2px 3px -1px rgba(56,32,8,.30),
     inset 0 3px 4px -2px rgba(70,44,14,.20),
@@ -268,10 +268,10 @@ input,select{font:inherit;color:inherit}
     0 1px 0 rgba(255,255,255,.30)}
 .coin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   padding-bottom:1%;
-  font-size:calc(var(--coin)*.36);font-weight:900;line-height:1;letter-spacing:-.03em;
+  font-size:calc(var(--coin)*.40);font-weight:900;line-height:1;letter-spacing:-.03em;
   color:var(--deep);font-variant-numeric:tabular-nums;
   text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 2px rgba(90,58,20,.22),0 -1px 0 rgba(0,0,0,.12)}
-.coin--big b{font-size:calc(var(--coin)*.28)}
+.coin--big b{font-size:calc(var(--coin)*.31)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
   box-shadow:
     0 -2px 3px -1px rgba(56,32,8,.30),
