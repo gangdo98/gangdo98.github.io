@@ -179,11 +179,15 @@ img{display:block;max-width:100%}
 .chint{width:var(--cell);height:100%;display:flex;flex-direction:column;justify-content:flex-end;
   align-items:center;gap:1.5px;padding-bottom:3px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);
   line-height:1;transition:opacity .2s}
-.chint span{display:block}
+.chint span{display:block;background:#F2ECDF;border-radius:4px;padding:0 2px;min-width:calc(var(--cell) * .55);
+  text-align:center}
 .chint.done{opacity:.3}
 .rhint{height:var(--cell);display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--cell) * .2);
   padding-right:6px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);line-height:1;transition:opacity .2s}
 .rhint.done{opacity:.3}
+.rhint span{display:inline-block;background:#F2ECDF;border-radius:4px;padding:0 2px;min-width:calc(var(--cell) * .34);
+  text-align:center}
+.rhint span:empty,.chint span:empty{display:none}
 .tip{margin:2px 0 0;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-3)}
 
 .tools{display:flex;align-items:center;gap:6px;margin-top:8px;padding:0 4px}
