@@ -1549,13 +1549,32 @@
     let done = 0, failed = 0;
     const CONC = 4;
 
+    /* 한 장이 느리거나 끊겨도 전체를 멈추지 않게 — 한 번에 25초, 세 번까지 다시 */
+    async function fetchBytes(url) {
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+        const timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : null;
+        try {
+          const res = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          if (!buf.length) throw new Error('empty');
+          return buf;
+        } catch (e) {
+          lastErr = e;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      throw lastErr || new Error('fail');
+    }
+
     async function worker() {
       while (queue.length) {
         const job = queue.shift();
         try {
-          const res = await fetch(job.it.url);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const buf = new Uint8Array(await res.arrayBuffer());
+          const buf = await fetchBytes(job.it.url);
           got.push({ i: job.i, name: 'tosili-emoticons/' + job.it.path, data: buf });
         } catch (e) {
           failed += 1;
