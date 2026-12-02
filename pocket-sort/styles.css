@@ -188,23 +188,25 @@ input,select{font:inherit;color:inherit}
   box-shadow:inset 0 5px 7px -2px rgba(140,92,44,.42),inset 0 -2px 0 rgba(255,255,255,.85),
     0 1px 0 rgba(255,255,255,.6)}
 
-/* 동전 원판 한 층 — 타원의 윗면(둥근 호)만 남기고 아래층이 올라와 가린다.
-   위로 갈수록(--i 증가) 뒤로 물러나고, 층마다 원판 두께 선이 생겨 코인 롤이 된다. */
+/* 동전 원판 한 층 — 얼굴 코인과 같은 타원을 한 층(--band-step)씩 위로 올려 두고,
+   얼굴·앞층이 아래를 가려 위쪽 초승달만 보이게 한다. 그래서 층마다 타원의 윗호를 따라
+   원판 두께 선이 생기고, 옆으로는 미세한 계단이 생겨 '동전 롤'의 원근이 산다.
+   위로 갈수록(--i 증가) 뒤로 물러난다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
   width:calc(var(--coin) * .96);
-  height:calc(var(--band-step) + var(--band-arc) + 1px);
-  bottom:calc(var(--coin-drop) + var(--coin-h) + var(--i) * var(--band-step) - var(--band-arc));
-  border-radius:50% 50% 26% 26% / var(--band-arc) var(--band-arc) 7px 7px;
-  background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,var(--face) 32%,var(--face) 74%,var(--rim) 100%);
-  border:1.5px solid var(--rim);border-bottom:0;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 6px 0 7px -6px rgba(90,64,32,.4),
-    inset -6px 0 7px -6px rgba(90,64,32,.4),0 1px 2px -1px rgba(120,90,50,.28)}
-.band--hidden{background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,#E4DCCC 30%,#D5CBB8 72%,#AFA085 100%);
+  height:var(--coin-h);
+  bottom:calc(var(--coin-drop) + (var(--i) + 1) * var(--band-step));
+  border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.85) 0%,var(--face) 16%,var(--face) 58%,var(--rim) 78%,var(--rim) 100%);
+  border:1.5px solid var(--rim);
+  box-shadow:0 1px 2px -1px rgba(120,90,50,.3)}
+.band--hidden{background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,#E4DCCC 16%,#D5CBB8 58%,#AFA085 78%,#AFA085 100%);
   border-color:#A3947A}
-.band--hidden::after{content:"?";position:absolute;inset:0;
+.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;
+  height:calc(var(--band-step) + 3px);
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--coin)*.19);font-weight:900;color:#7E6E55;line-height:1}
-.band--ice{background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,#DCF2FB 30%,#C6E6F7 72%,#7FBBDD 100%);
+  font-size:calc(var(--coin)*.15);font-weight:900;color:#7E6E55;line-height:1}
+.band--ice{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,#DCF2FB 16%,#C6E6F7 58%,#7FBBDD 78%,#7FBBDD 100%);
   border-color:#6FAACB}
 
 /* 코인 얼굴 — 비스듬히 내려다본 타원. 진한 테두리 + 아래로 보이는 원판 두께 + 큼직한 숫자 */
