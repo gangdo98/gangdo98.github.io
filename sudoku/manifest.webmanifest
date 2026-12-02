@@ -1,0 +1,19 @@
+{
+  "name": "토실이 클래식 스도쿠 · 5,400판",
+  "short_name": "클래식 스도쿠",
+  "description": "쉬움·보통·어려움 5,400판, 매일 새 퍼즐과 토실이 트로피, 메모·스마트 힌트·무제한 되돌리기, 2인 온라인 대전.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F4FA",
+  "theme_color": "#F1F4FA",
+  "categories": ["games", "puzzle", "education"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

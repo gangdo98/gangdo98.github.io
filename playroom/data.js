@@ -217,6 +217,16 @@ window.PLAYROOM = {
       url: 'https://gangdo98.github.io/pocket-sort/',
       cta: '게임 열기',
       live: true
+    },
+    {
+      id: 'sudoku',
+      name: '토실이 클래식 스도쿠',
+      emoji: '🔢',
+      tag: '클래식 9×9 · 5,400판 · 데일리 · 2인 온라인',
+      desc: '쉬움·보통·어려움, 메모·힌트·무제한 되돌리기',
+      url: 'https://gangdo98.github.io/sudoku/',
+      cta: '게임 열기',
+      live: true
     }
   ],
 
