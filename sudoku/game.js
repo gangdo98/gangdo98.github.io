@@ -125,7 +125,7 @@
       var meta = $('meta' + lv.charAt(0).toUpperCase() + lv.slice(1));
       var bar = $('bar' + lv.charAt(0).toUpperCase() + lv.slice(1));
       if (meta) meta.textContent = PER.toLocaleString('ko-KR') + '판 · 푼 판 ' + doneCount(lv).toLocaleString('ko-KR');
-      if (bar) bar.style.width = Math.max(0.6, Math.min(100, doneCount(lv) / PER * 100)).toFixed(2) + '%';
+      if (bar) bar.style.width = Math.min(100, doneCount(lv) / PER * 100).toFixed(2) + '%';
     });
 
     var resumeOn = !!(SAVE && SAVE.level && !SAVE.done);
@@ -980,12 +980,14 @@
       if (!b) return;
       SET.mistakes = Number(b.dataset.v);
       syncSettingsUi(); write(K_SET, SET);
+      if (!$('home').hidden) renderHome();
     });
     $('setTheme').addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (!b) return;
       SET.theme = b.dataset.v;
       applyTheme(); syncSettingsUi(); write(K_SET, SET);
+      if (!$('home').hidden) renderHome();
     });
 
     /* 시트 공통 닫기 */
