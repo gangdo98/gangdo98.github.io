@@ -349,9 +349,9 @@ def count_solutions(rows, cols, n, limit=2, cap_sec=2.0):
     return count
 
 
-def is_unique(g):
+def is_unique(g, cap=2.0):
     rows, cols = hints(g.astype(int).tolist())
-    return count_solutions(rows, cols, g.shape[0]) == 1
+    return count_solutions(rows, cols, g.shape[0], cap_sec=cap) == 1
 
 
 def repair(g, max_tries=40):
@@ -382,14 +382,24 @@ def pick_ink(im, n, base=(140, 3, 0.30)):
             for dc in (0, 0.05, -0.05, 0.10, -0.10, 0.16):
                 cfgs.append((th, dil, round(cov0 + dc, 2)))
     cfgs.sort(key=lambda c: abs(c[0] - th0) + 1.5 * abs(c[1] - dil0) + 2 * abs(c[2] - cov0))
-    for th, dil, cov in cfgs:
-        if cov <= 0.1 or cov >= 0.8 or dil < 1:
-            continue
-        g = clean(ink_pattern(im, n, th=th, dilate=dil, cover=cov))
-        if g.sum() < 12:
-            continue
-        if is_unique(g):
-            return g, (th, dil, cov), True
+    for cap in (2.0, 6.0):
+        for th, dil, cov in cfgs:
+            if cov <= 0.1 or cov >= 0.8 or dil < 1:
+                continue
+            g = clean(ink_pattern(im, n, th=th, dilate=dil, cover=cov))
+            if g.sum() < 12:
+                continue
+            if is_unique(g, cap=cap):
+                return g, (th, dil, cov), True
+        if cap > 2.0:
+            break
+        # 넓은 2차 탐색
+        broad = []
+        for dil in range(2, 7):
+            for th in (115, 125, 135, 145, 155, 165):
+                for cov in (0.18, 0.24, 0.30, 0.36, 0.42, 0.50, 0.58):
+                    broad.append((th, dil, cov))
+        cfgs = broad
     return None, base, False
 
 
