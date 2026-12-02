@@ -177,12 +177,12 @@ img{display:block;max-width:100%}
 @keyframes bad{0%{background:#FBD3D8}100%{background:transparent}}
 
 .chint{width:var(--cell);height:100%;display:flex;flex-direction:column;justify-content:flex-end;
-  align-items:center;gap:1px;padding-bottom:3px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);
+  align-items:center;gap:1.5px;padding-bottom:3px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);
   line-height:1;transition:opacity .2s}
 .chint span{display:block}
 .chint.done{opacity:.3}
-.rhint{height:var(--cell);display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--cell) * .12);
-  padding-right:5px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);line-height:1;transition:opacity .2s}
+.rhint{height:var(--cell);display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--cell) * .2);
+  padding-right:6px;font-size:var(--hfont);font-weight:800;color:var(--ink-soft);line-height:1;transition:opacity .2s}
 .rhint.done{opacity:.3}
 .tip{margin:2px 0 0;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-3)}
 
