@@ -193,20 +193,20 @@ input,select{font:inherit;color:inherit}
    원판 두께 선이 생기고, 옆으로는 미세한 계단이 생겨 '동전 롤'의 원근이 산다.
    위로 갈수록(--i 증가) 뒤로 물러난다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .93);
+  width:calc(var(--coin) * .98);
   height:var(--coin-h);
   bottom:calc(var(--coin-drop) + (var(--i) + 1) * var(--band-step));
   border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,var(--face) 11%,var(--face) 55%,var(--rim) 76%,var(--rim) 100%);
+  background:linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 86%,var(--rim) 100%);
   border:1.5px solid var(--rim);
   box-shadow:0 1px 2px -1px rgba(120,90,50,.3)}
-.band--hidden{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,#E4DCCC 11%,#D5CBB8 55%,#AFA085 76%,#AFA085 100%);
+.band--hidden{background:linear-gradient(180deg,#D5CBB8 0%,#D5CBB8 52%,#AFA085 86%,#AFA085 100%);
   border-color:#A3947A}
 .band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;
   height:calc(var(--band-step) + 3px);
   display:flex;align-items:center;justify-content:center;
   font-size:calc(var(--coin)*.15);font-weight:900;color:#7E6E55;line-height:1}
-.band--ice{background:linear-gradient(180deg,rgba(255,255,255,.94) 0%,#DCF2FB 11%,#C6E6F7 55%,#7FBBDD 76%,#7FBBDD 100%);
+.band--ice{background:linear-gradient(180deg,#C6E6F7 0%,#C6E6F7 52%,#7FBBDD 86%,#7FBBDD 100%);
   border-color:#6FAACB}
 
 /* 코인 얼굴 — 비스듬히 내려다본 타원. 진한 테두리 + 아래로 보이는 원판 두께 + 큼직한 숫자 */
