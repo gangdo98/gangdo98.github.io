@@ -190,11 +190,19 @@
     var gap = bd.clientWidth < 330 ? 4 : 5;
     var cw = (bd.clientWidth - gap * 4) / 5;
     var ch = (bd.clientHeight - gap * 2) / 3;
-    var coin = Math.min(cw * 0.94, ch * 0.44);
-    coin = Math.max(24, Math.min(coin, 104));
+    /* 칸 안쪽 폭(테두리·여백 제외)을 넘지 않게 — 넘치면 overflow:hidden 에 잘린다 */
+    var coin = Math.min((cw - 5) * 0.99, ch * 0.44);
+    coin = Math.max(24, Math.min(coin, 100));
+    /* 동전 원판 두께 — 한 장이 보이는 높이는 얇게, 판이 작으면 더 얇게 */
+    var step = Math.max(4, Math.round(coin * 0.15));
+    var bandH = Math.round(coin * 0.34);
+    /* 9장까지 쌓인 더미가 출칸 안에 들어오도록 필요하면 한 층을 더 줄인다 */
+    var room = ch - 10;
+    if (coin + step * 9 > room) step = Math.max(3, Math.floor((room - coin) / 9));
     bd.style.setProperty('--gap', gap + 'px');
     bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
-    bd.style.setProperty('--band-max', Math.min(11, Math.max(5, Math.round(ch * 0.075))) + 'px');
+    bd.style.setProperty('--band-step', step + 'px');
+    bd.style.setProperty('--band-h', bandH + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
   }
   var fitTimer = null;
@@ -288,7 +296,7 @@
       var top = st[st.length - 1];
       inner += '<span class="pile">';
       inner += coinHtml(top, !!(G.sel && G.sel.cell === i));
-      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[k]);
+      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[k], k);
       inner += '</span>';
       if (st.length > 1) inner += countBadge(st.length, top);
     }
@@ -296,11 +304,13 @@
     return '<button class="' + cls + '" data-i="' + i + '" type="button" role="gridcell" aria-label="' + alabel + '">' + inner + '</button>';
   }
 
-  function bandHtml(c) {
+  /* 동전 원판 한 장 — k 가 클수록 위(뒤)로 물러나고, 아래층이 위층을 조금씩 가린다 */
+  function bandHtml(c, k) {
     var col = colorOf(c.c);
-    if (c.f) return '<i class="band band--ice"></i>';
-    if (c.h) return '<i class="band band--hidden"></i>';
-    return '<i class="band" style="--face:' + col.face + ';--rim:' + col.rim + '"></i>';
+    var z = '--i:' + k + ';z-index:' + (40 - k) + ';';
+    if (c.f) return '<i class="band band--ice" style="' + z + '"></i>';
+    if (c.h) return '<i class="band band--hidden" style="' + z + '"></i>';
+    return '<i class="band" style="' + z + '--face:' + col.face + ';--rim:' + col.rim + '"></i>';
   }
 
   /* 코인 얼굴 — 원작 스타일: 단색 바탕 + 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */

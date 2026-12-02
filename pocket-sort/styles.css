@@ -15,7 +15,8 @@
   --well-1:#FDF1DE; --well-2:#F7DFC0; --well-line:#EBCDA9;
   --coin:clamp(40px,13.4vw,58px);   /* 기본값 — 판이 그려지면 game.js 가 실제 칸 크기로 다시 정한다 */
   --gap:6px;                        /* 판 칸 사이 간격 — fitBoard 가 조정 */
-  --band-max:11px;                  /* 동전 옆면 한 층 두께 상한 */
+  --band-h:20px;                    /* 동전 원판 한 장의 높이(타원) */
+  --band-step:9px;                  /* 한 층이 보이는 두께 — 한 장 쌓일 때 늘어나는 높이 */
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
 }
@@ -119,18 +120,32 @@ input,select{font:inherit;color:inherit}
   grid-template-rows:repeat(3,minmax(0,1fr));gap:var(--gap);
   touch-action:manipulation}
 
-/* 포켓 — 바닥이 둥글게 파인 우물 */
+/* 포켓 — 쟁반을 파낸 오목한 홈. 위·옆은 그늘, 바닥 턱은 빛을 받는다. */
 .cell{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;
-  border-radius:14px;padding:3px 2px 3px;
+  border-radius:14px;padding:3px 1px 3px;
   background:
-    radial-gradient(130% 58% at 50% 104%,rgba(166,112,58,.16) 0%,rgba(166,112,58,0) 70%),
+    radial-gradient(120% 46% at 50% 0%,rgba(150,100,52,.18) 0%,rgba(150,100,52,0) 62%),
+    radial-gradient(130% 58% at 50% 104%,rgba(166,112,58,.2) 0%,rgba(166,112,58,0) 70%),
     linear-gradient(180deg,var(--well-1) 0%,var(--well-2) 100%);
   border:1.5px solid var(--well-line);
-  box-shadow:inset 0 4px 6px rgba(176,124,72,.16),inset 0 -2px 0 rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.6);
+  box-shadow:
+    inset 0 7px 9px -2px rgba(158,106,56,.3),      /* 파인 홈의 위쪽 그늘 */
+    inset 2px 0 5px -3px rgba(158,106,56,.26),     /* 왼쪽 그늘 */
+    inset -2px 0 5px -3px rgba(158,106,56,.26),    /* 오른쪽 그늘 */
+    inset 0 -3px 0 rgba(255,255,255,.62),          /* 바닥 턱 하이라이트 */
+    inset 0 0 0 1px rgba(255,255,255,.3),
+    0 2px 0 rgba(255,255,255,.55);                 /* 쟁반 표면으로 솟은 테두리 */
   transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;overflow:hidden}
 .cell:active{transform:translateY(1px)}
-.cell--empty{background:linear-gradient(180deg,#FDF2E1 0%,#F7E2C4 100%);
-  box-shadow:inset 0 5px 8px rgba(170,118,66,.18),inset 0 -2px 0 rgba(255,255,255,.6)}
+/* 빈 슬롯은 더 깊이 파인 맨 홈 */
+.cell--empty{background:linear-gradient(180deg,#FBF0DC 0%,#F5DFBF 100%);
+  box-shadow:
+    inset 0 9px 11px -2px rgba(150,98,50,.28),
+    inset 2px 0 5px -3px rgba(150,98,50,.24),
+    inset -2px 0 5px -3px rgba(150,98,50,.24),
+    inset 0 -3px 0 rgba(255,255,255,.6),
+    inset 0 0 0 1px rgba(255,255,255,.28),
+    0 2px 0 rgba(255,255,255,.5)}
 /* 다 합쳐져 비워진 슬롯 — 점선 그릇 대신 초록 체크가 가운데 */
 .cell.is-done-slot .pile--empty::after{opacity:0}
 .cell--lock{background:repeating-linear-gradient(135deg,#EEE6FB 0 8px,#E7DDF8 8px 16px);border-color:#CDBBEC;
@@ -144,40 +159,53 @@ input,select{font:inherit;color:inherit}
   border:1px solid rgba(232,198,128,.9);color:#9A6A08;box-shadow:0 1px 0 rgba(255,255,255,.8)}
 .cell__sub{font-size:8px;font-weight:700;opacity:.78;line-height:1.1}
 
-.cell--free,.cell--timer{box-shadow:inset 0 4px 6px rgba(176,124,72,.16),inset 0 -2px 0 rgba(255,255,255,.75),
-  inset 0 0 0 2.5px rgba(150,120,232,.28)}
-.badge{position:absolute;top:2px;left:3px;padding:1px 4px;border-radius:6px;font-size:7.5px;font-weight:900;
+.cell--free,.cell--timer{box-shadow:
+  inset 0 8px 10px -2px rgba(158,106,56,.26),
+  inset 2px 0 5px -3px rgba(158,106,56,.24),
+  inset -2px 0 5px -3px rgba(158,106,56,.24),
+  inset 0 -3px 0 rgba(255,255,255,.6),
+  inset 0 0 0 2.5px rgba(150,120,232,.26),
+  0 2px 0 rgba(255,255,255,.5)}
+.badge{position:absolute;top:2px;left:3px;z-index:60;padding:1px 4px;border-radius:6px;font-size:7.5px;font-weight:900;
   letter-spacing:.02em;line-height:1.35;background:rgba(255,253,248,.94);color:#6D4C7E;border:1px solid rgba(124,92,214,.35)}
 .badge--timer{color:#A8551C;border-color:rgba(200,110,40,.4)}
 
 /* ── 코인 더미 ─────────────────────────────────────────
-   pile 은 아래→위(column-reverse)로 쌓는다. DOM: [얼굴 코인, 옆면 밴드…]
-   → 얼굴 코인이 포켓 바닥에 놓이고, 그 위로 코인 옆면이 층층이 올라간다. */
-.pile{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
+   바닥의 얼굴 코인 뒤로 둥근 동전 원판들이 층층이 겹쳐 쌓인다.
+   DOM: [얼굴 코인, 원판 layers…] — 얼굴 코인이 맨 앞(z 최상),
+   위로 갈수록 뒤로 물러나며 위쪽 호만 남아 '동전 롤'의 곡선이 보인다. */
+.pile{position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
   width:100%;height:100%;gap:0;min-height:0}
 .pile--empty{position:relative}
 .pile--empty::after{content:"";position:absolute;left:50%;bottom:8%;width:64%;height:16%;transform:translateX(-50%);
-  border-radius:50%;border:1.5px dashed rgba(190,146,98,.45);background:rgba(255,255,255,.35)}
+  border-radius:50%;border:1.5px dashed rgba(190,146,98,.5);background:rgba(255,255,255,.4);
+  box-shadow:inset 0 3px 5px rgba(170,118,66,.16)}
 
-/* 코인 옆면 한 층 — 얇고 정갈하게: 위쪽 한 줄 하이라이트 + 아래쪽 얇은 그늘 */
-.band{position:relative;display:block;width:min(97%,var(--coin));flex:1 1 0;min-height:2px;max-height:var(--band-max);
-  border-radius:2px;
+/* 동전 원판 한 장 — 타원(50%) 윗호 + 두께 + 아래 그늘 */
+.band{position:absolute;left:50%;transform:translateX(-50%);display:block;
+  width:calc(var(--coin) * .97);height:var(--band-h);border-radius:50%;
+  bottom:calc(var(--coin) + var(--band-step) - var(--band-h) + var(--i) * var(--band-step));
   background:
-    repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 .8px,rgba(255,255,255,0) .8px 5px),
-    linear-gradient(90deg,rgba(90,50,10,.12) 0%,rgba(90,50,10,0) 12%,rgba(90,50,10,0) 88%,rgba(90,50,10,.12) 100%),
-    linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 88%,var(--rim) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 1px rgba(90,50,10,.18)}
+    radial-gradient(110% 80% at 50% -6%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 64%),
+    linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 100%);
+  border:1.5px solid var(--rim);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -2px 2px -1px rgba(90,50,10,.22),
+    0 2px 4px -1px rgba(120,90,50,.3)}
 .band--hidden{background:
-    linear-gradient(90deg,rgba(90,50,10,.1) 0%,rgba(90,50,10,0) 12%,rgba(90,50,10,0) 88%,rgba(90,50,10,.1) 100%),
-    linear-gradient(180deg,#F1EBDD 0%,#E3DAC8 52%,#C6B7A0 88%,#C6B7A0 100%)}
-.band--hidden::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:9px;font-weight:900;color:#8B7B63;line-height:1}
+    radial-gradient(110% 80% at 50% -6%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 64%),
+    linear-gradient(180deg,#EFE9DC 0%,#DED5C4 52%,#B3A48B 100%);
+  border-color:#A99A80}
+.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:-1px;height:var(--band-step);
+  display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--coin)*.19);font-weight:900;color:#7E6E55;line-height:1}
 .band--ice{background:
-    linear-gradient(90deg,rgba(40,90,120,.1) 0%,rgba(40,90,120,0) 12%,rgba(40,90,120,0) 88%,rgba(40,90,120,.1) 100%),
-    linear-gradient(180deg,#E9F7FE 0%,#CDEAF8 52%,#8FC6E4 88%,#8FC6E4 100%)}
+    radial-gradient(110% 80% at 50% -6%,rgba(255,255,255,.65) 0%,rgba(255,255,255,0) 64%),
+    linear-gradient(180deg,#EAF8FE 0%,#CDEAF8 52%,#7FBBDD 100%);
+  border-color:#6FAACB}
 
 /* 코인 얼굴 — 원작 스타일 단색 원형 코인: 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */
-.coin{position:relative;display:block;width:var(--coin);height:var(--coin);border-radius:50%;flex:0 0 auto;
+.coin{position:relative;z-index:45;display:block;width:var(--coin);height:var(--coin);border-radius:50%;flex:0 0 auto;
   background:
     radial-gradient(circle at 50% 30%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 58%),
     radial-gradient(circle,var(--face) 0 74%,var(--rim) 76% 100%);
@@ -193,15 +221,15 @@ input,select{font:inherit;color:inherit}
   text-shadow:0 1.5px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.1)}
 .coin--big b{font-size:calc(var(--coin)*.36)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
-  box-shadow:0 10px 14px -6px rgba(120,90,50,.45),inset 0 .08em .1em rgba(255,255,255,.75);z-index:3}
+  box-shadow:0 10px 14px -6px rgba(120,90,50,.45),inset 0 .08em .1em rgba(255,255,255,.75);z-index:60}
 /* 물음표 코인 — 회색 코인 + 흰 ? */
 .coin.is-mystery{background:
-    radial-gradient(circle at 50% 30%,rgba(255,255,255,.48) 0%,rgba(255,255,255,0) 58%),
-    radial-gradient(circle,#E9E3D8 0 74%,#B9AD99 76% 100%);
-  border-color:#A2937B}
-.coin.is-mystery::before{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+    radial-gradient(circle at 50% 30%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 58%),
+    radial-gradient(circle,#DBD3C4 0 74%,#9C8E75 76% 100%);
+  border-color:#8C7E66}
+.coin.is-mystery::before{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.52);
-  text-shadow:0 1.5px 1px rgba(110,96,74,.45)}
+  text-shadow:0 1.5px 2px rgba(84,72,52,.55)}
 /* 얼음 코인 */
 .coin.is-ice{background:
     radial-gradient(circle at 50% 30%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 58%),
@@ -209,7 +237,7 @@ input,select{font:inherit;color:inherit}
   border-color:#5FA6C9}
 .coin.is-ice b{color:#1F5C79}
 /* 완료된 슬롯 — 가운데 초록색 원형 체크 */
-.doneTick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.doneTick{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .doneTick i{width:46%;max-width:42px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#77D895,#2FA557);border:2px solid #FFFDF8;color:#FFFDF8;
   box-shadow:0 2px 5px rgba(28,110,62,.35),inset 0 1px 0 rgba(255,255,255,.45);
@@ -221,7 +249,7 @@ input,select{font:inherit;color:inherit}
   border:1px solid #A2855F}
 
 /* 개수 배지 — 포켓 오른쪽 위 모서리 */
-.cnt{position:absolute;top:2px;right:2px;z-index:2;min-width:16px;height:16px;padding:0 4px;border-radius:9px;
+.cnt{position:absolute;top:2px;right:2px;z-index:60;min-width:16px;height:16px;padding:0 4px;border-radius:9px;
   display:flex;align-items:center;justify-content:center;
   background:rgba(255,253,248,.95);border:1.4px solid var(--rim,#F0D4B6);color:var(--deep,#7A5A34);
   font-size:9.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
