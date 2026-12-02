@@ -173,8 +173,10 @@ input,select{font:inherit;color:inherit}
 .badge--timer{color:#A8551C;border-color:rgba(200,110,40,.4)}
 
 /* ── 코인 더미 ─────────────────────────────────────────
-   비스듬히 내려다본 3D 코인 — 얼굴은 위아래로 눌린 타원이고 그 아래로 원판 두께(옆면)가
-   보인다. 얼굴 코인 뒤로 동전 원판들이 층층이 물러나며 쌓여 '동전 롤'이 된다.
+   위에서 비스듬히 내려다본 3D 동전 롤. 맨 앞(아래) 동전은 거의 정원인 얼굴에
+   테두리 링 · 위쪽 광택 · 아래쪽 음영이 살아 있고, 그 밑으로 동전 두께(옆면)가 보인다.
+   뒤로는 같은 동전 원판이 층층이 물러나며 쌓여 매끈한 원기둥 롤을 이룬다.
+   숫자는 눌러 찌그러뜨리지 않는다 — 얼굴은 정원에 가깝고 글자는 정배율 그대로.
    DOM: [얼굴 코인, 원판 layers…] — 얼굴이 맨 앞(아래·z 최상), 위로 갈수록 뒤로 물러난다. */
 .pile{position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
   width:100%;height:100%;gap:0;min-height:0}
@@ -192,59 +194,80 @@ input,select{font:inherit;color:inherit}
    얼굴·앞층이 아래를 가려 위쪽 초승달만 보이게 한다. 그래서 층마다 타원의 윗호를 따라
    원판 두께 선이 생기고, 옆으로는 미세한 계단이 생겨 '동전 롤'의 원근이 산다.
    위로 갈수록(--i 증가) 뒤로 물러난다. */
+/* 동전 원판 한 층. 보이는 부분은 타원의 윗호를 따라 생기는 초승달(--band-step 두께)뿐이라,
+   그 초승달 안에서 '위는 빛(광택) → 가운데는 동전 색 → 아래는 그늘(옆면 경계)'로 흐르게 칠한다.
+   그래서 층마다 밝은 선과 어두운 선이 번갈아 생겨 매끈한 원기둥 롤의 마디가 된다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .95);
+  width:calc(var(--coin) * .94);
   height:var(--coin-h);
   bottom:calc(var(--coin-drop) + (var(--i) + 1) * var(--band-step));
   border-radius:50%;
-  background:linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 86%,var(--rim) 100%);
-  border:1.5px solid var(--rim);
-  box-shadow:0 1px 2px -1px rgba(120,90,50,.3)}
-.band--hidden{background:linear-gradient(180deg,#D5CBB8 0%,#D5CBB8 52%,#AFA085 86%,#AFA085 100%);
-  border-color:#A3947A}
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,.95) 0,
+      rgba(255,255,255,.5) calc(var(--band-step) * .20),
+      rgba(255,255,255,0) calc(var(--band-step) * .44),
+      rgba(70,40,12,.10) calc(var(--band-step) * .72),
+      rgba(70,40,12,.30) calc(var(--band-step) * 1.02),
+      rgba(70,40,12,.34) 100%),
+    var(--face);
+  border:1.2px solid var(--rim);
+  box-shadow:0 1px 2px -1px rgba(110,74,30,.35)}
+.band--hidden{--face:#DCD3C1;--rim:#AB9D83}
 .band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;
   height:calc(var(--band-step) + 3px);
   display:flex;align-items:center;justify-content:center;
   font-size:calc(var(--coin)*.15);font-weight:900;color:#7E6E55;line-height:1}
-.band--ice{background:linear-gradient(180deg,#C6E6F7 0%,#C6E6F7 52%,#7FBBDD 86%,#7FBBDD 100%);
-  border-color:#6FAACB}
+.band--ice{--face:#CFEAF9;--rim:#7FB6D4}
 
-/* 코인 얼굴 — 비스듬히 내려다본 타원. 진한 테두리 + 아래로 보이는 원판 두께 + 큼직한 숫자 */
+/* 코인 얼굴 — 정원에 가까운(0.92) 동전 앞면.
+   ① 위쪽 광택 ② 아래쪽 음영 ③ 가장자리 링 ④ 동전 색, 그리고 둥근 테두리.
+   얼굴 밑으로는 같은 색 옆면(두께)이 두 줄로 깔리고 맨 아래에 접지 그림자가 진다. */
 .coin{position:relative;z-index:45;display:block;flex:0 0 auto;
   width:var(--coin);height:var(--coin-h);border-radius:50%;
   margin-bottom:var(--coin-drop);
   background:
-    radial-gradient(ellipse at 50% 16%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 48%),
-    radial-gradient(ellipse at 50% 52%,var(--face) 0 72%,var(--rim) 76% 100%);
+    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.42) 44%,rgba(255,255,255,0) 76%),
+    radial-gradient(80% 64% at 50% 104%,rgba(78,46,14,.26) 0%,rgba(78,46,14,0) 64%),
+    radial-gradient(circle at 50% 48%,var(--face) 0 68%,var(--rim) 76% 100%);
   border:2px solid var(--rim);
-  box-shadow:inset 0 -2px 3px -1px rgba(120,90,50,.15),inset 0 2px 2px -1px rgba(255,255,255,.6),
-    0 -3px 5px -2px rgba(84,56,24,.35),
-    0 calc(var(--coin) * .05) 0 var(--rim),
-    0 calc(var(--coin) * .075) .1em -2px rgba(120,90,50,.4);
+  box-shadow:
+    inset 0 -3px 4px -1px rgba(110,70,26,.22),
+    inset 0 2px 2px -1px rgba(255,255,255,.75),
+    0 calc(var(--coin) * .035) 0 var(--rim),
+    0 calc(var(--coin) * .055) 0 rgba(58,34,10,.26),
+    0 calc(var(--coin) * .08) .16em -2px rgba(90,58,24,.38);
   transition:transform .14s ease,box-shadow .14s ease}
-.coin::before{content:"";position:absolute;inset:9% 11%;border-radius:50%;
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.36);pointer-events:none}
+/* 안쪽에 한 겹 더 파인 동전 판(엠보싱 링) — 위는 빛, 아래는 그늘 */
+.coin::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.06) 46%,rgba(80,48,14,.06) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -2px 2px rgba(100,64,24,.16),
+    0 1px 0 rgba(255,255,255,.34)}
 .coin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  padding-bottom:2%;
-  font-size:calc(var(--coin)*.42);font-weight:900;line-height:1;letter-spacing:-.035em;
+  padding-bottom:1%;
+  font-size:calc(var(--coin)*.40);font-weight:900;line-height:1;letter-spacing:-.03em;
   color:var(--deep);font-variant-numeric:tabular-nums;
-  text-shadow:0 1.5px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.1)}
-.coin--big b{font-size:calc(var(--coin)*.34)}
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 2px 2px rgba(90,58,20,.20),0 -1px 0 rgba(0,0,0,.10)}
+.coin--big b{font-size:calc(var(--coin)*.31)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
-  box-shadow:0 calc(var(--coin) * .05) 0 var(--rim),
-    0 10px 14px -6px rgba(120,90,50,.45),inset 0 2px 2px -1px rgba(255,255,255,.7);z-index:60}
+  box-shadow:
+    inset 0 2px 2px -1px rgba(255,255,255,.8),
+    0 calc(var(--coin) * .035) 0 var(--rim),
+    0 calc(var(--coin) * .055) 0 rgba(58,34,10,.26),
+    0 10px 14px -6px rgba(120,90,50,.45);z-index:60}
 /* 물음표 코인 — 회색 코인 + 흰 ? */
 .coin.is-mystery{background:
-    radial-gradient(ellipse at 50% 16%,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 48%),
-    radial-gradient(ellipse at 50% 52%,#DBD3C4 0 72%,#9C8E75 76% 100%);
+    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.8) 0%,rgba(255,255,255,.34) 44%,rgba(255,255,255,0) 76%),
+    radial-gradient(80% 64% at 50% 104%,rgba(60,48,26,.26) 0%,rgba(60,48,26,0) 64%),
+    radial-gradient(circle at 50% 48%,#DBD3C4 0 68%,#9C8E75 76% 100%);
   border-color:#8C7E66}
-.coin.is-mystery::before{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.48);
+.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.44);
   text-shadow:0 1.5px 2px rgba(84,72,52,.55)}
 /* 얼음 코인 */
 .coin.is-ice{background:
-    radial-gradient(ellipse at 50% 16%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 48%),
-    radial-gradient(ellipse at 50% 52%,#E4F5FD 0 72%,#8FC6E4 76% 100%);
+    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.45) 44%,rgba(255,255,255,0) 76%),
+    radial-gradient(80% 64% at 50% 104%,rgba(30,80,110,.22) 0%,rgba(30,80,110,0) 64%),
+    radial-gradient(circle at 50% 48%,#E4F5FD 0 68%,#8FC6E4 76% 100%);
   border-color:#5FA6C9}
 .coin.is-ice b{color:#1F5C79}
 /* 완료된 슬롯 — 가운데 초록색 원형 체크 */

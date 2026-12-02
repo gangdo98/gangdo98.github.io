@@ -189,17 +189,18 @@
     var cw = (bd.clientWidth - gap * 4) / 5;
     var ch = (bd.clientHeight - gap * 2) / 3;
     /* 칸 안쪽 폭(테두리·여백 제외)을 넘지 않게 — 넘치면 overflow:hidden 에 잘린다 */
-    var coin = Math.min((cw - 5) * 0.99, ch * 0.44);
+    var coin = Math.min((cw - 5) * 0.99, ch * 0.46);
     coin = Math.max(24, Math.min(coin, 100));
+    var faceH = coin * 0.92;                 /* 동전 앞면 높이 — 정원에 가까워 숫자가 눌리지 않는다 */
     /* 동전 원판 두께 — 한 장이 보이는 높이(step)는 얇게, 원판 높이는 그 두 배 */
-    var step = Math.max(4, Math.round(coin * 0.11));
-    /* 9장까지 쌓인 더미가 칸 안에 들어오도록 필요하면 한 층을 더 줄인다 */
-    var room = ch - 10;
-    if (coin + step * 9 > room) step = Math.max(3, Math.floor((room - coin) / 9));
+    var step = Math.max(4, Math.round(coin * 0.105));
+    /* 10장까지 쌓인 더미(+얼굴 아래 두께·그림자)가 칸 안에 들어오도록 필요하면 층을 줄인다 */
+    var room = ch - 12;
+    if (faceH + step * 9 > room) step = Math.max(3, Math.floor((room - faceH) / 9));
     bd.style.setProperty('--gap', gap + 'px');
     bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
-    bd.style.setProperty('--coin-h', (coin * 0.76).toFixed(1) + 'px');
-    bd.style.setProperty('--coin-drop', Math.max(2, coin * 0.055).toFixed(1) + 'px');
+    bd.style.setProperty('--coin-h', faceH.toFixed(1) + 'px');
+    bd.style.setProperty('--coin-drop', Math.max(3, coin * 0.07).toFixed(1) + 'px');
     bd.style.setProperty('--band-step', step + 'px');
     bd.style.setProperty('--band-arc', Math.max(3, Math.round(step * 0.6)) + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
@@ -404,15 +405,24 @@
     return top ? top.c : -1;
   }
 
+  function liftedValue() {
+    if (!G.sel) return -1;
+    var st = G.stacks[G.sel.cell];
+    var top = st[st.length - 1];
+    return top ? top.v : -1;
+  }
+
+  /* 놓을 수 있는 칸인가 — ① 빈 포켓 ② 맨 앞(top) 코인이 같은 색·같은 숫자인 포켓뿐이다.
+     FREE·60초 칸도 예외가 아니다. 그 칸에 이미 다른 색 코인이 있으면 절대 얹히지 않는다.
+     (예전에는 '임시 보관 칸은 아무 색이나' 예외 때문에 다른 색 코인이 그대로 올라갔다.) */
   function canPlace(i) {
     if (!G.sel || G.sel.cell === i) return false;
     if (!isPocket(i)) return false;
     var st = G.stacks[i];
-    if (st.length >= CAP) return false;               /* 자리가 없으면 놓을 수 없다 (10개가 한계) */
+    if (st.length + G.sel.n > CAP) return false;               /* 자리가 없으면 놓을 수 없다 (10개가 한계) */
     if (!st.length) return true;
-    var t = G.cells[i];
-    if (t === 'free' || t === 'timer') return true;   /* 임시 보관 칸은 아무 색이나 */
-    return st[st.length - 1].c === liftedColor();
+    var top = st[st.length - 1];
+    return top.c === liftedColor() || top.v === liftedValue();
   }
 
   function snapshot() {
@@ -551,10 +561,9 @@
       for (j = 0; j < CELLS; j += 1) {
         if (i === j || !isPocket(j)) continue;
         var st = G.stacks[j];
-        if (st.length >= CAP) continue;
         if (!st.length) return true;
-        var t = G.cells[j];
-        if (t === 'free' || t === 'timer') return true;
+        if (st.length + liftCount(i) > CAP) continue;
+        /* FREE·60초 칸이라도 다른 색 위로는 못 놓는다 — canPlace 와 같은 규칙 */
         if (st[st.length - 1].c === top.c) return true;
       }
     }
