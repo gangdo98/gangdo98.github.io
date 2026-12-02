@@ -155,8 +155,6 @@
     render();
     setTimeout(fitBoard, 120);   /* 글꼴·이미지가 늦게 앉아도 판 크기를 한 번 더 맞춘다 */
     startBgm();
-    if (mode === 'level' && G.lv <= 3) tipText('코인을 누르면 들려요 · 같은 색 위에 놓아 보세요');
-    else tipText('같은 색 10개가 모이면 자동으로 합쳐져요');
   }
   function cloneCoin(c) {
     return { c: c.c, v: c.v, h: !!c.h, f: !!c.f, l: c.l || null };
@@ -223,11 +221,6 @@
     $('#dealBtn').disabled = left <= 0 || empty === 0;
     $('#dealLabel').textContent = left <= 0 ? 'DEAL' : 'DEAL';
     $('#jellyNum').textContent = save.jelly;
-    var cheer = document.getElementById('cheerText');
-    if (cheer) cheer.textContent = pct >= 80 ? '거의 다 왔어요! 한 번만 더 모으면 돼요'
-      : pct >= 50 ? '절반 넘었어요 · 이대로 쭉 모아 보세요'
-      : pct > 0 ? '좋아요, 같은 색끼리 모으고 있어요'
-      : '같은 색 코인 10개를 한 포켓에 모아 보세요';
     if (G.duel && G.duel.me) {
       $('#vsMe').textContent = pct + '%';
       $('#vsMeBar').style.width = pct + '%';
@@ -354,13 +347,10 @@
       '<span class="cell__sub">목표</span></div>';
   }
 
-  var tipTimer = null;
+  /* 하단 안내 줄을 없앤 뒤로는, 같은 순간의 피드백(합쳐짐·나눔·막힘)을 토스트로 잠깐 띄운다 */
   function tipText(s) {
-    var el = $('#tip');
-    if (!el) return;
-    el.textContent = s;
-    if (tipTimer) clearTimeout(tipTimer);
-    tipTimer = setTimeout(function () { if (el) el.textContent = '코인을 누르면 들리고, 옮길 포켓을 누르면 놓여요'; }, 3200);
+    if (!s) return;
+    toast(s);
   }
 
   /* ── 판 조작 ───────────────────────────────────────── */
