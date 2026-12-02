@@ -294,7 +294,7 @@
       inner += coinHtml(top, liftN > 0);
       /* k=0 이 top 바로 뒤, k 가 커질수록 오래된 코인이 맨 뒤 — 그래서 가장 최근 코인부터 거꾸로 넘긴다.
          들고 있는 묶음(k < liftN - 1)은 함께 들려 보이게 표시한다. */
-      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[st.length - 2 - k], k, k < liftN - 1);
+      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[st.length - 2 - k], k, k < liftN - 1, k === st.length - 2);
       inner += '</span>';
       if (st.length > 1) inner += countBadge(st.length, top);
       if (liftN > 1) inner += '<span class="liftn" aria-hidden="true">×' + liftN + '</span>';
@@ -305,14 +305,16 @@
     return '<button class="' + cls + '" data-i="' + i + '" type="button" role="gridcell" aria-label="' + alabel + '">' + inner + '</button>';
   }
 
-  /* 동전 원판 한 장 — k 가 클수록 위(뒤)로 물러나고, 아래층이 위층을 조금씩 가린다 */
-  function bandHtml(c, k, lift) {
+  /* 동전 원판 한 층 — 얼굴 코인 뒤로 쌓인 코인의 옆면이다.
+     모든 층이 같은 폭의 띄 모양이라 옆선이 곧게 서고(원기둥), 맨 위 층만 둥근 돔으로 덮인다. */
+  function bandHtml(c, k, lift, isTop) {
     var col = colorOf(c.c);
     var z = '--i:' + k + ';z-index:' + (40 - k) + ';';
     var lc = lift ? ' is-lift' : '';
-    if (c.f) return '<i class="band band--ice' + lc + '" style="' + z + '"></i>';
-    if (c.h) return '<i class="band band--hidden' + lc + '" style="' + z + '"></i>';
-    return '<i class="band' + lc + '" style="' + z + '--face:' + col.face + ';--rim:' + col.rim + '"></i>';
+    var tc = isTop ? ' band--top' : '';
+    if (c.f) return '<i class="band band--ice' + lc + tc + '" style="' + z + '"></i>';
+    if (c.h) return '<i class="band band--hidden' + lc + tc + '" style="' + z + '"></i>';
+    return '<i class="band' + lc + tc + '" style="' + z + '--face:' + col.face + ';--rim:' + col.rim + '"></i>';
   }
 
   /* 코인 얼굴 — 원작 스타일: 단색 바탕 + 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */
