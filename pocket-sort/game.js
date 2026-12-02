@@ -694,7 +694,8 @@
     }
     paintLobby();
   }
-  /* 판을 시작할 때 크레용 토실이 포즈 한 장을 미리 골라 두고(로딩까지) 통과 화면에서 보여 준다 */
+  /* 판을 시작할 때 크레용 토실이 포즈 한 장(100종 중 랜덤)을 미리 골라 두고
+     (작은 WebP 라 그새 로딩된다) 통과 화면에서 보여 준다 */
   var lastPose = 0;
   function pickClearPose() {
     var el = $('#winPose');
@@ -702,7 +703,7 @@
     var n = 1 + Math.floor(Math.random() * 100);
     if (n === lastPose) n = (n % 100) + 1;
     lastPose = n;
-    el.src = '../assets/tosili/poses-100/' + ('00' + n).slice(-3) + '.png';
+    el.src = 'img/pose/' + ('00' + n).slice(-3) + '.webp';
   }
 
   function fmtTime(s) {
@@ -1105,6 +1106,12 @@
 
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { G.sel = null; renderBoard(); }
+    });
+
+    /* 판 통과 화면의 토실이 그림이 못 뜨면(오프라인 등) 기본 그림으로 */
+    var wp = $('#winPose');
+    if (wp) wp.addEventListener('error', function () {
+      if (wp.getAttribute('src') !== 'img/tosili.webp') wp.src = 'img/tosili.webp';
     });
 
     /* 화면 크기가 바뀌면 판·코인을 다시 맞춘다 (주소창 접힘·회전 포함) */
