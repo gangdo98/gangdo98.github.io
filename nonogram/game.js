@@ -718,7 +718,7 @@
       var on = !!S.seen[a.path];
       h += '<button class="art' + (on ? '' : ' locked') + '" type="button" data-art="' + i + '"' +
         (on ? '' : ' aria-label="아직 못 만난 그림"') + '>' +
-        (on ? '<img src="' + esc(thumbOf(a.path)) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async">' : '') +
+        (on ? '<img src="' + esc(thumbOf(a.path)) + '" alt="' + esc(a.name) + '" decoding="async" fetchpriority="low">' : '') +
         '<span>' + esc(on ? a.name : '???') + '</span></button>';
     });
     $('collGrid').innerHTML = h;
