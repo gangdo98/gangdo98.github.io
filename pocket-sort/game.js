@@ -456,6 +456,11 @@
         tipText('이 포켓은 가득 찼어요 · ' + CAP + '개까지 들어가요');
         return;
       }
+      /* FREE·60초 칸이라고 아무 색이나 얹히지 않는다 — 다른 색이면 이유를 알려 준다 */
+      if ((t === 'free' || t === 'timer') && tst[tst.length - 1].c !== liftedColor()) {
+        sfx('bad');
+        tipText('FREE 칸이라도 같은 색 코인 위에만 놓을 수 있어요');
+      }
       selectCell(i); return;
     }
     sfx('bad');

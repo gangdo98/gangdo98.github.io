@@ -198,23 +198,23 @@ input,select{font:inherit;color:inherit}
    그 초승달 안에서 '위는 빛(광택) → 가운데는 동전 색 → 아래는 그늘(옆면 경계)'로 흐르게 칠한다.
    그래서 층마다 밝은 선과 어두운 선이 번갈아 생겨 매끈한 원기둥 롤의 마디가 된다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .94);
-  height:var(--coin-h);
+  width:calc(var(--coin) * .97);
+  height:calc(var(--band-step) * 2.6);
   bottom:calc(var(--coin-drop) + (var(--i) + 1) * var(--band-step));
   border-radius:50%;
   background:
     linear-gradient(180deg,
-      rgba(78,46,14,.30) 0,
-      rgba(255,255,255,.88) calc(var(--band-step) * .17),
-      rgba(255,255,255,.34) calc(var(--band-step) * .38),
-      rgba(255,255,255,0) calc(var(--band-step) * .60),
-      rgba(78,46,14,.20) calc(var(--band-step) * .96),
-      rgba(78,46,14,.34) 100%),
+      rgba(78,46,14,.32) 0,
+      rgba(255,255,255,.94) calc(var(--band-step) * .26),
+      rgba(255,255,255,.34) calc(var(--band-step) * .52),
+      rgba(255,255,255,0) calc(var(--band-step) * .74),
+      rgba(60,34,8,.16) calc(var(--band-step) * .96),
+      rgba(60,34,8,.30) calc(var(--band-step) * 1.4)),
     var(--face);
-  box-shadow:0 1px 2px -1px rgba(110,74,30,.32)}
+  box-shadow:0 1px 2px -1px rgba(110,74,30,.45)}
 .band--hidden{--face:#DCD3C1;--rim:#AB9D83}
 .band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;
-  height:calc(var(--band-step) + 3px);
+  height:calc(var(--band-step) * 1.1);
   display:flex;align-items:center;justify-content:center;
   font-size:calc(var(--coin)*.15);font-weight:900;color:#7E6E55;line-height:1}
 .band--ice{--face:#CFEAF9;--rim:#7FB6D4}
