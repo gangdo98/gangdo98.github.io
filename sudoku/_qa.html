@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/styles.css">
 <script>
   /* 첫 화면이 번쩍이지 않게 테마를 먼저 입힌다 */
   try {
@@ -46,7 +46,7 @@
     </div>
 
     <div class="hero">
-      <div class="hero__art"><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili.webp" alt="공식 크레용 토실이" width="118" height="118" fetchpriority="high"></div>
+      <div class="hero__art"><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili.webp" alt="공식 크레용 토실이" width="118" height="118" fetchpriority="high"></div>
       <h1>토실이 클래식 스도쿠</h1>
       <p>쉬움 · 보통 · 어려움 5,400판 · 매일 새 퍼즐</p>
     </div>
@@ -62,7 +62,7 @@
 
       <div class="lvlist">
         <button class="lvcard lvcard--easy" data-lv="easy" type="button">
-          <span class="lvcard__tag"><b>1</b>쉬움</span>
+          <span class="lvcard__tag"><b>1</b></span>
           <span class="lvcard__txt">
             <span class="lvcard__name">쉬움</span>
             <span class="lvcard__meta" id="metaEasy">1,800판 · 38칸 채움</span>
@@ -71,7 +71,7 @@
           <span class="lvcard__go">›</span>
         </button>
         <button class="lvcard lvcard--medium" data-lv="medium" type="button">
-          <span class="lvcard__tag"><b>2</b>보통</span>
+          <span class="lvcard__tag"><b>2</b></span>
           <span class="lvcard__txt">
             <span class="lvcard__name">보통</span>
             <span class="lvcard__meta" id="metaMedium">1,800판 · 32칸 채움</span>
@@ -80,7 +80,7 @@
           <span class="lvcard__go">›</span>
         </button>
         <button class="lvcard lvcard--hard" data-lv="hard" type="button">
-          <span class="lvcard__tag"><b>3</b>어려움</span>
+          <span class="lvcard__tag"><b>3</b></span>
           <span class="lvcard__txt">
             <span class="lvcard__name">어려움</span>
             <span class="lvcard__meta" id="metaHard">1,800판 · 27칸 채움</span>
@@ -252,7 +252,7 @@
   <!-- 우승 -->
   <div class="sheet" id="sheetWin" hidden>
     <div class="sheet__card wincard">
-      <img class="winart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili.webp" alt="" width="112" height="112">
+      <img class="winart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili.webp" alt="" width="112" height="112">
       <h3 class="sheet__title" id="winTitle" style="text-align:center">판을 다 풀었어요!</h3>
       <p class="sheet__lead" id="winLead" style="text-align:center;margin-bottom:0">토실이가 파닥파닥 기뻐해요.</p>
       <div class="winstat">
@@ -261,7 +261,7 @@
         <span>힌트 <b id="winHint">0</b></span>
       </div>
       <p class="winscore" id="winScore">점수 0</p>
-      <div class="wintrophy" id="winTrophy" hidden><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili-cell.webp" alt=""><span>오늘의 토실이 트로피를 받았어요</span></div>
+      <div class="wintrophy" id="winTrophy" hidden><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili-cell.webp" alt=""><span>오늘의 토실이 트로피를 받았어요</span></div>
       <div class="sheet__btns">
         <button class="btn btn--ghost btn--wide" id="winHome" type="button">홈으로</button>
         <button class="btn btn--main btn--wide" id="winNext" type="button">다음 판</button>
@@ -272,7 +272,7 @@
   <!-- 실수 3회 -->
   <div class="sheet" id="sheetFail" hidden>
     <div class="sheet__card wincard">
-      <img class="failart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili-cell.webp" alt="" width="80" height="80">
+      <img class="failart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili-cell.webp" alt="" width="80" height="80">
       <h3 class="sheet__title" style="text-align:center">실수를 세 번 했어요</h3>
       <p class="sheet__lead" style="text-align:center">괜찮아요, 토실이는 기다려 줄게요.</p>
       <div class="sheet__btns sheet__btns--col">
@@ -313,7 +313,7 @@
       </div>
       <div class="cal__dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="cal__grid" id="calGrid"></div>
-      <div class="callegend"><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili-cell.webp" alt=""><span>토실이 트로피를 받은 날 · 지난 날짜도 다시 풀 수 있어요</span></div>
+      <div class="callegend"><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili-cell.webp" alt=""><span>토실이 트로피를 받은 날 · 지난 날짜도 다시 풀 수 있어요</span></div>
       <button class="btn btn--main cal__today" id="dailyToday" type="button">오늘의 퍼즐 풀기</button>
       <p class="tips" id="dailyTip">매일 자정에 새 퍼즐이 열려요. 쉬움·보통·어려움이 날마다 돌아가며 나와요.</p>
     </div>
@@ -368,8 +368,8 @@
         <div class="codebox"><b id="roomCode">0000</b></div>
         <p class="codewait" id="roomState">짝꿍을 기다리는 중…</p>
         <div class="duelplayers">
-          <span><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili-cell.webp" alt=""><b>나</b><em id="roomMe">준비됨</em></span>
-          <span><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili-cell.webp" alt="" id="roomImgYou"><b>짝꿍</b><em id="roomYou">기다리는 중</em></span>
+          <span><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili-cell.webp" alt=""><b>나</b><em id="roomMe">준비됨</em></span>
+          <span><img src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili-cell.webp" alt="" id="roomImgYou"><b>짝꿍</b><em id="roomYou">기다리는 중</em></span>
         </div>
         <div class="sheet__btns sheet__btns--col">
           <button class="btn btn--main" id="roomStart" type="button" disabled>시작하기</button>
@@ -383,7 +383,7 @@
   <!-- 대전 결과 -->
   <div class="sheet" id="sheetDuelEnd" hidden>
     <div class="sheet__card wincard">
-      <img class="winart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/img/tosili.webp" alt="" width="100" height="100">
+      <img class="winart" src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/img/tosili.webp" alt="" width="100" height="100">
       <h3 class="sheet__title" id="duelEndTitle" style="text-align:center">대전 결과</h3>
       <p class="sheet__lead" id="duelEndStat" style="text-align:center;margin-bottom:0"></p>
       <div class="sheet__btns">
@@ -419,10 +419,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/engine.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/net.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@236e37c3e42414249b65d6212463c55ca9173295/sudoku/game.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/_qa-data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/engine.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/net.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gangdo98/gangdo98.github.io@61b5658e48c33b6a7c7e31184246ea2ee51f71a5/sudoku/game.js"></script>
 
 </body>
 </html>
