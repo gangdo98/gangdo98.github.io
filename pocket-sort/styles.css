@@ -10,7 +10,7 @@
   --rose:#FF9DB4; --rose-soft:#FFEAF0;
   --tray-1:#FFE7CB; --tray-2:#FFD2AC; --tray-3:#FFC59C; --tray-line:#F6B78A; --tray-deep:#EDA271;
   --well-1:#FDF1DE; --well-2:#F7DFC0; --well-line:#EBCDA9;
-  --coin:clamp(36px,11.6vw,50px);
+  --coin:clamp(40px,13.4vw,58px);
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
 }
