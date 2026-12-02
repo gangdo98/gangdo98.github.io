@@ -204,15 +204,14 @@ input,select{font:inherit;color:inherit}
   border-radius:50%;
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.95) 0,
-      rgba(255,255,255,.5) calc(var(--band-step) * .20),
-      rgba(255,255,255,0) calc(var(--band-step) * .44),
-      rgba(70,40,12,.10) calc(var(--band-step) * .72),
-      rgba(70,40,12,.30) calc(var(--band-step) * 1.02),
-      rgba(70,40,12,.34) 100%),
+      rgba(78,46,14,.30) 0,
+      rgba(255,255,255,.88) calc(var(--band-step) * .17),
+      rgba(255,255,255,.34) calc(var(--band-step) * .38),
+      rgba(255,255,255,0) calc(var(--band-step) * .60),
+      rgba(78,46,14,.20) calc(var(--band-step) * .96),
+      rgba(78,46,14,.34) 100%),
     var(--face);
-  border:1.2px solid var(--rim);
-  box-shadow:0 1px 2px -1px rgba(110,74,30,.35)}
+  box-shadow:0 1px 2px -1px rgba(110,74,30,.32)}
 .band--hidden{--face:#DCD3C1;--rim:#AB9D83}
 .band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;
   height:calc(var(--band-step) + 3px);
@@ -227,47 +226,53 @@ input,select{font:inherit;color:inherit}
   width:var(--coin);height:var(--coin-h);border-radius:50%;
   margin-bottom:var(--coin-drop);
   background:
-    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.42) 44%,rgba(255,255,255,0) 76%),
-    radial-gradient(80% 64% at 50% 104%,rgba(78,46,14,.26) 0%,rgba(78,46,14,0) 64%),
-    radial-gradient(circle at 50% 48%,var(--face) 0 68%,var(--rim) 76% 100%);
-  border:2px solid var(--rim);
+    radial-gradient(52% 40% at 34% 17%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.5) 40%,rgba(255,255,255,0) 72%),
+    radial-gradient(30% 20% at 66% 82%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(84% 70% at 50% 108%,rgba(70,40,10,.30) 0%,rgba(70,40,10,0) 68%),
+    radial-gradient(circle at 50% 46%,var(--face) 0 64%,var(--rim) 78% 100%);
+  border:calc(var(--coin) * .034) solid var(--rim);
   box-shadow:
-    inset 0 -3px 4px -1px rgba(110,70,26,.22),
-    inset 0 2px 2px -1px rgba(255,255,255,.75),
-    0 calc(var(--coin) * .035) 0 var(--rim),
-    0 calc(var(--coin) * .055) 0 rgba(58,34,10,.26),
-    0 calc(var(--coin) * .08) .16em -2px rgba(90,58,24,.38);
+    0 -2px 3px -1px rgba(56,32,8,.30),
+    inset 0 3px 4px -2px rgba(70,44,14,.20),
+    inset 0 -4px 6px -2px rgba(70,44,14,.24),
+    inset 0 2px 2px -1px rgba(255,255,255,.85),
+    0 calc(var(--coin) * .030) 0 var(--rim),
+    0 calc(var(--coin) * .052) 0 rgba(48,26,6,.30),
+    0 calc(var(--coin) * .075) .16em -2px rgba(90,58,24,.40);
   transition:transform .14s ease,box-shadow .14s ease}
 /* 안쪽에 한 겹 더 파인 동전 판(엠보싱 링) — 위는 빛, 아래는 그늘 */
-.coin::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.06) 46%,rgba(80,48,14,.06) 100%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -2px 2px rgba(100,64,24,.16),
-    0 1px 0 rgba(255,255,255,.34)}
+.coin::before{content:"";position:absolute;inset:7% 9%;border-radius:50%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.04) 46%,rgba(80,48,14,.07) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 2px rgba(100,64,24,.20),
+    0 1px 0 rgba(255,255,255,.30)}
 .coin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   padding-bottom:1%;
-  font-size:calc(var(--coin)*.40);font-weight:900;line-height:1;letter-spacing:-.03em;
+  font-size:calc(var(--coin)*.43);font-weight:900;line-height:1;letter-spacing:-.03em;
   color:var(--deep);font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 0 rgba(255,255,255,.85),0 2px 2px rgba(90,58,20,.20),0 -1px 0 rgba(0,0,0,.10)}
-.coin--big b{font-size:calc(var(--coin)*.31)}
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 2px rgba(90,58,20,.22),0 -1px 0 rgba(0,0,0,.12)}
+.coin--big b{font-size:calc(var(--coin)*.33)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
   box-shadow:
-    inset 0 2px 2px -1px rgba(255,255,255,.8),
-    0 calc(var(--coin) * .035) 0 var(--rim),
-    0 calc(var(--coin) * .055) 0 rgba(58,34,10,.26),
+    0 -2px 3px -1px rgba(56,32,8,.30),
+    inset 0 2px 2px -1px rgba(255,255,255,.85),
+    0 calc(var(--coin) * .030) 0 var(--rim),
+    0 calc(var(--coin) * .052) 0 rgba(48,26,6,.30),
     0 10px 14px -6px rgba(120,90,50,.45);z-index:60}
 /* 물음표 코인 — 회색 코인 + 흰 ? */
 .coin.is-mystery{background:
-    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.8) 0%,rgba(255,255,255,.34) 44%,rgba(255,255,255,0) 76%),
-    radial-gradient(80% 64% at 50% 104%,rgba(60,48,26,.26) 0%,rgba(60,48,26,0) 64%),
-    radial-gradient(circle at 50% 48%,#DBD3C4 0 68%,#9C8E75 76% 100%);
+    radial-gradient(52% 40% at 34% 17%,rgba(255,255,255,.9) 0%,rgba(255,255,255,.42) 40%,rgba(255,255,255,0) 72%),
+    radial-gradient(30% 20% at 66% 82%,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(84% 70% at 50% 108%,rgba(60,48,26,.28) 0%,rgba(60,48,26,0) 68%),
+    radial-gradient(circle at 50% 46%,#DBD3C4 0 64%,#9C8E75 78% 100%);
   border-color:#8C7E66}
-.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.44);
+.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.46);
   text-shadow:0 1.5px 2px rgba(84,72,52,.55)}
 /* 얼음 코인 */
 .coin.is-ice{background:
-    radial-gradient(58% 44% at 32% 16%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.45) 44%,rgba(255,255,255,0) 76%),
-    radial-gradient(80% 64% at 50% 104%,rgba(30,80,110,.22) 0%,rgba(30,80,110,0) 64%),
-    radial-gradient(circle at 50% 48%,#E4F5FD 0 68%,#8FC6E4 76% 100%);
+    radial-gradient(52% 40% at 34% 17%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.5) 40%,rgba(255,255,255,0) 72%),
+    radial-gradient(30% 20% at 66% 82%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(84% 70% at 50% 108%,rgba(30,80,110,.24) 0%,rgba(30,80,110,0) 68%),
+    radial-gradient(circle at 50% 46%,#E4F5FD 0 64%,#8FC6E4 78% 100%);
   border-color:#5FA6C9}
 .coin.is-ice b{color:#1F5C79}
 /* 완료된 슬롯 — 가운데 초록색 원형 체크 */
