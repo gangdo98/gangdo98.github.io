@@ -267,6 +267,7 @@
         '<span class="cell__lab">' + GEM_SLOT + ' 열기</span></button>';
     }
     var st = G.stacks[i] || [];
+    var liftN = (G.sel && G.sel.cell === i) ? G.sel.n : 0;
     var cls = 'cell';
     if (!st.length) cls += ' cell--empty';
     if (!st.length && G.done[i]) cls += ' is-done-slot';
@@ -289,23 +290,28 @@
          DOM 순서 [얼굴 코인, 옆면…] + column-reverse = 얼굴이 바닥, 옆면이 위로. */
       var top = st[st.length - 1];
       inner += '<span class="pile">';
-      inner += coinHtml(top, !!(G.sel && G.sel.cell === i));
-      /* k=0 이 top 바로 뒤, k 가 커질수록 오래된 코인이 맨 뒤 — 그래서 가장 최근 코인부터 거꾸로 넘긴다. */
-      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[st.length - 2 - k], k);
+      inner += coinHtml(top, liftN > 0);
+      /* k=0 이 top 바로 뒤, k 가 커질수록 오래된 코인이 맨 뒤 — 그래서 가장 최근 코인부터 거꾸로 넘긴다.
+         들고 있는 묶음(k < liftN - 1)은 함께 들려 보이게 표시한다. */
+      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[st.length - 2 - k], k, k < liftN - 1);
       inner += '</span>';
       if (st.length > 1) inner += countBadge(st.length, top);
+      if (liftN > 1) inner += '<span class="liftn" aria-hidden="true">×' + liftN + '</span>';
     }
-    var alabel = pos + ', ' + (st.length ? ('코인 ' + st.length + '개') : '빈 포켓') + (t === 'free' ? ' (FREE)' : t === 'timer' ? ' (60초)' : '');
+    var alabel = pos + ', ' + (st.length ? ('코인 ' + st.length + '개') : '빈 포켓') +
+      (liftN > 1 ? ' · ' + liftN + '개 들기' : '') +
+      (t === 'free' ? ' (FREE)' : t === 'timer' ? ' (60초)' : '');
     return '<button class="' + cls + '" data-i="' + i + '" type="button" role="gridcell" aria-label="' + alabel + '">' + inner + '</button>';
   }
 
   /* 동전 원판 한 장 — k 가 클수록 위(뒤)로 물러나고, 아래층이 위층을 조금씩 가린다 */
-  function bandHtml(c, k) {
+  function bandHtml(c, k, lift) {
     var col = colorOf(c.c);
     var z = '--i:' + k + ';z-index:' + (40 - k) + ';';
-    if (c.f) return '<i class="band band--ice" style="' + z + '"></i>';
-    if (c.h) return '<i class="band band--hidden" style="' + z + '"></i>';
-    return '<i class="band" style="' + z + '--face:' + col.face + ';--rim:' + col.rim + '"></i>';
+    var lc = lift ? ' is-lift' : '';
+    if (c.f) return '<i class="band band--ice' + lc + '" style="' + z + '"></i>';
+    if (c.h) return '<i class="band band--hidden' + lc + '" style="' + z + '"></i>';
+    return '<i class="band' + lc + '" style="' + z + '--face:' + col.face + ';--rim:' + col.rim + '"></i>';
   }
 
   /* 코인 얼굴 — 원작 스타일: 단색 바탕 + 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */
@@ -358,6 +364,22 @@
   /* ── 판 조작 ───────────────────────────────────────── */
   function topOf(i) { var st = G.stacks[i]; return st.length ? st[st.length - 1] : null; }
 
+  /* 맨 앞(top)부터 같은 색이 이어지는 묶음 길이.
+     ?로 가려진 코인과 얼음 코인은 들 수 없으니 거기서 끊기고, 연결(l)된 짝은 같은 색이라 그대로 함께 들어온다. */
+  function liftCount(i) {
+    var st = G.stacks[i];
+    if (!st || !st.length) return 0;
+    var top = st[st.length - 1];
+    if (top.f) return 0;                       /* 얼음 코인은 바로 못 든다 */
+    var c = top.c, n = 1;
+    for (var k = st.length - 2; k >= 0; k -= 1) {
+      var co = st[k];
+      if (co.c !== c || co.f || co.h) break;   /* 다른 색 · 얼음 · 가려진 코인에서 끊긴다 */
+      n += 1;
+    }
+    return n;
+  }
+
   function selectCell(i) {
     var st = G.stacks[i];
     if (!st.length) return false;
@@ -367,8 +389,7 @@
       tipText('얼음 코인이에요 · 같은 색 코인을 위에 얹으면 풀려요');
       return false;
     }
-    var n = 1;
-    if (top.l && st.length >= 2 && st[st.length - 2].l === top.l) n = 2;
+    var n = Math.max(1, liftCount(i));
     G.sel = { cell: i, n: n };
     sfx('take');
     renderBoard();
@@ -387,7 +408,7 @@
     if (!G.sel || G.sel.cell === i) return false;
     if (!isPocket(i)) return false;
     var st = G.stacks[i];
-    if (st.length + G.sel.n > CAP) return false;
+    if (st.length >= CAP) return false;               /* 자리가 없으면 놓을 수 없다 (10개가 한계) */
     if (!st.length) return true;
     var t = G.cells[i];
     if (t === 'free' || t === 'timer') return true;   /* 임시 보관 칸은 아무 색이나 */
@@ -417,22 +438,39 @@
     }
     if (G.sel.cell === i) { cancelSel(); return; }
     if (canPlace(i)) { doPlace(i); return; }
-    if (G.stacks[i].length) { selectCell(i); return; }
+    var tst = G.stacks[i];
+    if (tst.length) {
+      /* 같은 색인데 자리가 없을 때만 '가득 참'을 알린다 — 그 외에는 그 포켓을 고르는 것으로 이어진다 */
+      if (tst.length >= CAP && tst[tst.length - 1].c === liftedColor()) {
+        sfx('bad');
+        tipText('이 포켓은 가득 찼어요 · ' + CAP + '개까지 들어가요');
+        return;
+      }
+      selectCell(i); return;
+    }
     sfx('bad');
     tipText('빈 포켓이나 같은 색 코인 위에만 놓을 수 있어요');
   }
 
   function doPlace(dst) {
+    var src = G.sel.cell, want = G.sel.n;
+    var to = G.stacks[dst];
+    var room = CAP - to.length;
+    var n = Math.min(want, Math.max(0, room));    /* 남은 자리만큼만 — 10개를 넘는 일은 없다 */
+    if (n <= 0) return;
     snapshot();
-    var src = G.sel.cell, n = G.sel.n;
     var from = G.stacks[src];
     var lifted = from.splice(from.length - n, n);
-    var to = G.stacks[dst];
     delete G.done[dst];                    /* 다시 코인이 들어오면 체크는 사라진다 */
     var destTop = to.length ? to[to.length - 1] : null;
     if (destTop && destTop.f) destTop.f = false;      /* 얼음 풀림 */
     lifted.forEach(function (c) { to.push(c); });
-    G.sel = null;
+    if (n < want && from.length) {
+      G.sel = { cell: src, n: Math.max(1, liftCount(src)) };   /* 남은 묶음은 그대로 들고 있다 */
+      tipText('자리가 모자라 ' + n + '개만 놓았어요 · ' + (want - n) + '개는 들고 있어요');
+    } else {
+      G.sel = null;
+    }
     G.anim[dst] = 'fill';
     sfx('place');
     revealTops();
