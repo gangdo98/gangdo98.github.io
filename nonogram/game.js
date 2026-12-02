@@ -722,6 +722,23 @@
         '<span>' + esc(on ? a.name : '???') + '</span></button>';
     });
     $('collGrid').innerHTML = h;
+    layoutColl();
+  }
+
+  /* 도감 칸을 정사각으로 — 줄 높이를 폭에서 계산해 준다 */
+  function layoutColl() {
+    var g = $('collGrid');
+    if (!g || !g.children.length) return;
+    var w = g.clientWidth || 300;
+    var cols = w > 420 ? 5 : 4;
+    var gap = 7;
+    var size = Math.max(52, Math.floor((w - (cols - 1) * gap) / cols));
+    g.style.gridTemplateColumns = 'repeat(' + cols + ', ' + size + 'px)';
+    g.style.gridAutoRows = size + 'px';
+    for (var i = 0; i < g.children.length; i++) {
+      g.children[i].style.height = size + 'px';
+      g.children[i].style.width = size + 'px';
+    }
   }
   function thumbOf(path) {
     var a = ART_INDEX[path];
@@ -1113,7 +1130,10 @@
       paintLobby();
     });
 
-    window.addEventListener('resize', function () { if (g && !g.done) layout(); });
+    window.addEventListener('resize', function () {
+      if (g && !g.done) layout();
+      if (!$('sheetColl').hidden) layoutColl();
+    });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) saveLocal();
     });
