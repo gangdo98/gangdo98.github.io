@@ -24,7 +24,7 @@ const CORE = [
   './styles.css?v=20261202b',
   './assets/banner-playroom.jpg',
   './data.js?v=20261202b',
-  './app.js?v=20261202a',
+  './app.js?v=20261202b',
   './assets/game-shooter.webp',
   './assets/game-memory-card.webp',
   './assets/game-hit-stay.webp',

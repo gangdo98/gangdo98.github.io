@@ -1261,8 +1261,9 @@
     });
     const rank = { poses_100: 0, sticker: 1, base: 2 };
     out.sort(function (a, b) {
-      const r = (rank[a.cat] || 9) - (rank[b.cat] || 9);
-      if (r) return r;
+      const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
+      const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
+      if (ra !== rb) return ra - rb;
       return a.path.localeCompare(b.path, 'en', { numeric: true });
     });
     return out;
