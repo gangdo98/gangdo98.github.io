@@ -666,6 +666,9 @@
 
     confetti();
     sheetOpen('sheetWin');
+    var artSrc = p.big || p.art || 'img/hero.webp';
+    $('winArt').removeAttribute('src');
+    $('winArt').src = artSrc;
     if (g.duel) duelFinish();
   }
 
@@ -750,12 +753,12 @@
     var a = ARTS[i];
     if (!a || !S.seen[a.path]) return;
     var p0 = BY_ID[a.ids[0]];
+    sheetOpen('sheetArt');
     $('artImg').src = (p0 && p0.big) ? p0.big : a.path;
     $('artImg').alt = a.name;
     $('artTag').textContent = a.name;
     var cnt = a.ids.filter(function (id) { return S.done[id]; }).length;
     $('artMeta').textContent = cnt + '판에서 완성했어요 · ' + a.ids.length + '가지 도안';
-    sheetOpen('sheetArt');
   }
 
   /* ─────────────── 데일리 ─────────────── */
@@ -962,8 +965,8 @@
       sheetOpen('sheetDuel');
     });
     $('collectionBtn').addEventListener('click', function () {
-      paintCollection();
       sheetOpen('sheetColl');
+      paintCollection();
     });
     $('howBtn').addEventListener('click', function () { sheetOpen('sheetRules'); });
     $('lobbyHearts').addEventListener('click', function () { sheetOpen('sheetSettings'); });
@@ -1016,8 +1019,8 @@
     });
     $('winColl').addEventListener('click', function () {
       sheetClose('sheetWin');
-      paintCollection();
       sheetOpen('sheetColl');
+      paintCollection();
     });
     $('winList').addEventListener('click', function () {
       sheetClose('sheetWin');
