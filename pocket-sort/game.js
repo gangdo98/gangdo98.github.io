@@ -199,6 +199,7 @@
     bd.style.setProperty('--gap', gap + 'px');
     bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
     bd.style.setProperty('--band-step', step + 'px');
+    bd.style.setProperty('--band-arc', Math.max(3, Math.round(step * 0.6)) + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
   }
   var fitTimer = null;
