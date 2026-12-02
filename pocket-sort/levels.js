@@ -80,7 +80,6 @@
     var tiers = L <= 30 ? 1 : L <= 90 ? 2 : L <= 220 ? 3 : 5;
     return { colors: colors, groups: groups, depth: depth, tiers: tiers };
   }
-  var TIER_VALUES = { 1: [1], 2: [1, 2], 3: [1, 2, 3], 5: [1, 1, 2, 3, 5] };
 
   /* ── 한 판 만들기 ────────────────────────────────────── */
   function build(seed, L, tag) {
@@ -107,12 +106,14 @@
       if (oi > 400) break;
     }
 
-    /* 코인 목록 — 색마다 10×n개, 숫자(액면)는 레벨이 오르면 커진다 */
-    var vals = TIER_VALUES[sh.tiers] || [1];
+    /* 코인 목록 — 색마다 10×n개. 숫자(액면)는 색마다 고유하다. */
+    /* 코인 목록 — 색마다 10×n개. 숫자(액면)는 색마다 고유하다.
+       원작처럼 색 하나가 숫자 하나를 가진다: 색 인덱스 0~9 → 1~10 (노랑 1 … 밤색 10). */
     var coins = [];
     for (var ci = 0; ci < sh.colors; ci += 1) {
+      var face = palette[ci] + 1;
       for (var m = 0; m < pairs[ci] * MERGE; m += 1) {
-        coins.push({ c: ci, v: vals[Math.floor(rnd() * vals.length)] });
+        coins.push({ c: ci, v: face });
       }
     }
     coins = shuffled(coins, rnd);

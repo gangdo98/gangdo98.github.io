@@ -14,6 +14,8 @@
   --tray-1:#FFE7CB; --tray-2:#FFD2AC; --tray-3:#FFC59C; --tray-line:#F6B78A; --tray-deep:#EDA271;
   --well-1:#FDF1DE; --well-2:#F7DFC0; --well-line:#EBCDA9;
   --coin:clamp(40px,13.4vw,58px);   /* 기본값 — 판이 그려지면 game.js 가 실제 칸 크기로 다시 정한다 */
+  --coin-h:44px;                    /* 비스듬히 내려다본 동전 얼굴(타원)의 세로 지름 — fitBoard 가 조정 */
+  --coin-drop:3px;                  /* 동전이 홈에 앉아 옆면 두께가 보이도록 띄우는 높이 — fitBoard 가 조정 */
   --gap:6px;                        /* 판 칸 사이 간격 — fitBoard 가 조정 */
   --band-step:9px;                  /* 한 층이 보이는 두께 */
   --band-arc:5px;                   /* 동전 윗면의 둥근 호 높이 */
@@ -171,27 +173,32 @@ input,select{font:inherit;color:inherit}
 .badge--timer{color:#A8551C;border-color:rgba(200,110,40,.4)}
 
 /* ── 코인 더미 ─────────────────────────────────────────
-   바닥의 얼굴 코인 뒤로 둥근 동전 원판들이 층층이 겹쳐 쌓인다.
-   DOM: [얼굴 코인, 원판 layers…] — 얼굴 코인이 맨 앞(z 최상),
-   위로 갈수록 뒤로 물러나며 위쪽 호만 남아 '동전 롤'의 곡선이 보인다. */
+   비스듬히 내려다본 3D 코인 — 얼굴은 위아래로 눌린 타원이고 그 아래로 원판 두께(옆면)가
+   보인다. 얼굴 코인 뒤로 동전 원판들이 층층이 물러나며 쌓여 '동전 롤'이 된다.
+   DOM: [얼굴 코인, 원판 layers…] — 얼굴이 맨 앞(아래·z 최상), 위로 갈수록 뒤로 물러난다. */
 .pile{position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
   width:100%;height:100%;gap:0;min-height:0}
 .pile--empty{position:relative}
-.pile--empty::after{content:"";position:absolute;left:50%;bottom:8%;width:64%;height:16%;transform:translateX(-50%);
-  border-radius:50%;border:1.5px dashed rgba(190,146,98,.5);background:rgba(255,255,255,.4);
-  box-shadow:inset 0 3px 5px rgba(170,118,66,.16)}
+/* 빈 슬롯 — 동전 한 장이 들어앉을 오목한 타원 홈. 위(뒤)는 그늘, 아래(앞) 턱은 빛을 받는다. */
+.pile--empty::after{content:"";position:absolute;left:50%;bottom:calc(var(--coin) * .04);
+  width:78%;height:calc(var(--coin) * .30);transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 16%,rgba(150,100,52,.34) 0%,rgba(150,100,52,.13) 44%,rgba(255,255,255,.66) 70%,rgba(255,255,255,.22) 100%);
+  border:1px solid rgba(198,152,106,.42);
+  box-shadow:inset 0 5px 7px -2px rgba(140,92,44,.42),inset 0 -2px 0 rgba(255,255,255,.85),
+    0 1px 0 rgba(255,255,255,.6)}
 
-/* 동전 원판 한 장 — 위쪽만 둥근 호(반지름 --band-arc)로 깎아, 아래층이 위로 올라와
-   반만 덮어 가린다. 결과적으로 층마다 폭 전체를 가로지르는 둥그런 동전 두께 선이 생기고
-   옆면은 수직으로 이어져 '동전 롤'의 기둥이 유지된다. */
+/* 동전 원판 한 층 — 타원의 윗면(둥근 호)만 남기고 아래층이 올라와 가린다.
+   위로 갈수록(--i 증가) 뒤로 물러나고, 층마다 원판 두께 선이 생겨 코인 롤이 된다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .97);
-  height:calc(var(--band-step) + var(--band-arc));
-  bottom:calc(var(--coin) + (var(--i) - 1) * var(--band-step) - var(--band-arc));
-  border-radius:50% 50% 0 0 / var(--band-arc) var(--band-arc) 0 0;
-  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,var(--face) 30%,var(--face) 72%,var(--rim) 100%);
+  width:calc(var(--coin) * .96);
+  height:calc(var(--band-step) + var(--band-arc) + 1px);
+  bottom:calc(var(--coin-drop) + var(--coin-h) + var(--i) * var(--band-step) - var(--band-arc));
+  border-radius:50% 50% 26% 26% / var(--band-arc) var(--band-arc) 7px 7px;
+  background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,var(--face) 32%,var(--face) 74%,var(--rim) 100%);
   border:1.5px solid var(--rim);border-bottom:0;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 1px 2px -1px rgba(120,90,50,.28)}
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 6px 0 7px -6px rgba(90,64,32,.4),
+    inset -6px 0 7px -6px rgba(90,64,32,.4),0 1px 2px -1px rgba(120,90,50,.28)}
 .band--hidden{background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,#E4DCCC 30%,#D5CBB8 72%,#AFA085 100%);
   border-color:#A3947A}
 .band--hidden::after{content:"?";position:absolute;inset:0;
@@ -200,36 +207,42 @@ input,select{font:inherit;color:inherit}
 .band--ice{background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,#DCF2FB 30%,#C6E6F7 72%,#7FBBDD 100%);
   border-color:#6FAACB}
 
-/* 코인 얼굴 — 원작 스타일 단색 원형 코인: 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */
-.coin{position:relative;z-index:45;display:block;width:var(--coin);height:var(--coin);border-radius:50%;flex:0 0 auto;
+/* 코인 얼굴 — 비스듬히 내려다본 타원. 진한 테두리 + 아래로 보이는 원판 두께 + 큼직한 숫자 */
+.coin{position:relative;z-index:45;display:block;flex:0 0 auto;
+  width:var(--coin);height:var(--coin-h);border-radius:50%;
+  margin-bottom:var(--coin-drop);
   background:
-    radial-gradient(circle at 50% 30%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 58%),
-    radial-gradient(circle,var(--face) 0 74%,var(--rim) 76% 100%);
-  border:2.5px solid var(--rim);
-  box-shadow:inset 0 -.15em .16em rgba(120,90,50,.14),inset 0 .08em .1em rgba(255,255,255,.7),
-    0 .07em .12em rgba(120,90,50,.22);
+    radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(ellipse at 50% 54%,var(--face) 0 69%,var(--rim) 73% 100%);
+  border:2.4px solid var(--rim);
+  box-shadow:inset 0 -3px 4px -1px rgba(120,90,50,.18),inset 0 3px 3px -1px rgba(255,255,255,.72),
+    0 calc(var(--coin) * .035) 0 var(--rim),
+    0 calc(var(--coin) * .07) 0 var(--rim),
+    0 calc(var(--coin) * .095) .12em -2px rgba(120,90,50,.42);
   transition:transform .14s ease,box-shadow .14s ease}
-.coin::before{content:"";position:absolute;inset:8%;border-radius:50%;
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38);pointer-events:none}
+.coin::before{content:"";position:absolute;inset:9% 11%;border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.36);pointer-events:none}
 .coin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--coin)*.46);font-weight:900;line-height:1;letter-spacing:-.035em;
+  padding-bottom:2%;
+  font-size:calc(var(--coin)*.42);font-weight:900;line-height:1;letter-spacing:-.035em;
   color:var(--deep);font-variant-numeric:tabular-nums;
   text-shadow:0 1.5px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.1)}
-.coin--big b{font-size:calc(var(--coin)*.36)}
+.coin--big b{font-size:calc(var(--coin)*.34)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
-  box-shadow:0 10px 14px -6px rgba(120,90,50,.45),inset 0 .08em .1em rgba(255,255,255,.75);z-index:60}
+  box-shadow:0 calc(var(--coin) * .035) 0 var(--rim),0 calc(var(--coin) * .07) 0 var(--rim),
+    0 10px 14px -6px rgba(120,90,50,.45),inset 0 3px 3px -1px rgba(255,255,255,.78);z-index:60}
 /* 물음표 코인 — 회색 코인 + 흰 ? */
 .coin.is-mystery{background:
-    radial-gradient(circle at 50% 30%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 58%),
-    radial-gradient(circle,#DBD3C4 0 74%,#9C8E75 76% 100%);
+    radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(ellipse at 50% 54%,#DBD3C4 0 69%,#9C8E75 73% 100%);
   border-color:#8C7E66}
 .coin.is-mystery::before{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.52);
+.coin.is-mystery b{color:#FFFDF8;font-size:calc(var(--coin)*.48);
   text-shadow:0 1.5px 2px rgba(84,72,52,.55)}
 /* 얼음 코인 */
 .coin.is-ice{background:
-    radial-gradient(circle at 50% 30%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 58%),
-    radial-gradient(circle,#E4F5FD 0 74%,#8FC6E4 76% 100%);
+    radial-gradient(ellipse at 50% 24%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(ellipse at 50% 54%,#E4F5FD 0 69%,#8FC6E4 73% 100%);
   border-color:#5FA6C9}
 .coin.is-ice b{color:#1F5C79}
 /* 완료된 슬롯 — 가운데 초록색 원형 체크 */

@@ -198,6 +198,8 @@
     if (coin + step * 9 > room) step = Math.max(3, Math.floor((room - coin) / 9));
     bd.style.setProperty('--gap', gap + 'px');
     bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
+    bd.style.setProperty('--coin-h', (coin * 0.76).toFixed(1) + 'px');
+    bd.style.setProperty('--coin-drop', Math.max(2, coin * 0.055).toFixed(1) + 'px');
     bd.style.setProperty('--band-step', step + 'px');
     bd.style.setProperty('--band-arc', Math.max(3, Math.round(step * 0.6)) + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
@@ -288,7 +290,8 @@
       var top = st[st.length - 1];
       inner += '<span class="pile">';
       inner += coinHtml(top, !!(G.sel && G.sel.cell === i));
-      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[k], k);
+      /* k=0 이 top 바로 뒤, k 가 커질수록 오래된 코인이 맨 뒤 — 그래서 가장 최근 코인부터 거꾸로 넘긴다. */
+      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[st.length - 2 - k], k);
       inner += '</span>';
       if (st.length > 1) inner += countBadge(st.length, top);
     }
