@@ -132,12 +132,18 @@
 
   function apply() {
     if (!container || !order.length) return;
+    var list = cards();
+    if (!list.length) return;
     var map = {};
-    cards().forEach(function (el) { map[el.getAttribute('data-id')] = el; });
-    var frag = document.createDocumentFragment();
-    order.forEach(function (id) { if (map[id]) { frag.appendChild(map[id]); delete map[id]; } });
-    Object.keys(map).forEach(function (id) { frag.appendChild(map[id]); });
-    container.appendChild(frag);
+    list.forEach(function (el) { map[el.getAttribute('data-id')] = el; });
+    /* 카드 묶음이 있던 자리를 그대로 지킨다 (아래 슬롯·룰렛을 밀지 않게) */
+    var slot = document.createComment('game-order');
+    list[0].parentNode.insertBefore(slot, list[0]);
+    order.forEach(function (id) {
+      if (map[id]) { slot.parentNode.insertBefore(map[id], slot); delete map[id]; }
+    });
+    Object.keys(map).forEach(function (id) { slot.parentNode.insertBefore(map[id], slot); });
+    slot.remove();
     refreshControls();
   }
 
