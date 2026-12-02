@@ -381,7 +381,15 @@ body{background:radial-gradient(130% 70% at 50% -10%,#EAF7FF 0%,#FBF6EC 55%,#FFF
 .inspect__stats b{color:#3B3340}
 .ibtn--x{background:#F7EFE3;color:#6C6474;border-color:#E7D9C4}
 
-.splash{background:rgba(251,246,236,.95);border-color:#EADDC8}
+.splash{background:#FBF6EC;border-color:#EADDC8}
+.sstat{background:#FFF7EA;border-color:#EADDC8}
+.sstat span{color:#A2937F}
+.sstat b{color:#3B3340}
+.slabel{color:#2F8F72}
+.slabel em{color:#A2937F}
+.rcard{background:#FFFDF8;border-color:#EADDC8}
+.rcard b{color:#3B3340}
+.rcard span{color:#95897A}
 .splash__art{background:#EAF6FF}
 .splash__kicker{color:#2F8F72}
 .splash__title{color:#3B3340;text-shadow:none}

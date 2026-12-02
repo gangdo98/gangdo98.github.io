@@ -322,7 +322,9 @@
       setTimeout(function () {
         window.TosiliParty.celebrate(st.round + 1, {
           unit: '라운드',
-          note: '달라진 곳 5곳 중 ' + got + '곳을 찾았어요! ' +
+          note: (got > 0
+            ? '달라진 곳 5곳 중 ' + got + '곳을 찾았어요! '
+            : '이번엔 0곳이었어요. 토실이랑 다음엔 더 찾아봐요! ') +
             (st.round + 1 >= st.rounds ? '마지막 라운드까지 달렸어요.' : '다음 라운드로 이어서 가요.'),
           onNext: function () { if (App.role === 'solo' && App.solo) App.solo.next(); }
         });

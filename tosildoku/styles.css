@@ -187,3 +187,8 @@ input,select{font:inherit;color:inherit}
   .board{max-width:min(100%,470px)}
   .lobby{max-width:440px;margin:0 auto;width:100%}
 }
+
+/* 파스텔 통일 — 기본 버튼을 부드러운 민트로 */
+.btn--main{background:linear-gradient(145deg,#96E3CB,#5ACCA8);border-color:#7FD6BC;color:#0B3A30;box-shadow:0 12px 24px -18px rgba(47,142,114,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn--main .btn__txt small{color:#2F6E5C}
+.btn--main .btn__go{color:#0B3A30}
