@@ -121,7 +121,7 @@ input,select{font:inherit;color:inherit}
   touch-action:manipulation}
 
 /* 포켓 — 쟁반을 파낸 오목한 홈. 위·옆은 그늘, 바닥 턱은 빛을 받는다. */
-.cell{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;
+.cell{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;min-height:0;
   border-radius:14px;padding:3px 1px 3px;
   background:
     radial-gradient(120% 46% at 50% 0%,rgba(150,100,52,.18) 0%,rgba(150,100,52,0) 62%),
