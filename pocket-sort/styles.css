@@ -251,15 +251,15 @@ input,select{font:inherit;color:inherit}
     radial-gradient(30% 20% at 66% 82%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 70%),
     radial-gradient(84% 70% at 50% 108%,rgba(70,40,10,.30) 0%,rgba(70,40,10,0) 68%),
     radial-gradient(circle at 50% 46%,var(--face) 0 64%,var(--rim) 78% 100%);
-  border:calc(var(--coin) * .034) solid var(--rim);
+  border:calc(var(--coin) * .045) solid var(--rim);
   box-shadow:
     0 -2px 3px -1px rgba(56,32,8,.30),
     inset 0 3px 4px -2px rgba(70,44,14,.20),
     inset 0 -4px 6px -2px rgba(70,44,14,.24),
     inset 0 2px 2px -1px rgba(255,255,255,.85),
-    0 calc(var(--coin) * .030) 0 var(--rim),
-    0 calc(var(--coin) * .052) 0 rgba(48,26,6,.30),
-    0 calc(var(--coin) * .075) .16em -2px rgba(90,58,24,.40);
+    0 calc(var(--coin) * .034) 0 var(--rim),
+    0 calc(var(--coin) * .058) 0 rgba(48,26,6,.30),
+    0 calc(var(--coin) * .082) .16em -2px rgba(90,58,24,.40);
   transition:transform .14s ease,box-shadow .14s ease}
 /* 안쪽에 한 겹 더 파인 동전 판(엠보싱 링) — 위는 빛, 아래는 그늘 */
 .coin::before{content:"";position:absolute;inset:7% 9%;border-radius:50%;pointer-events:none;
@@ -268,16 +268,16 @@ input,select{font:inherit;color:inherit}
     0 1px 0 rgba(255,255,255,.30)}
 .coin b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   padding-bottom:1%;
-  font-size:calc(var(--coin)*.43);font-weight:900;line-height:1;letter-spacing:-.03em;
+  font-size:calc(var(--coin)*.36);font-weight:900;line-height:1;letter-spacing:-.03em;
   color:var(--deep);font-variant-numeric:tabular-nums;
   text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 2px rgba(90,58,20,.22),0 -1px 0 rgba(0,0,0,.12)}
-.coin--big b{font-size:calc(var(--coin)*.33)}
+.coin--big b{font-size:calc(var(--coin)*.28)}
 .coin.is-sel{transform:translateY(-6px) scale(1.06);
   box-shadow:
     0 -2px 3px -1px rgba(56,32,8,.30),
     inset 0 2px 2px -1px rgba(255,255,255,.85),
-    0 calc(var(--coin) * .030) 0 var(--rim),
-    0 calc(var(--coin) * .052) 0 rgba(48,26,6,.30),
+    0 calc(var(--coin) * .034) 0 var(--rim),
+    0 calc(var(--coin) * .058) 0 rgba(48,26,6,.30),
     0 10px 14px -6px rgba(120,90,50,.45);z-index:60}
 /* 물음표 코인 — 회색 코인 + 흰 ? */
 .coin.is-mystery{background:

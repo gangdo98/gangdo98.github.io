@@ -191,7 +191,7 @@
     /* 칸 안쪽 폭(테두리·여백 제외)을 넘지 않게 — 넘치면 overflow:hidden 에 잘린다 */
     var coin = Math.min((cw - 5) * 0.99, ch * 0.46);
     coin = Math.max(24, Math.min(coin, 100));
-    var faceH = coin * 0.92;                 /* 동전 앞면 높이 — 정원에 가까워 숫자가 눌리지 않는다 */
+    var faceH = coin * 0.80;                 /* 동전 앞면(비스듬히 본 타원)의 높이 — 원작과 비슷한 비례로 */
     /* 동전 원판 두께 — 한 장이 보이는 높이(step)는 얇게, 원판 높이는 그 두 배 */
     var step = Math.max(4, Math.round(coin * 0.105));
     /* 10장까지 쌓인 더미(+얼굴 아래 두께·그림자)가 칸 안에 들어오도록 필요하면 층을 줄인다 */
