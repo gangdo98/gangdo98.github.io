@@ -1026,6 +1026,7 @@
     document.addEventListener('click', (e) => {
       const echip = e.target.closest('.echip');
       if (echip) {
+        if (echip.disabled) return;
         state.emoticons.filter = echip.dataset.efilter || 'all';
         repaintEmoticon(true);
         return;
@@ -1230,23 +1231,31 @@
   const EMO_STORE = 'tosil.playroom.emoticon.v1';
   const EMO_CATS = [
     { id: 'all', name: '전체' },
-    { id: 'poses_100', name: '낙서 포즈' },
-    { id: 'sticker', name: '스티커' },
-    { id: 'base', name: '기본 그림' }
+    { id: 'crayon', name: '크레용' },
+    { id: '3d', name: '3D' }
   ];
 
-  /* manifest의 파일 목록 → 이모티콘만 (미리보기·탭 아이콘·3D 보관 시트·배너는 제외) */
+  /* manifest의 파일 목록 → 이모티콘만 (미리보기·탭 아이콘·3D 보관 시트·배너는 제외)
+     3d-poses-100/ 은 올라오는 대로 자동으로 3D 그룹에 들어간다. */
   function pickEmoticons(files) {
     const out = [];
     (files || []).forEach(function (f) {
       if (!f || !f.path) return;
       const p = String(f.path);
-      if (f.category === 'poses_100') {
+      const c = String(f.category || '');
+      let cat = null;
+      if (c === '3d' || c === '3d_poses_100' || c === '3d_poses' || p.indexOf('3d-poses-100/') === 0) {
         if (/preview/i.test(p)) return;
-      } else if (f.category === 'sticker') {
+        cat = '3d';
+      } else if (c === 'poses_100') {
+        if (/preview/i.test(p)) return;
+        cat = 'poses_100';
+      } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
-      } else if (f.category === 'base') {
+        cat = 'sticker';
+      } else if (c === 'base') {
         if (/4views|3d/i.test(p)) return;
+        cat = 'base';
       } else {
         return;
       }
@@ -1254,12 +1263,12 @@
         path: p,
         url: '../assets/tosili/' + p,
         title: String(f.title || ''),
-        cat: f.category,
+        cat: cat,
         bytes: Number(f.bytes || 0),
         file: p.split('/').pop()
       });
     });
-    const rank = { poses_100: 0, sticker: 1, base: 2 };
+    const rank = { poses_100: 0, sticker: 1, base: 2, '3d': 3 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -1303,15 +1312,29 @@
   }
 
   function emoCount(cat) {
-    if (cat === 'all') return state.emoticons.list.length;
-    return state.emoticons.list.filter(function (it) { return it.cat === cat; }).length;
+    const l = state.emoticons.list;
+    if (cat === 'all') return l.length;
+    if (cat === '3d') return l.filter(function (it) { return it.cat === '3d'; }).length;
+    return l.filter(function (it) { return it.cat !== '3d'; }).length;
+  }
+
+  function emoMatch(it, f) {
+    if (!f || f === 'all') return true;
+    if (f === '3d') return it.cat === '3d';
+    return it.cat !== '3d';
   }
 
   function emoGridHtml() {
     const f = state.emoticons.filter;
+    const shown = state.emoticons.list.filter(function (it) { return emoMatch(it, f); });
+    if (!shown.length) {
+      return '<p class="empty">' + (f === '3d'
+        ? '3D 이모티콘은 아직 준비 중이에요.<br>올라오면 여기에 바로 나타나요.'
+        : '보여 줄 이모티콘이 없어요.') + '</p>';
+    }
     let h = '<div class="emogrid" id="emoGrid">';
     state.emoticons.list.forEach(function (it, i) {
-      if (f !== 'all' && it.cat !== f) return;
+      if (!emoMatch(it, f)) return;
       const label = it.title || it.file;
       h += '<figure class="emo">' +
         '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
@@ -1328,7 +1351,8 @@
 
   function renderEmoticon() {
     const E = state.emoticons;
-    let h = '<div class="intro">토실이 낙서 이모티콘 <b>' + (E.list.length || '130+') + '개</b>를 한곳에 모았어요. ' +
+    if (E.filter === '3d' && !emoCount('3d')) E.filter = 'all';
+    let h = '<div class="intro">토실이 이모티콘 <b>' + (E.list.length || '130+') + '개</b>를 한곳에 모았어요. ' +
       '그림을 누르면 크게 볼 수 있고, 칸 오른쪽 아래 <b>↓</b>로 바로 저장됩니다. ' +
       '위의 <b>전체 저장</b>을 누르면 ZIP 파일 하나로 받아요.</div>';
 
@@ -1351,8 +1375,10 @@
       '<span class="emoprog__txt" id="emoProgTxt"></span></div>';
 
     h += '<div class="groupnav emochips" role="group" aria-label="이모티콘 종류">' + EMO_CATS.map(function (c) {
-      return '<button class="echip' + (E.filter === c.id ? ' is-on' : '') + '" type="button" data-efilter="' + c.id + '">' +
-        esc(c.name) + ' ' + emoCount(c.id) + '</button>';
+      const n = emoCount(c.id);
+      const off = (c.id === '3d' && !n);
+      return '<button class="echip' + (E.filter === c.id ? ' is-on' : '') + '" type="button" data-efilter="' + c.id + '"' +
+        (off ? ' disabled aria-disabled="true"' : '') + '>' + esc(c.name) + ' ' + n + '</button>';
     }).join('') + '</div>';
 
     h += emoGridHtml();

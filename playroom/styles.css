@@ -760,6 +760,7 @@ button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
 }
 .echip.is-on{background:linear-gradient(150deg,#F7F2FF,#EDE4FD);border-color:var(--lav-200);color:var(--purple-deep);font-weight:700}
 .echip:active{transform:scale(.97)}
+.echip[disabled]{opacity:.42;cursor:default;transform:none}
 .emo{
   position:relative;min-width:0;margin:0;aspect-ratio:1/1;
   background:var(--paper);border:1px solid var(--line);border-radius:12px;
