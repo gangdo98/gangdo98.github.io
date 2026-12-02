@@ -375,7 +375,7 @@
     cell = Math.max(cell, n > 15 ? 13 : 15);
     cell = Math.min(cell, n <= 5 ? 52 : 40);
     cell = cell * g.fit;
-    var hf = Math.max(8, Math.min(15, cell * 0.52));
+    var hf = n >= 15 ? Math.max(9, Math.min(12, cell * 0.74)) : Math.max(8.5, Math.min(15, cell * 0.55));
     var b = $('board');
     b.style.setProperty('--cell', cell.toFixed(2) + 'px');
     b.style.setProperty('--rh', (rh * Math.min(g.fit, 1.15)).toFixed(1) + 'px');
