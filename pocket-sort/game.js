@@ -191,16 +191,14 @@
     /* 칸 안쪽 폭(테두리·여백 제외)을 넘지 않게 — 넘치면 overflow:hidden 에 잘린다 */
     var coin = Math.min((cw - 5) * 0.99, ch * 0.44);
     coin = Math.max(24, Math.min(coin, 100));
-    /* 동전 원판 두께 — 한 장이 보이는 높이는 얇게, 판이 작으면 더 얇게 */
+    /* 동전 원판 두께 — 한 장이 보이는 높이(step)는 얇게, 원판 높이는 그 두 배 */
     var step = Math.max(4, Math.round(coin * 0.15));
-    var bandH = Math.round(coin * 0.34);
-    /* 9장까지 쌓인 더미가 출칸 안에 들어오도록 필요하면 한 층을 더 줄인다 */
+    /* 9장까지 쌓인 더미가 칸 안에 들어오도록 필요하면 한 층을 더 줄인다 */
     var room = ch - 10;
     if (coin + step * 9 > room) step = Math.max(3, Math.floor((room - coin) / 9));
     bd.style.setProperty('--gap', gap + 'px');
     bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
     bd.style.setProperty('--band-step', step + 'px');
-    bd.style.setProperty('--band-h', bandH + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
   }
   var fitTimer = null;

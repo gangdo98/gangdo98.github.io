@@ -15,8 +15,7 @@
   --well-1:#FDF1DE; --well-2:#F7DFC0; --well-line:#EBCDA9;
   --coin:clamp(40px,13.4vw,58px);   /* 기본값 — 판이 그려지면 game.js 가 실제 칸 크기로 다시 정한다 */
   --gap:6px;                        /* 판 칸 사이 간격 — fitBoard 가 조정 */
-  --band-h:20px;                    /* 동전 원판 한 장의 높이(타원) */
-  --band-step:9px;                  /* 한 층이 보이는 두께 — 한 장 쌓일 때 늘어나는 높이 */
+  --band-step:9px;                  /* 한 층이 보이는 두께 — 원판 높이는 이 값의 두 배 */
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
 }
@@ -181,10 +180,11 @@ input,select{font:inherit;color:inherit}
   border-radius:50%;border:1.5px dashed rgba(190,146,98,.5);background:rgba(255,255,255,.4);
   box-shadow:inset 0 3px 5px rgba(170,118,66,.16)}
 
-/* 동전 원판 한 장 — 타원(50%) 윗호 + 두께 + 아래 그늘 */
+/* 동전 원판 한 장 — 타원의 '가운데 너비'가 바로 아래 판의 윗호와 만나도록 놓아,
+   보이는 부분이 폭 전체를 지나는 얇은 윗호(동전 두께)가 되게 한다. */
 .band{position:absolute;left:50%;transform:translateX(-50%);display:block;
-  width:calc(var(--coin) * .97);height:var(--band-h);border-radius:50%;
-  bottom:calc(var(--coin) + var(--band-step) - var(--band-h) + var(--i) * var(--band-step));
+  width:calc(var(--coin) * .97);height:calc(var(--band-step) * 2);border-radius:50%;
+  bottom:calc(var(--coin) + (var(--i) - 1) * var(--band-step));
   background:
     radial-gradient(110% 80% at 50% -6%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 64%),
     linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 100%);
