@@ -92,6 +92,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .card__art{max-width:158px}
   .card__name{font-size:15px}
 }
+/* 순서 편집 */
+.card{-webkit-user-select:none;user-select:none}
+.grid.is-ordering .card{touch-action:none;cursor:grab}
+.grid.is-ordering .card__go{display:none}
+.grid.is-ordering .card{box-shadow:0 0 0 2px rgba(124,58,237,.22),0 2px 4px rgba(84,66,40,.05)}
+.card.ord-drag{box-shadow:0 18px 34px -16px rgba(57,38,84,.55);transform:scale(1.03) rotate(-.6deg);transition:none!important;background:#FFFDF8}
+.ordph{border-radius:18px;border:2px dashed #C9B4EF;background:rgba(237,228,253,.45)}
+.ordctl{position:absolute;right:6px;bottom:6px;z-index:3;display:flex;gap:4px}
+.ordctl__b{width:28px;height:26px;border-radius:9px;display:grid;place-items:center;background:#FFFDF8;border:1px solid #D9C8F5;color:#6D28D9;font-size:10px;line-height:1;box-shadow:0 2px 6px -3px rgba(80,50,120,.5)}
+.ordctl__b[disabled]{opacity:.3}
+.ordbar{position:fixed;left:0;right:0;bottom:0;z-index:80;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(251,246,236,0),#FBF6EC 26%);pointer-events:none}
+.ordbar__in{pointer-events:auto;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:15px;background:#FFFDF8;border:1px solid #E7D9C4;box-shadow:0 14px 34px -18px rgba(60,45,30,.55)}
+.ordbar__txt{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.4;color:#6E6558}
+.ordbar__txt b{display:block;font-size:12.5px;color:#5B3FA0}
+.ordbar__reset,.ordbar__done{flex:0 0 auto;height:34px;padding:0 11px;border-radius:10px;font-size:12px;font-weight:700}
+.ordbar__reset{background:#F7F0E4;border:1px solid #E7D9C4;color:#7A6E60}
+.ordbar__done{background:linear-gradient(160deg,#8E5BF0,#6D28D9);color:#FFFDF8}
+html.go-editing{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -103,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <button class="top__inst" id="topInst" type="button" aria-label="홈 화면에 추가 안내">📲</button>
   </header>
 
-  <p class="hint" id="hint">열 게임을 한 곳에 모았어요.<br><b>홈 화면에 추가</b>하면 앱처럼 전체화면으로 열려요.</p>
+  <p class="hint" id="hint">열한 게임을 한 곳에 모았어요.<br><b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 모두에게 함께 저장돼요.</p>
 
   <main class="grid" id="grid" aria-live="polite"></main>
 
@@ -135,13 +153,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div>
 </section>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="data.js?v=20261202b"></script>
+<script src="gameorder.js?v=20261203a"></script>
 <script>
 (function () {
+  if (window.TosiliGameOrder) window.TosiliGameOrder.init(window.PLAYROOM ? window.PLAYROOM.games : [], { selector: '.card' });
   'use strict';
 
   var DATA = window.PLAYROOM || { games: [] };
-  var games = DATA.games || [];
+  var games = window.TosiliGameOrder ? window.TosiliGameOrder.ordered(DATA.games || []) : (DATA.games || []);
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -162,6 +185,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         '</a>';
     });
     grid.innerHTML = h;
+    if (window.TosiliGameOrder) window.TosiliGameOrder.mount(grid, { selector: '.card' });
     grid.addEventListener('error', function (e) {
       var img = e.target;
       if (img && img.tagName === 'IMG') { img.style.visibility = 'hidden'; }

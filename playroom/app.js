@@ -517,11 +517,12 @@
   }
 
   function renderGames() {
-    let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, 새 게임은 아래 빈 자리에 하나씩 늘어납니다.</div>';
+    let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, <b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 두 폰에 함께 저장됩니다.</div>';
 
     h += installCardHtml();
 
-    DATA.games.forEach((g) => {
+    const games = window.TosiliGameOrder ? window.TosiliGameOrder.ordered(DATA.games) : DATA.games;
+    games.forEach((g) => {
       h += '<a class="gamecard" data-id="' + esc(g.id) + '" href="' + esc(g.url) + '">' +
         '<img class="gamecard__art" src="./assets/game-' + esc(g.id) + '.webp" alt="" width="58" height="58" decoding="async">' +
         '<span class="gamecard__body">' +
@@ -983,7 +984,10 @@
     else board.innerHTML = renderWish();
 
     $$('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === state.tab ? 'true' : 'false'));
-    if (state.tab === 'games') paintRoulette();
+    if (state.tab === 'games') {
+      if (window.TosiliGameOrder) window.TosiliGameOrder.mount(board);
+      paintRoulette();
+    }
     paintCounts();
   }
 
@@ -1644,6 +1648,12 @@
     render();
     wire();
     initSync();
+    if (window.TosiliGameOrder) {
+      window.TosiliGameOrder.init(DATA.games, {
+        el: $('#board'),
+        onOrderChange: function () { if (state.tab === 'games') window.TosiliGameOrder.apply(); }
+      });
+    }
     paintCounts();
     if (state.tab === 'emoticon' || cachedEmo) loadEmoticons();
   }

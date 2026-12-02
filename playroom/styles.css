@@ -876,3 +876,52 @@ button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
   html{scroll-behavior:auto}
   .tab,.story,.check,.fab,.toast,.roulette__result{transition:none;animation:none}
 }
+
+/* ───────── 게임존 순서 편집 (게임존 · 게임 모음 공용) ───────── */
+.gamecard{ -webkit-user-select:none; user-select:none; }
+.is-ordering .gamecard{ touch-action:none; cursor:grab; }
+.is-ordering .gamecard__cta{ display:none; }
+.is-ordering .gamecard{ box-shadow:0 0 0 2px rgba(124,58,237,.22),0 2px 4px rgba(84,66,40,.05); }
+.gamecard.ord-drag{
+  box-shadow:0 18px 34px -16px rgba(57,38,84,.55);
+  transform:scale(1.03) rotate(-.6deg);
+  transition:none !important;
+}
+.ordph{
+  margin-bottom:7px;border-radius:17px;
+  border:2px dashed #C9B4EF;background:rgba(237,228,253,.45);
+}
+.ordctl{
+  position:absolute;right:8px;bottom:8px;z-index:3;
+  display:flex;flex-direction:column;gap:4px;
+}
+.ordctl__b{
+  width:30px;height:26px;border-radius:9px;
+  display:grid;place-items:center;
+  background:#FFFDF8;border:1px solid #D9C8F5;color:#6D28D9;
+  font-size:11px;line-height:1;box-shadow:0 2px 6px -3px rgba(80,50,120,.5);
+}
+.ordctl__b:active{transform:scale(.94);background:#F4ECFF}
+.ordctl__b[disabled]{opacity:.3}
+.ordbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:80;
+  padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);
+  background:linear-gradient(180deg,rgba(251,246,236,0),#FBF6EC 26%);
+  pointer-events:none;
+}
+.ordbar__in{
+  pointer-events:auto;max-width:720px;margin:0 auto;
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px;border-radius:15px;
+  background:#FFFDF8;border:1px solid #E7D9C4;
+  box-shadow:0 14px 34px -18px rgba(60,45,30,.55);
+}
+.ordbar__txt{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.4;color:#6E6558}
+.ordbar__txt b{display:block;font-size:12.5px;color:#5B3FA0}
+.ordbar__reset,.ordbar__done{
+  flex:0 0 auto;height:34px;padding:0 11px;border-radius:10px;
+  font-size:12px;font-weight:700;
+}
+.ordbar__reset{background:#F7F0E4;border:1px solid #E7D9C4;color:#7A6E60}
+.ordbar__done{background:linear-gradient(160deg,#8E5BF0,#6D28D9);color:#FFFDF8}
+html.go-editing{overscroll-behavior:none}
