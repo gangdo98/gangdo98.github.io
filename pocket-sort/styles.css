@@ -167,7 +167,7 @@ input,select{font:inherit;color:inherit}
   transition:transform .14s ease,box-shadow .14s ease}
 .coin::before{content:"";position:absolute;inset:2px;border-radius:50%;border:1px dashed rgba(255,255,255,.7);pointer-events:none}
 .coin__art{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);width:74%;height:74%;object-fit:contain;
-  filter:drop-shadow(0 1px 0 rgba(255,255,255,.75))
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.75))}
 .coin b{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
   min-width:52%;height:36%;padding:0 3px;border-radius:999px;
   display:flex;align-items:center;justify-content:center;
