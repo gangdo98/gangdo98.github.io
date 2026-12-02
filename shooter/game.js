@@ -500,6 +500,15 @@
     SAVE.bossKills += 1; writeSave(); checkCodex(true);
     banner('스테이지 ' + G.stage + ' 클리어!\n★ ' + bonus + ' 별젤리');
     SFX.clear();
+    /* 혼자 하는 비행 — 스테이지(라운드)를 깰 때마다 토실이 축하 파티 */
+    if (!G.online && !G.over && window.TosiliParty) {
+      G.paused = true;
+      window.TosiliParty.celebrate(G.stage, {
+        unit: '단계',
+        note: '보스 구름을 물리치고 ' + G.stage + '단계를 열었어요! ★' + bonus + ' 별젤리도 받았어요.',
+        onNext: function () { G.paused = false; G.lastFrame = performance.now(); }
+      });
+    }
     if (P && P.hp < P.maxHp && G.stage % 2 === 0) { P.hp += 1; }
     // 보스 확정 드랍
     dropItem(b.x, b.y, pick(['bomb', 'shield', 'heart']));

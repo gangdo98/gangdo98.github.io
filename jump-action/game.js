@@ -1584,10 +1584,20 @@
       if (G.online) sendState(true);
     };
     G.slotCb = goNext;
-    setTimeout(function () {
+    var openNext = function () {
       if (!G.running) return;
       openSlot(goNext);
-    }, 1150);
+    };
+    /* 혼자 달리기 — 스테이지를 깰 때마다 토실이 축하 파티 */
+    if (!G.online && window.TosiliParty) {
+      window.TosiliParty.celebrate(G.stage + 1, {
+        unit: '단계',
+        note: '깃발을 잡고 ' + (G.stage + 1) + '단계를 통과했어요! 깃발 높이 +' + flagBonus + '점',
+        onNext: openNext
+      });
+    } else {
+      setTimeout(openNext, 1150);
+    }
   }
 
   /* ══════════════════ 슬롯머신 ══════════════════ */

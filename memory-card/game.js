@@ -500,6 +500,18 @@
       if (S.gen !== gen) return;
       showResult();
       confetti();
+      /* 혼자 하는 카드 — 한 판을 다 찾을 때마다 토실이 축하 파티 */
+      if (S.mode === 'solo' && window.TosiliParty) {
+        var lvNo = Object.keys(LEVELS).indexOf(S.level) + 1;
+        setTimeout(function () {
+          if (S.gen !== gen || !S.ended) return;
+          window.TosiliParty.celebrate(lvNo, {
+            unit: '라운드',
+            note: LEVELS[S.level].name + ' · ' + S.pairs + '쌍을 모두 찾았어요! 뒤집기 ' + S.moves + '번',
+            onNext: function () { startGame(S.level, 'solo'); }
+          });
+        }, 460);
+      }
     }, 640);
   }
 

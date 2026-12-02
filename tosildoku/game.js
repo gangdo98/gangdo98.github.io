@@ -558,7 +558,9 @@
   }
 
   function showWin(ms, reward) {
-    $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 퍼즐 완성!' : (G.mode === 'duel' ? '판을 다 풀었어요!' : '판을 다 풀었어요!');
+    $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 퍼즐 성공!'
+      : (G.mode === 'duel' ? '판을 다 풀었어요!' : G.lv + '단계 달성!');
+    if (G.mode !== 'duel' && window.TosiliParty) window.TosiliParty.poseIn($('#winArt'));
     var extra = '';
     if (G.mode === 'daily') {
       extra = '연속 ' + (save.daily.streak | 0) + '일 · 최고 ' + (save.daily.best | 0) + '일<br>';

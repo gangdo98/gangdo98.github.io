@@ -545,7 +545,16 @@
 
     if (S.idx + 1 >= TOTAL) {
       S.idx = TOTAL;
-      if (S.mode === 'solo') { finishRun(true); return; }
+      if (S.mode === 'solo') {
+        if (window.TosiliParty) {
+          window.TosiliParty.celebrate(TOTAL, {
+            unit: '단계',
+            note: '틀린 그림 ' + TOTAL + '판을 모두 통과했어요! 마지막 그림까지 완벽해요.',
+            onNext: function () { finishRun(true); }
+          });
+        } else finishRun(true);
+        return;
+      }
       S.myDone = true;
       publishLive();
       flash('ALL CLEAR', TOTAL + '판을 모두 통과했어요', 1600);
@@ -558,7 +567,7 @@
 
     if (S.mode === 'multi') publishLive();
     paint();
-    flash('STAGE ' + (S.idx + 1) + ' CLEAR', '다음 판…', 700, function () {
+    var advance = function () {
       S.idx += 1;
       /* 5판을 넘길 때마다 힌트 1개 (최대 3개) */
       if (S.idx > 0 && S.idx % 5 === 0 && S.hints < HINT_MAX) {
@@ -568,7 +577,17 @@
         if (hb) { hb.classList.remove('used'); void hb.offsetWidth; hb.classList.add('used'); }
       }
       startStage();
-    });
+    };
+    /* 혼자 하는 오락실 — 판을 깰 때마다 토실이 축하 파티 */
+    if (S.mode !== 'multi' && window.TosiliParty) {
+      window.TosiliParty.celebrate(S.idx + 1, {
+        unit: '단계',
+        note: '틀린 그림 ' + (S.idx + 1) + '판을 모두 찾았어요! 생명 ♥' + Math.max(0, S.lives) + ' 남았어요.',
+        onNext: advance
+      });
+    } else {
+      flash('STAGE ' + (S.idx + 1) + ' CLEAR', '다음 판…', 700, advance);
+    }
   }
 
   function finishRun(allClear) {

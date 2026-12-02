@@ -313,6 +313,21 @@
 
     $('btnNext').hidden = !isHost;
     $('rvNote').textContent = isHost ? '모두 확인했으면 다음으로 넘어가요.' : '방장이 다음 라운드를 시작하기를 기다리는 중…';
+
+    /* 혼자 연습 — 라운드가 끝날 때마다 토실이 축하 파티 */
+    if (App.role === 'solo' && window.TosiliParty && App.celebrated !== st.round) {
+      App.celebrated = st.round;
+      var meSolo = st.players[App.me.id] || {};
+      var got = (meSolo.rounds && meSolo.rounds[st.round]) || 0;
+      setTimeout(function () {
+        window.TosiliParty.celebrate(st.round + 1, {
+          unit: '라운드',
+          note: '달라진 곳 5곳 중 ' + got + '곳을 찾았어요! ' +
+            (st.round + 1 >= st.rounds ? '마지막 라운드까지 달렸어요.' : '다음 라운드로 이어서 가요.'),
+          onNext: function () { if (App.role === 'solo' && App.solo) App.solo.next(); }
+        });
+      }, 420);
+    }
   }
 
   /* ───────── 최종 ───────── */

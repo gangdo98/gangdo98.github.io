@@ -521,8 +521,11 @@
 
     if (!S.duel) { clearSave(); }
 
-    $('winTitle').textContent = S.daily ? '오늘의 퍼즐을 풀었어요!' : (firstTime ? '판을 다 풀었어요!' : '다시 한 번 완성!');
-    $('winLead').textContent = S.duel ? '짝꿍과의 기록을 확인해요.' : '토실이가 파닥파닥 기뻐해요.';
+    $('winTitle').textContent = S.daily ? '데일리 라운드 성공!'
+      : S.duel ? '판을 다 풀었어요!'
+      : (PROG.wins + '라운드 성공!');
+    $('winLead').textContent = S.duel ? '짝꿍과의 기록을 확인해요.' : '토실이가 파닥파닥 기뻐해요. 다음 판도 가요!';
+    if (!S.duel && window.TosiliParty) window.TosiliParty.poseIn($('winArt'));
     $('winTime').textContent = fmtTime(S.ms);
     $('winMist').textContent = S.mistakes;
     $('winHint').textContent = 3 - S.hints;

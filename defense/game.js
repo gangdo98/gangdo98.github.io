@@ -824,6 +824,15 @@
   function victory() {
     G.won = true;
     endRun(false);
+    /* 혼자 하는 텃밭 — 마지막 웨이브까지 지켜내면 토실이 축하 파티 */
+    if (!G.online && window.TosiliParty) {
+      window.TosiliParty.celebrate(WAVE_MAX, {
+        unit: '웨이브',
+        note: '텃밭을 끝까지 지켰어요! ' + WAVE_MAX + '웨이브를 모두 막아냈어요.',
+        nextLabel: '결과 보기',
+        onNext: function () {}
+      });
+    }
   }
 
   function gameOver() {

@@ -738,7 +738,8 @@
     sfx('win');
 
     /* 판 통과 — 큰 글씨는 'N판 통과', 그 위 작은 줄에 무슨 판이었는지 */
-    $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 판 통과' : G.mode === 'duel' ? '내가 먼저 통과!' : (G.lv + '판 통과');
+    $('#winTitle').textContent = G.mode === 'daily' ? '데일리 라운드 성공!' : G.mode === 'duel' ? '내가 먼저 통과!' : (G.lv + '라운드 돌파!');
+    if (G.mode !== 'duel' && window.TosiliParty) window.TosiliParty.poseIn($('#winPose'));
     $('#winKicker').textContent = G.mode === 'daily' ? '데일리 챌린지 · 한 판 통과'
       : G.mode === 'duel' ? '2인 대전 · 한 판 통과' : ('Lv.' + G.lv + ' · 레벨 클리어');
     $('#winStat').innerHTML = (G.mode === 'daily' ? '데일리 챌린지 · ' : 'Lv.' + G.lv + ' · ') +

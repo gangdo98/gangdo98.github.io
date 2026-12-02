@@ -846,6 +846,19 @@
       : '<button class="btn btn--dark btn--wide" data-close="1" type="button">닫기</button>';
 
     openSheet(html, 'result');
+
+    /* 혼자 AI와 하는 판 — 내가 라운드를 이길 때마다 토실이 축하 파티 */
+    var iWon = r.winnerIds && App.me && r.winnerIds.indexOf(App.me.id) >= 0;
+    if (App.mode === 'solo' && iWon && window.TosiliParty && App.celebrated !== pub.round) {
+      App.celebrated = pub.round;
+      setTimeout(function () {
+        window.TosiliParty.celebrate(pub.round, {
+          unit: '라운드',
+          note: '한계 ' + (r.limit == null ? '-' : r.limit) + '에 가장 가까웠어요! 팟 ' + (r.pot || 0) + '칩을 가져갔어요.',
+          onNext: function () { closeSheet(); act('next'); }
+        });
+      }, 380);
+    }
   }
 
   function openGameOverSheet(pub) {

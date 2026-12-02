@@ -538,3 +538,118 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 @media (min-width:640px){
   .stagewrap{margin:0 12px}
 }
+
+/* ═══════════ 토실이 놀이방 파스텔 테마 (2026-12-03) ═══════════
+   구조·룰은 그대로, 화면 색만 크림·민트·하늘 파스텔로. */
+:root{
+  --night:#FBF6EC; --night-2:#FFFDF8;
+  --panel:rgba(255,253,248,.94); --paper:#FFFDF8; --paper-2:#F7EFE3;
+  --line:rgba(180,150,110,.30); --line-soft:rgba(180,150,110,.18);
+  --ink:#3B3340; --ink-soft:#6C6474; --muted:#95897A;
+  --mint:#2FAE8A; --mint-deep:#1F8A6C; --sky:#4C9FE0; --blue:#5B8DEF;
+  --gold:#C99A3F; --rose:#E06A86; --coral:#E8795E; --violet:#8E6BD9;
+  --shadow:0 10px 30px -18px rgba(90,70,50,.35);
+}
+body{background:#FBF6EC;color:#3B3340}
+.app{background:radial-gradient(120% 60% at 50% 0%,#EAF6FF 0%,#FBF6EC 62%)}
+.top{background:linear-gradient(#FBF6EC 60%,rgba(251,246,236,0))}
+.top__back,.top__sound{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.top__title{color:#3B3340;text-shadow:none}
+.stagewrap{background:linear-gradient(#EAF7FF 0%,#F3FBEF 60%,#FBF6EC 100%);box-shadow:inset 0 0 0 1px rgba(170,200,170,.35),inset 0 18px 40px -24px rgba(120,160,140,.25)}
+
+.hud__panel{background:linear-gradient(180deg,rgba(255,253,248,.96),rgba(255,247,234,.94));border-color:#E4D6C0;box-shadow:0 8px 22px -14px rgba(90,70,50,.4),inset 0 0 18px rgba(180,220,255,.2)}
+.hud__portrait{background:radial-gradient(circle at 50% 30%,#EAF7FF,#FFF7EA 72%);border-color:#CBE3D6;box-shadow:inset 0 0 12px rgba(160,210,190,.3)}
+.hud__ship{color:#3B3340;text-shadow:none}
+.hud__r3{color:#7A7062}
+.hud__cell b{color:#3B3340}
+.hud__cell--kills{color:#8A7F70}
+.hud__fever{background:#F1E7D8;border-color:#E8C9A2}
+.hud__feverTxt{color:#5A4A38;text-shadow:none}
+.pausebtn{background:rgba(255,253,248,.92);color:#6C6474}
+
+.splash{background:radial-gradient(90% 46% at 50% 0%,rgba(198,228,255,.55) 0%,rgba(251,246,236,0) 62%),#FBF6EC}
+.splash__card{background:linear-gradient(180deg,#FFFDF8,#FFFAF0);border-color:#E7D9C4;box-shadow:0 24px 50px -30px rgba(110,85,60,.4),inset 0 1px 0 #fff}
+.splash__art{background:#EAF6FF;box-shadow:inset 0 0 0 1px #DDEBDF}
+.splash__artFade{background:linear-gradient(180deg,rgba(255,253,248,0) 55%,rgba(255,253,248,.4) 78%,#FFFDF8 100%)}
+.splash__kicker{color:#2F8F72}
+.splash__title{color:#3B3340;text-shadow:none}
+.splash__lead{color:#6C6474}
+.sstat{background:#FFF7EA;border-color:#EADDC8}
+.sstat>span{color:#95897A}
+.sstat b{color:#3B3340}
+.sstat--title b{color:#2F8F72}
+.splash__label{color:#6C6474}
+.pchar{background:#FFFDF8;border-color:#EADDC8}
+.pchar.is-on{background:linear-gradient(180deg,#EFFBF6,#E2F6EE);border-color:#7FD6BC;box-shadow:0 0 0 2px rgba(127,214,188,.25)}
+.pchar__name{color:#3B3340}
+.pchar__desc{color:#95897A}
+.diffs{background:#F7EFE3;border-color:#EADDC8}
+.diff{color:#95897A}
+.diff.is-on{background:linear-gradient(180deg,#D6EEFF,#B9DFFA);color:#1F4A66;box-shadow:none}
+.diff[data-diff="hard"].is-on{background:linear-gradient(180deg,#FFDCE4,#FFC3D0);color:#7A2B3E}
+.mode{background:#FFFDF8;border-color:#EADDC8}
+.mode.is-on{background:linear-gradient(150deg,#F4EDFF,#EAE0FF);border-color:#C9B4EF}
+.mode__txt b{color:#3B3340}
+.mode__txt small{color:#8A7F92}
+.gear{background:linear-gradient(150deg,#F7F1FF,#EFE8FF);border-color:#DCCBF7}
+.gear__title{color:#5B3FA0}
+.gear__go{color:#7C5BC0}
+.gchip{background:#FFFDF8;border-color:#EADDC8;color:#6C6474}
+.gchip b{color:#7C5BC0}
+.dexbtn{background:linear-gradient(150deg,#FFF8E8,#FFEFD4);border-color:#E8CFA0}
+.dexbtn__txt b{color:#8A6320}
+.dexbtn__txt small{color:#A88A56}
+.backbtn{background:#F7EFE3;color:#6C6474;border-color:#E7D9C4}
+.startbtn{background:linear-gradient(160deg,#8BE3CD,#2FAE8A);color:#0B3A30;box-shadow:0 10px 20px -12px rgba(47,174,138,.75),inset 0 1px 0 rgba(255,255,255,.4)}
+
+.sheet{background:rgba(72,56,44,.30)}
+.sheet__card{background:linear-gradient(180deg,#FFFDF8,#FFFAF0);border-color:#E7D9C4;box-shadow:0 24px 50px -24px rgba(100,75,50,.42)}
+.sheet__title{color:#3B3340}
+.xbtn{background:#F7EFE3;color:#6C6474}
+.sheet__wallet{background:#FFF7EA;border-color:#EADDC8;color:#8A7F6A}
+.sheet__wallet b{color:#B07A2E}
+.upcard{background:#FFFDF8;border-color:#EADDC8}
+.upcard[data-max="1"]{background:linear-gradient(150deg,#FFF8E8,#FFEFD4);border-color:#E8CFA0}
+.upcard__name{color:#3B3340}
+.upcard__sub{color:#95897A}
+.upcard__now{color:#6C6474}
+.upcard__next{color:#2F8F72}
+.upcard__dots i{background:#EDE2D2}
+.upcard__buy{background:linear-gradient(160deg,#8BE3CD,#2FAE8A);color:#0B3A30;box-shadow:none}
+.upcard__buy b i{color:#0B3A30}
+.upcard__buy[disabled]{background:#EDE2D2;color:#A79C8E}
+.upcard__buy.is-max{background:#EDE4FD;color:#6D28D9}
+.codex__now{color:#6C6474}
+.codex__now b{color:#B07A2E}
+.badge{background:#FFFDF8;border-color:#EADDC8}
+.badge__name{color:#95897A}
+.badge.is-on{background:linear-gradient(180deg,#EFFBF6,#E2F6EE);border-color:#7FD6BC;box-shadow:none}
+.badge.is-on .badge__name{color:#2F8F72}
+.badge:not(.is-on) .badge__t{color:#B3A897}
+.reel{background:linear-gradient(180deg,#FFF9EC,#FFEFD6);border-color:#E8C98A;box-shadow:inset 0 0 18px rgba(255,220,160,.35)}
+.slot__kicker{color:#2F8F72}
+.slot__title{color:#8A6320;text-shadow:none}
+.slot__lead{color:#6C6474}
+.slot__result{color:#B07A2E}
+.room__lead{color:#6C6474}
+.rbtn{background:#FFF7EA;border-color:#EADDC8;color:#6C6474}
+.rbtn--go{background:linear-gradient(160deg,#8BE3CD,#2FAE8A);color:#0B3A30;box-shadow:none}
+.rbtn--copy{background:#F7EFE3}
+.rbtn--quiet{color:#95897A}
+.codeinput{background:#FFFDF8;border-color:#E7D9C4;color:#3B3340}
+.room__label{color:#A2937F}
+.room__code{color:#2F8F72;text-shadow:none}
+.room__p{background:#FFFDF8;border-color:#EADDC8}
+.room__p b{color:#3B3340}
+.room__p.is-me{background:#F3ECFF;border-color:#D3C2F2}
+.result__kicker{color:#2F8F72}
+.result__title{color:#3B3340}
+.result__score b{color:#B07A2E;text-shadow:none}
+.result__stats{color:#6C6474}
+.result__stats b{color:#3B3340}
+.result__badge{background:#EFFBF6;border-color:#A9E3D2;color:#2F8F72}
+.result__duel{background:#FFF7EA;border-color:#EADDC8}
+.duel__row b{color:#3B3340}
+.duel__row em{color:#B07A2E}
+.duel__say{color:#C25B4A}
+.pausecard__lead{color:#6C6474}

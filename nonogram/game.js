@@ -670,6 +670,23 @@
     $('winArt').removeAttribute('src');
     $('winArt').src = artSrc;
     if (g.duel) duelFinish();
+
+    /* 혼자 푸는 네모네모 — 그림을 완성할 때마다 토실이 축하 파티 */
+    if (!g.duel && window.TosiliParty) {
+      var lvNo = 0;
+      for (var q = 0; q < LEVELS.length; q++) if (LEVELS[q].id === p.level) lvNo = q + 1;
+      setTimeout(function () {
+        if (!g.done) return;
+        window.TosiliParty.celebrate(lvNo, {
+          unit: '단계',
+          note: '“' + (p.name || '토실이') + '” 그림을 완성했어요! 힌트 ' + g.hints + '개 · 하트 ' + g.hearts + '개 남았어요.',
+          onNext: function () {
+            var nx = $('winNext');
+            if (nx && nx.dataset.id) nx.click();
+          }
+        });
+      }, 620);
+    }
   }
 
   function nextAfter(p, isDaily) {

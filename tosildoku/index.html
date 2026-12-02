@@ -136,7 +136,7 @@
 
   <div class="sheet" id="sheetWin" hidden>
     <div class="sheet__card sheet__card--win">
-      <img class="winart" src="img/tosili.webp" alt="" width="140" height="140">
+      <img class="winart" id="winArt" src="img/tosili.webp" alt="토실이" width="140" height="140">
       <h3 class="sheet__title" id="winTitle">판을 다 풀었어요!</h3>
       <p class="winstat" id="winStat"></p>
       <p class="winjelly" id="winJelly"></p>
@@ -258,7 +258,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="levels.js?v=20261201a"></script>
 <script src="net.js?v=20261201b"></script>
-<script src="game.js?v=20261201e"></script>
+<script src="../assets/tosili/celebrate.js?v=20261203a"></script>
+<script src="game.js?v=20261203a"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
