@@ -128,6 +128,8 @@ input,select{font:inherit;color:inherit}
 .cell--goal{background:linear-gradient(180deg,#EAFBF3,#D5F3E4);border-color:#A8DCC4;
   align-items:center;justify-content:center;flex-direction:column;gap:1px;color:var(--mint-deep);overflow:visible}
 .cell__lab{font-size:9px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.cell--gem .cell__lab{font-size:9.5px;padding:2px 6px;border-radius:9px;background:rgba(255,253,247,.9);
+  border:1px solid rgba(232,198,128,.9);color:#9A6A08;box-shadow:0 1px 0 rgba(255,255,255,.8)}
 .cell__sub{font-size:8px;font-weight:700;opacity:.78;line-height:1.1}
 
 .cell--free,.cell--timer{box-shadow:inset 0 4px 6px rgba(176,124,72,.16),inset 0 -2px 0 rgba(255,255,255,.75),

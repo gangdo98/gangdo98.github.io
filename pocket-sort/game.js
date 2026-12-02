@@ -229,14 +229,14 @@
     if (t === 'goal') return goalHtml(i);
     if (t === 'lock') {
       return '<div class="cell cell--lock" data-i="' + i + '" role="gridcell" aria-label="' + pos + ' 잠긴 포켓">' +
-        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>' +
         '<span class="cell__lab">잠김</span></div>';
     }
     if (t === 'gem') {
       var afford = save.jelly >= GEM_SLOT;
       return '<button class="cell cell--gem" data-i="' + i + '" type="button" role="gridcell" aria-label="' + pos + ' 잠긴 포켓, 별젤리 ' + GEM_SLOT + '개로 열기">' +
-        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.5l6-.8z" fill="' + (afford ? '#F2B33D' : '#D8CEC0') + '" stroke="' + (afford ? '#C4831A' : '#B7AB99') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>' +
-        '<span class="cell__lab">' + GEM_SLOT + '</span><span class="cell__sub">열기</span></button>';
+        '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.5l6-.8z" fill="' + (afford ? '#F7C25A' : '#E2D6C4') + '" stroke="' + (afford ? '#C4831A' : '#B7AB99') + '" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
+        '<span class="cell__lab">' + GEM_SLOT + ' 열기</span></button>';
     }
     var st = G.stacks[i] || [];
     var cls = 'cell';

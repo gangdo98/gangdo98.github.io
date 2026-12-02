@@ -454,6 +454,9 @@ def build(src_dir, out_path, extra_path=None):
         for size, level in ((15, 'hard'), (20, 'expert')):
             g, cfg, ok = pick_ink(im, size)
             if g is None:
+                # 마지막 수단: 실루엣+눈 도안
+                g, ok, _ = repair(sil_pattern(im, size, th=0.5))
+            if g is None or g.sum() < 12:
                 report.append('%dx%d %s 도안 실패' % (size, size, num))
                 continue
             entries.append({
