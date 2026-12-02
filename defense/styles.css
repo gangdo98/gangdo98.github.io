@@ -332,3 +332,96 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .sbtn{height:38px}
   .tchip canvas{width:26px;height:26px}
 }
+
+/* ═══════════ 토실이 놀이방 파스텔 테마 (2026-12-03) ═══════════ */
+body{background:radial-gradient(130% 70% at 50% -10%,#EAF7FF 0%,#FBF6EC 55%,#FFF7E8 100%);color:#3B3340}
+.top__back{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.top__title{color:#3B3340;text-shadow:none}
+.top__sound{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.stagewrap{background:#EAF7FF;box-shadow:0 0 0 2px rgba(120,180,150,.25),0 18px 40px -20px rgba(90,70,50,.35)}
+
+.hud__left,.hud__right{background:linear-gradient(180deg,rgba(255,253,248,.96),rgba(255,247,234,.95));border-color:#E4D2B6;box-shadow:0 4px 12px rgba(120,90,60,.16),inset 0 1px 0 #fff}
+.hud__frame{background:radial-gradient(circle at 50% 35%,#EAF7FF,#FFF7EA);border-color:#CFE3D6;box-shadow:inset 0 0 8px rgba(120,160,140,.15)}
+.hud__lv{background:#FFF7EA;color:#8A6320}
+.hud__name{color:#3B3340}
+.hud__role{color:#2F8F72}
+.hud__stats i{color:#A2937F}
+.hud__stats b{color:#3B3340}
+.hud__pips i{background:#EADDC8}
+.chip{background:#FFF7EA;border-color:#EADDC8;color:#8A7F6A}
+.chip b{color:#3B3340}
+.chip--wave{background:#FFE9EC;border-color:#F3C9D0;color:#A9505E}
+.chip--wave b{color:#C25B4A}
+.chip--jelly{background:#FFF4DA;border-color:#EEDAAC;color:#8A6320}
+.chip--jelly b{color:#B07A2E}
+.chip--combo b{color:#2F8F72}
+.chip--fever{background:#FFEEDD;border-color:#F3D3B0;color:#A2662E}
+.hud__hp{background:#F1E7D8;border-color:#E8D9C2}
+.hud__hp span{color:#3B3340;text-shadow:none}
+.hud__fever{background:#F1E7D8}
+.hud__right .hud__mini{color:#8A7F6A}
+.hud__mini canvas{background:#FFF7EA;border-color:#EADDC8}
+.hud__mini b{color:#3B3340}
+
+.stagefx{color:#8A6320;text-shadow:0 2px 0 #FFF6E0,0 0 18px rgba(255,220,150,.8)}
+.combofx{color:#2F8F72;text-shadow:0 2px 0 #EFFBF6}
+.feverfx{color:#C25B4A;text-shadow:0 0 10px #FFD9B0,0 3px 0 #FFF0DD}
+
+.tchip{background:linear-gradient(180deg,#FFFDF8,#FFF7EA);border-color:#EADDC8;box-shadow:0 3px 8px rgba(120,90,60,.12)}
+.tchip__n{color:#3B3340}
+.tchip__c{color:#B07A2E}
+.tchip__key{color:#B3A897}
+.sbtn{background:linear-gradient(180deg,#FFFDF8,#FFF7EA);border-color:#EADDC8}
+.sbtn__n{color:#3B3340}
+.sbtn__cd{background:rgba(255,253,248,.86);color:#B07A2E}
+.inspect{background:linear-gradient(180deg,#FFFDF8,#FFF7EA);border-color:#E8C98A;box-shadow:0 10px 26px rgba(100,75,50,.25)}
+.inspect__head b{color:#3B3340}
+.inspect__head em{color:#2F8F72}
+.inspect__stats{color:#8A7F6A}
+.inspect__stats b{color:#3B3340}
+.ibtn--x{background:#F7EFE3;color:#6C6474;border-color:#E7D9C4}
+
+.splash{background:rgba(251,246,236,.95);border-color:#EADDC8}
+.splash__art{background:#EAF6FF}
+.splash__kicker{color:#2F8F72}
+.splash__title{color:#3B3340;text-shadow:none}
+.splash__lead{color:#6C6474}
+.seg{background:#F1E7D8;border-color:#E7D9C4}
+.seg button{color:#8A7F6A}
+.seg button.is-on{background:linear-gradient(180deg,#A9EFD8,#5ACCA8);color:#0B3A30;border-color:#7FD6BC;box-shadow:none}
+.mode{background:#FFFDF8;border-color:#EADDC8}
+.mode.is-on{background:linear-gradient(180deg,#EFFBF6,#DFF5EC);border-color:#7FD6BC}
+.mode b{color:#3B3340}
+.mode small{color:#8A7F6A}
+.gear{background:#FFF7EA;border-color:#EADDC8}
+.gear b{color:#8A6320}
+.gear em{color:#A2937F}
+.dexbtn{background:linear-gradient(180deg,#FFF6DF,#FFEED0);border-color:#E8CFA0}
+.dexbtn b{color:#8A6320}
+.dexbtn small{color:#A88A56}
+.backbtn{background:#F7EFE3;border-color:#E7D9C4;color:#6C6474}
+.startbtn{background:linear-gradient(180deg,#9A6BF5,#6D28D9);color:#FFFDF8;border-color:#C9B4EF;box-shadow:0 8px 20px -8px rgba(109,40,217,.55)}
+.splash__fam{color:#A2937F}
+
+.sheet{background:rgba(72,56,44,.32)}
+.sheet__card{background:linear-gradient(180deg,#FFFDF8,#FFFAF0);border-color:#E7D9C4;box-shadow:0 24px 50px -24px rgba(100,75,50,.4)}
+.sheet__title{color:#3B3340}
+.sheet__note{color:#95897A}
+.slot__kicker{color:#2F8F72}
+.slot__title{color:#B07A2E;text-shadow:none}
+.slot__lead{color:#6C6474}
+.slot__result{color:#8A6320}
+.codex__now{color:#6C6474}
+.codex__now b{color:#B07A2E}
+.result__kicker{color:#2F8F72}
+.result__title{color:#3B3340}
+.result__wave b{color:#B07A2E;text-shadow:none}
+.result__wave em{color:#95897A}
+.result__stats{color:#6C6474}
+.result__stats b{color:#3B3340}
+.result__badge{background:#FFF4DA;border-color:#EEDAAC;color:#8A6320}
+.result__duel{background:#FFF7EA}
+.result__duel th{color:#95897A}
+.result__duel td:first-child,.result__duel th:first-child{color:#8A7F6A}
+.result__best{color:#B07A2E}
+.result__wallet{color:#95897A}

@@ -324,3 +324,83 @@ img{-webkit-user-drag:none}
   .over__big{font-size:28px}
   .over__rows{gap:4px}
 }
+
+/* ═══════════ 토실이 놀이방 파스텔 테마 (2026-12-03) ═══════════
+   오락실 느낌은 남기고 색만 크림·라벤더·민트로. */
+:root{
+  --bg:#FBF6EC; --bg2:#FFF7EA;
+  --ink:#3B3340; --ink2:#6C6474; --dim:#A2937F;
+  --neon:#8E6BD9; --cyan:#2F8F72; --gold:#B07A2E; --pink:#C25B7A;
+  --heart:#E0607A; --bad:#D9584F; --ok:#2FAE8A;
+  --line:#EDE0CB; --line2:#E2D2B8;
+}
+html,body{background:#FBF6EC;color:#3B3340}
+.app{background:#FBF6EC}
+.app::after{display:none}
+.btn--go{background:linear-gradient(180deg,#9A6BF5,#6D28D9);color:#FFFDF8;box-shadow:0 8px 18px -10px rgba(109,40,217,.6)}
+.btn--ghost{background:#FFF7EA;color:#6C6474;border-color:#E7D9C4}
+.btn--quiet{color:#8A7F6A;border-color:#E7D9C4}
+
+.scr-home{background:radial-gradient(circle at 50% 12%,#F1E8FF 0%,rgba(251,246,236,0) 62%),radial-gradient(circle at 10% 92%,rgba(180,240,220,.35) 0%,rgba(251,246,236,0) 55%),radial-gradient(circle at 90% 88%,rgba(255,214,228,.4) 0%,rgba(251,246,236,0) 55%),#FBF6EC}
+.kicker{color:#2F8F72;text-shadow:none}
+.logo{color:#3B3340;text-shadow:none}
+.logo b{color:#B07A2E;text-shadow:none}
+.lead{color:#6C6474}
+.lead b{color:#3B3340}
+.bestcard{background:linear-gradient(180deg,#FFFDF8,#FFF7EA);border-color:#E7D9C4;box-shadow:inset 0 0 20px rgba(180,150,220,.1)}
+.bestcard__num{color:#B07A2E;text-shadow:none}
+.mode{background:linear-gradient(180deg,#FFFDF8,#FFF8ED);border-color:#EADDC8;box-shadow:0 8px 20px -16px rgba(100,75,50,.5)}
+.mode__txt b{color:#3B3340}
+.mode__txt small{color:#8A7F6A}
+.tiny{color:#A2937F}
+.tiny b{color:#6C6474}
+.corner{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.navbtn{background:#FFFDF8;border-color:#E7D9C4;color:#6D28D9;box-shadow:0 4px 14px -10px rgba(100,75,50,.5)}
+
+.scr-multi{background:radial-gradient(circle at 50% 10%,#F1E8FF 0%,rgba(251,246,236,0) 60%),#FBF6EC}
+.multi__head{color:#3B3340}
+.multi__back{background:#FFF7EA;border-color:#E7D9C4;color:#6C6474}
+.multi__body{background:linear-gradient(180deg,#FFFDF8,#FFFAF0);border-color:#EADDC8}
+.codeinput{background:#FFFDF8;border-color:#E2D2B8;color:#3B3340}
+.msg{color:#6C6474}
+.msg--bad{color:#C25B4A}
+.roomlab{color:#2F8F72}
+.roomcode{color:#6D28D9;text-shadow:none}
+.players li{background:#FFF7EA;border-color:#EADDC8;color:#6C6474}
+.players li b{color:#3B3340}
+
+.scr-play{background:#FBF6EC}
+.board{background:#FBF6EC}
+.pane{background:#FFFDF8}
+.pane::before{background:radial-gradient(ellipse at 50% 50%,rgba(255,253,248,0) 66%,rgba(240,226,205,.35) 100%)}
+.frame{box-shadow:inset 0 0 0 1px #E7D9C4}
+.panel{background:linear-gradient(180deg,#FFFDF8,#FFF6E8 45%,#FFF9EE);border-left:1px solid #EADDC8;border-right:1px solid #EADDC8;box-shadow:inset 0 0 26px rgba(180,150,220,.12)}
+.lab{color:#A2937F}
+.num{color:#3B3340;text-shadow:none}
+.num--gold{color:#B07A2E;text-shadow:none}
+.num--rival{color:#6D28D9;text-shadow:none}
+.num-total{color:#A2937F}
+.rule{background:linear-gradient(90deg,transparent,#E2D2B8,transparent)}
+.p-dots i{background:#F1E7D8;box-shadow:inset 0 0 0 1px #E2D2B8}
+.p-hearts i.off{color:#EADDC8;text-shadow:none}
+.p-time{color:#8A7F6A}
+.hintbtn{border-color:#E8CFA0;background:linear-gradient(180deg,#FFF6DF,#FFEED0);color:#B07A2E;box-shadow:none}
+.hintbtn b{color:#8A6320}
+.p-btns button{background:#FFF7EA;border-color:#E7D9C4;color:#6C6474}
+.board[data-o="port"] .panel{border-top:1px solid #EADDC8;border-bottom:1px solid #EADDC8}
+.board[data-o="port"] .rule{background:linear-gradient(180deg,transparent,#E2D2B8,transparent)}
+
+.flash{background:radial-gradient(circle at 50% 50%,rgba(255,253,248,.86) 0%,rgba(251,246,236,.94) 70%)}
+.flash b{color:#3B3340;text-shadow:none}
+.flash span{color:#8A7F6A}
+.flash--huge b{color:#B07A2E;text-shadow:none}
+.spectate{background:rgba(224,96,122,.92);color:#FFFDF8}
+
+.scr-over{background:radial-gradient(circle at 50% 26%,#F1E8FF 0%,rgba(251,246,236,0) 62%),#FBF6EC}
+.over__kick{color:#C25B7A}
+.over__big{color:#3B3340;text-shadow:none}
+.over__new{color:#B07A2E}
+.over__meta{color:#6C6474}
+.over__row{background:#FFF7EA;border-color:#EADDC8;color:#6C6474}
+.over__row b{color:#3B3340}
+.over__row .me{color:#2F8F72}

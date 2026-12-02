@@ -453,3 +453,100 @@ input{font-family:inherit}
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important}
 }
+
+/* ═══════════ 토실이 놀이방 파스텔 테마 (2026-12-03) ═══════════
+   다크 테이블 → 크림 테이블. 카드·칩·규칙은 그대로. */
+:root{
+  --bg:#FBF6EC; --table:#FFFDF8; --panel:#FFFDF8; --panel-2:#F7EFE3;
+  --line:rgba(176,148,108,.26); --line-2:rgba(176,148,108,.40);
+  --ink:#3B3340; --muted:#95897A;
+  --gold:#B0803A; --gold-deep:#8A6320;
+  --red:#C25B4A; --green:#2F8F72;
+}
+body{background:radial-gradient(120% 70% at 50% -10%,#F1E8FF 0%,rgba(251,246,236,0) 60%),radial-gradient(80% 50% at 50% 110%,#FFEEDD 0%,rgba(251,246,236,0) 70%),#FBF6EC;color:#3B3340}
+.app{background:transparent}
+.home-btn{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.home-btn--ghost{background:transparent;color:#95897A}
+.entry__eyebrow{color:#B0803A}
+.entry__title{background:linear-gradient(180deg,#A9D8FF 0%,#8E6BD9 52%,#6D28D9 100%);-webkit-background-clip:text;background-clip:text}
+.entry__desc{color:#6C6474}
+.chip--dark{background:radial-gradient(circle at 35% 30%,#EDE4FD,#C9B8F2);color:#4B3577;border-color:rgba(120,90,160,.35)}
+.chip--red{background:radial-gradient(circle at 35% 30%,#FFC9C2,#E88A78);color:#6E2A1E}
+.chip--gold{background:radial-gradient(circle at 35% 30%,#FFE7B0,#E0B860);color:#5A3C06}
+.field__input,.joinrow__input{background:#FFFDF8;border-color:#E7D9C4;color:#3B3340}
+.field__input:focus,.joinrow__input:focus{background:#FFFDF8;border-color:#C9B4EF}
+.field__input::placeholder,.joinrow__input::placeholder{color:#B3A897}
+.btn--primary{background:linear-gradient(180deg,#A9EFD8,#5ACCA8);color:#0B3A30;box-shadow:0 10px 24px -14px rgba(47,174,138,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn--line{border-color:#DCCBF0;color:#4B3577}
+.btn--dark{background:#FFF7EA;border-color:#E7D9C4;color:#3B3340}
+.btn--tiny{background:#F3ECFF;border-color:#DCCBF7;color:#6D28D9}
+.btn--ghost{background:transparent;border-color:#E7D9C4;color:#95897A}
+
+.wait__codebox{background:linear-gradient(180deg,rgba(255,244,220,.85),rgba(255,253,248,.5));border-color:#EADDC8}
+.wait__label{color:#B0803A}
+.wait__code{color:#6D28D9}
+.seat{background:#FFFDF8;border-color:#EADDC8}
+.seat__no{background:#F7EFE3;color:#95897A}
+.seat__tag{background:#FFF3D6;color:#8A6320}
+.seat--bot .seat__name{color:#6C6474}
+.opt{background:#FFFDF8;border-color:#EADDC8}
+.opt__label{color:#6C6474}
+.stepper,.seg{background:#F7EFE3}
+.stepper button:active{background:#EFE4D2}
+.seg button.on{background:#FFF3D6;color:#8A6320}
+
+.tag{background:#FFF3D6;color:#8A6320}
+.game__meta{color:#95897A}
+.icon-btn{background:#FFFDF8;border-color:#E7D9C4;color:#6C6474}
+.board{background:linear-gradient(180deg,#FFFDF8,#FFF7EA);border-color:#E7D9C4}
+.board__cell + .board__cell{border-left:1px solid #EFE3D0}
+.board__cell--pot{background:radial-gradient(60% 100% at 50% 0%,rgba(255,214,140,.35),transparent 70%)}
+.board__num{color:#3B3340}
+.board__num--limit{color:#B07A2E}
+.board__num--cap{color:#8A7F6A}
+.turnbar{color:#8A7F6A}
+.turnbar.is-me{color:#6D28D9}
+.opp{background:linear-gradient(180deg,rgba(255,253,248,.98),rgba(255,247,234,.96));border-color:#EADDC8}
+.opp--turn{border-color:#C9B4EF;box-shadow:0 0 0 1px rgba(201,180,239,.6),0 8px 22px -16px rgba(109,40,217,.5)}
+.opp__chips{color:#B0803A}
+.badge{background:#F7EFE3;color:#8A7F6A}
+.badge--bet{background:#FFF3D6;color:#8A6320}
+.badge--hit{background:#FFE4DE;color:#B4543F}
+.badge--stay{background:#E3F6EE;color:#2F8F72}
+.badge--first{background:#FFF3D6;color:#B0803A}
+.badge--turn{background:#8E6BD9;color:#FFFDF8}
+.card--hide{background:repeating-linear-gradient(45deg,rgba(160,120,210,.12) 0 3px,transparent 3px 6px),linear-gradient(160deg,#F3ECFF,#E4D7FB);color:rgba(109,40,217,.65);border:1px solid rgba(160,130,210,.35)}
+.card--pickable{border-color:#8E6BD9;box-shadow:0 0 0 3px rgba(142,107,217,.18)}
+.mine{background:linear-gradient(180deg,rgba(255,244,220,.75),rgba(255,253,248,.6));border-color:#EADDC8}
+.mine--turn{border-color:#C9B4EF;box-shadow:0 0 0 1px rgba(201,180,239,.5)}
+.mine__chips{color:#B0803A}
+.mine__sum{color:#8A7F6A}
+.mine__sum b{color:#B07A2E}
+.act{background:#FFF7EA;border-color:#E7D9C4;color:#3B3340}
+.act small{color:#95897A}
+.act--primary{background:linear-gradient(180deg,#A9EFD8,#5ACCA8);color:#0B3A30;border-color:transparent}
+.act--primary small{color:rgba(11,58,48,.65)}
+.act--hit{background:linear-gradient(180deg,#FFB3A6,#E8806C);color:#5A1D12}
+.act--hit small{color:rgba(90,29,18,.7)}
+.act--stay{background:linear-gradient(180deg,#A9EFD8,#5ACCA8);color:#0B3A30}
+.act--stay small{color:rgba(11,58,48,.65)}
+.act--fold{background:transparent;color:#B4543F;border-color:#EFC9C0}
+.waitmsg{color:#95897A;border-color:#E7D9C4}
+.raisebox{background:#FFFDF8;border-color:#E7D9C4}
+.raisebox__amt{color:#6D28D9}
+.raisebox__btn{background:#F7EFE3;border-color:#E7D9C4}
+.raisebox .alt{background:#8E6BD9;color:#FFFDF8}
+.raisebox .alt--dim{background:#F7EFE3;color:#95897A;border-color:#E7D9C4}
+
+.sheet{background:rgba(72,56,44,.34)}
+.sheet__panel{background:linear-gradient(180deg,#FFFDF8,#FFFAF0);border-top-color:#E7D9C4}
+.sheet__title{color:#3B3340}
+.sheet__sub{color:#8A7F6A}
+.srow{background:#FFF7EA;border-color:#EADDC8}
+.srow--win{border-color:#D9C8F5;background:linear-gradient(90deg,rgba(237,228,253,.9),rgba(255,253,248,.6))}
+.srow__sum{color:#B07A2E}
+.rules{color:#6C6474}
+.rules h4{color:#B0803A}
+.rules b{color:#3B3340}
+.gloss__row{border-top-color:#EFE3D0}
+.gloss__t{color:#3B3340}
