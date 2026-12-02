@@ -1,6 +1,6 @@
 {
   "name": "토실이 공식 이미지 (Tosili official assets)",
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-02",
   "base_url": "https://gangdo98.github.io/assets/tosili/",
   "repo": "gangdo98/gangdo98.github.io",
@@ -22,9 +22,16 @@
       "path": "stickers/",
       "count": 36,
       "description": "낙서체 스티커 32종 + 메인·탭·미리보기 2종"
+    },
+    "poses_100": {
+      "path": "poses-100/",
+      "count": 100,
+      "description": "크레용 낙서 표정·포즈 100종 (512×512 투명 PNG, 게임·스티커·UI용)",
+      "manifest": "poses-100/manifest.json",
+      "preview": "poses-100/preview-100.png"
     }
   },
-  "count": 49,
+  "count": 150,
   "files": [
     {
       "path": "base/tosili-2d-cute.png",
@@ -592,6 +599,1016 @@
       "bytes": 87920,
       "index": 32,
       "caption": "알겠어"
+    },
+    {
+      "path": "poses-100/001.png",
+      "category": "poses_100",
+      "title": "환호 점프",
+      "description": "기쁨·응원 · cheer-jump",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/001.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 125749
+    },
+    {
+      "path": "poses-100/002.png",
+      "category": "poses_100",
+      "title": "신나게 춤추기",
+      "description": "기쁨·응원 · dance",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/002.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 112444
+    },
+    {
+      "path": "poses-100/003.png",
+      "category": "poses_100",
+      "title": "날개로 박수",
+      "description": "기쁨·응원 · clap-wings",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/003.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 113005
+    },
+    {
+      "path": "poses-100/004.png",
+      "category": "poses_100",
+      "title": "높이 점프",
+      "description": "기쁨·응원 · jump-high",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/004.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 128057
+    },
+    {
+      "path": "poses-100/005.png",
+      "category": "poses_100",
+      "title": "하트 눈",
+      "description": "기쁨·응원 · heart-eyes",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/005.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 126990
+    },
+    {
+      "path": "poses-100/006.png",
+      "category": "poses_100",
+      "title": "윙크",
+      "description": "기쁨·응원 · wink",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/006.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 114823
+    },
+    {
+      "path": "poses-100/007.png",
+      "category": "poses_100",
+      "title": "깔깔 웃기",
+      "description": "기쁨·응원 · laughing",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/007.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 118033
+    },
+    {
+      "path": "poses-100/008.png",
+      "category": "poses_100",
+      "title": "브이(평화)",
+      "description": "기쁨·응원 · peace-sign",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/008.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119665
+    },
+    {
+      "path": "poses-100/009.png",
+      "category": "poses_100",
+      "title": "엄지 척",
+      "description": "기쁨·응원 · thumbs-up",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/009.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 118698
+    },
+    {
+      "path": "poses-100/010.png",
+      "category": "poses_100",
+      "title": "반짝반짝 눈",
+      "description": "기쁨·응원 · starry-eyes",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/010.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 121855
+    },
+    {
+      "path": "poses-100/011.png",
+      "category": "poses_100",
+      "title": "하트 껴안기",
+      "description": "기쁨·응원 · hug-heart",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/011.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 135471
+    },
+    {
+      "path": "poses-100/012.png",
+      "category": "poses_100",
+      "title": "뽀뽀 날리기",
+      "description": "기쁨·응원 · blow-kiss",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/012.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 117462
+    },
+    {
+      "path": "poses-100/013.png",
+      "category": "poses_100",
+      "title": "색종이 파티",
+      "description": "기쁨·응원 · confetti-party",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/013.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 135516
+    },
+    {
+      "path": "poses-100/014.png",
+      "category": "poses_100",
+      "title": "부끄러운 볼",
+      "description": "기쁨·응원 · shy-blush",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/014.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 115043
+    },
+    {
+      "path": "poses-100/015.png",
+      "category": "poses_100",
+      "title": "눈물 뚝뚝",
+      "description": "슬픔·당황 · crying",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/015.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 130188
+    },
+    {
+      "path": "poses-100/016.png",
+      "category": "poses_100",
+      "title": "엉엉 울기",
+      "description": "슬픔·당황 · wailing",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/016.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 133978
+    },
+    {
+      "path": "poses-100/017.png",
+      "category": "poses_100",
+      "title": "삐치기",
+      "description": "슬픔·당황 · sulking",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/017.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 112063
+    },
+    {
+      "path": "poses-100/018.png",
+      "category": "poses_100",
+      "title": "깜짝 놀라기",
+      "description": "슬픔·당황 · shocked",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/018.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122518
+    },
+    {
+      "path": "poses-100/019.png",
+      "category": "poses_100",
+      "title": "어지러움",
+      "description": "슬픔·당황 · dizzy",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/019.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 127659
+    },
+    {
+      "path": "poses-100/020.png",
+      "category": "poses_100",
+      "title": "납작 녹아내리기",
+      "description": "슬픔·당황 · melted-flat",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/020.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 62518
+    },
+    {
+      "path": "poses-100/021.png",
+      "category": "poses_100",
+      "title": "얼굴 가리기",
+      "description": "슬픔·당황 · hiding-face",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/021.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119174
+    },
+    {
+      "path": "poses-100/022.png",
+      "category": "poses_100",
+      "title": "벽 뒤에서 빼꼼",
+      "description": "슬픔·당황 · peeking-corner",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/022.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 86459
+    },
+    {
+      "path": "poses-100/023.png",
+      "category": "poses_100",
+      "title": "벌벌 떨기",
+      "description": "슬픔·당황 · scared-trembling",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/023.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 130664
+    },
+    {
+      "path": "poses-100/024.png",
+      "category": "poses_100",
+      "title": "얼굴 감싸기",
+      "description": "슬픔·당황 · facepalm",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/024.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119815
+    },
+    {
+      "path": "poses-100/025.png",
+      "category": "poses_100",
+      "title": "식은땀 뚝",
+      "description": "슬픔·당황 · sweatdrop",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/025.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 117233
+    },
+    {
+      "path": "poses-100/026.png",
+      "category": "poses_100",
+      "title": "갸웃(물음표)",
+      "description": "슬픔·당황 · confused",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/026.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 116474
+    },
+    {
+      "path": "poses-100/027.png",
+      "category": "poses_100",
+      "title": "기절",
+      "description": "슬픔·당황 · dramatic-faint",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/027.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 102876
+    },
+    {
+      "path": "poses-100/028.png",
+      "category": "poses_100",
+      "title": "애원하기",
+      "description": "슬픔·당황 · begging",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/028.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122317
+    },
+    {
+      "path": "poses-100/029.png",
+      "category": "poses_100",
+      "title": "밥 먹기",
+      "description": "먹방·음식 · eating-rice",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/029.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 137419
+    },
+    {
+      "path": "poses-100/030.png",
+      "category": "poses_100",
+      "title": "숟가락 들기",
+      "description": "먹방·음식 · holding-spoon",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/030.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 138317
+    },
+    {
+      "path": "poses-100/031.png",
+      "category": "poses_100",
+      "title": "쿠키 먹기",
+      "description": "먹방·음식 · munching-cookie",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/031.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 133436
+    },
+    {
+      "path": "poses-100/032.png",
+      "category": "poses_100",
+      "title": "우유 마시기",
+      "description": "먹방·음식 · drinking-milk",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/032.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 124484
+    },
+    {
+      "path": "poses-100/033.png",
+      "category": "poses_100",
+      "title": "배부르게 누움",
+      "description": "먹방·음식 · full-belly",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/033.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 107034
+    },
+    {
+      "path": "poses-100/034.png",
+      "category": "poses_100",
+      "title": "프라이팬 요리",
+      "description": "먹방·음식 · cooking-pan",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/034.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 127114
+    },
+    {
+      "path": "poses-100/035.png",
+      "category": "poses_100",
+      "title": "큰 빵 껴안기",
+      "description": "먹방·음식 · hugging-bread",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/035.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 148169
+    },
+    {
+      "path": "poses-100/036.png",
+      "category": "poses_100",
+      "title": "침 흘리며 음식",
+      "description": "먹방·음식 · drooling-food",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/036.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 126392
+    },
+    {
+      "path": "poses-100/037.png",
+      "category": "poses_100",
+      "title": "찻잔 티타임",
+      "description": "먹방·음식 · tea-time",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/037.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 133743
+    },
+    {
+      "path": "poses-100/038.png",
+      "category": "poses_100",
+      "title": "아이스크림 핥기",
+      "description": "먹방·음식 · licking-icecream",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/038.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 130181
+    },
+    {
+      "path": "poses-100/039.png",
+      "category": "poses_100",
+      "title": "빈 그릇(배고파)",
+      "description": "먹방·음식 · empty-bowl-hungry",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/039.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122159
+    },
+    {
+      "path": "poses-100/040.png",
+      "category": "poses_100",
+      "title": "쿠키 굽기",
+      "description": "먹방·음식 · baking-cookies",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/040.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 139474
+    },
+    {
+      "path": "poses-100/041.png",
+      "category": "poses_100",
+      "title": "소풍 돗자리",
+      "description": "먹방·음식 · picnic",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/041.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 140786
+    },
+    {
+      "path": "poses-100/042.png",
+      "category": "poses_100",
+      "title": "컵 들어 건배",
+      "description": "먹방·음식 · cheers-cup",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/042.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122641
+    },
+    {
+      "path": "poses-100/043.png",
+      "category": "poses_100",
+      "title": "담요 덮고 잠",
+      "description": "일상·육아 · sleeping-blanket",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/043.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 128417
+    },
+    {
+      "path": "poses-100/044.png",
+      "category": "poses_100",
+      "title": "하품",
+      "description": "일상·육아 · yawning",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/044.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 118835
+    },
+    {
+      "path": "poses-100/045.png",
+      "category": "poses_100",
+      "title": "양치질",
+      "description": "일상·육아 · brushing-teeth",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/045.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119284
+    },
+    {
+      "path": "poses-100/046.png",
+      "category": "poses_100",
+      "title": "거품 목욕",
+      "description": "일상·육아 · bath-bubbles",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/046.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 136420
+    },
+    {
+      "path": "poses-100/047.png",
+      "category": "poses_100",
+      "title": "선글라스",
+      "description": "일상·육아 · sunglasses",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/047.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 133953
+    },
+    {
+      "path": "poses-100/048.png",
+      "category": "poses_100",
+      "title": "리본 머리핀",
+      "description": "일상·육아 · ribbon-bow",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/048.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 121496
+    },
+    {
+      "path": "poses-100/049.png",
+      "category": "poses_100",
+      "title": "딸랑이",
+      "description": "일상·육아 · baby-rattle",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/049.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 134602
+    },
+    {
+      "path": "poses-100/050.png",
+      "category": "poses_100",
+      "title": "쪽쪽이",
+      "description": "일상·육아 · pacifier",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/050.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 120473
+    },
+    {
+      "path": "poses-100/051.png",
+      "category": "poses_100",
+      "title": "기어가기",
+      "description": "일상·육아 · crawling",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/051.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 120905
+    },
+    {
+      "path": "poses-100/052.png",
+      "category": "poses_100",
+      "title": "유모차",
+      "description": "일상·육아 · stroller",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/052.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 156860
+    },
+    {
+      "path": "poses-100/053.png",
+      "category": "poses_100",
+      "title": "책 읽기",
+      "description": "일상·육아 · reading-book",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/053.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 135970
+    },
+    {
+      "path": "poses-100/054.png",
+      "category": "poses_100",
+      "title": "헤드폰",
+      "description": "일상·육아 · headphones",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/054.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 141844
+    },
+    {
+      "path": "poses-100/055.png",
+      "category": "poses_100",
+      "title": "노트북 작업",
+      "description": "일상·육아 · laptop-work",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/055.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 133295
+    },
+    {
+      "path": "poses-100/056.png",
+      "category": "poses_100",
+      "title": "전력 질주",
+      "description": "일상·육아 · running-fast",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/056.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122702
+    },
+    {
+      "path": "poses-100/057.png",
+      "category": "poses_100",
+      "title": "장난감 자동차",
+      "description": "일상·육아 · toy-car",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/057.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 140991
+    },
+    {
+      "path": "poses-100/058.png",
+      "category": "poses_100",
+      "title": "슈퍼히어로 망토",
+      "description": "액션·놀이 · superhero-cape",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/058.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 127676
+    },
+    {
+      "path": "poses-100/059.png",
+      "category": "poses_100",
+      "title": "확성기 외침",
+      "description": "액션·놀이 · megaphone",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/059.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 118138
+    },
+    {
+      "path": "poses-100/060.png",
+      "category": "poses_100",
+      "title": "손가락으로 가리키기",
+      "description": "액션·놀이 · pointing",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/060.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 112651
+    },
+    {
+      "path": "poses-100/061.png",
+      "category": "poses_100",
+      "title": "살금살금 걷기",
+      "description": "액션·놀이 · tiptoe-sneak",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/061.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 107373
+    },
+    {
+      "path": "poses-100/062.png",
+      "category": "poses_100",
+      "title": "빙글빙글 돌기",
+      "description": "액션·놀이 · spinning",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/062.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 102112
+    },
+    {
+      "path": "poses-100/063.png",
+      "category": "poses_100",
+      "title": "미끄럼틀 타기",
+      "description": "액션·놀이 · sliding",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/063.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 142746
+    },
+    {
+      "path": "poses-100/064.png",
+      "category": "poses_100",
+      "title": "밧줄 오르기",
+      "description": "액션·놀이 · climbing-rope",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/064.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 86060
+    },
+    {
+      "path": "poses-100/065.png",
+      "category": "poses_100",
+      "title": "별 잡기",
+      "description": "액션·놀이 · catching-star",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/065.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 89114
+    },
+    {
+      "path": "poses-100/066.png",
+      "category": "poses_100",
+      "title": "깃발 흔들기",
+      "description": "액션·놀이 · waving-flag",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/066.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 114921
+    },
+    {
+      "path": "poses-100/067.png",
+      "category": "poses_100",
+      "title": "명상",
+      "description": "액션·놀이 · meditating",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/067.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 122219
+    },
+    {
+      "path": "poses-100/068.png",
+      "category": "poses_100",
+      "title": "근육 자랑",
+      "description": "액션·놀이 · flexing",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/068.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 120147
+    },
+    {
+      "path": "poses-100/069.png",
+      "category": "poses_100",
+      "title": "뒷모습",
+      "description": "도형·각도 · back-view",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/069.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 124700
+    },
+    {
+      "path": "poses-100/070.png",
+      "category": "poses_100",
+      "title": "옆모습 걷기",
+      "description": "도형·각도 · side-profile-walk",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/070.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 111631
+    },
+    {
+      "path": "poses-100/071.png",
+      "category": "poses_100",
+      "title": "위에서 본 납작",
+      "description": "도형·각도 · top-down-splat",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/071.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 109116
+    },
+    {
+      "path": "poses-100/072.png",
+      "category": "poses_100",
+      "title": "동글 공",
+      "description": "도형·각도 · curled-ball",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/072.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 124532
+    },
+    {
+      "path": "poses-100/073.png",
+      "category": "poses_100",
+      "title": "쭉 늘어나기",
+      "description": "도형·각도 · stretched-tall",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/073.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 84161
+    },
+    {
+      "path": "poses-100/074.png",
+      "category": "poses_100",
+      "title": "찹쌀떡처럼 눌리기",
+      "description": "도형·각도 · squished-mochi",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/074.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 73646
+    },
+    {
+      "path": "poses-100/075.png",
+      "category": "poses_100",
+      "title": "거꾸로",
+      "description": "도형·각도 · upside-down",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/075.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 117118
+    },
+    {
+      "path": "poses-100/076.png",
+      "category": "poses_100",
+      "title": "벽 너머 빼꼼",
+      "description": "도형·각도 · peeking-wall",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/076.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 100031
+    },
+    {
+      "path": "poses-100/077.png",
+      "category": "poses_100",
+      "title": "다리 꼬고 앉기",
+      "description": "도형·각도 · sitting-crossed",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/077.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 116354
+    },
+    {
+      "path": "poses-100/078.png",
+      "category": "poses_100",
+      "title": "엎드려 발 짓기",
+      "description": "도형·각도 · belly-kicking-feet",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/078.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 97891
+    },
+    {
+      "path": "poses-100/079.png",
+      "category": "poses_100",
+      "title": "얼굴 클로즈업",
+      "description": "도형·각도 · big-head-closeup",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/079.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 112747
+    },
+    {
+      "path": "poses-100/080.png",
+      "category": "poses_100",
+      "title": "아주 작은 모습",
+      "description": "도형·각도 · tiny-chibi",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/080.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 91299
+    },
+    {
+      "path": "poses-100/081.png",
+      "category": "poses_100",
+      "title": "풍선 타고 둥실",
+      "description": "도형·각도 · balloon-float",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/081.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 77005
+    },
+    {
+      "path": "poses-100/082.png",
+      "category": "poses_100",
+      "title": "만두처럼 감싸기",
+      "description": "도형·각도 · dumpling-wrap",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/082.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 97711
+    },
+    {
+      "path": "poses-100/083.png",
+      "category": "poses_100",
+      "title": "우산 쓰고 빗속",
+      "description": "계절·기념일 · umbrella-rain",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/083.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 153352
+    },
+    {
+      "path": "poses-100/084.png",
+      "category": "poses_100",
+      "title": "목도리·비니",
+      "description": "계절·기념일 · winter-scarf-beanie",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/084.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 128190
+    },
+    {
+      "path": "poses-100/085.png",
+      "category": "poses_100",
+      "title": "벚꽃 날리기",
+      "description": "계절·기념일 · cherry-blossom",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/085.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 124412
+    },
+    {
+      "path": "poses-100/086.png",
+      "category": "poses_100",
+      "title": "튜브 물놀이",
+      "description": "계절·기념일 · swim-ring",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/086.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 124950
+    },
+    {
+      "path": "poses-100/087.png",
+      "category": "poses_100",
+      "title": "생일 케이크",
+      "description": "계절·기념일 · birthday-cake",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/087.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 123737
+    },
+    {
+      "path": "poses-100/088.png",
+      "category": "poses_100",
+      "title": "선물 상자",
+      "description": "계절·기념일 · gift-box",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/088.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 138404
+    },
+    {
+      "path": "poses-100/089.png",
+      "category": "poses_100",
+      "title": "불꽃놀이",
+      "description": "계절·기념일 · sparkler",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/089.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 117191
+    },
+    {
+      "path": "poses-100/090.png",
+      "category": "poses_100",
+      "title": "네잎클로버",
+      "description": "계절·기념일 · lucky-clover",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/090.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 126135
+    },
+    {
+      "path": "poses-100/091.png",
+      "category": "poses_100",
+      "title": "트로피 우승",
+      "description": "계절·기념일 · trophy-winner",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/091.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 132757
+    },
+    {
+      "path": "poses-100/092.png",
+      "category": "poses_100",
+      "title": "왕관 쓰기",
+      "description": "계절·기념일 · crown-king",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/092.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119419
+    },
+    {
+      "path": "poses-100/093.png",
+      "category": "poses_100",
+      "title": "천사 고리",
+      "description": "계절·기념일 · angel-halo",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/093.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 110463
+    },
+    {
+      "path": "poses-100/094.png",
+      "category": "poses_100",
+      "title": "악마 뿔",
+      "description": "계절·기념일 · devil-horns",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/094.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 119493
+    },
+    {
+      "path": "poses-100/095.png",
+      "category": "poses_100",
+      "title": "돋보기 탐정",
+      "description": "계절·기념일 · detective-magnifier",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/095.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 136665
+    },
+    {
+      "path": "poses-100/096.png",
+      "category": "poses_100",
+      "title": "카메라 찰칵",
+      "description": "계절·기념일 · camera-snapshot",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/096.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 125132
+    },
+    {
+      "path": "poses-100/097.png",
+      "category": "poses_100",
+      "title": "주먹 지르기",
+      "description": "격투·다이빙 · punching",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/097.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 137663
+    },
+    {
+      "path": "poses-100/098.png",
+      "category": "poses_100",
+      "title": "발차기",
+      "description": "격투·다이빙 · kicking",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/098.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 130566
+    },
+    {
+      "path": "poses-100/099.png",
+      "category": "poses_100",
+      "title": "방패 들기",
+      "description": "격투·다이빙 · shield",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/099.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 136802
+    },
+    {
+      "path": "poses-100/100.png",
+      "category": "poses_100",
+      "title": "다이빙",
+      "description": "격투·다이빙 · diving",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/100.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 127063
+    },
+    {
+      "path": "poses-100/preview-100.png",
+      "category": "poses_100",
+      "title": "100종 미리보기 그리드",
+      "description": "10×10 미리보기(번호 001~100)",
+      "url": "https://gangdo98.github.io/assets/tosili/poses-100/preview-100.png",
+      "width": 1500,
+      "height": 1720,
+      "bytes": 939524
     }
   ]
 }
