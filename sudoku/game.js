@@ -541,9 +541,6 @@
     var el = $(id);
     if (el) el.hidden = true;
     openSheets = openSheets.filter(function (x) { return x !== id; });
-    if (!openSheets.length && S && S.running === false && !S.done && !S.failed) {
-      /* 일시정지 시트를 닫으면 다시 흐른다 */
-    }
   }
   function closeAll() { openSheets.slice().forEach(closeSheet); }
 
@@ -701,6 +698,9 @@
     duel.started = true;
     duel.myDone = false;
     duel.oppDone = false;
+    duel.ended = false;
+    duel.opp = null;
+    duel.oppMs = 0;
     closeSheet('sheetDuel');
     closeAll();
     startGame(lv, idx, { duel: duel.code });
