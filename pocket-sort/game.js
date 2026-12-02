@@ -1108,10 +1108,17 @@
       if (e.key === 'Escape') { G.sel = null; renderBoard(); }
     });
 
-    /* 판 통과 화면의 토실이 그림이 못 뜨면(오프라인 등) 기본 그림으로 */
-    var wp = $('#winPose');
+    /* 판 통과 화면의 토실이 그림 — 느린 회선에서 한 번 실패하면 한 번 더 시도하고,
+       그래도 안 되면(오프라인 등) 기본 그림으로 */
+    var wp = $('#winPose'), poseRetry = 0;
     if (wp) wp.addEventListener('error', function () {
-      if (wp.getAttribute('src') !== 'img/tosili.webp') wp.src = 'img/tosili.webp';
+      var src = wp.getAttribute('src') || '';
+      if (src.indexOf('img/pose/') === 0 && poseRetry < 2) {
+        poseRetry += 1;
+        (function (s, r) { setTimeout(function () { wp.src = s + '?r=' + r; }, 400 * r); }(src.split('?')[0], poseRetry));
+        return;
+      }
+      if (src !== 'img/tosili.webp') wp.src = 'img/tosili.webp';
     });
 
     /* 화면 크기가 바뀌면 판·코인을 다시 맞춘다 (주소창 접힘·회전 포함) */
