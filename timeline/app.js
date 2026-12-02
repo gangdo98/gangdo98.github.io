@@ -639,6 +639,7 @@
     if (!window.confirm('"' + it.title + '" 기록을 지울까요?\n지우면 되돌릴 수 없어요.')) return;
     ensureAuth().then(function () { return fb.ref.child(id).remove(); }).then(function () {
       if (F.id === id) resetForm(state.date);
+      setMsg('기록을 지웠어요.', 'ok');
       toast('삭제했어요');
     }).catch(function (err) {
       console.error('[timeline] 삭제 실패', err);
