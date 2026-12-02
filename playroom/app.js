@@ -38,6 +38,12 @@
       stage: null,
       idx: 0
     },
+    emoticons: {     // 이모티콘 갤러리: manifest에서 불러온 목록
+      list: [],
+      filter: 'all',
+      loading: true,
+      error: false
+    },
     roulette: {      // 할 일 고르고 토실빠/토실맘 뽑기
       task: null,    // 고른 할 일 id
       custom: {},    // 직접 추가한 할 일 { id: {label, at} }
@@ -48,8 +54,8 @@
   };
 
   /* 탭 해시 — #music 처럼, 짧게 #m 으로도 바로 열린다 */
-  const TAB_ALIAS = { stories: 'stories', yoga: 'yoga', games: 'games', music: 'music', wish: 'wish',
-    s: 'stories', y: 'yoga', g: 'games', m: 'music', w: 'wish' };
+  const TAB_ALIAS = { stories: 'stories', yoga: 'yoga', games: 'games', music: 'music', emoticon: 'emoticon', wish: 'wish',
+    s: 'stories', y: 'yoga', g: 'games', m: 'music', e: 'emoticon', w: 'wish' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -973,6 +979,7 @@
     else if (state.tab === 'yoga') board.innerHTML = renderYoga();
     else if (state.tab === 'games') board.innerHTML = renderGames();
     else if (state.tab === 'music') board.innerHTML = renderMusic();
+    else if (state.tab === 'emoticon') board.innerHTML = renderEmoticon();
     else board.innerHTML = renderWish();
 
     $$('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === state.tab ? 'true' : 'false'));
@@ -988,6 +995,7 @@
     if (push) {
       try { history.replaceState(null, '', '#' + tab); } catch (e) {}
     }
+    if (tab === 'emoticon') loadEmoticons();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1016,6 +1024,13 @@
     });
 
     document.addEventListener('click', (e) => {
+      const echip = e.target.closest('.echip');
+      if (echip) {
+        state.emoticons.filter = echip.dataset.efilter || 'all';
+        repaintEmoticon(true);
+        return;
+      }
+
       const chip = e.target.closest('.gchip');
       if (chip) {
         state.filter = chip.dataset.filter;
@@ -1084,6 +1099,23 @@
         state.yoga.stage = null;
         state.yoga.idx = 0;
         renderYogaInto(false);
+        return;
+      }
+
+      if (act === 'emobig') { openEmo(parseInt(btn.dataset.i, 10) || 0); return; }
+
+      if (act === 'emosave') { saveEmoticon(parseInt(btn.dataset.i, 10) || 0, btn); return; }
+
+      if (act === 'emozip') { saveAllEmoticons(); return; }
+
+      if (act === 'emoclose') { closeEmo(); return; }
+
+      if (act === 'emoreload') {
+        state.emoticons.loading = true;
+        state.emoticons.error = false;
+        emoLoading = null;
+        repaintEmoticon(true);
+        loadEmoticons();
         return;
       }
 
@@ -1179,6 +1211,10 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' || e.key === 'Esc') closeEmo();
+    });
   }
 
   function renderWishInto() {
@@ -1189,15 +1225,381 @@
     window.scrollTo({ top: scrollY, behavior: 'auto' });
   }
 
+  /* ───────── 화면: 이모티콘 갤러리 ───────── */
+  const EMO_MANIFEST = '../assets/tosili/manifest.json';
+  const EMO_STORE = 'tosil.playroom.emoticon.v1';
+  const EMO_CATS = [
+    { id: 'all', name: '전체' },
+    { id: 'poses_100', name: '낙서 포즈' },
+    { id: 'sticker', name: '스티커' },
+    { id: 'base', name: '기본 그림' }
+  ];
+
+  /* manifest의 파일 목록 → 이모티콘만 (미리보기·탭 아이콘·3D 보관 시트·배너는 제외) */
+  function pickEmoticons(files) {
+    const out = [];
+    (files || []).forEach(function (f) {
+      if (!f || !f.path) return;
+      const p = String(f.path);
+      if (f.category === 'poses_100') {
+        if (/preview/i.test(p)) return;
+      } else if (f.category === 'sticker') {
+        if (!/^stickers\/\d+\.png$/i.test(p)) return;
+      } else if (f.category === 'base') {
+        if (/4views|3d/i.test(p)) return;
+      } else {
+        return;
+      }
+      out.push({
+        path: p,
+        url: '../assets/tosili/' + p,
+        title: String(f.title || ''),
+        cat: f.category,
+        bytes: Number(f.bytes || 0),
+        file: p.split('/').pop()
+      });
+    });
+    const rank = { poses_100: 0, sticker: 1, base: 2 };
+    out.sort(function (a, b) {
+      const r = (rank[a.cat] || 9) - (rank[b.cat] || 9);
+      if (r) return r;
+      return a.path.localeCompare(b.path, 'en', { numeric: true });
+    });
+    return out;
+  }
+
+  function readEmoCache() {
+    try {
+      const raw = localStorage.getItem(EMO_STORE);
+      if (!raw) return null;
+      const v = JSON.parse(raw);
+      if (!v || !Array.isArray(v.list) || !v.list.length) return null;
+      return v.list;
+    } catch (e) { return null; }
+  }
+
+  let emoLoading = null;
+  function loadEmoticons() {
+    if (emoLoading) return emoLoading;
+    emoLoading = (async function () {
+      try {
+        const res = await fetch(EMO_MANIFEST, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const list = pickEmoticons(json.files);
+        if (!list.length) throw new Error('empty');
+        state.emoticons.list = list;
+        state.emoticons.error = false;
+        try { localStorage.setItem(EMO_STORE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
+      } catch (e) {
+        if (!state.emoticons.list.length) state.emoticons.error = true;
+      }
+      state.emoticons.loading = false;
+      repaintEmoticon(true);
+      return state.emoticons.list;
+    })();
+    return emoLoading;
+  }
+
+  function emoCount(cat) {
+    if (cat === 'all') return state.emoticons.list.length;
+    return state.emoticons.list.filter(function (it) { return it.cat === cat; }).length;
+  }
+
+  function emoGridHtml() {
+    const f = state.emoticons.filter;
+    let h = '<div class="emogrid" id="emoGrid">';
+    state.emoticons.list.forEach(function (it, i) {
+      if (f !== 'all' && it.cat !== f) return;
+      const label = it.title || it.file;
+      h += '<figure class="emo">' +
+        '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
+          '<img class="emo__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="256" height="256" loading="lazy" decoding="async">' +
+        '</button>' +
+        '<button class="emo__save" type="button" data-act="emosave" data-i="' + i + '" aria-label="' + esc(label) + ' 저장">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>' +
+        '</button>' +
+      '</figure>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function renderEmoticon() {
+    const E = state.emoticons;
+    let h = '<div class="intro">토실이 낙서 이모티콘 <b>' + (E.list.length || '130+') + '개</b>를 한곳에 모았어요. ' +
+      '그림을 누르면 크게 볼 수 있고, 칸 오른쪽 아래 <b>↓</b>로 바로 저장됩니다. ' +
+      '위의 <b>전체 저장</b>을 누르면 ZIP 파일 하나로 받아요.</div>';
+
+    if (E.loading) return h + '<p class="empty">이모티콘 목록을 불러오는 중…</p>';
+
+    if (E.error || !E.list.length) {
+      return h + '<p class="empty">이모티콘 목록을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 시도해 주세요.</p>' +
+        '<button class="emozip" type="button" data-act="emoreload">다시 불러오기</button>';
+    }
+
+    const mb = Math.round(E.list.reduce(function (s, it) { return s + (it.bytes || 0); }, 0) / 1048576);
+    h += '<div class="emotools">' +
+      '<button class="emozip" type="button" data-act="emozip" id="emoZipBtn">' +
+        '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5"/><path d="M4.5 17.5v2.2h15v-2.2"/></svg>' +
+        '전체 저장 <span class="emozip__n">' + E.list.length + '</span></button>' +
+      '<span class="emozip__size">ZIP 하나로<br>약 ' + (mb || 24) + 'MB</span>' +
+    '</div>';
+
+    h += '<div class="emoprog" id="emoProg" hidden><span class="emoprog__bar"><i class="emoprog__fill" id="emoProgFill"></i></span>' +
+      '<span class="emoprog__txt" id="emoProgTxt"></span></div>';
+
+    h += '<div class="groupnav emochips" role="group" aria-label="이모티콘 종류">' + EMO_CATS.map(function (c) {
+      return '<button class="echip' + (E.filter === c.id ? ' is-on' : '') + '" type="button" data-efilter="' + c.id + '">' +
+        esc(c.name) + ' ' + emoCount(c.id) + '</button>';
+    }).join('') + '</div>';
+
+    h += emoGridHtml();
+    h += '<p class="foot__note">토실이는 강도완 님 가족의 개인 캐릭터예요. 가족 사이트·스티커·게임에 자유롭게 써 주세요.</p>';
+    return h;
+  }
+
+  function repaintEmoticon(keepScroll) {
+    if (state.tab !== 'emoticon') return;
+    const board = $('#board');
+    if (!board) return;
+    const y = window.scrollY;
+    board.innerHTML = renderEmoticon();
+    if (keepScroll) window.scrollTo({ top: y, behavior: 'auto' });
+  }
+
+  /* 크게 보기 + 저장 모달 */
+  function openEmo(i) {
+    const it = state.emoticons.list[i];
+    if (!it) return;
+    closeEmo();
+    const label = it.title || it.file;
+    const el = document.createElement('div');
+    el.className = 'emodal';
+    el.id = 'emoModal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', label + ' 크게 보기');
+    el.innerHTML = '<div class="emodal__panel">' +
+      '<div class="emodal__imgwrap"><img class="emodal__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="512" height="512" decoding="async"></div>' +
+      '<span class="emodal__title">' + esc(label) + '</span>' +
+      '<span class="emodal__meta">' + esc(it.path) + '</span>' +
+      '<div class="emodal__acts">' +
+        '<button class="emodal__btn emodal__btn--save" type="button" data-act="emosave" data-i="' + i + '">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>저장하기</button>' +
+        '<button class="emodal__btn emodal__btn--close" type="button" data-act="emoclose">닫기</button>' +
+      '</div>' +
+      '<p class="emodal__hint">저장이 안 되면 그림을 길게 눌러 ‘이미지 저장’을 골라 주세요.</p>' +
+    '</div>';
+    el.addEventListener('click', function (e) { if (e.target === el) closeEmo(); });
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeEmo() {
+    const el = $('#emoModal');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    document.body.style.overflow = '';
+  }
+
+  function triggerDownload(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 20000);
+  }
+
+  async function saveEmoticon(i, btn) {
+    const it = state.emoticons.list[i];
+    if (!it) return;
+    if (btn) { btn.classList.remove('is-done'); btn.disabled = true; }
+    try {
+      const res = await fetch(it.url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      triggerDownload(blob, '토실이-' + (it.file || 'emoticon.png'));
+      if (btn) {
+        btn.classList.add('is-done');
+        setTimeout(function () { btn.classList.remove('is-done'); }, 1400);
+      }
+      toast('저장했어요 · 다운로드 폴더를 확인해 주세요');
+    } catch (e) {
+      try { window.open(it.url, '_blank', 'noopener'); } catch (err) {}
+      toast('그림을 새 창에서 열었어요 · 길게 눌러 저장해 주세요');
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  /* ZIP 만들기 — 압축 없이 담기(store). PNG는 어차피 잘 안 줄어서 이게 가장 빠릅니다. */
+  let crcTable = null;
+  function crc32(u8) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function makeZipBlob(entries) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const d = new Date();
+    const time = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+    const date = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+
+    entries.forEach(function (e) {
+      const name = enc.encode(e.name);
+      const data = e.data;
+      const crc = crc32(data);
+      const size = data.length;
+
+      const lh = new Uint8Array(30 + name.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, time, true);
+      lv.setUint16(12, date, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+
+      const cd = new Uint8Array(46 + name.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, time, true);
+      cv.setUint16(14, date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(name, 46);
+      central.push(cd);
+
+      offset += lh.length + size;
+    });
+
+    let cdSize = 0;
+    central.forEach(function (c) { cdSize += c.length; });
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+  }
+
+  let zipBusy = false;
+  async function saveAllEmoticons() {
+    if (zipBusy) return;
+    const list = state.emoticons.list;
+    if (!list.length) return;
+    zipBusy = true;
+    const btn = $('#emoZipBtn');
+    const prog = $('#emoProg'), fill = $('#emoProgFill'), txt = $('#emoProgTxt');
+    if (btn) btn.disabled = true;
+    if (prog) prog.hidden = false;
+    const setProg = function (done, total, note) {
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      if (fill) fill.style.width = pct + '%';
+      if (txt) txt.textContent = note || ('이미지 받는 중 ' + done + ' / ' + total + ' · ' + pct + '%');
+    };
+    setProg(0, list.length);
+
+    const queue = list.map(function (it, i) { return { it: it, i: i }; });
+    const got = [];
+    let done = 0, failed = 0;
+    const CONC = 4;
+
+    async function worker() {
+      while (queue.length) {
+        const job = queue.shift();
+        try {
+          const res = await fetch(job.it.url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          got.push({ i: job.i, name: 'tosili-emoticons/' + job.it.path, data: buf });
+        } catch (e) {
+          failed += 1;
+        }
+        done += 1;
+        setProg(done, list.length);
+      }
+    }
+
+    try {
+      const workers = [];
+      for (let k = 0; k < CONC; k++) workers.push(worker());
+      await Promise.all(workers);
+      if (!got.length) throw new Error('nothing');
+
+      got.sort(function (a, b) { return a.i - b.i; });
+      if (txt) txt.textContent = 'ZIP 만드는 중… (' + got.length + '개)';
+      if (fill) fill.style.width = '100%';
+      const blob = makeZipBlob(got);
+      triggerDownload(blob, '토실이-이모티콘-' + got.length + '개.zip');
+      if (txt) txt.textContent = 'ZIP 저장 완료 · ' + got.length + '개' + (failed ? ' · ' + failed + '개 실패' : '');
+      toast('이모티콘 ' + got.length + '개를 ZIP 하나로 저장했어요');
+      setTimeout(function () { const p = $('#emoProg'); if (p) p.hidden = true; }, 4200);
+    } catch (e) {
+      if (txt) txt.textContent = '전체 저장에 실패했어요 · 잠시 뒤 다시 시도해 주세요';
+      toast('전체 저장에 실패했어요 · 잠시 뒤 다시 시도해 주세요');
+    }
+
+    zipBusy = false;
+    const b2 = $('#emoZipBtn');
+    if (b2) b2.disabled = false;
+  }
+
   /* ───────── 시작 ───────── */
   function start() {
     loadLocal();
     const hash = (location.hash || '').replace('#', '').toLowerCase();
     state.tab = TAB_ALIAS[hash] || 'stories';
+    const cachedEmo = readEmoCache();
+    if (cachedEmo) { state.emoticons.list = cachedEmo; state.emoticons.loading = false; }
     render();
     wire();
     initSync();
     paintCounts();
+    if (state.tab === 'emoticon' || cachedEmo) loadEmoticons();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
