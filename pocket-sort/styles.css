@@ -223,8 +223,8 @@ input,select{font:inherit;color:inherit}
     rgba(64,36,8,.10) 82%,rgba(64,36,8,.24) 100%)}
 /* 맨 위 층 — 맨 위 동전의 앞면 둘레를 따라 둥글게 덮이는 돔. 그 아래가 원기둥 몸통이 된다.
    (얼굴 코인의 위호가 돔의 아래를 가려, 위로 삐져나온 초승달만 보인다 = 맨 위 동전의 옆면) */
-.band--top{height:calc(var(--band-step) + var(--coin-h) * .5);
-  border-radius:50% 50% 3px 3px / calc(var(--coin-h) * .5) calc(var(--coin-h) * .5) 3px 3px;
+.band--top{height:calc(var(--band-step) + var(--coin) * .32);
+  border-radius:50% 50% 3px 3px / calc(var(--coin) * .32) calc(var(--coin) * .32) 3px 3px;
   background:
     linear-gradient(180deg,
       rgba(255,255,255,.85) 0,
