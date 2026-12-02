@@ -133,14 +133,14 @@ html[data-theme="dark"] .rowcard__ico--mint{background:#14301F;color:#6DD3A5}
   user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:filter .18s ease}
 .cell{position:relative;display:flex;align-items:center;justify-content:center;background:var(--card);
   border-right:1px solid var(--line);border-bottom:1px solid var(--line);
-  font-size:clamp(19px,6.9vw,28px);font-weight:500;line-height:1;color:var(--ink);
+  font-size:clamp(19px,6.9vw,28px);font-weight:550;line-height:1;color:var(--ink);
   font-variant-numeric:tabular-nums;transition:background .07s linear}
 .cell.cR{border-right:0}
 .cell.cB{border-bottom:0}
 .cell.bR{border-right:2px solid var(--navy)}
 .cell.bB{border-bottom:2px solid var(--navy)}
-.cell.is-given{color:var(--ink);font-weight:500}
-.cell.is-user{color:var(--blue);font-weight:600}
+.cell.is-given{color:var(--ink);font-weight:550}
+.cell.is-user{color:var(--blue);font-weight:650}
 .cell.peer{background:var(--hl)}
 .cell.same{background:var(--same)}
 .cell.err{background:var(--red-soft);color:var(--red)}
@@ -189,6 +189,12 @@ html[data-theme="dark"] .key.done b{color:#4C5A72}
 
 .paused .board{filter:blur(8px) saturate(.8)}
 .paused .pad,.paused .tools{opacity:.35;pointer-events:none}
+
+.cheer{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;
+  padding:6px 12px;border-radius:12px;background:var(--blue-soft);color:var(--ink-2);
+  font-size:11px;font-weight:700;letter-spacing:-.01em;align-self:center;max-width:100%}
+.cheer img{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
+.cheer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ───────────── 시트 ───────────── */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;

@@ -78,6 +78,16 @@
 
   function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
 
+  function setCheer(text) {
+    var el = $('cheerText');
+    if (el) el.textContent = text;
+  }
+  var CHEERS = [
+    '토실이: 한 칸씩 천천히, 같이 풀어요',
+    '토실이: 메모를 켜면 후보 숫자를 적을 수 있어요',
+    '토실이: 같은 숫자를 길게 누르면 빠른 입력이 켜져요'
+  ];
+
   /* ───────── 효과음 ───────── */
   var AC = null;
   function sfx(kind) {
@@ -217,6 +227,7 @@
       $('duelBar').hidden = true;
     }
     saveGame(true);
+    setCheer(CHEERS[(idx + (level === 'hard' ? 1 : 0)) % CHEERS.length]);
     if (!opts.restore) {
       if (S.daily) toast('데일리 퍼즐 · ' + LV[level]);
     }
@@ -451,6 +462,7 @@
       S.score = Math.max(0, S.score - 25);
       sfx('bad');
       vibrate(40);
+      setCheer('토실이: 괜찮아요, 지우개로 지우고 다시 골라요');
     }
     S.arm = d;
     render();
@@ -576,6 +588,7 @@
     var h = E.findHint(S.grid, S.solution);
     if (!h) { toast('지금은 알려 줄 빈 칸이 없어요'); return; }
     hint = h;
+    setCheer('토실이: 이유를 읽어 보면 다음 칸이 보여요');
     var r = Math.floor(h.cell / 9) + 1, c = (h.cell % 9) + 1;
     $('hintWhy').innerHTML = '<span>' + h.why + '</span>';
     $('hintCell').innerHTML = '<i>' + r + '행 ' + c + '열</i> 에 <i>' + h.digit + '</i> 을(를) 넣으면 돼요.';
