@@ -207,11 +207,12 @@ input,select{font:inherit;color:inherit}
   border-radius:3px;
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.72) 0,
-      rgba(255,255,255,.26) calc(var(--band-step) * .45),
-      rgba(255,255,255,0) calc(var(--band-step) * .8),
-      rgba(58,32,6,.16) calc(100% - 2px),
-      rgba(58,32,6,.30) 100%),
+      rgba(255,255,255,.95) 0,
+      rgba(255,255,255,.95) 1.2px,
+      rgba(255,255,255,.30) calc(var(--band-step) * .5),
+      rgba(255,255,255,0) calc(var(--band-step) * .85),
+      rgba(58,32,6,.20) calc(100% - 2.2px),
+      rgba(58,32,6,.42) 100%),
     var(--face);
   box-shadow:0 1px 1px -1px rgba(110,74,30,.45)}
 /* 원기둥 명암 — 가운데는 밝고 양옆은 어둡게 */
