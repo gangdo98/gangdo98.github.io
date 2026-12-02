@@ -202,35 +202,33 @@ input,select{font:inherit;color:inherit}
   border-radius:50%;
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.95) 0,
-      rgba(255,255,255,.95) 1px,
-      rgba(255,255,255,.30) calc(var(--band-step) * .22),
-      rgba(255,255,255,.10) calc(var(--band-step) * .45),
-      rgba(255,255,255,0) calc(var(--band-step) * .62),
-      rgba(70,42,10,.05) calc(var(--band-step) * .72),
-      rgba(70,42,10,.24) calc(var(--band-step) - 1.2px),
-      rgba(70,42,10,.40) calc(var(--band-step) - .1px),
-      rgba(70,42,10,.24) 100%),
+      rgba(255,255,255,.88) 0,
+      rgba(255,255,255,.88) .9px,
+      rgba(255,255,255,.34) calc(var(--band-step) * .20),
+      rgba(255,255,255,.14) calc(var(--band-step) * .44),
+      rgba(255,255,255,.02) calc(var(--band-step) * .66),
+      rgba(255,255,255,0) calc(var(--band-step) * .74),
+      var(--rim) calc(var(--band-step) - 1.7px),
+      var(--rim) 100%),
     var(--face);
   box-shadow:0 1px 1px -1px rgba(110,74,30,.30)}
 /* 원판 명암 — 가운데는 밝고 양옆은 어둡게 (얇은 띠라 옅게) */
 .band::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(90deg,
-    rgba(64,36,8,.11) 0%,rgba(64,36,8,.02) 14%,
-    rgba(255,255,255,.09) 36%,rgba(255,255,255,.02) 55%,
-    rgba(64,36,8,.04) 85%,rgba(64,36,8,.10) 100%)}
+    rgba(64,36,8,.08) 0%,rgba(64,36,8,.01) 15%,
+    rgba(255,255,255,.07) 36%,rgba(255,255,255,.02) 55%,
+    rgba(64,36,8,.03) 85%,rgba(64,36,8,.07) 100%)}
 /* 맨 위 원판 — 더미의 꼭대기. 돔 대신 얇은 타원 테두리로 끝나고, 윗면이 빛을 받아 밝다. */
 .band--top{
   background:
     linear-gradient(180deg,
-      rgba(255,255,255,.97) 0,
-      rgba(255,255,255,.97) 1.1px,
-      rgba(255,255,255,.42) calc(var(--band-step) * .26),
-      rgba(255,255,255,.20) calc(var(--band-step) * .50),
-      rgba(255,255,255,.04) calc(var(--band-step) * .70),
-      rgba(255,255,255,0) calc(var(--band-step) * .88),
-      rgba(70,42,10,.20) calc(var(--band-step) - .2px),
-      rgba(70,42,10,.10) 100%),
+      rgba(255,255,255,.95) 0,
+      rgba(255,255,255,.95) 1px,
+      rgba(255,255,255,.46) calc(var(--band-step) * .24),
+      rgba(255,255,255,.26) calc(var(--band-step) * .52),
+      rgba(255,255,255,.06) calc(var(--band-step) * .74),
+      rgba(255,255,255,0) calc(var(--band-step) * .90),
+      rgba(255,255,255,0) 100%),
     var(--face);
   box-shadow:inset 0 1.2px 0 rgba(255,255,255,.35),0 1px 2px -1px rgba(110,74,30,.30)}
 .band--top::before{border-radius:inherit}
