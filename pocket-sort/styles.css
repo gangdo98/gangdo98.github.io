@@ -154,7 +154,7 @@ input,select{font:inherit;color:inherit}
    pile 은 아래→위(column-reverse)로 쌓는다. DOM: [얼굴 코인, 옆면 밴드…]
    → 얼굴 코인이 포켓 바닥에 놓이고, 그 위로 코인 옆면이 층층이 올라간다. */
 .pile{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
-  width:100%;height:100%;gap:1px;min-height:0}
+  width:100%;height:100%;gap:0;min-height:0}
 .pile--empty{position:relative}
 .pile--empty::after{content:"";position:absolute;left:50%;bottom:8%;width:64%;height:16%;transform:translateX(-50%);
   border-radius:50%;border:1.5px dashed rgba(190,146,98,.45);background:rgba(255,255,255,.35)}
@@ -166,8 +166,7 @@ input,select{font:inherit;color:inherit}
     repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 .8px,rgba(255,255,255,0) .8px 5px),
     linear-gradient(90deg,rgba(90,50,10,.12) 0%,rgba(90,50,10,0) 12%,rgba(90,50,10,0) 88%,rgba(90,50,10,.12) 100%),
     linear-gradient(180deg,var(--face) 0%,var(--face) 52%,var(--rim) 88%,var(--rim) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(90,50,10,.16),
-    0 .5px 0 rgba(255,255,255,.4)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 1px rgba(90,50,10,.18)}
 .band--hidden{background:
     linear-gradient(90deg,rgba(90,50,10,.1) 0%,rgba(90,50,10,0) 12%,rgba(90,50,10,0) 88%,rgba(90,50,10,.1) 100%),
     linear-gradient(180deg,#F1EBDD 0%,#E3DAC8 52%,#C6B7A0 88%,#C6B7A0 100%)}
