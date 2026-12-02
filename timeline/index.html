@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261130h">
+<link rel="stylesheet" href="styles.css?v=20261202a">
 </head>
 <body>
 
@@ -78,6 +78,7 @@
     <!-- ───────── 1. 분기 달력 ───────── -->
     <section class="panel is-active" id="panel-quarter" aria-label="분기 달력 보기">
       <div class="qtrs" id="qtrTabs" role="tablist" aria-label="분기 선택"></div>
+      <p class="calhint" id="calHint">날짜를 누르면 그 날 기록을 보고, 새 일정을 남길 수 있어요</p>
       <div class="calendars" id="calendars" aria-live="polite"></div>
 
       <div class="section">
@@ -116,13 +117,77 @@
   </footer>
 </div>
 
-<!-- ───────── 하단 플로팅 버튼 (왼쪽 ↑ 맨 위로 · 오른쪽 🏠 메인) ───────── -->
+<!-- ───────── 하단 플로팅 버튼 (왼쪽 ↑ 맨 위로 · 오른쪽 ＋ 일정 추가 · 🏠 메인) ───────── -->
 <button class="fab fab--top" id="toTop" type="button" aria-label="맨 위로">↑</button>
+<button class="fab fab--add" id="addBtn" type="button" aria-label="오늘 날짜로 일정 등록">＋</button>
 <a class="fab fab--home" href="https://gangdo98.github.io/" aria-label="메인 포털로 이동">
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
 </a>
 
-<script src="app.js?v=20261128c"></script>
+<!-- ───────── 날짜 시트: 그 날 기록 보기 + 일정·기록 등록/수정 ───────── -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__scrim" data-action="sheet-close" aria-hidden="true"></div>
+  <section class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetDate" tabindex="-1">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <header class="sheet__head">
+      <div class="sheet__head-main">
+        <p class="sheet__date" id="sheetDate">날짜</p>
+        <p class="sheet__sub" id="sheetSub"></p>
+      </div>
+      <button class="sheet__close" type="button" data-action="sheet-close" aria-label="닫기">✕</button>
+    </header>
+    <div class="sheet__body" id="sheetBody">
+      <div class="sheet__list" id="sheetList"></div>
+
+      <form class="evform" id="evForm" autocomplete="off" novalidate>
+        <input type="hidden" id="evId" value="">
+        <div class="evform__head">
+          <h3 class="evform__title" id="evFormTitle">이 날에 남기기</h3>
+          <button class="evform__cancel" type="button" data-action="form-cancel" hidden>취소</button>
+        </div>
+
+        <label class="evform__label" for="evTitle">제목</label>
+        <input class="evform__input" id="evTitle" type="text" maxlength="60" placeholder="예: 산부인과 정기검진" enterkeyhint="done">
+
+        <p class="evform__label">분류</p>
+        <div class="evform__chips" id="evThemes" role="group" aria-label="분류"></div>
+
+        <div class="evform__row">
+          <div class="evform__seg" id="evStatus" role="group" aria-label="상태">
+            <button class="evform__segbtn" type="button" data-ev-status="planned" aria-pressed="false">예정</button>
+            <button class="evform__segbtn" type="button" data-ev-status="done" aria-pressed="false">기록 완료</button>
+          </div>
+          <label class="evform__imp"><input type="checkbox" id="evImportant"><span>★ 중요</span></label>
+        </div>
+
+        <div class="evform__row evform__row--date">
+          <label class="evform__inlinelabel" for="evDate">날짜</label>
+          <input class="evform__date" id="evDate" type="date" min="2026-10-01" max="2027-12-31">
+        </div>
+
+        <label class="evform__label" for="evMemo">메모 <span>선택</span></label>
+        <textarea class="evform__memo" id="evMemo" rows="2" maxlength="200" placeholder="짧게 적어 두면 나중에 보기 좋아요"></textarea>
+
+        <p class="evform__msg" id="evMsg" role="status" aria-live="polite"></p>
+
+        <div class="evform__acts">
+          <button class="evform__del" type="button" id="evDel" hidden>삭제</button>
+          <button class="evform__save" type="submit" id="evSave">등록</button>
+        </div>
+      </form>
+
+      <p class="sheet__note">공개 페이지예요. 이름·연락처처럼 개인정보는 적지 마세요.</p>
+      <p class="sheet__sync" id="sheetSync"></p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="app.js?v=20261202a"></script>
 <script>
   /* PWA — 서비스 워커 등록. 실패해도 화면 기능은 그대로입니다.
      sw.js 가 설치 때 화면 자산을 미리 받아 두고, 여기서는 이 화면이 실제로 쓴

@@ -16,8 +16,26 @@
   });
 
   var state = { view: 'quarter', quarter: '26-4Q', theme: 'all', status: 'all', date: null };
-  var DATA = null, THEMES = [], ITEMS = [];
+  var DATA = null, THEMES = [], ITEMS = [], BASE_ITEMS = [], USER_ITEMS = [];
   var TODAY = isoOf(new Date());
+
+  /* ── 가족 Firebase (tosil-family) ─────────────
+     다른 가족 사이트(놀이방 게임들)와 같은 DB를 씁니다. 보안 규칙이 로그인을
+     요구하고 `tosil_story/playroom/...` 아래만 열어 주기 때문에, 타임라인에 직접
+     남긴 기록도 그 아래(`tosil_story/playroom/timeline/events`)에 익명 인증으로
+     저장합니다. 저장이 안 되면 화면은 기존 고정 기록만으로 그대로 돌아갑니다. */
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyCvKMCwlJ-C0hgNQU_9mdWckhWciYa49js',
+    authDomain: 'tosil-family.firebaseapp.com',
+    databaseURL: 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'tosil-family',
+    storageBucket: 'tosil-family.firebasestorage.app',
+    messagingSenderId: '1017568368990',
+    appId: '1:1017568368990:web:f6a30f86556847b01957cf'
+  };
+  var FB_PATH = 'tosil_story/playroom/timeline/events';
+  var LS_THEME = 'tosil.timeline.lastTheme.v1';
+  var fb = { booted: false, db: null, ref: null, auth: null, uid: null, ready: null, offset: 0, sync: 'init' };
 
   /* ── 작은 도구들 ───────────────────────────── */
   function $(sel) { return document.querySelector(sel); }
@@ -42,6 +60,8 @@
     return Math.round((b - a) / 86400000);
   }
   function truncate(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function nowMs() { return Date.now() + (fb.offset || 0); }
+  function isValidISO(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
 
   function quarterOf(iso) {
     var y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
@@ -70,6 +90,10 @@
   function itemsOn(iso) {
     return ITEMS.filter(function (it) { return passes(it) && covers(it, iso); });
   }
+  /* 날짜 시트는 필터와 상관없이 그 날의 기록을 모두 보여 줍니다 */
+  function itemsOnAll(iso) {
+    return ITEMS.filter(function (it) { return covers(it, iso); });
+  }
   function itemsInMonth(y, m) {
     var key = monthKey(y, m);
     return ITEMS.filter(function (it) { return passes(it) && it.date.slice(0, 7) === key; });
@@ -77,6 +101,17 @@
   function itemsInQuarter(q) {
     var keys = q.months.map(function (mm) { return monthKey(mm[0], mm[1]); });
     return ITEMS.filter(function (it) { return passes(it) && keys.indexOf(it.date.slice(0, 7)) !== -1; });
+  }
+  function byId(id) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
+    return null;
+  }
+  function cmpItems(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    if (!!a.important !== !!b.important) return a.important ? -1 : 1;
+    var aa = a.at || 0, bb = b.at || 0;
+    if (aa !== bb) return aa - bb;
+    return 0;
   }
 
   /* ── 카드 ─────────────────────────────────── */
@@ -118,6 +153,14 @@
     return '<div class="follow"><p class="follow__label">후속 예정</p><ul>' + rows + '</ul></div>';
   }
 
+  function actsHTML(item) {
+    if (!item._user) return '';
+    return '<div class="card__acts">' +
+      '<button class="act" type="button" data-edit="' + esc(item.id) + '" aria-label="' + esc(item.title) + ' 수정">수정</button>' +
+      '<button class="act act--del" type="button" data-del="' + esc(item.id) + '" aria-label="' + esc(item.title) + ' 삭제">삭제</button>' +
+      '</div>';
+  }
+
   function cardHTML(item, opts) {
     opts = opts || {};
     var t = themeOf(item.theme);
@@ -126,16 +169,17 @@
     var detail = item.detail
       ? '<details class="more"><summary>자세히 보기</summary><p>' + esc(item.detail) + '</p></details>'
       : '';
-    return '<article class="card" data-theme="' + item.theme + '" style="--tc:' + t.deep + ';--ts:' + t.soft + '">' +
+    return '<article class="card' + (item._user ? ' card--user' : '') + '" data-theme="' + item.theme + '" style="--tc:' + t.deep + ';--ts:' + t.soft + '">' +
       '<div class="card__top">' +
         '<span class="badge ' + (done ? 'badge--done' : 'badge--plan') + '">' + (done ? '기록 완료' : '예정') + '</span>' +
+        (item.important ? '<span class="badge badge--imp">★ 중요</span>' : '') +
         '<span class="tag"><span aria-hidden="true">' + t.emoji + '</span>' + esc(t.label) + '</span>' +
         (dd ? '<span class="dday">' + dd + '</span>' : '') +
         (opts.hideDate ? '' : '<span class="card__date">' + esc(dateLabel(item)) + '</span>') +
       '</div>' +
       '<h3 class="card__title">' + esc(item.title) + '</h3>' +
       (item.memo ? '<p class="card__memo">' + esc(item.memo) + '</p>' : '') +
-      detail + followHTML(item) +
+      detail + followHTML(item) + actsHTML(item) +
       '</article>';
   }
 
@@ -213,26 +257,23 @@
       if (iso === TODAY) cls += ' is-today';
       if (iso === state.date) cls += ' is-selected';
 
-      var seen = {}, dots = '';
+      var seen = {}, dots = '', hasImp = false;
       list.forEach(function (it) {
+        if (it.important) hasImp = true;
         if (!seen[it.theme]) { seen[it.theme] = 1; dots += '<i style="--c:' + themeOf(it.theme).color + '"></i>'; }
       });
 
-      var label = m + '월 ' + d + '일 ' + WEEK[dow] + '요일' + (list.length ? ', ' + list.length + '건' : '');
+      var label = m + '월 ' + d + '일 ' + WEEK[dow] + '요일' + (list.length ? ', ' + list.length + '건' : '') +
+        (hasImp ? ', 중요 기록 있음' : '') + ' — 눌러서 기록 보기·남기기';
 
-      if (list.length) {
-        cells += '<button class="' + cls + '" type="button" data-date="' + iso + '" aria-label="' + label +
-          '" aria-pressed="' + (iso === state.date) + '">' +
-          '<span class="cal__num">' + d + '</span>' +
-          (dots ? '<span class="cal__dots" aria-hidden="true">' + dots + '</span>' : '') +
-          '</button>';
-      } else {
-        cells += '<span class="' + cls + '" aria-hidden="true"><span class="cal__num">' + d + '</span></span>';
-      }
+      /* 날짜가 있는 칸은 모두 눌러서 그 날 기록을 보고 새로 남길 수 있습니다 */
+      cells += '<button class="' + cls + '" type="button" data-date="' + iso + '" aria-label="' + label +
+        '" aria-pressed="' + (iso === state.date) + '">' +
+        '<span class="cal__num">' + d + '</span>' +
+        (hasImp ? '<span class="cal__imp" aria-hidden="true">★</span>' : '') +
+        (dots ? '<span class="cal__dots" aria-hidden="true">' + dots + '</span>' : '') +
+        '</button>';
     }
-
-    var panel = '';
-    if (state.date && state.date.slice(0, 7) === monthKey(y, m)) panel = dayPanelHTML(state.date);
 
     return '<section class="calcard">' +
       '<div class="calcard__head">' +
@@ -245,26 +286,7 @@
             '" role="columnheader">' + w + '</span>';
         }).join('') +
         cells +
-      '</div>' + panel +
-      '</section>';
-  }
-
-  function dayPanelHTML(iso) {
-    var list = itemsOn(iso);
-    var d = parseISO(iso);
-    var monthOnly = list.length > 0 && list.every(function (it) { return it.precision === 'month'; });
-    var heading = monthOnly
-      ? d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 <span>날짜 미정</span>'
-      : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <span>' + WEEK[d.getDay()] + '요일</span>';
-    var body = list.length
-      ? list.map(function (it) { return cardHTML(it, { hideDate: true }); }).join('')
-      : '<p class="empty">이 날짜에는 선택한 필터에 맞는 기록이 없어요.</p>';
-    return '<section class="daypanel" id="daypanel" aria-label="' + (monthOnly ? (d.getMonth() + 1) + '월 중 기록' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 기록') + '">' +
-      '<div class="daypanel__head">' +
-        '<p class="daypanel__date">' + heading + '</p>' +
-        '<button class="daypanel__close" type="button" data-action="close-day" aria-label="날짜 상세 닫기">닫기 ✕</button>' +
       '</div>' +
-      '<div class="daypanel__body">' + body + '</div>' +
       '</section>';
   }
 
@@ -310,7 +332,7 @@
         '<span class="month__count">' + (list.length ? list.length + '건' : '기록 없음') + '</span>' +
         '</div>';
       if (!list.length) return '<section class="month month--empty">' + head + '</section>';
-      list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      list.sort(cmpItems);
       return '<section class="month">' + head +
         list.map(function (it) { return cardHTML(it, { hideDate: false }); }).join('') +
         '</section>';
@@ -359,15 +381,353 @@
     render();
   }
 
-  function toggleDate(iso) {
-    state.date = state.date === iso ? null : iso;
+  /* ────────────── 날짜 시트 (그 날 기록 + 등록/수정 폼) ────────────── */
+  var F = { id: null, theme: 'family', status: 'planned' };
+
+  function lastTheme() {
+    try {
+      var v = localStorage.getItem(LS_THEME);
+      if (v) return v;
+    } catch (e) {}
+    return 'family';
+  }
+  function saveLastTheme(t) { try { localStorage.setItem(LS_THEME, t); } catch (e) {} }
+
+  function setSync(status) {
+    fb.sync = status;
+    var el = $('#sheetSync');
+    if (!el) return;
+    el.innerHTML = status === 'ok'
+      ? '가족 모두와 함께 보는 기록 · 저장하면 다른 폰에도 보여요'
+      : status === 'fail'
+        ? '지금은 가족 기록 서버에 연결하지 못했어요 · 저장이 안 될 수 있어요'
+        : '가족 기록 서버에 연결하는 중…';
+  }
+
+  function sheetHeader(iso) {
+    var d = parseISO(iso);
+    $('#sheetDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()] + '요일';
+    var list = itemsOnAll(iso);
+    var mine = list.filter(function (it) { return it._user; }).length;
+    $('#sheetSub').textContent = list.length
+      ? '이 날 기록 ' + list.length + '건' + (mine ? ' · 직접 남긴 ' + mine + '건은 고치거나 지울 수 있어요' : '')
+      : '아직 남긴 기록이 없어요';
+    return list;
+  }
+
+  function renderSheetList() {
+    if (!state.date) return;
+    var list = sheetHeader(state.date);
+    $('#sheetList').innerHTML = list.length
+      ? list.map(function (it) { return cardHTML(it, { hideDate: true }); }).join('')
+      : '<p class="sheet__empty">아래에 제목을 적으면 이 날 기록으로 남아요.</p>';
+  }
+
+  /* 필터·원격 갱신 뒤 시트 내용만 다시 그립니다 (입력 중인 폼은 건드리지 않음) */
+  function refreshSheet() {
+    var s = $('#sheet');
+    if (!s || s.hidden || !state.date) return;
+    renderSheetList();
+  }
+
+  function openSheet(iso, opts) {
+    opts = opts || {};
+    if (!isValidISO(iso)) return;
+    var q = quarterOf(iso);
+    if (q) state.quarter = q;
+    state.date = iso;
     render();
-    if (state.date) {
-      requestAnimationFrame(function () {
-        var p = document.getElementById('daypanel');
-        if (p) p.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      });
+    sheetHeader(iso);
+    renderSheetList();
+    if (opts.editId) {
+      var it = byId(opts.editId);
+      if (it) fillForm(it); else resetForm(iso);
+    } else {
+      resetForm(iso);
     }
+    $('#sheet').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    var body = $('#sheetBody');
+    if (body) body.scrollTop = 0;
+    var panel = $('.sheet__panel');
+    if (panel) { try { panel.focus({ preventScroll: true }); } catch (e) {} }
+    setSync(fb.sync);
+    if (opts.editId) scrollFormIntoView();
+  }
+
+  function closeSheet() {
+    var s = $('#sheet');
+    if (!s || s.hidden) return;
+    s.hidden = true;
+    document.documentElement.style.overflow = '';
+    state.date = null;
+    resetForm(null);
+    render();
+  }
+
+  function scrollFormIntoView() {
+    var form = $('#evForm');
+    if (!form) return;
+    requestAnimationFrame(function () {
+      try { form.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+    });
+  }
+
+  /* ── 폼 ─────────────────────────────── */
+  function renderFormChips() {
+    var box = $('#evThemes');
+    if (!box) return;
+    box.innerHTML = THEMES.map(function (t) {
+      return '<button class="evchip' + (F.theme === t.id ? ' is-on' : '') + '" type="button" data-ev-theme="' + t.id +
+        '" aria-pressed="' + (F.theme === t.id) + '" style="--tc:' + t.deep + ';--ts:' + t.soft + '">' +
+        '<span aria-hidden="true">' + t.emoji + '</span>' + esc(t.label) + '</button>';
+    }).join('');
+  }
+
+  function setTheme(t) {
+    F.theme = t;
+    if (!THEMES.length) return;
+    var box = $('#evThemes');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ev-theme]'), function (b) {
+      var on = b.getAttribute('data-ev-theme') === t;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+
+  function setStatus(s) {
+    F.status = s === 'done' ? 'done' : 'planned';
+    var box = $('#evStatus');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ev-status]'), function (b) {
+      var on = b.getAttribute('data-ev-status') === F.status;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+
+  function syncFormButtons() {
+    var editing = !!F.id;
+    $('#evFormTitle').textContent = editing ? '남긴 기록 고치기' : '이 날에 남기기';
+    $('#evSave').textContent = editing ? '수정 저장' : '등록';
+    $('#evDel').hidden = !editing;
+    $('#evForm').classList.toggle('is-editing', editing);
+    var cancel = $('[data-action="form-cancel"]');
+    if (cancel) cancel.hidden = !editing;
+  }
+
+  function setMsg(text, kind) {
+    var el = $('#evMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('is-ok', kind === 'ok');
+  }
+
+  function resetForm(iso) {
+    F.id = null;
+    if (!$('#evForm')) return;
+    $('#evId').value = '';
+    $('#evTitle').value = '';
+    $('#evMemo').value = '';
+    $('#evImportant').checked = false;
+    $('#evDate').value = iso || state.date || TODAY;
+    setTheme(lastTheme());
+    setStatus((iso || state.date || TODAY) >= TODAY ? 'planned' : 'done');
+    syncFormButtons();
+    setMsg('');
+  }
+
+  function fillForm(item) {
+    F.id = item.id;
+    $('#evId').value = item.id;
+    $('#evTitle').value = item.title || '';
+    $('#evMemo').value = item.memo || '';
+    $('#evImportant').checked = !!item.important;
+    $('#evDate').value = item.date;
+    setTheme(item.theme || 'family');
+    setStatus(item.status === 'done' ? 'done' : 'planned');
+    syncFormButtons();
+    setMsg('');
+  }
+
+  /* ── 저장 · 수정 · 삭제 ─────────────────── */
+  function ensureAuth() {
+    if (!fb.ref) return Promise.reject(new Error('no-db'));
+    if (fb.uid) return Promise.resolve(fb.uid);
+    return fb.ready.then(function (uid) {
+      if (!uid) throw new Error('no-auth');
+      fb.uid = uid;
+      return uid;
+    });
+  }
+
+  function readForm() {
+    var title = ($('#evTitle').value || '').trim();
+    var date = $('#evDate').value;
+    if (!title) { setMsg('제목을 적어 주세요.'); $('#evTitle').focus(); return null; }
+    if (!isValidISO(date)) { setMsg('날짜를 다시 골라 주세요.'); return null; }
+    if (quarterOf(date) === null) { setMsg('날짜는 지금 타임라인 범위(2026.10 – 2027.12) 안에서 골라 주세요.'); return null; }
+    return {
+      date: date,
+      theme: F.theme,
+      status: F.status,
+      title: title.slice(0, 60),
+      memo: ($('#evMemo').value || '').trim().slice(0, 200),
+      important: !!$('#evImportant').checked
+    };
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    setMsg('');
+    var data = readForm();
+    if (!data) return;
+
+    var btn = $('#evSave');
+    var editingId = F.id;
+    btn.disabled = true;
+    btn.textContent = '저장 중…';
+
+    var job = editingId ? updateEvent(editingId, data) : createEvent(data);
+    job.then(function () {
+      saveLastTheme(data.theme);
+      state.quarter = quarterOf(data.date) || state.quarter;
+      state.date = data.date;
+      render();
+      resetForm(data.date);
+      renderSheetList();
+      setMsg(editingId ? '고친 내용을 저장했어요.' : '이 날 기록으로 남겼어요.', 'ok');
+      toast(editingId ? '고쳐서 저장했어요' : '저장했어요');
+    }).catch(function (err) {
+      console.error('[timeline] 저장 실패', err);
+      setMsg(err && err.code === 'PERMISSION_DENIED'
+        ? '저장 권한이 없어요. 잠시 뒤 다시 시도해 주세요.'
+        : '저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+    }).then(function () {
+      btn.disabled = false;
+      syncFormButtons();
+    });
+  }
+
+  function createEvent(data) {
+    var rec = {
+      date: data.date, theme: data.theme, status: data.status, title: data.title,
+      memo: data.memo, important: data.important, at: nowMs(), updatedAt: nowMs()
+    };
+    var id = 'u' + nowMs().toString(36) + Math.random().toString(36).slice(2, 5);
+    return ensureAuth().then(function (uid) {
+      rec.by = uid;
+      return fb.ref.child(id).set(rec);
+    });
+  }
+
+  function updateEvent(id, data) {
+    var rec = {
+      date: data.date, theme: data.theme, status: data.status, title: data.title,
+      memo: data.memo, important: data.important, updatedAt: nowMs()
+    };
+    return ensureAuth().then(function (uid) {
+      rec.by = uid;
+      return fb.ref.child(id).update(rec);
+    });
+  }
+
+  function deleteEvent(id) {
+    var it = byId(id);
+    if (!it || !it._user) return;
+    if (!window.confirm('"' + it.title + '" 기록을 지울까요?\n지우면 되돌릴 수 없어요.')) return;
+    ensureAuth().then(function () { return fb.ref.child(id).remove(); }).then(function () {
+      if (F.id === id) resetForm(state.date);
+      toast('삭제했어요');
+    }).catch(function (err) {
+      console.error('[timeline] 삭제 실패', err);
+      setMsg('지우지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+      toast('지우지 못했어요');
+    });
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 1900);
+  }
+
+  /* ── Firebase 연결 ─────────────────────── */
+  function fbBoot() {
+    if (fb.booted) return;
+    fb.booted = true;
+    if (!window.firebase || typeof window.firebase.database !== 'function') { setSync('fail'); return; }
+    try {
+      var app = window.firebase.apps && window.firebase.apps.length
+        ? window.firebase.app() : window.firebase.initializeApp(FB_CONFIG);
+      fb.db = window.firebase.database(app);
+      try {
+        fb.db.ref('.info/serverTimeOffset').on('value', function (s) { fb.offset = s.val() || 0; });
+      } catch (e) { fb.offset = 0; }
+
+      fb.ready = Promise.resolve(null);
+      if (window.firebase.auth) {
+        fb.auth = window.firebase.auth(app);
+        fb.ready = (fb.auth.currentUser && fb.auth.currentUser.uid)
+          ? Promise.resolve(fb.auth.currentUser.uid)
+          : fb.auth.signInAnonymously().then(function (cred) {
+              return (cred && cred.user && cred.user.uid) || null;
+            }).catch(function (err) {
+              console.warn('[timeline] 익명 로그인 실패', err && err.code);
+              return null;
+            });
+      }
+
+      fb.ref = fb.db.ref(FB_PATH);
+      fb.ready.then(function (uid) {
+        fb.uid = uid;
+        if (!uid) { setSync('fail'); return; }
+        fb.ref.on('value', function (snap) {
+          var v = snap.val() || {};
+          USER_ITEMS = Object.keys(v).map(function (k) { return normalizeEvent(k, v[k]); })
+            .filter(function (x) { return !!x; });
+          mergeItems();
+          setSync('ok');
+        }, function (err) {
+          console.warn('[timeline] 가족 기록 읽기 실패', err && err.code);
+          setSync('fail');
+        });
+      });
+      setSync('init');
+    } catch (e) {
+      console.warn('[timeline] Firebase 연결 실패', e);
+      setSync('fail');
+    }
+  }
+
+  function normalizeEvent(id, v) {
+    if (!v || typeof v !== 'object') return null;
+    var date = String(v.date || '');
+    if (!isValidISO(date)) return null;
+    return {
+      id: id,
+      date: date,
+      theme: v.theme || 'family',
+      status: v.status === 'done' ? 'done' : 'planned',
+      title: String(v.title || '').slice(0, 80) || '(제목 없음)',
+      memo: v.memo ? String(v.memo).slice(0, 400) : '',
+      important: !!v.important,
+      at: Number(v.at) || 0,
+      updatedAt: Number(v.updatedAt) || 0,
+      _user: true
+    };
+  }
+
+  function mergeItems() {
+    ITEMS = BASE_ITEMS.concat(USER_ITEMS).sort(cmpItems);
+    if (DATA) renderStats();
+    render();
+    refreshSheet();
   }
 
   /* ── 이벤트 ───────────────────────────────── */
@@ -385,8 +745,21 @@
       render();
       return;
     }
-    if ((el = e.target.closest('[data-date]'))) { toggleDate(el.dataset.date); return; }
-    if (e.target.closest('[data-action="close-day"]')) { state.date = null; render(); return; }
+    if ((el = e.target.closest('[data-date]'))) { openSheet(el.dataset.date); return; }
+    if ((el = e.target.closest('[data-action="sheet-close"]'))) { closeSheet(); return; }
+    if ((el = e.target.closest('[data-action="form-cancel"]'))) { resetForm(state.date); return; }
+    if ((el = e.target.closest('[data-ev-theme]'))) { setTheme(el.dataset.evTheme); return; }
+    if ((el = e.target.closest('[data-ev-status]'))) { setStatus(el.dataset.evStatus); return; }
+    if ((el = e.target.closest('[data-edit]'))) {
+      var ed = byId(el.dataset.edit);
+      if (ed) openSheet(ed.date, { editId: ed.id });
+      return;
+    }
+    if ((el = e.target.closest('[data-del]'))) { deleteEvent(el.dataset.del); return; }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSheet();
   });
 
   /* ── 시작 ─────────────────────────────────── */
@@ -396,19 +769,23 @@
   }
 
   function init() {
-    fetch('data/timeline.json?v=20261128a', { cache: 'no-store' })
+    fetch('data/timeline.json?v=20261202a', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (json) {
         DATA = json;
         THEMES = json.themes;
-        ITEMS = json.items.slice().sort(function (a, b) {
-          return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
-        });
+        BASE_ITEMS = json.items.map(function (it) { return Object.assign({}, it); });
+        ITEMS = BASE_ITEMS.slice().sort(cmpItems);
         var t = new Date();
         $('#todayLabel').textContent = t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WEEK[t.getDay()] + '요일';
         state.quarter = quarterOf(TODAY) || '26-4Q';
         renderStats();
         render();
+        renderFormChips();
+        resetForm(TODAY);
+        syncFormButtons();
+        setSync('init');
+        fbBoot();
       })
       .catch(function (err) {
         console.error(err);
@@ -416,7 +793,7 @@
       });
   }
 
-  /* ── 하단 ↑ 버튼 ─────────────────────── */
+  /* ── 하단 ↑ 버튼 · 일정 추가 버튼 ─────────── */
   function bindToTop() {
     var btn = $('#toTop');
     if (!btn) return;
@@ -426,6 +803,37 @@
     btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
+  function bindAdd() {
+    var btn = $('#addBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var q = quarterOf(TODAY);
+      if (q) state.quarter = q;
+      if (state.view !== 'quarter') state.view = 'quarter';
+      openSheet(TODAY);
+    });
+  }
+
+  function bindForm() {
+    var form = $('#evForm');
+    if (form) form.addEventListener('submit', submitForm);
+    var date = $('#evDate');
+    if (date) date.addEventListener('change', function () {
+      if (isValidISO(date.value)) { state.date = date.value; }
+    });
+    ['#evTitle', '#evMemo'].forEach(function (sel) {
+      var input = $(sel);
+      if (!input) return;
+      input.addEventListener('focus', function () {
+        setTimeout(function () {
+          try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        }, 260);
+      });
+    });
+  }
+
   init();
   bindToTop();
+  bindAdd();
+  bindForm();
 })();
