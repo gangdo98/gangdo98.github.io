@@ -110,6 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ordbar__reset{background:#F7F0E4;border:1px solid #E7D9C4;color:#7A6E60}
 .ordbar__done{background:linear-gradient(160deg,#8E5BF0,#6D28D9);color:#FFFDF8}
 html.go-editing{overscroll-behavior:none}
+.orderlink{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;background:#F1E7FD;border:1px solid #DCC8F8;color:#6D28D9;font-size:10.5px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
@@ -121,7 +122,7 @@ html.go-editing{overscroll-behavior:none}
     <button class="top__inst" id="topInst" type="button" aria-label="홈 화면에 추가 안내">📲</button>
   </header>
 
-  <p class="hint" id="hint">열한 게임을 한 곳에 모았어요.<br><b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 모두에게 함께 저장돼요.</p>
+  <p class="hint" id="hint">열한 게임을 한 곳에 모았어요.<br><b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 모두에게 함께 저장돼요. <button class="orderlink" type="button" data-ord-open="1">순서 바꾸기</button></p>
 
   <main class="grid" id="grid" aria-live="polite"></main>
 

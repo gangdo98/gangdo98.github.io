@@ -517,7 +517,8 @@
   }
 
   function renderGames() {
-    let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, <b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 두 폰에 함께 저장됩니다.</div>';
+    let h = '<div class="intro">같이 놀 거리를 모아 두는 곳이에요. 배너를 누르면 바로 시작되고, <b>배너를 꾹 누르면 순서를 바꿀 수 있어요.</b> 바꾼 순서는 두 폰에 함께 저장됩니다. ' +
+      '<button class="orderlink" type="button" data-ord-open="1">순서 바꾸기</button></div>';
 
     h += installCardHtml();
 

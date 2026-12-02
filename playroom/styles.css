@@ -925,3 +925,4 @@ button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
 .ordbar__reset{background:#F7F0E4;border:1px solid #E7D9C4;color:#7A6E60}
 .ordbar__done{background:linear-gradient(160deg,#8E5BF0,#6D28D9);color:#FFFDF8}
 html.go-editing{overscroll-behavior:none}
+.orderlink{display:inline-block;margin-top:5px;padding:4px 10px;border-radius:999px;background:#F1E7FD;border:1px solid #DCC8F8;color:#6D28D9;font-size:11px;font-weight:800}

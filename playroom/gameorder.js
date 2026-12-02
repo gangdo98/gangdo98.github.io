@@ -357,6 +357,7 @@
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onUp);
     document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ord-open]')) { e.preventDefault(); enterEdit(); return; }
       if (e.target.closest && e.target.closest('[data-ord-done]')) { exitEdit(); return; }
       if (e.target.closest && e.target.closest('[data-ord-reset]')) {
         order = defaultIds.slice();
