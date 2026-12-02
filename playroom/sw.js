@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-02j';
+const VERSION = '2026-12-02k';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-playroom-2026-11-30c', 'tosil-pwa-playroom-2026-11-30d', 'tosil-pwa-playroom-2026-11-30e', 'tosil-pwa-playroom-2026-12-01a', 'tosil-pwa-playroom-2026-12-01b', 'tosil-pwa-playroom-2026-12-01c', 'tosil-pwa-playroom-2026-12-01d', 'tosil-pwa-playroom-2026-12-01e', 'tosil-pwa-playroom-2026-12-01f', 'tosil-pwa-playroom-2026-12-01g', 'tosil-pwa-playroom-2026-12-01h', 'tosil-pwa-playroom-2026-12-01i', 'tosil-pwa-playroom-2026-12-01j', 'tosil-pwa-playroom-2026-12-01k', 'tosil-pwa-playroom-2026-12-01l', 'tosil-pwa-playroom-2026-12-01m', 'tosil-pwa-playroom-2026-12-02c', 'tosil-pwa-playroom-2026-12-02a', 'tosil-pwa-playroom-2026-12-02b', 'tosil-pwa-playroom-2026-12-02d', 'tosil-pwa-playroom-2026-12-02e', 'tosil-pwa-playroom-2026-12-02f', 'tosil-pwa-playroom-2026-12-02g'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
