@@ -118,7 +118,7 @@
   /* ── 화면 상태 ─────────────────────────────────────── */
   var G = {
     mode: 'level', lv: 1, spec: null, cells: [], stacks: [], supply: [], si: 0,
-    collected: 0, target: 0, sel: null, hist: [], anim: {},
+    collected: 0, target: 0, sel: null, hist: [], anim: {}, done: {},
     merges: 0, deals: 0, shuffles: 0, undos: 0, slotUses: 0,
     freeShuffle: 2, startedAt: 0, ended: false, stuckShown: false, lastMerge: null,
     room: null, duel: null, duelPublished: 0
@@ -138,7 +138,7 @@
     G.collected = 0;
     G.target = spec.target;
     G.merges = 0; G.deals = 0; G.shuffles = 0; G.undos = 0; G.slotUses = 0;
-    G.hist = []; G.sel = null; G.anim = {};
+    G.hist = []; G.sel = null; G.anim = {}; G.done = {};
     G.ended = false; G.stuckShown = false; G.lastMerge = null;
     G.freeShuffle = 2;
     G.startedAt = Date.now();
@@ -150,8 +150,10 @@
     $('#topTitle').textContent = mode === 'daily' ? '데일리 챌린지' : mode === 'duel' ? '2인 대전' : '포켓 정렬';
     $('#versus').hidden = mode !== 'duel';
     hideSheets();
+    pickClearPose();
     revealTops();
     render();
+    setTimeout(fitBoard, 120);   /* 글꼴·이미지가 늦게 앉아도 판 크기를 한 번 더 맞춘다 */
     startBgm();
     if (mode === 'level' && G.lv <= 3) tipText('코인을 누르면 들려요 · 같은 색 위에 놓아 보세요');
     else tipText('같은 색 10개가 모이면 자동으로 합쳐져요');
@@ -175,6 +177,30 @@
   function render() {
     renderHud();
     renderBoard();
+    fitBoard();
+  }
+
+  /* ── 한 화면 맞춤 ────────────────────────────────────
+     .app 이 100dvh 고정 flex 기둥이라 판(boardWrap)이 남는 높이를 모두 가져간다.
+     칸 크기가 정해지면 코인·동전 옆면 두께를 그 칸에 맞춰 다시 계산해
+     빈 공간 없이 꽉 차고, 화면이 작으면 코인도 같이 작아진다. */
+  function fitBoard() {
+    var bd = board || (board = $('#board'));
+    if (!bd || !bd.clientWidth || !bd.clientHeight) return;
+    var gap = bd.clientWidth < 330 ? 4 : 5;
+    var cw = (bd.clientWidth - gap * 4) / 5;
+    var ch = (bd.clientHeight - gap * 2) / 3;
+    var coin = Math.min(cw * 0.94, ch * 0.44);
+    coin = Math.max(24, Math.min(coin, 104));
+    bd.style.setProperty('--gap', gap + 'px');
+    bd.style.setProperty('--coin', coin.toFixed(1) + 'px');
+    bd.style.setProperty('--band-max', Math.min(11, Math.max(5, Math.round(ch * 0.075))) + 'px');
+    bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
+  }
+  var fitTimer = null;
+  function scheduleFit() {
+    if (fitTimer) clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitBoard, 50);
   }
   function renderHud() {
     $('#hudLv').textContent = G.mode === 'daily' ? '데일리' : G.mode === 'duel' ? '대전' : ('Lv.' + G.lv);
@@ -241,6 +267,7 @@
     var st = G.stacks[i] || [];
     var cls = 'cell';
     if (!st.length) cls += ' cell--empty';
+    if (!st.length && G.done[i]) cls += ' is-done-slot';
     if (t === 'free') cls += ' cell--free';
     if (t === 'timer') cls += ' cell--timer';
     if (G.sel && G.sel.cell === i) cls += ' is-source';
@@ -254,6 +281,7 @@
 
     if (!st.length) {
       inner += '<span class="pile pile--empty"></span>';
+      if (G.done[i]) inner += doneTickHtml();
     } else {
       /* 원작처럼: 맨 앞(바닥) 코인이 얼굴을 보이고, 그 위로 코인 옆면이 층층이 쌓인다.
          DOM 순서 [얼굴 코인, 옆면…] + column-reverse = 얼굴이 바닥, 옆면이 위로. */
@@ -275,6 +303,7 @@
     return '<i class="band" style="--face:' + col.face + ';--rim:' + col.rim + '"></i>';
   }
 
+  /* 코인 얼굴 — 원작 스타일: 단색 바탕 + 진한 테두리 + 가운데 큼직한 숫자 (캐릭터 없음) */
   function coinHtml(c, sel) {
     var col = colorOf(c.c);
     var cls = 'coin';
@@ -284,9 +313,15 @@
     if (c.l) cls += ' is-link';
     if (String(c.v).length > 2) cls += ' coin--big';
     var label = c.h ? '?' : String(c.v);
-    /* 얼굴에는 늘 공식 크레용 토실이 — 물음표 코인은 정체를 숨기고 숫자만 */
-    var art = c.h ? '' : '<img class="coin__art" src="img/tosili-cell.webp" alt="" aria-hidden="true" draggable="false">';
-    return '<span class="' + cls + '" style="--face:' + col.face + ';--rim:' + col.rim + ';--deep:' + col.deep + '">' + art + '<b>' + label + '</b></span>';
+    return '<span class="' + cls + '" style="--face:' + col.face + ';--rim:' + col.rim + ';--deep:' + col.deep + '">' +
+      '<b>' + label + '</b></span>';
+  }
+
+  /* 완료된 슬롯 — 가운데 초록색 원형 체크 */
+  function doneTickHtml() {
+    return '<span class="doneTick" aria-hidden="true"><i>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M5 12.7l4.4 4.4L19 7.3"/></svg></i></span>';
   }
 
   /* 포켓 오른쪽 위 작은 개수 배지 — 몇 개 쌓였는지 숫자로 바로 */
@@ -360,7 +395,7 @@
   function snapshot() {
     G.hist.push({
       stacks: G.stacks.map(function (s) { return s.map(function (c) { return { c: c.c, v: c.v, h: c.h, f: c.f, l: c.l }; }); }),
-      cells: G.cells.slice(),
+      cells: G.cells.slice(), done: Object.assign({}, G.done),
       si: G.si, collected: G.collected, merges: G.merges,
       jelly: save.jelly
     });
@@ -391,6 +426,7 @@
     var from = G.stacks[src];
     var lifted = from.splice(from.length - n, n);
     var to = G.stacks[dst];
+    delete G.done[dst];                    /* 다시 코인이 들어오면 체크는 사라진다 */
     var destTop = to.length ? to[to.length - 1] : null;
     if (destTop && destTop.f) destTop.f = false;      /* 얼음 풀림 */
     lifted.forEach(function (c) { to.push(c); });
@@ -443,6 +479,7 @@
     group.forEach(function (x) { sum += x.v; });
     G.collected += sum;
     G.merges += 1;
+    if (!st.length) G.done[i] = true;      /* 다 합쳐져 비워진 슬롯은 체크 표시 */
     G.lastMerge = { c: c, v: sum };
     G.anim[i] = 'merged';
     return true;
@@ -501,6 +538,7 @@
     while (G.si < G.supply.length && pass < 2) {
       for (k = 0; k < targets.length && G.si < G.supply.length; k += 1) {
         G.stacks[targets[k]].push(cloneCoin(G.supply[G.si]));
+        delete G.done[targets[k]];
         G.anim[targets[k]] = 'fill';
         G.si += 1; gave += 1;
       }
@@ -520,6 +558,7 @@
     if (!G.hist.length) { sfx('bad'); tipText('되돌릴 수가 없어요'); return; }
     var s = G.hist.pop();
     G.stacks = s.stacks; G.cells = s.cells; G.si = s.si;
+    G.done = Object.assign({}, s.done || {});
     G.collected = s.collected; G.merges = s.merges;
     if (typeof s.jelly === 'number') save.jelly = s.jelly;
     G.sel = null; G.ended = false; G.stuckShown = false; G.undos += 1;
@@ -586,6 +625,7 @@
       G.anim[p] = 'fill';
     });
     G.shuffles += 1;
+    G.done = {};
     G.stuckShown = false;
     G.sel = null;
     sfx('deal');
@@ -640,7 +680,10 @@
     saveLocal(); pushCloud();
     sfx('win');
 
-    $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 판을 다 풀었어요!' : G.mode === 'duel' ? '내가 먼저 채웠어요!' : '레벨 클리어!';
+    /* 판 통과 — 큰 글씨는 'N판 통과', 그 위 작은 줄에 무슨 판이었는지 */
+    $('#winTitle').textContent = G.mode === 'daily' ? '오늘의 판 통과' : G.mode === 'duel' ? '내가 먼저 통과!' : (G.lv + '판 통과');
+    $('#winKicker').textContent = G.mode === 'daily' ? '데일리 챌린지 · 한 판 통과'
+      : G.mode === 'duel' ? '2인 대전 · 한 판 통과' : ('Lv.' + G.lv + ' · 레벨 클리어');
     $('#winStat').innerHTML = (G.mode === 'daily' ? '데일리 챌린지 · ' : 'Lv.' + G.lv + ' · ') +
       G.spec.colors.length + '색 · 병합 ' + G.merges + '번 · ' + fmtTime(secs) + ' · 별 ' +
       '★'.repeat(stars) + '☆'.repeat(3 - stars);
@@ -652,6 +695,17 @@
     }
     paintLobby();
   }
+  /* 판을 시작할 때 크레용 토실이 포즈 한 장을 미리 골라 두고(로딩까지) 통과 화면에서 보여 준다 */
+  var lastPose = 0;
+  function pickClearPose() {
+    var el = $('#winPose');
+    if (!el) return;
+    var n = 1 + Math.floor(Math.random() * 100);
+    if (n === lastPose) n = (n % 100) + 1;
+    lastPose = n;
+    el.src = '../assets/tosili/poses-100/' + ('00' + n).slice(-3) + '.png';
+  }
+
   function fmtTime(s) {
     var m = Math.floor(s / 60), r = s % 60;
     return (m ? m + '분 ' : '') + r + '초';
@@ -1053,6 +1107,11 @@
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { G.sel = null; renderBoard(); }
     });
+
+    /* 화면 크기가 바뀌면 판·코인을 다시 맞춘다 (주소창 접힘·회전 포함) */
+    window.addEventListener('resize', scheduleFit);
+    window.addEventListener('orientationchange', scheduleFit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFit);
   }
 
   function paintSettings() {

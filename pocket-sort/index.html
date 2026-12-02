@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261202u">
+<link rel="stylesheet" href="styles.css?v=20261202v">
 </head>
 <body>
 <div class="app" id="app">
@@ -135,8 +135,9 @@
   <!-- ══════════════════ 시트 ══════════════════ -->
   <div class="sheet" id="sheetWin" hidden>
     <div class="sheet__card sheet__card--win">
-      <img class="winart" src="img/tosili.webp" alt="" width="120" height="120">
-      <h3 class="sheet__title" id="winTitle">레벨 클리어!</h3>
+      <div class="winpose"><img class="winart" id="winPose" src="img/tosili.webp" alt="공식 크레용 토실이" width="150" height="150"></div>
+      <p class="winkicker" id="winKicker">레벨 클리어</p>
+      <h3 class="wintitle" id="winTitle">1판 통과</h3>
       <p class="winstat" id="winStat"></p>
       <p class="winjelly" id="winJelly"></p>
       <div class="sheet__btns">
@@ -305,7 +306,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="levels.js?v=20261202b"></script>
 <script src="net.js?v=20261202b"></script>
-<script src="game.js?v=20261202e"></script>
+<script src="game.js?v=20261202f"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
