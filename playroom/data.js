@@ -227,6 +227,16 @@ window.PLAYROOM = {
       url: 'https://gangdo98.github.io/sudoku/',
       cta: '게임 열기',
       live: true
+    },
+    {
+      id: 'nonogram',
+      name: '토실이 네모네모',
+      emoji: '⬛',
+      tag: '노노그램 · 416판 · 데일리 · 2인 온라인',
+      desc: '숫자 힌트로 토실이 그림 완성, 다 풀면 축하 그림',
+      url: 'https://gangdo98.github.io/nonogram/',
+      cta: '게임 열기',
+      live: true
     }
   ],
 

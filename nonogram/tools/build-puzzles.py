@@ -522,6 +522,16 @@ def build(src_dir, out_path, cache_path=None, limit_sec=240):
             })
             stats[level] += 1
 
+    # 그림 사본 경로 (tools/make-images.py 가 만든 것)
+    art_key = {}
+    for s2 in srcs:
+        art_key[s2['art']] = s2['key']
+    for e in entries:
+        k2 = art_key.get(e.get('art'))
+        if k2:
+            e['thumb'] = 'img/th/%s.webp' % k2
+            e['big'] = 'img/big/%s.webp' % k2
+
     data = {
         'version': '2026-12-02b',
         'note': '공식 낙서체 토실이 스티커·포즈에서 만든 네모네모 도안. tools/build-puzzles.py 로 다시 만들 수 있다.',
