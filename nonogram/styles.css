@@ -273,9 +273,10 @@ img{display:block;max-width:100%}
 
 /* ───────────── 도감 ───────────── */
 .sheet__card--coll{padding-bottom:8px}
-.collgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;overflow:auto;padding-bottom:6px}
-.art{position:relative;aspect-ratio:1;border-radius:13px;background:#fff;border:1px solid var(--line);
-  overflow:hidden;display:grid;place-items:center;padding:4px}
+.collgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;overflow:auto;padding-bottom:6px;
+  align-content:start;align-items:start;flex:1 1 auto;min-height:120px}
+.art{position:relative;aspect-ratio:1;width:100%;border-radius:13px;background:#fff;border:1px solid var(--line);
+  overflow:hidden;display:grid;place-items:center;padding:4px;align-self:start}
 .art img{width:100%;height:100%;object-fit:contain}
 .art.locked{background:var(--cream-2)}
 .art.locked::after{content:'?';font-family:var(--serif);font-size:20px;font-weight:700;color:#C8BEDB}

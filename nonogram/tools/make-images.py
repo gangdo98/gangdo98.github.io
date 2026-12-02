@@ -68,9 +68,9 @@ def main():
             save_webp(fit(im, 460), big, 88)
     print('그림 사본', len(jobs), '종')
 
-    # 로비 대표 그림 — 공식 낙서체 기준 이미지
-    base = Image.open(os.path.join(A, 'base', 'tosili-2d-scribble.png'))
-    save_webp(fit(base, 560, 0.02), os.path.join(GAME, 'img', 'hero.webp'), 88)
+    # 로비 대표 그림 — 공식 낙서체 메인(투명 PNG)
+    base = Image.open(os.path.join(A, 'stickers', 'main.png'))
+    save_webp(fit(base, 560, 0.02), os.path.join(GAME, 'img', 'hero.webp'), 90)
 
     # 놀이방 카드 — 순백(#FFFFFF) 바탕에 공식 크레용 토실이
     card = white_bg(base, 400)
