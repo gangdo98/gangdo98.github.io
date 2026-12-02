@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | `base/` | 8 | 캐릭터 기준 이미지 — 3D 4방향 시트 2종, 2D 둥근 일러스트, 크레용 손그림, **낙서체(공식 기준)**, 펜선 계열 3종 |
 | `stickers/` | 36 | 낙서체 스티커 32종(`01.png`~`32.png`) + `main.png`, `tab.png`, `preview-32-light.png`, `preview-32-dark.png` |
+| `3d-poses-100/` | 100 | 3D 토실이 표정·포즈 100종(`001.png`~`100.png`) + `preview-100.png` 미리보기 |
 | `banners/` | 5 | 사이트별 상단 배너 1200×675 — `banner-home`(포털) `banner-fukuoka` `banner-tosil` `banner-playroom` `banner-timeline` |
 
 ## 캐릭터 기준

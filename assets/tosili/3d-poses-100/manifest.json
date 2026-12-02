@@ -1,0 +1,810 @@
+{
+ "name": "3D 토실이 100종",
+ "count": 100,
+ "canvas": 512,
+ "format": "PNG RGBA (transparent background)",
+ "style": "3D clay figurine render, sage-mint fluffy body, cream belly",
+ "note": "메신저 이모티콘용 표정·포즈 100종. 이미지 안에 글자 없음.",
+ "poses": [
+  {
+   "id": 1,
+   "file": "001.png",
+   "name": "hello-wave",
+   "title": "안녕 손흔들기",
+   "theme": "인사",
+   "source": "sheet-01"
+  },
+  {
+   "id": 2,
+   "file": "002.png",
+   "name": "polite-bow",
+   "title": "꾸벅 인사",
+   "theme": "인사",
+   "source": "sheet-01"
+  },
+  {
+   "id": 3,
+   "file": "003.png",
+   "name": "bye-wave",
+   "title": "바이바이",
+   "theme": "인사",
+   "source": "sheet-01"
+  },
+  {
+   "id": 4,
+   "file": "004.png",
+   "name": "warm-welcome",
+   "title": "반가워",
+   "theme": "인사",
+   "source": "sheet-01"
+  },
+  {
+   "id": 5,
+   "file": "005.png",
+   "name": "cheer-jump",
+   "title": "점프 환호",
+   "theme": "기쁨",
+   "source": "sheet-02"
+  },
+  {
+   "id": 6,
+   "file": "006.png",
+   "name": "happy-hop",
+   "title": "깡충깡충",
+   "theme": "기쁨",
+   "source": "sheet-02"
+  },
+  {
+   "id": 7,
+   "file": "007.png",
+   "name": "belly-laugh",
+   "title": "배꼽 잡고 웃기",
+   "theme": "기쁨",
+   "source": "sheet-02"
+  },
+  {
+   "id": 8,
+   "file": "008.png",
+   "name": "touched-tears",
+   "title": "감동의 눈물",
+   "theme": "기쁨",
+   "source": "sheet-02"
+  },
+  {
+   "id": 9,
+   "file": "009.png",
+   "name": "heart-wings",
+   "title": "날개 하트",
+   "theme": "사랑",
+   "source": "sheet-03"
+  },
+  {
+   "id": 10,
+   "file": "010.png",
+   "name": "hug-heart",
+   "title": "하트 안고",
+   "theme": "사랑",
+   "source": "sheet-03"
+  },
+  {
+   "id": 11,
+   "file": "011.png",
+   "name": "blowing-kiss",
+   "title": "뽀뽀",
+   "theme": "사랑",
+   "source": "sheet-03"
+  },
+  {
+   "id": 12,
+   "file": "012.png",
+   "name": "heart-balloon",
+   "title": "하트 풍선",
+   "theme": "사랑",
+   "source": "sheet-03"
+  },
+  {
+   "id": 13,
+   "file": "013.png",
+   "name": "crying",
+   "title": "눈물 뚝뚝",
+   "theme": "슬픔",
+   "source": "sheet-04"
+  },
+  {
+   "id": 14,
+   "file": "014.png",
+   "name": "sobbing",
+   "title": "엉엉 울기",
+   "theme": "슬픔",
+   "source": "sheet-04"
+  },
+  {
+   "id": 15,
+   "file": "015.png",
+   "name": "wiping-tears",
+   "title": "눈물 훔치기",
+   "theme": "슬픔",
+   "source": "sheet-04"
+  },
+  {
+   "id": 16,
+   "file": "016.png",
+   "name": "pouting",
+   "title": "삐죽",
+   "theme": "슬픔",
+   "source": "sheet-04"
+  },
+  {
+   "id": 17,
+   "file": "017.png",
+   "name": "angry-red",
+   "title": "화났어",
+   "theme": "화남",
+   "source": "sheet-05"
+  },
+  {
+   "id": 18,
+   "file": "018.png",
+   "name": "shouting-angry",
+   "title": "소리치기",
+   "theme": "화남",
+   "source": "sheet-05"
+  },
+  {
+   "id": 19,
+   "file": "019.png",
+   "name": "sulk-turn-away",
+   "title": "등 돌리기",
+   "theme": "화남",
+   "source": "sheet-05"
+  },
+  {
+   "id": 20,
+   "file": "020.png",
+   "name": "steaming-mad",
+   "title": "김나는 화남",
+   "theme": "화남",
+   "source": "sheet-05"
+  },
+  {
+   "id": 21,
+   "file": "021.png",
+   "name": "shocked",
+   "title": "깜짝",
+   "theme": "놀람",
+   "source": "sheet-06"
+  },
+  {
+   "id": 22,
+   "file": "022.png",
+   "name": "startled",
+   "title": "뒤로 놀람",
+   "theme": "놀람",
+   "source": "sheet-06"
+  },
+  {
+   "id": 23,
+   "file": "023.png",
+   "name": "awkward-sweat",
+   "title": "당황",
+   "theme": "놀람",
+   "source": "sheet-06"
+  },
+  {
+   "id": 24,
+   "file": "024.png",
+   "name": "confused",
+   "title": "갸웃",
+   "theme": "놀람",
+   "source": "sheet-06"
+  },
+  {
+   "id": 25,
+   "file": "025.png",
+   "name": "sleep",
+   "title": "쿨쿨 잠",
+   "theme": "잠",
+   "source": "sheet-07"
+  },
+  {
+   "id": 26,
+   "file": "026.png",
+   "name": "stretch-yawn",
+   "title": "기지개 하품",
+   "theme": "잠",
+   "source": "sheet-07"
+  },
+  {
+   "id": 27,
+   "file": "027.png",
+   "name": "hug-pillow",
+   "title": "베개 안고 자기",
+   "theme": "잠",
+   "source": "sheet-07"
+  },
+  {
+   "id": 28,
+   "file": "028.png",
+   "name": "nodding-off",
+   "title": "꾸벅 졸기",
+   "theme": "잠",
+   "source": "sheet-07"
+  },
+  {
+   "id": 29,
+   "file": "029.png",
+   "name": "brushing-teeth",
+   "title": "양치",
+   "theme": "씻기",
+   "source": "sheet-08"
+  },
+  {
+   "id": 30,
+   "file": "030.png",
+   "name": "washing-face",
+   "title": "세수",
+   "theme": "씻기",
+   "source": "sheet-08"
+  },
+  {
+   "id": 31,
+   "file": "031.png",
+   "name": "bathtowel",
+   "title": "수건 두르고",
+   "theme": "씻기",
+   "source": "sheet-08"
+  },
+  {
+   "id": 32,
+   "file": "032.png",
+   "name": "bubble-bath",
+   "title": "거품 목욕",
+   "theme": "씻기",
+   "source": "sheet-08"
+  },
+  {
+   "id": 33,
+   "file": "033.png",
+   "name": "eating-rice",
+   "title": "밥 먹기",
+   "theme": "식사",
+   "source": "sheet-09"
+  },
+  {
+   "id": 34,
+   "file": "034.png",
+   "name": "chopsticks",
+   "title": "젓가락",
+   "theme": "식사",
+   "source": "sheet-09"
+  },
+  {
+   "id": 35,
+   "file": "035.png",
+   "name": "cupcake",
+   "title": "컵케이크",
+   "theme": "식사",
+   "source": "sheet-09"
+  },
+  {
+   "id": 36,
+   "file": "036.png",
+   "name": "full-belly",
+   "title": "배부르",
+   "theme": "식사",
+   "source": "sheet-09"
+  },
+  {
+   "id": 37,
+   "file": "037.png",
+   "name": "coffee-sip",
+   "title": "커피 한 모금",
+   "theme": "카페",
+   "source": "sheet-10"
+  },
+  {
+   "id": 38,
+   "file": "038.png",
+   "name": "iced-drink",
+   "title": "아이스 음료",
+   "theme": "카페",
+   "source": "sheet-10"
+  },
+  {
+   "id": 39,
+   "file": "039.png",
+   "name": "beer-cheers",
+   "title": "건배",
+   "theme": "카페",
+   "source": "sheet-10"
+  },
+  {
+   "id": 40,
+   "file": "040.png",
+   "name": "donut-bite",
+   "title": "도넛 한 입",
+   "theme": "카페",
+   "source": "sheet-10"
+  },
+  {
+   "id": 41,
+   "file": "041.png",
+   "name": "cooking",
+   "title": "요리",
+   "theme": "요리",
+   "source": "sheet-11"
+  },
+  {
+   "id": 42,
+   "file": "042.png",
+   "name": "birthday-cake",
+   "title": "생일 케이크",
+   "theme": "요리",
+   "source": "sheet-11"
+  },
+  {
+   "id": 43,
+   "file": "043.png",
+   "name": "strawberry",
+   "title": "딸기",
+   "theme": "요리",
+   "source": "sheet-11"
+  },
+  {
+   "id": 44,
+   "file": "044.png",
+   "name": "icecream",
+   "title": "아이스크림",
+   "theme": "요리",
+   "source": "sheet-11"
+  },
+  {
+   "id": 45,
+   "file": "045.png",
+   "name": "reading",
+   "title": "책 읽기",
+   "theme": "공부",
+   "source": "sheet-12"
+  },
+  {
+   "id": 46,
+   "file": "046.png",
+   "name": "laptop",
+   "title": "노트북",
+   "theme": "공부",
+   "source": "sheet-12"
+  },
+  {
+   "id": 47,
+   "file": "047.png",
+   "name": "writing",
+   "title": "메모",
+   "theme": "공부",
+   "source": "sheet-12"
+  },
+  {
+   "id": 48,
+   "file": "048.png",
+   "name": "magnifier",
+   "title": "돋보기",
+   "theme": "공부",
+   "source": "sheet-12"
+  },
+  {
+   "id": 49,
+   "file": "049.png",
+   "name": "paperwork",
+   "title": "서류 산더미",
+   "theme": "회사",
+   "source": "sheet-13"
+  },
+  {
+   "id": 50,
+   "file": "050.png",
+   "name": "commute-suit",
+   "title": "출근",
+   "theme": "회사",
+   "source": "sheet-13"
+  },
+  {
+   "id": 51,
+   "file": "051.png",
+   "name": "overtime",
+   "title": "야근",
+   "theme": "회사",
+   "source": "sheet-13"
+  },
+  {
+   "id": 52,
+   "file": "052.png",
+   "name": "off-work",
+   "title": "퇴근",
+   "theme": "회사",
+   "source": "sheet-13"
+  },
+  {
+   "id": 53,
+   "file": "053.png",
+   "name": "dumbbell",
+   "title": "아령",
+   "theme": "운동",
+   "source": "sheet-14"
+  },
+  {
+   "id": 54,
+   "file": "054.png",
+   "name": "jump-rope",
+   "title": "줄넘기",
+   "theme": "운동",
+   "source": "sheet-14"
+  },
+  {
+   "id": 55,
+   "file": "055.png",
+   "name": "yoga",
+   "title": "요가",
+   "theme": "운동",
+   "source": "sheet-14"
+  },
+  {
+   "id": 56,
+   "file": "056.png",
+   "name": "running",
+   "title": "달리기",
+   "theme": "운동",
+   "source": "sheet-14"
+  },
+  {
+   "id": 57,
+   "file": "057.png",
+   "name": "soccer",
+   "title": "축구",
+   "theme": "스포츠",
+   "source": "sheet-15"
+  },
+  {
+   "id": 58,
+   "file": "058.png",
+   "name": "basketball",
+   "title": "농구",
+   "theme": "스포츠",
+   "source": "sheet-15"
+  },
+  {
+   "id": 59,
+   "file": "059.png",
+   "name": "badminton",
+   "title": "배드민턴",
+   "theme": "스포츠",
+   "source": "sheet-15"
+  },
+  {
+   "id": 60,
+   "file": "060.png",
+   "name": "swimming",
+   "title": "수영",
+   "theme": "스포츠",
+   "source": "sheet-15"
+  },
+  {
+   "id": 61,
+   "file": "061.png",
+   "name": "headphone",
+   "title": "음악 듣기",
+   "theme": "음악",
+   "source": "sheet-16"
+  },
+  {
+   "id": 62,
+   "file": "062.png",
+   "name": "singing",
+   "title": "노래",
+   "theme": "음악",
+   "source": "sheet-16"
+  },
+  {
+   "id": 63,
+   "file": "063.png",
+   "name": "guitar",
+   "title": "기타",
+   "theme": "음악",
+   "source": "sheet-16"
+  },
+  {
+   "id": 64,
+   "file": "064.png",
+   "name": "conducting",
+   "title": "지휘",
+   "theme": "음악",
+   "source": "sheet-16"
+  },
+  {
+   "id": 65,
+   "file": "065.png",
+   "name": "gamepad",
+   "title": "게임",
+   "theme": "게임",
+   "source": "sheet-17"
+  },
+  {
+   "id": 66,
+   "file": "066.png",
+   "name": "dice",
+   "title": "주사위",
+   "theme": "게임",
+   "source": "sheet-17"
+  },
+  {
+   "id": 67,
+   "file": "067.png",
+   "name": "clapping",
+   "title": "박수",
+   "theme": "게임",
+   "source": "sheet-17"
+  },
+  {
+   "id": 68,
+   "file": "068.png",
+   "name": "trophy",
+   "title": "트로피",
+   "theme": "게임",
+   "source": "sheet-17"
+  },
+  {
+   "id": 69,
+   "file": "069.png",
+   "name": "bouquet",
+   "title": "꽃다발",
+   "theme": "봄여름",
+   "source": "sheet-18"
+  },
+  {
+   "id": 70,
+   "file": "070.png",
+   "name": "spring-petals",
+   "title": "벚꽃",
+   "theme": "봄여름",
+   "source": "sheet-18"
+  },
+  {
+   "id": 71,
+   "file": "071.png",
+   "name": "summer",
+   "title": "여름",
+   "theme": "봄여름",
+   "source": "sheet-18"
+  },
+  {
+   "id": 72,
+   "file": "072.png",
+   "name": "water-gun",
+   "title": "물총",
+   "theme": "봄여름",
+   "source": "sheet-18"
+  },
+  {
+   "id": 73,
+   "file": "073.png",
+   "name": "scarf",
+   "title": "목도리",
+   "theme": "가을겨울",
+   "source": "sheet-19"
+  },
+  {
+   "id": 74,
+   "file": "074.png",
+   "name": "umbrella",
+   "title": "우산",
+   "theme": "가을겨울",
+   "source": "sheet-19"
+  },
+  {
+   "id": 75,
+   "file": "075.png",
+   "name": "snowman",
+   "title": "눈사람",
+   "theme": "가을겨울",
+   "source": "sheet-19"
+  },
+  {
+   "id": 76,
+   "file": "076.png",
+   "name": "autumn",
+   "title": "낙엽",
+   "theme": "가을겨울",
+   "source": "sheet-19"
+  },
+  {
+   "id": 77,
+   "file": "077.png",
+   "name": "passport-luggage",
+   "title": "캐리어",
+   "theme": "여행",
+   "source": "sheet-20"
+  },
+  {
+   "id": 78,
+   "file": "078.png",
+   "name": "plane-window",
+   "title": "비행기",
+   "theme": "여행",
+   "source": "sheet-20"
+  },
+  {
+   "id": 79,
+   "file": "079.png",
+   "name": "map",
+   "title": "지도",
+   "theme": "여행",
+   "source": "sheet-20"
+  },
+  {
+   "id": 80,
+   "file": "080.png",
+   "name": "tourist-camera",
+   "title": "관광",
+   "theme": "여행",
+   "source": "sheet-20"
+  },
+  {
+   "id": 81,
+   "file": "081.png",
+   "name": "feeding-bottle",
+   "title": "수유",
+   "theme": "육아",
+   "source": "sheet-21"
+  },
+  {
+   "id": 82,
+   "file": "082.png",
+   "name": "diaper",
+   "title": "기저귀",
+   "theme": "육아",
+   "source": "sheet-21"
+  },
+  {
+   "id": 83,
+   "file": "083.png",
+   "name": "stroller",
+   "title": "유모차",
+   "theme": "육아",
+   "source": "sheet-21"
+  },
+  {
+   "id": 84,
+   "file": "084.png",
+   "name": "hold-baby",
+   "title": "아기 안고",
+   "theme": "육아",
+   "source": "sheet-21"
+  },
+  {
+   "id": 85,
+   "file": "085.png",
+   "name": "vacuum",
+   "title": "청소기",
+   "theme": "집안일",
+   "source": "sheet-22"
+  },
+  {
+   "id": 86,
+   "file": "086.png",
+   "name": "folding-laundry",
+   "title": "빨래 개기",
+   "theme": "집안일",
+   "source": "sheet-22"
+  },
+  {
+   "id": 87,
+   "file": "087.png",
+   "name": "watering-plant",
+   "title": "화분 물주기",
+   "theme": "집안일",
+   "source": "sheet-22"
+  },
+  {
+   "id": 88,
+   "file": "088.png",
+   "name": "dishes",
+   "title": "설거지",
+   "theme": "집안일",
+   "source": "sheet-22"
+  },
+  {
+   "id": 89,
+   "file": "089.png",
+   "name": "phone",
+   "title": "스마트폰",
+   "theme": "테크",
+   "source": "sheet-23"
+  },
+  {
+   "id": 90,
+   "file": "090.png",
+   "name": "selfie",
+   "title": "셀카",
+   "theme": "테크",
+   "source": "sheet-23"
+  },
+  {
+   "id": 91,
+   "file": "091.png",
+   "name": "robot",
+   "title": "로봇",
+   "theme": "테크",
+   "source": "sheet-23"
+  },
+  {
+   "id": 92,
+   "file": "092.png",
+   "name": "idea",
+   "title": "아이디어",
+   "theme": "테크",
+   "source": "sheet-23"
+  },
+  {
+   "id": 93,
+   "file": "093.png",
+   "name": "thumbs-up",
+   "title": "엄지척",
+   "theme": "칭찬",
+   "source": "sheet-24"
+  },
+  {
+   "id": 94,
+   "file": "094.png",
+   "name": "high-five",
+   "title": "하이파이브",
+   "theme": "칭찬",
+   "source": "sheet-24"
+  },
+  {
+   "id": 95,
+   "file": "095.png",
+   "name": "finger-heart",
+   "title": "손가락 하트",
+   "theme": "칭찬",
+   "source": "sheet-24"
+  },
+  {
+   "id": 96,
+   "file": "096.png",
+   "name": "confetti",
+   "title": "축하",
+   "theme": "칭찬",
+   "source": "sheet-24"
+  },
+  {
+   "id": 97,
+   "file": "097.png",
+   "name": "gift-give",
+   "title": "선물",
+   "theme": "마무리",
+   "source": "sheet-25"
+  },
+  {
+   "id": 98,
+   "file": "098.png",
+   "name": "party-popper",
+   "title": "폭죽",
+   "theme": "마무리",
+   "source": "sheet-25"
+  },
+  {
+   "id": 99,
+   "file": "099.png",
+   "name": "wish-star",
+   "title": "소원",
+   "theme": "마무리",
+   "source": "sheet-25"
+  },
+  {
+   "id": 100,
+   "file": "100.png",
+   "name": "finish-line",
+   "title": "골인",
+   "theme": "마무리",
+   "source": "sheet-25"
+  }
+ ]
+}
