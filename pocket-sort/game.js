@@ -253,14 +253,16 @@
     if (t === 'timer') inner += '<span class="badge badge--timer">60</span>';
 
     if (!st.length) {
-      inner += '<span class="pile"></span>';
+      inner += '<span class="pile pile--empty"></span>';
     } else {
-      var show = Math.min(3, st.length);
+      /* 원작처럼: 맨 앞(바닥) 코인이 얼굴을 보이고, 그 위로 코인 옆면이 층층이 쌓인다.
+         DOM 순서 [얼굴 코인, 옆면…] + column-reverse = 얼굴이 바닥, 옆면이 위로. */
+      var top = st[st.length - 1];
       inner += '<span class="pile">';
-      if (st.length > show) inner += '<i class="band band--more"></i>';
-      for (var k = st.length - show; k < st.length - 1; k += 1) inner += bandHtml(st[k]);
-      inner += coinHtml(st[st.length - 1], !!(G.sel && G.sel.cell === i));
+      inner += coinHtml(top, !!(G.sel && G.sel.cell === i));
+      for (var k = 0; k < st.length - 1; k += 1) inner += bandHtml(st[k]);
       inner += '</span>';
+      if (st.length > 1) inner += countBadge(st.length, top);
     }
     var alabel = pos + ', ' + (st.length ? ('코인 ' + st.length + '개') : '빈 포켓') + (t === 'free' ? ' (FREE)' : t === 'timer' ? ' (60초)' : '');
     return '<button class="' + cls + '" data-i="' + i + '" type="button" role="gridcell" aria-label="' + alabel + '">' + inner + '</button>';
@@ -268,8 +270,8 @@
 
   function bandHtml(c) {
     var col = colorOf(c.c);
-    if (c.f) return '<i class="band" style="--face:#DDF1FB;--rim:#7FB6D4"></i>';
-    if (c.h) return '<i class="band band--hidden" style="--face:#EFE6D6;--rim:#B9A787"></i>';
+    if (c.f) return '<i class="band band--ice"></i>';
+    if (c.h) return '<i class="band band--hidden"></i>';
     return '<i class="band" style="--face:' + col.face + ';--rim:' + col.rim + '"></i>';
   }
 
@@ -282,7 +284,17 @@
     if (c.l) cls += ' is-link';
     if (String(c.v).length > 2) cls += ' coin--big';
     var label = c.h ? '?' : String(c.v);
-    return '<span class="' + cls + '" style="--face:' + col.face + ';--rim:' + col.rim + ';--deep:' + col.deep + '"><b>' + label + '</b></span>';
+    /* 얼굴에는 늘 공식 크레용 토실이 — 물음표 코인은 정체를 숨기고 숫자만 */
+    var art = c.h ? '' : '<img class="coin__art" src="img/tosili-cell.webp" alt="" aria-hidden="true" draggable="false">';
+    return '<span class="' + cls + '" style="--face:' + col.face + ';--rim:' + col.rim + ';--deep:' + col.deep + '">' + art + '<b>' + label + '</b></span>';
+  }
+
+  /* 포켓 오른쪽 위 작은 개수 배지 — 몇 개 쌓였는지 숫자로 바로 */
+  function countBadge(n, top) {
+    var col = colorOf(top.c);
+    var rim = top.f ? '#7FB6D4' : top.h ? '#B9A787' : col.rim;
+    var deep = top.f ? '#2C6480' : top.h ? '#7A6A52' : col.deep;
+    return '<span class="cnt' + (n >= CAP ? ' cnt--full' : '') + '" style="--rim:' + rim + ';--deep:' + deep + '" aria-hidden="true">' + n + '</span>';
   }
 
   function goalHtml(i) {
