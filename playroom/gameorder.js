@@ -359,6 +359,9 @@
     container.__tosilOrderMounted = true;
     container.addEventListener('pointerdown', onDown, true);
     container.addEventListener('click', onClickCapture, true);
+    container.addEventListener('contextmenu', function (e) {
+      if (editing || Date.now() < suppressClickUntil) e.preventDefault();
+    });
     document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onUp);

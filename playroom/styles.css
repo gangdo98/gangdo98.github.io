@@ -878,7 +878,7 @@ button.plist{width:100%;text-align:left;font-family:inherit;color:inherit}
 }
 
 /* ───────── 게임존 순서 편집 (게임존 · 게임 모음 공용) ───────── */
-.gamecard{ -webkit-user-select:none; user-select:none; }
+.gamecard{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 .is-ordering .gamecard{ touch-action:none; cursor:grab; }
 .is-ordering .gamecard__cta{ display:none; }
 .is-ordering .gamecard{ box-shadow:0 0 0 2px rgba(124,58,237,.22),0 2px 4px rgba(84,66,40,.05); }
