@@ -203,7 +203,7 @@
     bd.style.setProperty('--coin-drop', Math.max(3, coin * 0.07).toFixed(1) + 'px');
     bd.style.setProperty('--band-step', step + 'px');
     /* 한 층(얇은 타원 원판)의 높이 — 보이는 띠보다 조금 높아야 윗호가 완만해져 납작한 동전으로 보인다 */
-    bd.style.setProperty('--band-h', Math.round(step * 1.55 + 2) + 'px');
+    bd.style.setProperty('--band-h', Math.round(step * 2.15 + 2) + 'px');
     bd.style.setProperty('--cell-fs', Math.round(cw * 0.34) + 'px');
   }
   var fitTimer = null;
