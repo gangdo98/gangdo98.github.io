@@ -1,7 +1,7 @@
 {
   "name": "토실이 게임 모음",
   "short_name": "토실이 게임",
-  "description": "토실이네 여섯 게임을 한 곳에 모은 앱. 홈 화면에 추가하면 전체화면으로 바로 열려요.",
+  "description": "토실이네 열한 게임을 한 곳에 모은 앱. 홈 화면에 추가하면 전체화면으로 바로 열려요.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./games.html",
