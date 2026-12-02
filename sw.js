@@ -120,7 +120,7 @@ const CORE = [
   './shooter/assets/tosili-top-blue.png',
   './shooter/assets/tosili-top-red.png',
   './playroom/app.js?v=20261203f',
-  './assets/tosili/celebrate.js?v=20261203f',
+  './assets/tosili/celebrate.js?v=20261203g',
   './playroom/assets/game-jump-action.webp',
   './jump-action/index.html',
   './jump-action/manifest.webmanifest',

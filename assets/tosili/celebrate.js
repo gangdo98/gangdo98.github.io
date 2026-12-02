@@ -41,7 +41,7 @@
     st.textContent = [
       '.tp{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:22px;',
       'background:rgba(58,44,72,.34);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:tpIn .22s ease both}',
-      '.tp__card{position:relative;width:min(352px,100%);max-height:88dvh;overflow:auto;text-align:center;',
+      '.tp__card{position:relative;width:min(352px,100%);max-height:88dvh;overflow:hidden;text-align:center;',
       'padding:20px 18px 16px;border-radius:26px;border:2px solid #FFE3BC;',
       'background:radial-gradient(120% 80% at 50% 0%,#FFF9EC 0%,#FFF4E2 58%,#FFEEDD 100%);',
       'box-shadow:0 30px 70px -26px rgba(70,40,90,.6),inset 0 1px 0 #fff;animation:tpPop .34s cubic-bezier(.2,.9,.3,1.2) both}',
