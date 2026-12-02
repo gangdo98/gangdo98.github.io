@@ -328,9 +328,11 @@
 
   function updateTip() {
     if (!g) return;
-    var left = 0;
-    for (var i = 0; i < g.fill.length; i++) if (g.fill[i] !== 1) left++;
-    $('tip').textContent = '남은 칸 ' + left + ' · ' + mmss(elapsed());
+    var target = 0, got = 0;
+    for (var i = 0; i < g.fill.length; i++) {
+      if (g.sol[Math.floor(i / g.n)][i % g.n]) { target++; if (g.fill[i] === 1) got++; }
+    }
+    $('tip').textContent = '남은 칸 ' + (target - got) + ' · ' + mmss(elapsed());
   }
 
   /* ─────────────── 판 그리기 ─────────────── */
@@ -341,13 +343,13 @@
     var hc = '';
     for (var c = 0; c < n; c++) {
       hc += '<div class="chint" data-c="' + c + '">' +
-        g.clue.cols[c].map(function (v) { return '<span>' + v + '</span>'; }).join('') + '</div>';
+        g.clue.cols[c].map(function (v) { return '<span>' + (v || '') + '</span>'; }).join('') + '</div>';
     }
     $('colHints').innerHTML = hc;
     var hr = '';
     for (var r = 0; r < n; r++) {
       hr += '<div class="rhint" data-r="' + r + '">' +
-        g.clue.rows[r].map(function (v) { return '<span>' + v + '</span>'; }).join('') + '</div>';
+        g.clue.rows[r].map(function (v) { return '<span>' + (v || '') + '</span>'; }).join('') + '</div>';
     }
     $('rowHints').innerHTML = hr;
     var cells = '';
@@ -365,15 +367,15 @@
   function layout() {
     var n = g.n;
     var wrap = $('boardWrap');
-    var availW = (wrap.clientWidth || 374) - 8;
-    var availH = (wrap.clientHeight || 520) - 8;
-    var rh = n <= 5 ? 42 : n <= 10 ? 46 : n <= 15 ? 54 : 62;
+    var availW = (wrap.clientWidth || 374) - 6;
+    var availH = (wrap.clientHeight || 520) - 6;
+    var rh = n <= 5 ? 44 : n <= 10 ? 54 : n <= 15 ? 64 : 76;
     var ch = rh;
     var cell = Math.min((availW - rh) / n, (availH - ch) / n);
     cell = Math.max(cell, n > 15 ? 13 : 15);
     cell = Math.min(cell, n <= 5 ? 52 : 40);
     cell = cell * g.fit;
-    var hf = Math.max(8, Math.min(15, cell * 0.54));
+    var hf = Math.max(8, Math.min(15, cell * 0.52));
     var b = $('board');
     b.style.setProperty('--cell', cell.toFixed(2) + 'px');
     b.style.setProperty('--rh', (rh * Math.min(g.fit, 1.15)).toFixed(1) + 'px');
@@ -382,6 +384,21 @@
     b.style.setProperty('--bh', (cell * n).toFixed(1) + 'px');
     b.style.setProperty('--hfont', hf.toFixed(1) + 'px');
     b.style.margin = 'auto';
+    fitHints();
+  }
+
+  /* 숫자가 많은 줄은 글자를 조금 줄여 힌트 칸 안에 넣는다 */
+  function fitHints() {
+    var rh = $('rowHints').children;
+    for (var r = 0; r < rh.length; r++) {
+      var el = rh[r];
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 9;
+      var guard = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 5.5 && guard < 10) {
+        fs -= 0.6; guard++;
+        el.style.fontSize = fs.toFixed(2) + 'px';
+      }
+    }
   }
 
   var cellEls = null;
