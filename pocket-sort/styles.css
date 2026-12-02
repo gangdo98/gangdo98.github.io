@@ -233,9 +233,10 @@ input,select{font:inherit;color:inherit}
   box-shadow:inset 0 1.2px 0 rgba(255,255,255,.35),0 1px 2px -1px rgba(110,74,30,.30)}
 .band--top::before{border-radius:inherit}
 .band--hidden{--face:#DCD3C1;--rim:#AB9D83}
-.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:0;height:var(--band-step);
-  display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--coin)*.12);font-weight:900;color:#7E6E55;line-height:1}
+.band--hidden::after{content:"?";position:absolute;left:0;right:0;top:-1px;height:calc(var(--band-step) + 2px);
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font-size:calc(var(--coin)*.17);font-weight:900;color:#6E5E46;line-height:1;
+  text-shadow:0 1px 0 rgba(255,255,255,.75)}
 .band--ice{--face:#CFEAF9;--rim:#7FB6D4}
 
 /* 코인 얼굴 — 정원에 가까운(0.92) 동전 앞면.
