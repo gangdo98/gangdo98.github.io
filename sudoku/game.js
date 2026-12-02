@@ -151,13 +151,15 @@
     if (!S || S.done || S.duel) return;
     if (!now && S.savedAt && Date.now() - S.savedAt < 350) return;
     S.savedAt = Date.now();
-    write(K_SAVE, {
+    var data = {
       level: S.level, idx: S.idx,
       grid: Array.prototype.slice.call(S.grid),
       notes: Array.prototype.slice.call(S.notes),
       mistakes: S.mistakes, hints: S.hints, score: S.score, ms: Math.round(S.ms),
       daily: S.daily || null, ts: Date.now(), done: false
-    });
+    };
+    write(K_SAVE, data);
+    SAVE = data;   /* 홈의 이어하기 카드가 바로 최신 저장을 보게 */
   }
   function clearSave() { try { localStorage.removeItem(K_SAVE); } catch (e) { } SAVE = null; }
 
