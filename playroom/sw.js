@@ -9,9 +9,9 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-03c';
+const VERSION = '2026-12-03d';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
-const LEGACY = ['tosil-pwa-playroom-2026-12-03a', 'tosil-pwa-playroom-2026-12-03b'];
+const LEGACY = ['tosil-pwa-playroom-2026-12-03a', 'tosil-pwa-playroom-2026-12-03b', 'tosil-pwa-playroom-2026-12-03c'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
 

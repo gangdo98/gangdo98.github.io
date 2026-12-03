@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 4,
+ "version": 5,
  "updated": "2026-12-03",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -32,8 +32,8 @@
   },
   "poses_muse": {
    "path": "poses-muse/",
-   "count": 10,
-   "description": "Muse 아기 돌봄 장면 10종 (512×512 투명 PNG, 게임·스티커·UI용)",
+   "count": 100,
+   "description": "Muse 아기 돌봄·가족 일상 장면 100종 (512×512 투명 PNG, 게임·스티커·UI용)",
    "manifest": "poses-muse/manifest.json"
   },
   "3d_poses_100": {
@@ -44,7 +44,7 @@
    "preview": "3d-poses-100/preview-100.png"
   }
  },
- "count": 260,
+ "count": 350,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -2722,6 +2722,906 @@
    "width": 512,
    "height": 512,
    "bytes": 344176
+  },
+  {
+   "path": "poses-muse/011.png",
+   "category": "poses_muse",
+   "title": "쪽쪽이 물기",
+   "description": "분홍 쪽쪽이를 두 날개로 쥐고 만족스럽게 빨고 있는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/011.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 268799
+  },
+  {
+   "path": "poses-muse/012.png",
+   "category": "poses_muse",
+   "title": "옹알이하기",
+   "description": "부리를 크게 벌리고 옹알옹알 말을 걸듯 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/012.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 270125
+  },
+  {
+   "path": "poses-muse/013.png",
+   "category": "poses_muse",
+   "title": "배밀이",
+   "description": "바닥에 엎드려 두 날개로 앞을 짚고 배밀이로 기어가는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/013.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 187566
+  },
+  {
+   "path": "poses-muse/014.png",
+   "category": "poses_muse",
+   "title": "뒤집기 성공",
+   "description": "누운 자세에서 두 발을 들고 데굴 뒤집기에 성공한 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/014.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 301844
+  },
+  {
+   "path": "poses-muse/015.png",
+   "category": "poses_muse",
+   "title": "까꿍 놀이",
+   "description": "두 날개로 얼굴을 가리고 한쪽 눈으로 빼꼼 내다보는 까꿍 놀이 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/015.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254267
+  },
+  {
+   "path": "poses-muse/016.png",
+   "category": "poses_muse",
+   "title": "딸랑이 흔들기",
+   "description": "노란 딸랑이를 쥐고 흔들며 신나 하는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/016.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 296693
+  },
+  {
+   "path": "poses-muse/017.png",
+   "category": "poses_muse",
+   "title": "목욕 첨벙첨벙",
+   "description": "아기 욕조에 앉아 거품과 물을 첨벙거리며 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/017.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 328897
+  },
+  {
+   "path": "poses-muse/018.png",
+   "category": "poses_muse",
+   "title": "로션 바르기",
+   "description": "분홍 로션통 옆에서 배에 로션을 발라 주는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/018.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 286020
+  },
+  {
+   "path": "poses-muse/019.png",
+   "category": "poses_muse",
+   "title": "코끼리 인형 껴안기",
+   "description": "파란 코끼리 애착인형을 꼭 끌어안고 눈을 감은 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/019.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 261531
+  },
+  {
+   "path": "poses-muse/020.png",
+   "category": "poses_muse",
+   "title": "아기띠 안기기",
+   "description": "아기띠에 쏙 안겨 고개만 빼꼼 내민 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/020.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 428016
+  },
+  {
+   "path": "poses-muse/021.png",
+   "category": "poses_muse",
+   "title": "유모차 산책",
+   "description": "유모차에 앉아 날개를 흔들며 산책 나가는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/021.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 305110
+  },
+  {
+   "path": "poses-muse/022.png",
+   "category": "poses_muse",
+   "title": "카시트 타기",
+   "description": "카시트에 안전하게 앉아 장난감을 든 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/022.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 343132
+  },
+  {
+   "path": "poses-muse/023.png",
+   "category": "poses_muse",
+   "title": "분유 타기",
+   "description": "분유 스푼을 들고 젖병에 분유를 타는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/023.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 283982
+  },
+  {
+   "path": "poses-muse/024.png",
+   "category": "poses_muse",
+   "title": "맘마 달라고 보채기",
+   "description": "두 날개를 뻗어 이유식 그릇을 달라고 보채는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/024.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254057
+  },
+  {
+   "path": "poses-muse/025.png",
+   "category": "poses_muse",
+   "title": "자장가 듣기",
+   "description": "베개에 고개를 대고 자장가를 들으며 눈을 감는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/025.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 276110
+  },
+  {
+   "path": "poses-muse/026.png",
+   "category": "poses_muse",
+   "title": "새근새근 낮잠",
+   "description": "담요 위에 동그랗게 웅크려 새근새근 잠든 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/026.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 300307
+  },
+  {
+   "path": "poses-muse/027.png",
+   "category": "poses_muse",
+   "title": "만세하고 자기",
+   "description": "두 날개를 위로 뻗은 채 만세 자세로 잠든 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/027.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 324714
+  },
+  {
+   "path": "poses-muse/028.png",
+   "category": "poses_muse",
+   "title": "발가락 물기",
+   "description": "앉아서 자기 노란 발가락을 깨물어 보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/028.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 246659
+  },
+  {
+   "path": "poses-muse/029.png",
+   "category": "poses_muse",
+   "title": "모빌 구경",
+   "description": "누워서 별과 구름 모빌을 신기하게 올려다보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/029.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 249257
+  },
+  {
+   "path": "poses-muse/030.png",
+   "category": "poses_muse",
+   "title": "짝짝짝 손뼉",
+   "description": "두 날개를 마주쳐 짝짝짝 손뼉 치는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/030.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 264163
+  },
+  {
+   "path": "poses-muse/031.png",
+   "category": "poses_muse",
+   "title": "곤지곤지",
+   "description": "한 날개를 펴고 다른 날개로 콕콕 짚는 곤지곤지 놀이 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/031.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 245755
+  },
+  {
+   "path": "poses-muse/032.png",
+   "category": "poses_muse",
+   "title": "도리도리",
+   "description": "고개를 옆으로 도리도리 흔들며 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/032.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 224058
+  },
+  {
+   "path": "poses-muse/033.png",
+   "category": "poses_muse",
+   "title": "잼잼",
+   "description": "두 주먹을 쥐었다 폈다 하는 잼잼 놀이 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/033.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 239910
+  },
+  {
+   "path": "poses-muse/034.png",
+   "category": "poses_muse",
+   "title": "아기체육관 발차기",
+   "description": "아기체육관 매트에 누워 매달린 장난감을 발로 차는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/034.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 360884
+  },
+  {
+   "path": "poses-muse/035.png",
+   "category": "poses_muse",
+   "title": "촉감놀이",
+   "description": "촉감 공을 날개로 눌러 보는 촉감놀이 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/035.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 287782
+  },
+  {
+   "path": "poses-muse/036.png",
+   "category": "poses_muse",
+   "title": "물감놀이",
+   "description": "물감을 얼굴과 날개에 묻히고 의기양양한 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/036.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 292261
+  },
+  {
+   "path": "poses-muse/037.png",
+   "category": "poses_muse",
+   "title": "그림책 읽기",
+   "description": "그림책을 두 날개로 펼쳐 보고 반짝이는 눈의 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/037.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 266755
+  },
+  {
+   "path": "poses-muse/038.png",
+   "category": "poses_muse",
+   "title": "블록 쌓기",
+   "description": "블록을 높이 쌓아 올리고 마지막 벽돌을 놓는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/038.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 271105
+  },
+  {
+   "path": "poses-muse/039.png",
+   "category": "poses_muse",
+   "title": "붕붕카 타기",
+   "description": "빨간 붕붕카에 앉아 핸들을 잡고 신나게 달리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/039.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 246024
+  },
+  {
+   "path": "poses-muse/040.png",
+   "category": "poses_muse",
+   "title": "미끄럼틀 쑥",
+   "description": "미끄럼틀을 쑥 내려오며 활짝 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/040.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 311710
+  },
+  {
+   "path": "poses-muse/041.png",
+   "category": "poses_muse",
+   "title": "그네 타기",
+   "description": "그네에 앉아 두 발을 쭉 뻗고 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/041.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 277917
+  },
+  {
+   "path": "poses-muse/042.png",
+   "category": "poses_muse",
+   "title": "모래놀이",
+   "description": "모래놀이터에서 삽과 양동이로 모래성을 쌓은 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/042.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 306068
+  },
+  {
+   "path": "poses-muse/043.png",
+   "category": "poses_muse",
+   "title": "비눗방울 불기",
+   "description": "볼을 부풀려 비눗방울을 후- 불어 보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/043.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 282350
+  },
+  {
+   "path": "poses-muse/044.png",
+   "category": "poses_muse",
+   "title": "강아지랑 인사",
+   "description": "강아지에게 날개를 흔들어 인사하는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/044.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 296447
+  },
+  {
+   "path": "poses-muse/045.png",
+   "category": "poses_muse",
+   "title": "고양이 구경",
+   "description": "고양이를 신기한 듯 들여다보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/045.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 284507
+  },
+  {
+   "path": "poses-muse/046.png",
+   "category": "poses_muse",
+   "title": "엄마 뽀뽀",
+   "description": "엄마 새의 뽀뽀를 받고 행복해하는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/046.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 263956
+  },
+  {
+   "path": "poses-muse/047.png",
+   "category": "poses_muse",
+   "title": "아빠 목마",
+   "description": "아빠 새 어깨에 올라 목마를 탄 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/047.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 195508
+  },
+  {
+   "path": "poses-muse/048.png",
+   "category": "poses_muse",
+   "title": "할머니 품",
+   "description": "할머니 새 품에 폭 안긴 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/048.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 279253
+  },
+  {
+   "path": "poses-muse/049.png",
+   "category": "poses_muse",
+   "title": "세배 올리기",
+   "description": "한복 조끼를 입고 두 날개를 모아 세배하는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/049.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 333715
+  },
+  {
+   "path": "poses-muse/050.png",
+   "category": "poses_muse",
+   "title": "생일 파티 모자",
+   "description": "고깔 파티 모자를 쓰고 나팔을 부는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/050.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254545
+  },
+  {
+   "path": "poses-muse/051.png",
+   "category": "poses_muse",
+   "title": "첫눈 잡기",
+   "description": "날개를 내밀어 첫눈을 받아 보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/051.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 262142
+  },
+  {
+   "path": "poses-muse/052.png",
+   "category": "poses_muse",
+   "title": "벚꽃 산책",
+   "description": "벚꽃잎이 날리는 길을 걷는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/052.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 292420
+  },
+  {
+   "path": "poses-muse/053.png",
+   "category": "poses_muse",
+   "title": "튜브 끼고 물놀이",
+   "description": "오렌지색 튜브를 끼고 물을 첨벙거리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/053.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 347763
+  },
+  {
+   "path": "poses-muse/054.png",
+   "category": "poses_muse",
+   "title": "아기 선글라스",
+   "description": "동그란 선글라스를 쓰고 멋진 포즈를 취한 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/054.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 249509
+  },
+  {
+   "path": "poses-muse/055.png",
+   "category": "poses_muse",
+   "title": "모자 쓰기",
+   "description": "큰 버킷햇을 푹 눌러 쓰고 까르르 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/055.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 302863
+  },
+  {
+   "path": "poses-muse/056.png",
+   "category": "poses_muse",
+   "title": "양말 벗기",
+   "description": "앉아서 줄무늬 양말을 벗기는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/056.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 268136
+  },
+  {
+   "path": "poses-muse/057.png",
+   "category": "poses_muse",
+   "title": "우비 입고 찰박찰박",
+   "description": "노란 우비를 입고 물웅덩이를 찰박찰박 밟는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/057.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 260841
+  },
+  {
+   "path": "poses-muse/058.png",
+   "category": "poses_muse",
+   "title": "콧물 훌쩍",
+   "description": "휴지를 들고 콧물을 훌쩍 집는 새침한 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/058.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 251065
+  },
+  {
+   "path": "poses-muse/059.png",
+   "category": "poses_muse",
+   "title": "약 먹기 싫어",
+   "description": "약 숟가락을 날개로 밀어내며 고개를 돌리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/059.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 265483
+  },
+  {
+   "path": "poses-muse/060.png",
+   "category": "poses_muse",
+   "title": "만화 보며 깔깔",
+   "description": "태블릿으로 만화를 보며 깔깔대는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/060.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 256200
+  },
+  {
+   "path": "poses-muse/061.png",
+   "category": "poses_muse",
+   "title": "손 싹싹 씻기",
+   "description": "세면대에서 두 날개를 비비며 손을 씻는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/061.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 301980
+  },
+  {
+   "path": "poses-muse/062.png",
+   "category": "poses_muse",
+   "title": "거울 보고 까르르",
+   "description": "둥근 거울에 비친 자신을 보고 까르르 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/062.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 274443
+  },
+  {
+   "path": "poses-muse/063.png",
+   "category": "poses_muse",
+   "title": "냄비 드럼 치기",
+   "description": "엎어 놓은 냄비를 나무 숟가락으로 두드리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/063.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 287125
+  },
+  {
+   "path": "poses-muse/064.png",
+   "category": "poses_muse",
+   "title": "휴지 뽑기",
+   "description": "휴지 상자에서 휴지를 길게 뽑아 내는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/064.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 271030
+  },
+  {
+   "path": "poses-muse/065.png",
+   "category": "poses_muse",
+   "title": "리모컨 장난",
+   "description": "리모컨을 두 날개로 쥐고 버튼을 누르는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/065.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 247258
+  },
+  {
+   "path": "poses-muse/066.png",
+   "category": "poses_muse",
+   "title": "물컵 두 손으로",
+   "description": "두 날개로 컵을 쥐고 고개를 젖혀 물을 마시는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/066.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 255180
+  },
+  {
+   "path": "poses-muse/067.png",
+   "category": "poses_muse",
+   "title": "손가락 과자 집기",
+   "description": "별 모양 과자를 날개 끝으로 집어 드는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/067.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 286126
+  },
+  {
+   "path": "poses-muse/068.png",
+   "category": "poses_muse",
+   "title": "바나나 한 입",
+   "description": "바나나를 까서 크게 베어 물은 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/068.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 257116
+  },
+  {
+   "path": "poses-muse/069.png",
+   "category": "poses_muse",
+   "title": "이 나서 방긋",
+   "description": "앞니 두 개가 보이게 방긋 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/069.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 279186
+  },
+  {
+   "path": "poses-muse/070.png",
+   "category": "poses_muse",
+   "title": "엄마 배에 손",
+   "description": "엄마 배에 날개를 얹고 동생에게 인사하는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/070.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 262871
+  },
+  {
+   "path": "poses-muse/071.png",
+   "category": "poses_muse",
+   "title": "초음파 사진 보기",
+   "description": "초음파 사진을 두 날개로 들고 들여다보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/071.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 266471
+  },
+  {
+   "path": "poses-muse/072.png",
+   "category": "poses_muse",
+   "title": "아기 옷 개기",
+   "description": "아기 옷을 반듯하게 개고 있는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/072.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 272370
+  },
+  {
+   "path": "poses-muse/073.png",
+   "category": "poses_muse",
+   "title": "기저귀 가방 싸기",
+   "description": "기저귀 가방에 옷과 젖병을 챙겨 넣는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/073.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 278695
+  },
+  {
+   "path": "poses-muse/074.png",
+   "category": "poses_muse",
+   "title": "젖병 소독",
+   "description": "소독 바구니에 젖병을 넣으며 김이 오르는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/074.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 303820
+  },
+  {
+   "path": "poses-muse/075.png",
+   "category": "poses_muse",
+   "title": "아기 침대에서 서기",
+   "description": "아기 침대 난간을 잡고 우뚝 서서 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/075.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 317659
+  },
+  {
+   "path": "poses-muse/076.png",
+   "category": "poses_muse",
+   "title": "난간 잡고 걷기",
+   "description": "소파 난간을 짚고 옆으로 한 발씩 걷는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/076.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 294644
+  },
+  {
+   "path": "poses-muse/077.png",
+   "category": "poses_muse",
+   "title": "첫 신발 신기",
+   "description": "앉아서 하얀 아기 신발을 신기는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/077.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254685
+  },
+  {
+   "path": "poses-muse/078.png",
+   "category": "poses_muse",
+   "title": "손잡고 걷기",
+   "description": "엄마 날개를 잡고 아장아장 걷는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/078.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 304520
+  },
+  {
+   "path": "poses-muse/079.png",
+   "category": "poses_muse",
+   "title": "계단 기어오르기",
+   "description": "계단을 네 발로 기어오르는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/079.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 339199
+  },
+  {
+   "path": "poses-muse/080.png",
+   "category": "poses_muse",
+   "title": "쿠션 위에 폭삭",
+   "description": "쿠션 위에 폭 엎드려 녹아 버린 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/080.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254224
+  },
+  {
+   "path": "poses-muse/081.png",
+   "category": "poses_muse",
+   "title": "침대에서 점프",
+   "description": "침대 위에서 폴짝 뛰어오르는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/081.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 292162
+  },
+  {
+   "path": "poses-muse/082.png",
+   "category": "poses_muse",
+   "title": "숨바꼭질",
+   "description": "커튼 뒤에 숨어 한쪽 눈으로 빼꼼 보는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/082.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 367901
+  },
+  {
+   "path": "poses-muse/083.png",
+   "category": "poses_muse",
+   "title": "장난감 정리",
+   "description": "장난감을 정리함에 하나씩 담는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/083.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 278055
+  },
+  {
+   "path": "poses-muse/084.png",
+   "category": "poses_muse",
+   "title": "스티커 붙이기",
+   "description": "종이에 알록달록 스티커를 붙이는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/084.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 256016
+  },
+  {
+   "path": "poses-muse/085.png",
+   "category": "poses_muse",
+   "title": "퍼즐 맞추기",
+   "description": "퍼즐 조각을 맞춰 넣는 데 집중한 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/085.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 254931
+  },
+  {
+   "path": "poses-muse/086.png",
+   "category": "poses_muse",
+   "title": "인형 밥 먹이기",
+   "description": "인형 입에 숟가락을 대고 밥을 먹이는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/086.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 324378
+  },
+  {
+   "path": "poses-muse/087.png",
+   "category": "poses_muse",
+   "title": "아빠랑 비행기 놀이",
+   "description": "아빠 손에 들려 비행기처럼 두 날개를 편 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/087.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 317005
+  },
+  {
+   "path": "poses-muse/088.png",
+   "category": "poses_muse",
+   "title": "간지럼 태우기",
+   "description": "간지럼에 깔깔대며 몸을 꼬는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/088.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 290258
+  },
+  {
+   "path": "poses-muse/089.png",
+   "category": "poses_muse",
+   "title": "이불 텐트 놀이",
+   "description": "이불 텐트 속에서 손전등을 켜고 놀고 있는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/089.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 344844
+  },
+  {
+   "path": "poses-muse/090.png",
+   "category": "poses_muse",
+   "title": "나뭇잎 줍기",
+   "description": "떨어진 단풍잎을 주워 드는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/090.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 228088
+  },
+  {
+   "path": "poses-muse/091.png",
+   "category": "poses_muse",
+   "title": "눈밭 천사",
+   "description": "눈밭에 누워 눈 천사를 그리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/091.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 296139
+  },
+  {
+   "path": "poses-muse/092.png",
+   "category": "poses_muse",
+   "title": "가족사진 찍기",
+   "description": "삼각대 카메라 앞에서 두 날개를 들고 가족사진을 찍는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/092.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 282115
+  },
+  {
+   "path": "poses-muse/093.png",
+   "category": "poses_muse",
+   "title": "수박 한 입",
+   "description": "수박 한 조각을 크게 베어 물고 즙이 튀는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/093.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 291629
+  },
+  {
+   "path": "poses-muse/094.png",
+   "category": "poses_muse",
+   "title": "김밥 만들기",
+   "description": "김밥을 김발로 말고 있는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/094.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 317058
+  },
+  {
+   "path": "poses-muse/095.png",
+   "category": "poses_muse",
+   "title": "송편 빚기",
+   "description": "반달 모양 송편을 빚어 접시에 담은 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/095.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 273583
+  },
+  {
+   "path": "poses-muse/096.png",
+   "category": "poses_muse",
+   "title": "팥빙수 먹기",
+   "description": "팥이 올라간 빙수를 숟가락으로 떠 먹는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/096.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 268348
+  },
+  {
+   "path": "poses-muse/097.png",
+   "category": "poses_muse",
+   "title": "아빠 셔츠 입고",
+   "description": "아빠 셔츠를 입어 소매가 바닥까지 끌리는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/097.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 266985
+  },
+  {
+   "path": "poses-muse/098.png",
+   "category": "poses_muse",
+   "title": "엄마 신발 신고",
+   "description": "엄마 구두를 신고 비틀비틀 서 있는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/098.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 255639
+  },
+  {
+   "path": "poses-muse/099.png",
+   "category": "poses_muse",
+   "title": "첫 등원",
+   "description": "작은 가방을 메고 유치원 문 앞에 선 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/099.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 291907
+  },
+  {
+   "path": "poses-muse/100.png",
+   "category": "poses_muse",
+   "title": "친구와 손잡기",
+   "description": "병아리 친구와 날개를 잡고 함께 걷는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/100.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 284567
   }
  ]
 }

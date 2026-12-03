@@ -1,10 +1,10 @@
 {
- "name": "Muse 토실이 10종",
- "count": 10,
+ "name": "Muse 토실이 100종",
+ "count": 100,
  "canvas": 512,
  "format": "PNG RGBA (transparent background)",
  "style": "crayon / oil-pastel scribble, mint body",
- "note": "아기 돌봄 장면 10종. 이미지 안에 글자·말풍선 없음.",
+ "note": "아기 돌봄·가족 일상 장면 100종. 이미지 안에 글자·말풍선 없음.",
  "poses": [
   {
    "id": 1,
@@ -75,6 +75,636 @@
    "name": "burp",
    "title": "트림하기",
    "description": "가슴을 토닥이며 트림을 받아 주는 장면."
+  },
+  {
+   "id": 11,
+   "file": "011.png",
+   "name": "pacifier",
+   "title": "쪽쪽이 물기",
+   "description": "분홍 쪽쪽이를 두 날개로 쥐고 만족스럽게 빨고 있는 장면."
+  },
+  {
+   "id": 12,
+   "file": "012.png",
+   "name": "babble",
+   "title": "옹알이하기",
+   "description": "부리를 크게 벌리고 옹알옹알 말을 걸듯 웃는 장면."
+  },
+  {
+   "id": 13,
+   "file": "013.png",
+   "name": "belly-crawl",
+   "title": "배밀이",
+   "description": "바닥에 엎드려 두 날개로 앞을 짚고 배밀이로 기어가는 장면."
+  },
+  {
+   "id": 14,
+   "file": "014.png",
+   "name": "roll-over",
+   "title": "뒤집기 성공",
+   "description": "누운 자세에서 두 발을 들고 데굴 뒤집기에 성공한 장면."
+  },
+  {
+   "id": 15,
+   "file": "015.png",
+   "name": "peekaboo",
+   "title": "까꿍 놀이",
+   "description": "두 날개로 얼굴을 가리고 한쪽 눈으로 빼꼼 내다보는 까꿍 놀이 장면."
+  },
+  {
+   "id": 16,
+   "file": "016.png",
+   "name": "rattle",
+   "title": "딸랑이 흔들기",
+   "description": "노란 딸랑이를 쥐고 흔들며 신나 하는 장면."
+  },
+  {
+   "id": 17,
+   "file": "017.png",
+   "name": "bath",
+   "title": "목욕 첨벙첨벙",
+   "description": "아기 욕조에 앉아 거품과 물을 첨벙거리며 웃는 장면."
+  },
+  {
+   "id": 18,
+   "file": "018.png",
+   "name": "lotion",
+   "title": "로션 바르기",
+   "description": "분홍 로션통 옆에서 배에 로션을 발라 주는 장면."
+  },
+  {
+   "id": 19,
+   "file": "019.png",
+   "name": "plush-elephant",
+   "title": "코끼리 인형 껴안기",
+   "description": "파란 코끼리 애착인형을 꼭 끌어안고 눈을 감은 장면."
+  },
+  {
+   "id": 20,
+   "file": "020.png",
+   "name": "baby-carrier",
+   "title": "아기띠 안기기",
+   "description": "아기띠에 쏙 안겨 고개만 빼꼼 내민 장면."
+  },
+  {
+   "id": 21,
+   "file": "021.png",
+   "name": "stroller",
+   "title": "유모차 산책",
+   "description": "유모차에 앉아 날개를 흔들며 산책 나가는 장면."
+  },
+  {
+   "id": 22,
+   "file": "022.png",
+   "name": "car-seat",
+   "title": "카시트 타기",
+   "description": "카시트에 안전하게 앉아 장난감을 든 장면."
+  },
+  {
+   "id": 23,
+   "file": "023.png",
+   "name": "formula",
+   "title": "분유 타기",
+   "description": "분유 스푼을 들고 젖병에 분유를 타는 장면."
+  },
+  {
+   "id": 24,
+   "file": "024.png",
+   "name": "beg-food",
+   "title": "맘마 달라고 보채기",
+   "description": "두 날개를 뻗어 이유식 그릇을 달라고 보채는 장면."
+  },
+  {
+   "id": 25,
+   "file": "025.png",
+   "name": "lullaby",
+   "title": "자장가 듣기",
+   "description": "베개에 고개를 대고 자장가를 들으며 눈을 감는 장면."
+  },
+  {
+   "id": 26,
+   "file": "026.png",
+   "name": "nap",
+   "title": "새근새근 낮잠",
+   "description": "담요 위에 동그랗게 웅크려 새근새근 잠든 장면."
+  },
+  {
+   "id": 27,
+   "file": "027.png",
+   "name": "sleep-cheer",
+   "title": "만세하고 자기",
+   "description": "두 날개를 위로 뻗은 채 만세 자세로 잠든 장면."
+  },
+  {
+   "id": 28,
+   "file": "028.png",
+   "name": "toes",
+   "title": "발가락 물기",
+   "description": "앉아서 자기 노란 발가락을 깨물어 보는 장면."
+  },
+  {
+   "id": 29,
+   "file": "029.png",
+   "name": "mobile",
+   "title": "모빌 구경",
+   "description": "누워서 별과 구름 모빌을 신기하게 올려다보는 장면."
+  },
+  {
+   "id": 30,
+   "file": "030.png",
+   "name": "clap",
+   "title": "짝짝짝 손뼉",
+   "description": "두 날개를 마주쳐 짝짝짝 손뼉 치는 장면."
+  },
+  {
+   "id": 31,
+   "file": "031.png",
+   "name": "gonji",
+   "title": "곤지곤지",
+   "description": "한 날개를 펴고 다른 날개로 콕콕 짚는 곤지곤지 놀이 장면."
+  },
+  {
+   "id": 32,
+   "file": "032.png",
+   "name": "dori-dori",
+   "title": "도리도리",
+   "description": "고개를 옆으로 도리도리 흔들며 웃는 장면."
+  },
+  {
+   "id": 33,
+   "file": "033.png",
+   "name": "jaem-jaem",
+   "title": "잼잼",
+   "description": "두 주먹을 쥐었다 폈다 하는 잼잼 놀이 장면."
+  },
+  {
+   "id": 34,
+   "file": "034.png",
+   "name": "play-gym",
+   "title": "아기체육관 발차기",
+   "description": "아기체육관 매트에 누워 매달린 장난감을 발로 차는 장면."
+  },
+  {
+   "id": 35,
+   "file": "035.png",
+   "name": "sensory",
+   "title": "촉감놀이",
+   "description": "촉감 공을 날개로 눌러 보는 촉감놀이 장면."
+  },
+  {
+   "id": 36,
+   "file": "036.png",
+   "name": "finger-paint",
+   "title": "물감놀이",
+   "description": "물감을 얼굴과 날개에 묻히고 의기양양한 장면."
+  },
+  {
+   "id": 37,
+   "file": "037.png",
+   "name": "picture-book",
+   "title": "그림책 읽기",
+   "description": "그림책을 두 날개로 펼쳐 보고 반짝이는 눈의 장면."
+  },
+  {
+   "id": 38,
+   "file": "038.png",
+   "name": "blocks",
+   "title": "블록 쌓기",
+   "description": "블록을 높이 쌓아 올리고 마지막 벽돌을 놓는 장면."
+  },
+  {
+   "id": 39,
+   "file": "039.png",
+   "name": "ride-on",
+   "title": "붕붕카 타기",
+   "description": "빨간 붕붕카에 앉아 핸들을 잡고 신나게 달리는 장면."
+  },
+  {
+   "id": 40,
+   "file": "040.png",
+   "name": "slide",
+   "title": "미끄럼틀 쑥",
+   "description": "미끄럼틀을 쑥 내려오며 활짝 웃는 장면."
+  },
+  {
+   "id": 41,
+   "file": "041.png",
+   "name": "swing",
+   "title": "그네 타기",
+   "description": "그네에 앉아 두 발을 쭉 뻗고 웃는 장면."
+  },
+  {
+   "id": 42,
+   "file": "042.png",
+   "name": "sandbox",
+   "title": "모래놀이",
+   "description": "모래놀이터에서 삽과 양동이로 모래성을 쌓은 장면."
+  },
+  {
+   "id": 43,
+   "file": "043.png",
+   "name": "bubbles",
+   "title": "비눗방울 불기",
+   "description": "볼을 부풀려 비눗방울을 후- 불어 보는 장면."
+  },
+  {
+   "id": 44,
+   "file": "044.png",
+   "name": "puppy",
+   "title": "강아지랑 인사",
+   "description": "강아지에게 날개를 흔들어 인사하는 장면."
+  },
+  {
+   "id": 45,
+   "file": "045.png",
+   "name": "cat",
+   "title": "고양이 구경",
+   "description": "고양이를 신기한 듯 들여다보는 장면."
+  },
+  {
+   "id": 46,
+   "file": "046.png",
+   "name": "mom-kiss",
+   "title": "엄마 뽀뽀",
+   "description": "엄마 새의 뽀뽀를 받고 행복해하는 장면."
+  },
+  {
+   "id": 47,
+   "file": "047.png",
+   "name": "piggyback",
+   "title": "아빠 목마",
+   "description": "아빠 새 어깨에 올라 목마를 탄 장면."
+  },
+  {
+   "id": 48,
+   "file": "048.png",
+   "name": "grandma",
+   "title": "할머니 품",
+   "description": "할머니 새 품에 폭 안긴 장면."
+  },
+  {
+   "id": 49,
+   "file": "049.png",
+   "name": "new-year-bow",
+   "title": "세배 올리기",
+   "description": "한복 조끼를 입고 두 날개를 모아 세배하는 장면."
+  },
+  {
+   "id": 50,
+   "file": "050.png",
+   "name": "party-hat",
+   "title": "생일 파티 모자",
+   "description": "고깔 파티 모자를 쓰고 나팔을 부는 장면."
+  },
+  {
+   "id": 51,
+   "file": "051.png",
+   "name": "first-snow",
+   "title": "첫눈 잡기",
+   "description": "날개를 내밀어 첫눈을 받아 보는 장면."
+  },
+  {
+   "id": 52,
+   "file": "052.png",
+   "name": "cherry-blossom",
+   "title": "벚꽃 산책",
+   "description": "벚꽃잎이 날리는 길을 걷는 장면."
+  },
+  {
+   "id": 53,
+   "file": "053.png",
+   "name": "tube",
+   "title": "튜브 끼고 물놀이",
+   "description": "오렌지색 튜브를 끼고 물을 첨벙거리는 장면."
+  },
+  {
+   "id": 54,
+   "file": "054.png",
+   "name": "sunglasses",
+   "title": "아기 선글라스",
+   "description": "동그란 선글라스를 쓰고 멋진 포즈를 취한 장면."
+  },
+  {
+   "id": 55,
+   "file": "055.png",
+   "name": "hat",
+   "title": "모자 쓰기",
+   "description": "큰 버킷햇을 푹 눌러 쓰고 까르르 웃는 장면."
+  },
+  {
+   "id": 56,
+   "file": "056.png",
+   "name": "socks",
+   "title": "양말 벗기",
+   "description": "앉아서 줄무늬 양말을 벗기는 장면."
+  },
+  {
+   "id": 57,
+   "file": "057.png",
+   "name": "raincoat",
+   "title": "우비 입고 찰박찰박",
+   "description": "노란 우비를 입고 물웅덩이를 찰박찰박 밟는 장면."
+  },
+  {
+   "id": 58,
+   "file": "058.png",
+   "name": "sniffle",
+   "title": "콧물 훌쩍",
+   "description": "휴지를 들고 콧물을 훌쩍 집는 새침한 장면."
+  },
+  {
+   "id": 59,
+   "file": "059.png",
+   "name": "refuse-medicine",
+   "title": "약 먹기 싫어",
+   "description": "약 숟가락을 날개로 밀어내며 고개를 돌리는 장면."
+  },
+  {
+   "id": 60,
+   "file": "060.png",
+   "name": "cartoon",
+   "title": "만화 보며 깔깔",
+   "description": "태블릿으로 만화를 보며 깔깔대는 장면."
+  },
+  {
+   "id": 61,
+   "file": "061.png",
+   "name": "hand-wash",
+   "title": "손 싹싹 씻기",
+   "description": "세면대에서 두 날개를 비비며 손을 씻는 장면."
+  },
+  {
+   "id": 62,
+   "file": "062.png",
+   "name": "mirror",
+   "title": "거울 보고 까르르",
+   "description": "둥근 거울에 비친 자신을 보고 까르르 웃는 장면."
+  },
+  {
+   "id": 63,
+   "file": "063.png",
+   "name": "pot-drum",
+   "title": "냄비 드럼 치기",
+   "description": "엎어 놓은 냄비를 나무 숟가락으로 두드리는 장면."
+  },
+  {
+   "id": 64,
+   "file": "064.png",
+   "name": "tissue",
+   "title": "휴지 뽑기",
+   "description": "휴지 상자에서 휴지를 길게 뽑아 내는 장면."
+  },
+  {
+   "id": 65,
+   "file": "065.png",
+   "name": "remote",
+   "title": "리모컨 장난",
+   "description": "리모컨을 두 날개로 쥐고 버튼을 누르는 장면."
+  },
+  {
+   "id": 66,
+   "file": "066.png",
+   "name": "sippy-cup",
+   "title": "물컵 두 손으로",
+   "description": "두 날개로 컵을 쥐고 고개를 젖혀 물을 마시는 장면."
+  },
+  {
+   "id": 67,
+   "file": "067.png",
+   "name": "snack",
+   "title": "손가락 과자 집기",
+   "description": "별 모양 과자를 날개 끝으로 집어 드는 장면."
+  },
+  {
+   "id": 68,
+   "file": "068.png",
+   "name": "banana",
+   "title": "바나나 한 입",
+   "description": "바나나를 까서 크게 베어 물은 장면."
+  },
+  {
+   "id": 69,
+   "file": "069.png",
+   "name": "first-tooth",
+   "title": "이 나서 방긋",
+   "description": "앞니 두 개가 보이게 방긋 웃는 장면."
+  },
+  {
+   "id": 70,
+   "file": "070.png",
+   "name": "baby-bump",
+   "title": "엄마 배에 손",
+   "description": "엄마 배에 날개를 얹고 동생에게 인사하는 장면."
+  },
+  {
+   "id": 71,
+   "file": "071.png",
+   "name": "ultrasound",
+   "title": "초음파 사진 보기",
+   "description": "초음파 사진을 두 날개로 들고 들여다보는 장면."
+  },
+  {
+   "id": 72,
+   "file": "072.png",
+   "name": "fold-clothes",
+   "title": "아기 옷 개기",
+   "description": "아기 옷을 반듯하게 개고 있는 장면."
+  },
+  {
+   "id": 73,
+   "file": "073.png",
+   "name": "diaper-bag",
+   "title": "기저귀 가방 싸기",
+   "description": "기저귀 가방에 옷과 젖병을 챙겨 넣는 장면."
+  },
+  {
+   "id": 74,
+   "file": "074.png",
+   "name": "sterilize",
+   "title": "젖병 소독",
+   "description": "소독 바구니에 젖병을 넣으며 김이 오르는 장면."
+  },
+  {
+   "id": 75,
+   "file": "075.png",
+   "name": "crib-stand",
+   "title": "아기 침대에서 서기",
+   "description": "아기 침대 난간을 잡고 우뚝 서서 웃는 장면."
+  },
+  {
+   "id": 76,
+   "file": "076.png",
+   "name": "cruise",
+   "title": "난간 잡고 걷기",
+   "description": "소파 난간을 짚고 옆으로 한 발씩 걷는 장면."
+  },
+  {
+   "id": 77,
+   "file": "077.png",
+   "name": "first-shoes",
+   "title": "첫 신발 신기",
+   "description": "앉아서 하얀 아기 신발을 신기는 장면."
+  },
+  {
+   "id": 78,
+   "file": "078.png",
+   "name": "hand-in-hand",
+   "title": "손잡고 걷기",
+   "description": "엄마 날개를 잡고 아장아장 걷는 장면."
+  },
+  {
+   "id": 79,
+   "file": "079.png",
+   "name": "stairs",
+   "title": "계단 기어오르기",
+   "description": "계단을 네 발로 기어오르는 장면."
+  },
+  {
+   "id": 80,
+   "file": "080.png",
+   "name": "cushion",
+   "title": "쿠션 위에 폭삭",
+   "description": "쿠션 위에 폭 엎드려 녹아 버린 장면."
+  },
+  {
+   "id": 81,
+   "file": "081.png",
+   "name": "bed-jump",
+   "title": "침대에서 점프",
+   "description": "침대 위에서 폴짝 뛰어오르는 장면."
+  },
+  {
+   "id": 82,
+   "file": "082.png",
+   "name": "hide-and-seek",
+   "title": "숨바꼭질",
+   "description": "커튼 뒤에 숨어 한쪽 눈으로 빼꼼 보는 장면."
+  },
+  {
+   "id": 83,
+   "file": "083.png",
+   "name": "tidy-toys",
+   "title": "장난감 정리",
+   "description": "장난감을 정리함에 하나씩 담는 장면."
+  },
+  {
+   "id": 84,
+   "file": "084.png",
+   "name": "stickers",
+   "title": "스티커 붙이기",
+   "description": "종이에 알록달록 스티커를 붙이는 장면."
+  },
+  {
+   "id": 85,
+   "file": "085.png",
+   "name": "puzzle",
+   "title": "퍼즐 맞추기",
+   "description": "퍼즐 조각을 맞춰 넣는 데 집중한 장면."
+  },
+  {
+   "id": 86,
+   "file": "086.png",
+   "name": "feed-doll",
+   "title": "인형 밥 먹이기",
+   "description": "인형 입에 숟가락을 대고 밥을 먹이는 장면."
+  },
+  {
+   "id": 87,
+   "file": "087.png",
+   "name": "airplane",
+   "title": "아빠랑 비행기 놀이",
+   "description": "아빠 손에 들려 비행기처럼 두 날개를 편 장면."
+  },
+  {
+   "id": 88,
+   "file": "088.png",
+   "name": "tickle",
+   "title": "간지럼 태우기",
+   "description": "간지럼에 깔깔대며 몸을 꼬는 장면."
+  },
+  {
+   "id": 89,
+   "file": "089.png",
+   "name": "blanket-fort",
+   "title": "이불 텐트 놀이",
+   "description": "이불 텐트 속에서 손전등을 켜고 놀고 있는 장면."
+  },
+  {
+   "id": 90,
+   "file": "090.png",
+   "name": "autumn-leaf",
+   "title": "나뭇잎 줍기",
+   "description": "떨어진 단풍잎을 주워 드는 장면."
+  },
+  {
+   "id": 91,
+   "file": "091.png",
+   "name": "snow-angel",
+   "title": "눈밭 천사",
+   "description": "눈밭에 누워 눈 천사를 그리는 장면."
+  },
+  {
+   "id": 92,
+   "file": "092.png",
+   "name": "family-photo",
+   "title": "가족사진 찍기",
+   "description": "삼각대 카메라 앞에서 두 날개를 들고 가족사진을 찍는 장면."
+  },
+  {
+   "id": 93,
+   "file": "093.png",
+   "name": "watermelon",
+   "title": "수박 한 입",
+   "description": "수박 한 조각을 크게 베어 물고 즙이 튀는 장면."
+  },
+  {
+   "id": 94,
+   "file": "094.png",
+   "name": "kimbap",
+   "title": "김밥 만들기",
+   "description": "김밥을 김발로 말고 있는 장면."
+  },
+  {
+   "id": 95,
+   "file": "095.png",
+   "name": "songpyeon",
+   "title": "송편 빚기",
+   "description": "반달 모양 송편을 빚어 접시에 담은 장면."
+  },
+  {
+   "id": 96,
+   "file": "096.png",
+   "name": "bingsu",
+   "title": "팥빙수 먹기",
+   "description": "팥이 올라간 빙수를 숟가락으로 떠 먹는 장면."
+  },
+  {
+   "id": 97,
+   "file": "097.png",
+   "name": "dad-shirt",
+   "title": "아빠 셔츠 입고",
+   "description": "아빠 셔츠를 입어 소매가 바닥까지 끌리는 장면."
+  },
+  {
+   "id": 98,
+   "file": "098.png",
+   "name": "mom-shoes",
+   "title": "엄마 신발 신고",
+   "description": "엄마 구두를 신고 비틀비틀 서 있는 장면."
+  },
+  {
+   "id": 99,
+   "file": "099.png",
+   "name": "first-day",
+   "title": "첫 등원",
+   "description": "작은 가방을 메고 유치원 문 앞에 선 장면."
+  },
+  {
+   "id": 100,
+   "file": "100.png",
+   "name": "hand-with-friend",
+   "title": "친구와 손잡기",
+   "description": "병아리 친구와 날개를 잡고 함께 걷는 장면."
   }
  ]
 }
