@@ -24,8 +24,12 @@
 <script>
   /* 이모티콘은 단독 페이지로 옮겼어요 — 예전 즐겨찾기(/playroom/#emoticon)로 들어오면 그쪽으로 */
   (function () {
-    var h = (location.hash || '').replace('#', '').toLowerCase();
-    if (h === 'emoticon' || h === 'e') location.replace('/emoticon/');
+    var go = function () {
+      var h = (location.hash || '').replace('#', '').toLowerCase();
+      if (h === 'emoticon' || h === 'e') location.replace('/emoticon/');
+    };
+    go();
+    window.addEventListener('hashchange', go);   /* 이미 놀이방에 있을 때 #이 바뀌어도 */
   })();
 </script>
 </head>
