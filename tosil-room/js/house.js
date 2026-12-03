@@ -32,6 +32,7 @@ export const AREAS = [
   { id: 'living', name: '거실', focus: { X: 5.59, Y: 1.92, r: 2.15, pad: 1.45 } },
   { id: 'master', name: '안방', focus: { X: 1.88, Y: 3.05, r: 2.1, pad: 1.45 } },
   { id: 'kitchen', name: '주방', focus: { X: 5.41, Y: 5.85, r: 2.2, pad: 1.45 } },
+  { id: 'small2', name: '작은방 2', focus: { X: 11.49, Y: 1.92, r: 1.95, pad: 1.45 } },
 ];
 
 /* 벽: 평면 선분 + 두께 + 높이 + 개구부(문/창) */
@@ -201,6 +202,14 @@ const MAT = {
   white: () => new THREE.MeshStandardMaterial({ color: 0xfdfbf5, roughness: 0.55 }),
   stone: () => new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.5 }),
   metal: () => new THREE.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.35, metalness: 0.7 }),
+  door: (tr, alpha) => new THREE.MeshStandardMaterial({
+    color: 0xe2c6a0, roughness: 0.82, metalness: 0, side: THREE.DoubleSide,
+    transparent: !!tr, opacity: tr ? Math.min(1, (alpha == null ? 0.5 : alpha) + 0.22) : 1, depthWrite: !tr,
+  }),
+  doorPanel: (tr, alpha) => new THREE.MeshStandardMaterial({
+    color: 0xd2b184, roughness: 0.85, metalness: 0, side: THREE.DoubleSide,
+    transparent: !!tr, opacity: tr ? Math.min(1, (alpha == null ? 0.5 : alpha) + 0.22) : 1, depthWrite: !tr,
+  }),
   dark: () => new THREE.MeshStandardMaterial({ color: 0x3d3a42, roughness: 0.5 }),
   water: () => new THREE.MeshStandardMaterial({ color: 0xcfeaf4, roughness: 0.2, transparent: true, opacity: 0.7 }),
   fabric: () => new THREE.MeshStandardMaterial({ color: 0xf3e6d5, roughness: 0.95 }),
@@ -243,6 +252,8 @@ function buildWall(group, spec, opts) {
   const mat = isExt ? MAT.ext(tr, alpha) : MAT.wall(tr, alpha);
   const glassMat = MAT.glass();
   const trimMat = MAT.trim();
+  const doorMat = MAT.door(tr, alpha);
+  const doorPanelMat = MAT.doorPanel(tr, alpha);
 
   const openings = (spec.openings || []).slice().sort((a, b) => a.a - b.a);
   const segs = [];
@@ -265,18 +276,49 @@ function buildWall(group, spec, opts) {
       return;
     }
     if (s.type === 'door' || s.type === 'open') {
+      /* 문 높이 — 단면 보기(벽 1.5m)에서도 문틀이 벽 위로 튀어나오지 않게 벽높이에 맞춤 */
+      const dh = Math.min(2.05, h - 0.02);
       // 문 위 상인방 (벽 높이가 충분할 때)
-      if (s.type === 'door' && h > 2.0) {
-        boxAt(group, w, h - 2.05, t, mat, px, 2.05 + (h - 2.05) / 2, pz, ry);
+      if (s.type === 'door' && h - dh > 0.02) {
+        boxAt(group, w, h - dh, t, mat, px, dh + (h - dh) / 2, pz, ry);
       }
-      // 문틀
+      // 문틀 좌우 기둥
       const jw = 0.05;
       [s.a, s.b].forEach((edge) => {
         const [jx, jz] = horizontal ? to3D(edge, fixed) : to3D(fixed, edge);
-        boxAt(group, jw, s.type === 'door' ? 2.05 : h, t + 0.03, trimMat, jx, (s.type === 'door' ? 2.05 : h) / 2, jz, ry);
+        boxAt(group, jw, dh, t + 0.03, trimMat, jx, dh / 2, jz, ry);
       });
+      // 문틀 윗대
+      boxAt(group, w + 0.02, 0.055, t + 0.03, trimMat, px, dh + 0.027, pz, ry);
       // 문턱
       boxAt(group, w, 0.02, t + 0.05, s.type === 'door' ? MAT.woodDark() : trimMat, px, 0.011, pz, ry);
+      if (s.type === 'door') {
+        /* 문짝 — 닫힌 채 벽 두께 안에 밀착시켜 3D·도면에서 문으로 읽히고
+           가구가 문 앞에 붙어도 부딪히지 않는다 */
+        const leafW = Math.max(0.28, w - 0.06);
+        const leafT = Math.max(0.028, t * 0.46);
+        const leafH = dh - 0.055;
+        boxAt(group, leafW, leafH, leafT, doorMat, px, leafH / 2 + 0.012, pz, ry);
+        // 문판 홈 (양면)
+        const faceOff = leafT / 2 + 0.003;
+        [-1, 1].forEach((sd) => {
+          const gx = horizontal ? 0 : sd * faceOff;
+          const gz = horizontal ? sd * faceOff : 0;
+          boxAt(group, leafW - 0.1, leafH - 0.28, 0.005, doorPanelMat, px + gx, leafH / 2 + 0.012, pz + gz, ry);
+        });
+        // 손잡이 — 양면, 경첩 반대쪽
+        const hAlong = s.b - Math.min(0.11, w * 0.18);
+        const [kx, kz] = horizontal ? to3D(hAlong, fixed) : to3D(fixed, hAlong);
+        const kOff = t / 2 + 0.026;
+        [-1, 1].forEach((sd) => {
+          const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.05, 12), MAT.metal());
+          knob.position.set(horizontal ? kx : kx + sd * kOff, Math.min(1.02, leafH * 0.55), horizontal ? kz + sd * kOff : kz);
+          if (horizontal) knob.rotation.x = Math.PI / 2; else knob.rotation.z = Math.PI / 2;
+          knob.castShadow = true;
+          knob.receiveShadow = true;
+          group.add(knob);
+        });
+      }
       return;
     }
     if (s.type === 'window') {

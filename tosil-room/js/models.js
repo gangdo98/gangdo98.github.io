@@ -942,13 +942,14 @@ function vanity(K, o) {
 
 function fridgeM(K, o) {
   const W = o.w || 0.91, D = o.d || 0.68, H = o.h || 1.82;
-  K.box(W, H, D, 'metal', { y: H / 2 });
-  K.box(W - 0.04, H - 0.1, 0.02, 'white', { y: H / 2 + 0.02, z: D / 2 + 0.005 });
-  K.box(0.02, H - 0.14, 0.03, 'grayDeep', { y: H / 2, z: D / 2 + 0.02 });
-  [-1, 1].forEach((s) => K.cyl(0.014, 0.014, 0.6, 'charcoal', { x: s * 0.05, y: H * 0.55, z: D / 2 + 0.035 }));
+  /* 본촐·도어를 톤(door/accent)으로 — 14색 테마를 고르면 냉장고 색이 실제로 바뀢다 */
+  K.box(W, H, D, 'accent', { y: H / 2 });
+  K.box(W - 0.04, H - 0.1, 0.02, 'wood', { y: H / 2 + 0.02, z: D / 2 + 0.005 });
+  K.box(0.02, H - 0.14, 0.03, 'woodDark', { y: H / 2, z: D / 2 + 0.02 });
+  [-1, 1].forEach((s) => K.cyl(0.014, 0.014, 0.6, 'metal', { x: s * 0.05, y: H * 0.55, z: D / 2 + 0.035 }));
   K.box(W - 0.1, 0.28, 0.01, 'screen', { x: 0, y: 1.42, z: D / 2 + 0.02 });
   K.box(0.05, 0.01, 0.01, 'sky', { x: 0.1, y: 1.42, z: D / 2 + 0.03, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1 } });
-  K.box(W + 0.02, 0.04, D + 0.02, 'charcoal', { y: 0.02 });
+  K.box(W + 0.02, 0.04, D + 0.02, 'woodDark', { y: 0.02 });
 }
 
 function laundry(K, o) {
@@ -1031,13 +1032,13 @@ function sofaArmless(K, o) {
 /* 1도어 키친핏 냉장고·변온고 60×68×185 */
 function fridge1(K, o) {
   const W = o.w || 0.6, D = o.d || 0.68, H = o.h || 1.85;
-  K.box(W, H, D, 'metal', { y: H / 2 });
-  K.box(W - 0.03, H - 0.06, 0.015, 'white', { y: H / 2, z: D / 2 + 0.005 });
-  K.box(W - 0.03, 0.012, 0.018, 'grayDeep', { y: H * 0.64, z: D / 2 + 0.008 });
-  K.cyl(0.015, 0.015, H * 0.34, 'charcoal', { x: W / 2 - 0.07, y: H * 0.63, z: D / 2 + 0.05 });
+  K.box(W, H, D, 'accent', { y: H / 2 });
+  K.box(W - 0.03, H - 0.06, 0.015, 'wood', { y: H / 2, z: D / 2 + 0.005 });
+  K.box(W - 0.03, 0.012, 0.018, 'woodDark', { y: H * 0.64, z: D / 2 + 0.008 });
+  K.cyl(0.015, 0.015, H * 0.34, 'metal', { x: W / 2 - 0.07, y: H * 0.63, z: D / 2 + 0.05 });
   K.box(0.2, 0.045, 0.008, 'screen', { y: H - 0.14, z: D / 2 + 0.014 });
   K.box(0.05, 0.008, 0.006, 'sky', { x: 0.05, y: H - 0.14, z: D / 2 + 0.018, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1 } });
-  K.box(W + 0.01, 0.05, D + 0.01, 'charcoal', { y: 0.025 });
+  K.box(W + 0.01, 0.05, D + 0.01, 'woodDark', { y: 0.025 });
   ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => K.box(0.04, 0.02, 0.04, 'charcoal', {
     x: sx * (W / 2 - 0.06), y: 0.01, z: sz * (D / 2 - 0.07),
   })));
@@ -1242,6 +1243,142 @@ function recycleBin(K, o) {
   }
 }
 
+/* ───────────── 실생활 가구·가전 2차 (2026-12-03) ───────────── */
+
+/* 컴퓨터용 바퀴 의자 — 5발 바퀴 + 가스 기둥 + 메시 등받이 + 팔걸이 */
+function officeChair(K, o) {
+  const W = o.w || 0.66, D = o.d || 0.66, H = o.h || 1.15;
+  const seatY = H * 0.44;
+  const R = Math.min(W, D) / 2 - 0.05;
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 + 0.3;
+    K.box(0.055, 0.03, R, 'charcoal', { x: Math.cos(a) * (R / 2), y: 0.055, z: Math.sin(a) * (R / 2), ry: Math.PI / 2 - a });
+    K.sph(0.032, 'black', { x: Math.cos(a) * R, y: 0.033, z: Math.sin(a) * R, seg: 10 });
+  }
+  K.cyl(0.048, 0.058, 0.05, 'charcoal', { y: 0.085 });
+  const liftY = Math.max(0.12, seatY - 0.2);
+  K.cyl(0.03, 0.03, liftY, 'metal', { y: 0.1 + liftY / 2 });
+  // 좌판
+  K.box(W * 0.66, 0.07, D * 0.64, 'accent', { y: seatY });
+  K.box(W * 0.6, 0.035, D * 0.58, 'soft', { y: seatY + 0.05 });
+  // 등받이 + 메시 안감
+  const backH = (H - seatY) * 0.58;
+  const backY = seatY + 0.08 + backH / 2;
+  K.box(W * 0.6, backH, 0.055, 'accent', { y: backY, z: -D * 0.29, rx: -0.09 });
+  K.box(W * 0.48, backH * 0.72, 0.02, 'charcoal', { y: backY, z: -D * 0.29 + 0.036, rx: -0.09, matOpts: { transparent: true, opacity: 0.42 } });
+  // 팔걸이
+  [-1, 1].forEach((s) => {
+    K.box(0.045, 0.04, 0.05, 'charcoal', { x: s * W * 0.3, y: seatY + 0.04, z: -0.01 });
+    K.box(0.042, 0.17, 0.042, 'charcoal', { x: s * W * 0.3, y: seatY + 0.13, z: -0.03 });
+    K.box(0.06, 0.042, 0.24, 'charcoal', { x: s * W * 0.3, y: seatY + 0.22, z: -D * 0.05 });
+  });
+  // 머리받침
+  const headY = Math.min(H - 0.055, backY + backH * 0.62);
+  K.box(W * 0.34, 0.085, 0.05, 'accent', { y: headY, z: -D * 0.31, rx: -0.09 });
+}
+
+/* 세탁기 단독 — 드럼형, 원형 도어 + 컨트롤 패널 */
+function washerOnly(K, o) {
+  const W = o.w || 0.6, D = o.d || 0.65, H = o.h || 0.85;
+  const bodyH = H - 0.06;
+  K.box(W * 0.96, 0.06, D * 0.92, 'charcoal', { y: 0.03 });
+  K.box(W, bodyH, D, 'soft', { y: 0.06 + bodyH / 2 });
+  K.box(W + 0.008, 0.05, D + 0.008, 'accent', { y: H - 0.025 });          // 상판
+  K.box(W - 0.02, 0.1, D * 0.24, 'accent', { y: H - 0.13, z: -D * 0.3 });  // 컨트롤 패널
+  K.cyl(0.032, 0.032, 0.022, 'charcoal', { x: -W * 0.3, y: H - 0.13, z: -D * 0.3 + D * 0.13, rx: Math.PI / 2, seg: 16 });
+  K.box(0.13, 0.035, 0.008, 'screen', { x: W * 0.06, y: H - 0.13, z: -D * 0.3 + D * 0.13 });
+  K.box(0.05, 0.008, 0.006, 'mint', { x: W * 0.06, y: H - 0.13, z: -D * 0.3 + D * 0.13 + 0.006, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.1 } });
+  K.box(W * 0.28, 0.028, 0.02, 'gray', { x: W * 0.28, y: H - 0.035, z: D * 0.28 }); // 세제함
+  // 도어
+  const dr = Math.min(W * 0.6, (H - 0.3) * 0.66) / 2;
+  K.cyl(dr * 1.08, dr * 1.08, 0.026, 'gray', { y: H * 0.44, z: D / 2 + 0.002, rx: Math.PI / 2, seg: 26 });
+  K.cyl(dr * 0.88, dr * 0.88, 0.022, 'screen', { y: H * 0.44, z: D / 2 + 0.018, rx: Math.PI / 2, seg: 26 });
+  K.cyl(dr * 0.78, dr * 0.78, 0.018, 'glass', { y: H * 0.44, z: D / 2 + 0.028, rx: Math.PI / 2, seg: 26, matOpts: { transparent: true, opacity: 0.5 } });
+  K.box(0.055, 0.022, 0.024, 'metal', { x: dr + 0.05, y: H * 0.44, z: D / 2 + 0.026 });
+  K.box(W - 0.16, 0.03, 0.016, 'grayDeep', { y: 0.2, z: D / 2 + 0.004 });
+  [-1, 1].forEach((s) => K.box(0.05, 0.05, 0.04, 'charcoal', { x: s * (W / 2 - 0.06), y: 0.03, z: D / 2 - 0.06 }));
+}
+
+/* 건조기 단독 — 사각 도어 + 둥근 창, 상단 열풍구 */
+function dryerOnly(K, o) {
+  const W = o.w || 0.6, D = o.d || 0.7, H = o.h || 0.85;
+  const bodyH = H - 0.06;
+  K.box(W * 0.96, 0.06, D * 0.92, 'charcoal', { y: 0.03 });
+  K.box(W, bodyH, D, 'soft', { y: 0.06 + bodyH / 2 });
+  K.box(W + 0.008, 0.05, D + 0.008, 'accent', { y: H - 0.025 });
+  K.box(W - 0.02, 0.1, D * 0.24, 'accent', { y: H - 0.13, z: -D * 0.3 });
+  K.cyl(0.036, 0.036, 0.022, 'charcoal', { x: W * 0.28, y: H - 0.13, z: -D * 0.3 + D * 0.13, rx: Math.PI / 2, seg: 16 });
+  K.box(0.12, 0.03, 0.008, 'screen', { x: -W * 0.08, y: H - 0.13, z: -D * 0.3 + D * 0.13 });
+  K.box(0.045, 0.008, 0.006, 'sky', { x: -W * 0.08, y: H - 0.13, z: -D * 0.3 + D * 0.13 + 0.006, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1.1 } });
+  // 사각 도어 + 둥근 창
+  const dw = W * 0.74, dh = (H - 0.34) * 0.9;
+  K.box(dw, dh, 0.03, 'accent', { y: H * 0.45, z: D / 2 + 0.006 });
+  const wr = Math.min(dw, dh) * 0.34;
+  K.cyl(wr, wr, 0.016, 'screen', { y: H * 0.45, z: D / 2 + 0.024, rx: Math.PI / 2, seg: 24 });
+  K.cyl(wr * 0.84, wr * 0.84, 0.014, 'glass', { y: H * 0.45, z: D / 2 + 0.032, rx: Math.PI / 2, seg: 24, matOpts: { transparent: true, opacity: 0.5 } });
+  K.box(0.05, 0.02, 0.022, 'metal', { x: dw / 2 - 0.05, y: H * 0.45, z: D / 2 + 0.03 });
+  // 상단 열풍구 줄
+  for (let i = 0; i < 5; i += 1) {
+    K.box(W * 0.5, 0.008, 0.012, 'grayDeep', { y: H - 0.1 - i * 0.016, z: D / 2 + 0.002 });
+  }
+  K.box(W - 0.18, 0.03, 0.016, 'grayDeep', { y: 0.18, z: D / 2 + 0.004 }); // 필터 커버
+  [-1, 1].forEach((s) => K.box(0.05, 0.05, 0.04, 'charcoal', { x: s * (W / 2 - 0.06), y: 0.03, z: D / 2 - 0.06 }));
+}
+
+/* 무선 청소기 (거치대형) — 스탠드 충전 거치대 + 슬림 무선 청소기 */
+function vacuumStick(K, o) {
+  const W = o.w || 0.34, D = o.d || 0.3, H = o.h || 1.25;
+  const baseZ = -D * 0.3;
+  K.box(W * 0.9, 0.045, D * 0.66, 'charcoal', { y: 0.022, z: baseZ });
+  K.box(0.05, H - 0.12, 0.05, 'metal', { y: (H - 0.12) / 2 + 0.045, z: baseZ });
+  K.box(W * 0.64, 0.13, D * 0.4, 'white', { y: H * 0.3, z: baseZ + D * 0.12 });          // 충전 크래들
+  K.box(0.028, 0.01, 0.02, 'mint', { x: W * 0.2, y: H * 0.3, z: baseZ + D * 0.32, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.1 } });
+  // 청소기 본체 (거치대에 세워 둔 모습)
+  const cz = D * 0.08;
+  K.box(W * 0.44, 0.26, D * 0.34, 'accent', { y: H * 0.8, z: cz });                       // 모터 하우징
+  K.box(W * 0.3, 0.15, D * 0.22, 'soft', { y: H * 0.8, z: cz + D * 0.2 });               // 손잡이
+  K.cyl(0.045, 0.045, Math.max(0.16, H * 0.24), 'glass', { y: H * 0.55, z: cz, matOpts: { transparent: true, opacity: 0.55 } });
+  K.cyl(0.02, 0.02, Math.max(0.2, H * 0.4), 'metal', { y: H * 0.3, z: cz });             // 연장관
+  K.box(W * 0.58, 0.075, D * 0.6, 'charcoal', { y: 0.08, z: cz + D * 0.14 });            // 바닥 흡입구
+  K.box(W * 0.5, 0.02, D * 0.46, 'black', { y: 0.045, z: cz + D * 0.18 });
+  K.box(0.035, 0.05, 0.02, 'screen', { y: H * 0.86, z: cz + D * 0.18 });                 // 상태 표시
+}
+
+/* 로봇청소기 (스테이션) — 먼지 비움 타워 + 도킹된 로봇 */
+function robotVacStation(K, o) {
+  const W = o.w || 0.45, D = o.d || 0.5, H = o.h || 0.62;
+  const stD = Math.max(0.16, D * 0.42);
+  const stZ = -D / 2 + stD / 2;
+  K.box(W, H, stD, 'soft', { y: H / 2, z: stZ });
+  K.box(W + 0.008, 0.04, stD + 0.008, 'accent', { y: H - 0.02, z: stZ });
+  K.box(W * 0.7, H * 0.42, 0.02, 'accent', { y: H * 0.66, z: -D / 2 + stD + 0.008 });
+  K.box(0.05, 0.012, 0.024, 'screen', { x: W * 0.24, y: H * 0.88, z: -D / 2 + stD + 0.014 });
+  K.box(0.05, 0.01, 0.006, 'mint', { x: W * 0.24, y: H * 0.88, z: -D / 2 + stD + 0.028, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.1 } });
+  // 도킹된 로봇
+  const rr = Math.min(W, D * 0.55) * 0.42;
+  const rz = D * 0.16;
+  K.cyl(rr, rr, 0.075, 'accent', { y: 0.048, z: rz, seg: 26 });
+  K.cyl(rr * 0.92, rr * 0.96, 0.02, 'soft', { y: 0.09, z: rz, seg: 26 });
+  K.tor(rr * 0.96, 0.012, 'grayDeep', { y: 0.05, z: rz, rx: Math.PI / 2, seg: 26 });
+  K.cyl(rr * 0.28, rr * 0.28, 0.016, 'charcoal', { y: 0.098, z: rz - rr * 0.34, seg: 18 });
+  K.sph(0.011, 'mint', { x: rr * 0.4, y: 0.1, z: rz, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.2 } });
+}
+
+/* 공기청정기 (컴팩트) — 사각 타워 + 전면 그릴 */
+function airPurifierCompact(K, o) {
+  const W = o.w || 0.3, D = o.d || 0.3, H = o.h || 0.62;
+  K.box(W, 0.04, D, 'gray', { y: 0.02 });
+  K.box(W * 0.94, Math.max(0.1, H - 0.09), D * 0.94, 'soft', { y: 0.04 + Math.max(0.1, H - 0.09) / 2 });
+  const gh = Math.max(0.12, H - 0.26);
+  for (let i = 0; i < 7; i += 1) {
+    K.box(W * 0.84, 0.01, 0.008, 'grayDeep', { y: 0.1 + i * (gh / 6), z: D / 2 - 0.001 });
+  }
+  K.cyl(W * 0.42, W * 0.4, 0.04, 'accent', { y: H - 0.03 });
+  K.tor(W * 0.4, 0.01, 'gray', { y: H - 0.008, rx: Math.PI / 2, seg: 22 });
+  K.box(0.06, 0.028, 0.006, 'screen', { y: Math.max(0.12, H * 0.2), z: D / 2 - 0.001 });
+  K.sph(0.01, 'mint', { x: 0, y: H - 0.001, z: D * 0.16, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.4 } });
+}
+
 /* ───────────── 텍스처 ───────────── */
 export function tosiliTexture(index) {
   const loader = new THREE.TextureLoader();
@@ -1306,6 +1443,12 @@ const BUILDERS = {
   'floor-lamp': floorLamp,
   'folding-mat': foldingMat,
   'recycle-bin': recycleBin,
+  'office-chair': officeChair,
+  'washer-only': washerOnly,
+  'dryer-only': dryerOnly,
+  'vacuum-stick': vacuumStick,
+  'robot-vac-station': robotVacStation,
+  'air-purifier-compact': airPurifierCompact,
   'tv-console': tvConsole,
   'adult-bed': adultBed,
   'desk': deskM,

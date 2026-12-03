@@ -58,9 +58,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 .areatabs button.on{background:var(--mint);color:#fff;box-shadow:0 3px 10px rgba(90,168,134,.32)}
 
-/* ── 뷰 바 ── */
+/* ── 변경 전 / 변경 후 / 비교 (왼쪽 상단, 리모컨과 위아래로) ── */
+.comparebar{
+  position:fixed;left:7px;top:100px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:12px;
+  background:rgba(255,253,248,.94);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(10px);
+}
+.comparebar button{
+  padding:6px 9px;border-radius:8px;font-size:10.5px;font-weight:800;color:#6f6656;
+  background:#f5ecdf;white-space:nowrap;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.comparebar button.on{background:var(--mint-soft);color:#3d7a5f;box-shadow:inset 0 0 0 1px #bfe0cd}
+.comparebar button[data-cmp="compare"]{background:#efe7da}
+.comparebar button[data-cmp="compare"].on{background:var(--mint-deep);color:#fff;box-shadow:none}
+
+/* ── 뷰 바(리모컨) — 화면 왼쪽, 오른쪽 카메라 패드와 마주 보게 ── */
 .viewbar{
-  position:fixed;right:9px;top:104px;z-index:20;display:flex;flex-direction:column;gap:5px;
+  position:fixed;left:7px;top:140px;right:auto;z-index:20;display:flex;flex-direction:column;gap:5px;
   padding:5px;border-radius:14px;background:rgba(255,253,248,.94);border:1px solid var(--line);
   box-shadow:var(--shadow-sm);backdrop-filter:blur(10px);
 }
@@ -71,6 +86,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .viewbar button.on{background:var(--ink);color:#fff8ec}
 .viewbar button.ghost{background:transparent;font-size:14px;padding:4px 8px}
 .viewbar button.toggle.on{background:var(--mint);color:#fff}
+/* 잠김(보기) / 편집 모드 전환 */
+.modeseg{display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:10px;background:#f0e6d6}
+.modeseg button{
+  padding:5px 6px;border-radius:8px;font-size:10.5px;font-weight:800;color:#9b9182;
+  background:transparent;min-width:0;
+}
+.modeseg button.on{background:#fffdf8;color:#332f28;box-shadow:0 1px 3px rgba(120,98,66,.2)}
+.modeseg button.on[data-mode="edit"]{background:var(--mint-deep);color:#fff}
+.modeseg button.on[data-mode="lock"]{background:#7d7365;color:#fff}
+.viewbar .vsep{display:block;height:1px;margin:0 2px;background:var(--line)}
 
 /* ── 카탈로그 ── */
 .panel{
@@ -84,6 +109,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .panel.gone{display:none}
 .panel-top{flex:0 0 auto}
 .panel-head{padding:9px 12px 0}
+/* 보기(잠김) 모드 안내 — 편집이 잠긴 상태를 조용히 알린다 */
+.mode-banner{
+  display:flex;align-items:center;gap:5px;margin:0 0 8px;padding:6px 9px;border-radius:10px;
+  background:#f3ecdf;border:1px dashed #e2d5c0;color:#6f6656;font-size:10.5px;font-weight:700;
+  line-height:1.35;word-break:keep-all;
+}
+.mode-banner b{color:#4f9c7b}
+.mode-banner.nudge{animation:hint .7s ease}
+@keyframes hint{0%,100%{background:#f3ecdf}45%{background:#f9e3b8}}
+body.mode-locked .grid .card{opacity:.55;filter:saturate(.55)}
+body.mode-locked .panel-foot{color:#b0a695}
 .cats{display:flex;gap:5px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .cats::-webkit-scrollbar{display:none}
 .cats button{
@@ -265,18 +301,41 @@ body.panel-gone .toast{bottom:124px}
 .modal-actions button.primary{background:var(--mint);color:#fff;box-shadow:0 4px 12px rgba(90,168,134,.28)}
 .savedlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
 .saveditem{
-  display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:13px;
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 11px;border-radius:13px;
   background:#fdf8ef;border:1px solid #f0e5d3;
 }
 .si-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
 .si-main b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .si-main small{font-size:10px;font-weight:700;color:var(--muted)}
+.si-acts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .si-load{
   flex:0 0 auto;padding:7px 11px;border-radius:9px;background:var(--mint-soft);border:1px solid #bfe0cd;
   color:#3d7a5f;font-size:11px;font-weight:800;
 }
-.si-del{flex:0 0 auto;padding:6px 7px;border-radius:8px;color:#b3a894;font-size:12px;font-weight:800}
+.si-tag{
+  flex:0 0 auto;padding:6px 9px;border-radius:9px;background:#f6eee1;border:1px solid var(--line);
+  color:#6f6656;font-size:10.5px;font-weight:800;
+}
+.si-tag.on{background:#fff3d8;border-color:#e8cfa0;color:#8a5a12}
+.si-del{flex:0 0 auto;margin-left:auto;padding:6px 7px;border-radius:8px;color:#b3a894;font-size:12px;font-weight:800}
 .si-del:active{background:#fbe9ec;color:#b35a72}
+
+/* ── 변경 전·후 2D 비교 모달 ── */
+.modal-card.wide{max-width:720px}
+.cmpfig{margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.cmpfig:first-child{margin-top:4px}
+.cmpfig figcaption{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink-soft)}
+.cmpfig figcaption small{font-weight:700;color:var(--muted);font-size:10px}
+.cmpfig figcaption .cmpedit{
+  margin-left:auto;padding:4px 8px;border-radius:8px;background:#f6eee1;border:1px solid var(--line);
+  font-size:10px;font-weight:800;color:#6f6656;
+}
+.cmpfig img{
+  width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#f3ead9;
+  max-height:33vh;object-fit:contain;
+}
+.cmpfig img[src=""]{min-height:90px}
+#pickCurrent{width:100%;justify-content:center;margin:8px 0 2px}
 
 /* ── 토스트 ── */
 .toast{
@@ -292,8 +351,10 @@ body.panel-gone .toast{bottom:124px}
   .topbar{padding:12px 18px;height:64px}
   .areatabs{top:14px;left:50%}
   .brand-text b{font-size:15px}
-  .viewbar{top:80px;right:18px}
+  .viewbar{top:122px;left:432px;right:auto}
   .viewbar button{min-width:48px;font-size:11.5px}
+  .comparebar{left:432px;top:80px;padding:5px;gap:5px}
+  .comparebar button{padding:7px 12px;font-size:11px}
   .panel{left:18px;top:78px;bottom:18px;right:auto;width:400px;height:auto;max-height:none;min-height:0}
   .panel.collapsed{height:104px;max-height:104px}
   .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -307,11 +368,15 @@ body.panel-gone .toast{bottom:124px}
   .tapemeter{top:76px;left:auto;right:76px;transform:none}
 }
 @media (max-width:640px){
-  .brand-text b{display:none}
-  .iconbtn em{display:none}
+  .brand-text{display:none}
+  /* 돌아가기·실행취소는 글자까지 보이게, 설정·PNG는 아이콘만 */
+  #btnSettings em, #btnShot em{display:none}
   .iconbtn{padding:8px 9px}
+  .iconbtn em{font-size:11.5px}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .areatabs button{padding:7px 11px;font-size:11.5px}
+  /* 줄자 안내는 비교 바 오른쪽에 */
+  .tapemeter{top:100px;left:178px;right:8px;transform:none;max-width:none;padding:7px 10px}
   /* 카메라 패드 — 하단 패널·선택 바를 침범하지 않게 그 위에 */
   .campad{right:6px;top:auto;bottom:calc(36vh + 86px);transform:none;
     grid-template-columns:repeat(3,38px);grid-auto-rows:38px;padding:5px;gap:3px}

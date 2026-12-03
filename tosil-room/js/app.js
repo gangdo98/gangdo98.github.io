@@ -45,7 +45,7 @@ function entryFromTuple(t) {
 
 function defaultState() {
   return {
-    v: 1, snap: false, wallMode: 'cut', view: '3d', area: 'all',
+    v: 1, snap: false, wallMode: 'cut', view: '3d', area: 'all', mode: 'edit',
     items: DEFAULT_ITEMS.map(entryFromTuple).filter(Boolean),
   };
 }
@@ -99,6 +99,7 @@ function loadState() {
     s.view = ['3d', '2d', 'eye'].includes(s.view) ? s.view : '3d';
     s.area = AREAS.some((a) => a.id === s.area) ? s.area : 'all';
     s.wallMode = s.wallMode === 'full' ? 'full' : 'cut';
+    s.mode = s.mode === 'lock' ? 'lock' : 'edit';
     return s;
   } catch (e) {
     return defaultState();
@@ -462,6 +463,60 @@ function normalizeAll() {
 const objects = new Map();
 let selectedUid = null;
 
+/* ══════════════ 보기(잠김) / 편집 모드 ══════════════
+   잠김 모드는 보기 전용 — 가구 선택·이동·크기·삭제·배치를 막고,
+   개별 잠금 배지와 잠금 안내는 편집 모드에서만 보인다. */
+function isLockMode() { return state.mode === 'lock'; }
+
+function updateLockBadges() {
+  const show = !isLockMode();
+  objects.forEach((o) => {
+    o.root.children.forEach((c) => {
+      if (c.userData && c.userData.lockBadge) c.visible = show;
+    });
+  });
+}
+
+function syncModeUI() {
+  const lock = isLockMode();
+  document.body.classList.toggle('mode-locked', lock);
+  $$('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.mode));
+  const note = $('#modeNote');
+  if (note) { note.hidden = !lock; note.classList.remove('nudge'); }
+  const m = $('#modeSeg button[data-mode="' + state.mode + '"]');
+  if (m) m.setAttribute('aria-pressed', 'true');
+  $$('#modeSeg button').forEach((b) => {
+    if (b.dataset.mode !== state.mode) b.removeAttribute('aria-pressed');
+  });
+  if (lock) deselect();
+  updateLockBadges();
+  if (typeof updateUndoBtn === 'function') updateUndoBtn();
+}
+
+/* 보기 모드에서 카탈로그를 눌렀을 때 — 토스트 대신 안내 배너를 잠깐 밝힘 */
+function nudgeModeHint() {
+  const note = $('#modeNote');
+  if (!note) return;
+  note.hidden = false;
+  note.classList.remove('nudge');
+  void note.offsetWidth;
+  note.classList.add('nudge');
+  setTimeout(() => { if (note) note.classList.remove('nudge'); }, 900);
+}
+
+function setMode(mode, silent) {
+  const next = mode === 'lock' ? 'lock' : 'edit';
+  if (state.mode === next && silent !== 'force') { syncModeUI(); return; }
+  state.mode = next;
+  syncModeUI();
+  save();
+  if (!silent) {
+    toast(next === 'lock'
+      ? '👀 보기 모드 — 이제 가구가 움직이지 않아요'
+      : '✏️ 편집 모드 — 가구를 놓고 옮길 수 있어요', '', null);
+  }
+}
+
 function modelOpts(entry) {
   const def = ITEM_BY_ID[entry.type];
   const dims = itemDims(def, entry);
@@ -512,8 +567,8 @@ function addItemObject(entry) {
   if (!def.param) model.scale.set(dims.w / def.w, dims.h / def.h, dims.d / def.d);
   if (entry.mirror) model.scale.x *= -1;
   root.add(model);
-  /* 잠금 표시 — 가구 위에 작은 자물쇠 배지 */
-  if (entry.locked) {
+  /* 잠금 표시 — 가구 위에 작은 자물쇠 배지 (편집 모드에서만) */
+  if (entry.locked && !isLockMode()) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: lockMarkerTexture(), transparent: true, depthTest: false, depthWrite: false,
     }));
@@ -592,8 +647,94 @@ function eyeReadOnly() {
   const now = performance.now();
   if (now - eyeHintAt > 1500) {
     eyeHintAt = now;
-    toast('👁 아이레벨은 보기 전용이에요 · 편집은 3D에서 해 주세요', '', null);
+    toast('👁 아이레벨 — 앞쪽 바닥을 누르면 한 걸음, 가구 꾸미기는 3D에서 해 주세요', '', null);
   }
+  return true;
+}
+
+/* ── 아이레벨 전진: 짧게 탭(끌지 않음)하면 바라보는 앞쪽으로 한 걸음 ── */
+let eyeTap = null;
+let eyePointers = 0;
+
+function beginEyeTap(ev) {
+  eyePointers += 1;
+  if (eyePointers > 1) { if (eyeTap) eyeTap.moved = true; return; }
+  eyeTap = {
+    id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), moved: false,
+  };
+}
+
+function moveEyeTap(ev) {
+  if (!eyeTap || !ev || ev.pointerId !== eyeTap.id) return;
+  if (Math.hypot(ev.clientX - eyeTap.x, ev.clientY - eyeTap.y) > 9) eyeTap.moved = true;
+}
+
+function endEyeTap(ev) {
+  eyePointers = Math.max(0, eyePointers - 1);
+  if (!eyeTap) return;
+  const tap = eyeTap;
+  eyeTap = null;
+  if (tap.moved || (ev && ev.type === 'pointercancel')) return;
+  if (ev && ev.pointerId !== undefined && ev.pointerId !== tap.id) return;
+  if (performance.now() - tap.t > 1200) return;
+  eyeStepForward();
+}
+
+/* 벽을 통과하지 않는지 — 문 개구부는 지나갈 수 있다 */
+function wallBlockedAt(px, pz) {
+  const [X, Y] = toPlan(px, pz);
+  if (X < 0.30 || X > HOUSE.W - 0.30 || Y < 0.30 || Y > HOUSE.D - 0.30) return true;
+  for (let i = 0; i < WALLS.length; i += 1) {
+    const w = WALLS[i];
+    const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+    const L2 = dx * dx + dy * dy || 1;
+    let t = ((X - w.x1) * dx + (Y - w.y1) * dy) / L2;
+    t = Math.max(0, Math.min(1, t));
+    const cx = w.x1 + dx * t, cy = w.y1 + dy * t;
+    if (Math.hypot(X - cx, Y - cy) > (w.t || 0.1) / 2 + 0.24) continue;
+    const horiz = Math.abs(w.y2 - w.y1) < 1e-6;
+    let open = false;
+    (w.openings || []).forEach((o) => {
+      const along = horiz ? X : Y;
+      if (along > o.a + 0.06 && along < o.b - 0.06) open = true;
+    });
+    if (!open) return true;
+  }
+  return false;
+}
+
+function eyeStepForward(maxStep) {
+  if (state.view !== 'eye') return false;
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  fwd.y = 0;
+  if (fwd.lengthSq() < 1e-6) return false;
+  fwd.normalize();
+  const pos = camera.position.clone();
+  const tgt = controls.target.clone();
+  let dir = fwd.clone();
+  let cap = maxStep || 0.7;
+  /* 누른 바닥 지점이 앞쪽이면 그쪽을 향해, 아니면 바라보는 방향으로 */
+  const gp = groundPoint();
+  if (gp) {
+    const to = new THREE.Vector3(gp.x - pos.x, 0, gp.z - pos.z);
+    const d = to.length();
+    if (d > 0.35 && to.clone().normalize().dot(fwd) > 0.1) {
+      dir = to.normalize();
+      cap = Math.min(cap, Math.max(0.3, d * 0.8));
+    }
+  }
+  let step = 0;
+  for (let s = cap; s >= 0.12; s -= 0.1) {
+    if (wallBlockedAt(pos.x + dir.x * s, pos.z + dir.z * s)) continue;
+    step = s;
+    break;
+  }
+  if (!step) return false;
+  tween = null;
+  camera.position.set(pos.x + dir.x * step, pos.y, pos.z + dir.z * step);
+  controls.target.set(tgt.x + dir.x * step, tgt.y, tgt.z + dir.z * step);
+  controls.update();
   return true;
 }
 
@@ -606,6 +747,7 @@ function currentRoomId() {
 function placeItem(type) {
   const def = ITEM_BY_ID[type];
   if (!def) return null;
+  if (isLockMode()) { nudgeModeHint(); return null; }
   if (eyeReadOnly()) return null;
   pushUndo();
   const entry = {
@@ -661,6 +803,7 @@ function rotateSelected(delta) {
   if (!selectedUid) return;
   const e = findEntry(selectedUid);
   if (!e) return;
+  pushUndo();
   if (ITEM_BY_ID[e.type].wall) {
     /* 벽걸이: rotate 버튼으로 같은 방의 다음 벽면으로 옮겨 방향을 확인한다 */
     if (!cycleWallFace(e, delta > 0 ? 1 : -1)) { toast('벽걸이 가구는 벽에 고정돼요', '', null); return; }
@@ -689,6 +832,7 @@ function toggleLock() {
   if (!selectedUid) return;
   const e = findEntry(selectedUid);
   if (!e) return;
+  pushUndo();
   e.locked = !e.locked;
   refreshItem(e.uid);
   select(e.uid);
@@ -701,6 +845,7 @@ function mirrorSelected() {
   const e = findEntry(selectedUid);
   if (!e) return;
   if (ITEM_BY_ID[e.type].wall) return;
+  pushUndo();
   e.mirror = !e.mirror;
   refreshItem(e.uid);
   select(e.uid);
@@ -711,6 +856,8 @@ function setTone(toneId) {
   if (!selectedUid) return;
   const e = findEntry(selectedUid);
   if (!e) return;
+  if (e.tone === toneId) return;
+  pushUndo();
   e.tone = toneId;
   refreshItem(e.uid);
   select(e.uid);
@@ -719,10 +866,11 @@ function setTone(toneId) {
   toast(t ? t.name + ' 톤으로 바꿨어요' : '색상을 바꿨어요', '', null);
 }
 
-function applySize(width, depth) {
+function applySize(width, depth, snap) {
   if (!selectedUid) return;
   const e = findEntry(selectedUid);
   if (!e) return;
+  if (snap) pushUndo();
   const def = ITEM_BY_ID[e.type];
   const rng = def.range || { w: [def.w * 0.7, def.w * 1.3], d: [def.d * 0.7, def.d * 1.3] };
   e.w = Math.max(rng.w[0], Math.min(MAX_SIZE, width));
@@ -800,6 +948,11 @@ let sizeOpen = false;
 function fmtCm(v) { return Math.round(v * 100); }
 
 function updateToolbar() {
+  if (isLockMode()) {
+    toolbar.hidden = true; tonesOpen = false; sizeOpen = false;
+    tonesEl.hidden = true; sizepanel.hidden = true;
+    return;
+  }
   if (!selectedUid) {
     toolbar.hidden = true; tonesOpen = false; sizeOpen = false;
     tonesEl.hidden = true; sizepanel.hidden = true;
@@ -850,6 +1003,7 @@ function renderSizePanel(entry) {
     b.onclick = () => {
       const e = findEntry(selectedUid);
       if (!e) return;
+      pushUndo();
       e.w = s.w; e.d = s.d; if (s.h) e.h = s.h;
       clampEntry(e);
       const o = objects.get(e.uid);
@@ -867,6 +1021,8 @@ function renderSizePanel(entry) {
   sd.value = fmtCm(dims.d);
   $('#sizeWv').textContent = fmtCm(dims.w) + ' cm';
   $('#sizeDv').textContent = fmtCm(dims.d) + ' cm';
+  sw.onpointerdown = () => pushUndo();
+  sd.onpointerdown = () => pushUndo();
   sw.oninput = () => {
     $('#sizeWv').textContent = sw.value + ' cm';
     applySize(+sw.value / 100, (findEntry(selectedUid) || {}).d || dims.d);
@@ -1193,6 +1349,7 @@ function focusArea(id) {
 $$('#areaTabs button').forEach((b) => { b.onclick = () => focusArea(b.dataset.area); });
 $$('#viewbar [data-view]').forEach((b) => { b.onclick = () => setView(b.dataset.view, false); });
 $('#btnResetView').onclick = () => resetView();
+$$('#modeSeg button').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
 
 /* ══════════════ 한 손 카메라 패드 — 상하좌우 이동·회전 ══════════════ */
 var planRoll = 0;
@@ -1208,7 +1365,8 @@ function camPan(dx, dy) {
     : Math.max(0.1, dist * 0.05);
   const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
   const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-  const move = new THREE.Vector3().addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  /* ◀를 누르면 카메라가 왼쪽으로 → 화면 속 집은 오른쪽으로 밀린다 */
+  const move = new THREE.Vector3().addScaledVector(right, dx * k).addScaledVector(up, dy * k);
   cam.position.add(move);
   ctl.target.add(move);
   ctl.update();
@@ -1222,7 +1380,8 @@ function applyPlanRoll() {
 }
 function camRotate(dir) {
   if (state.view === '2d') {
-    planRoll = (planRoll + dir * Math.PI / 2) % (Math.PI * 2);
+    /* 2D 도면: ⟳(오른쪽) = 도면이 화면에서 시계방향으로 돌아간다 */
+    planRoll = (planRoll - dir * (Math.PI / 8)) % (Math.PI * 2);
     applyPlanRoll();
     return;
   }
@@ -1230,7 +1389,7 @@ function camRotate(dir) {
   tween = null;
   const off = cam.position.clone().sub(controls.target);
   const r = Math.hypot(off.x, off.z) || 0.001;
-  const a = Math.atan2(off.x, off.z) + dir * 0.18;
+  const a = Math.atan2(off.x, off.z) + dir * 0.045;
   off.x = Math.sin(a) * r;
   off.z = Math.cos(a) * r;
   cam.position.copy(controls.target).add(off);
@@ -1239,7 +1398,8 @@ function camRotate(dir) {
 }
 function padStep(mul) {
   if (padHold.x || padHold.y) camPan(padHold.x * mul, padHold.y * mul);
-  if (padHold.rot) camRotate(padHold.rot * mul);
+  /* 2D는 탭할 때만 22.5°씩, 3D·아이레벨은 길게 누를 때만 계속 돌린다 */
+  if (padHold.rot && (mul >= 1 || state.view !== '2d')) camRotate(padHold.rot * (mul < 1 ? 1.6 : 1));
 }
 function padStop() {
   if (padHold.timer) { clearInterval(padHold.timer); padHold.timer = null; }
@@ -1524,10 +1684,15 @@ renderer.domElement.addEventListener('pointerdown', (ev) => {
     if (p) addTapePoint(p);
     return;
   }
-  /* 아이레벨은 보기 전용 — 선택·드래그·편집을 받지 않는다 */
+  /* 아이레벨 — 짧게 탭하면 앞쪽으로 한 걸음, 끌면 둘러보기(회전) */
   if (state.view === 'eye') {
     if (selectedUid) deselect();
-    if (pickItem()) eyeReadOnly();
+    beginEyeTap(ev);
+    return;
+  }
+  /* 보기(잠김) 모드 — 가구 선택·이동·편집을 받지 않는다 */
+  if (isLockMode()) {
+    if (selectedUid) deselect();
     return;
   }
   const hitUid = pickItem();
@@ -1553,12 +1718,13 @@ renderer.domElement.addEventListener('pointerdown', (ev) => {
     uid: hitUid, mode: def.wall ? 'wall' : 'floor',
     roomId: home ? home.room.id : null,
     offset: p ? new THREE.Vector3(entry.x - p.x, (entry.y || 0) - p.y, entry.z - p.z) : new THREE.Vector3(),
-    moved: false,
+    moved: false, snap: snapshotItems(),
   };
   renderer.domElement.style.cursor = 'grabbing';
 });
 
 function onPointerMove(ev) {
+  moveEyeTap(ev);
   if (drag) {
     setPointer(ev);
     raycaster.setFromCamera(pointer, activeCamera());
@@ -1624,10 +1790,11 @@ function onPointerMove(ev) {
 }
 window.addEventListener('pointermove', onPointerMove);
 
-function onPointerUp() {
+function onPointerUp(ev) {
+  endEyeTap(ev);
   if (drag) {
     clearSnapGuides();
-    if (drag.moved) { clampEntry(findEntry(drag.uid) || {}); save(); }
+    if (drag.moved) { clampEntry(findEntry(drag.uid) || {}); save(); pushUndo(drag.snap); }
     drag = null;
     controls.enabled = state.view !== '2d';
     controls2D.enabled = state.view === '2d';
@@ -1875,21 +2042,36 @@ function renderSavedList() {
     li.className = 'saveditem';
     const n = (rec.items || []).length;
     li.innerHTML = '<div class="si-main"><b></b><small>' + fmtWhen(rec.at) + ' · 가구 ' + n + '개'
-      + (rec.local ? ' · 이 폰' : '') + '</small></div>';
+      + (rec.local ? ' · 이 폰' : '') + '</small><div class="si-acts"></div></div>';
     li.querySelector('b').textContent = rec.name;
+    const acts = li.querySelector('.si-acts');
     const load = document.createElement('button');
     load.type = 'button';
     load.className = 'si-load';
     load.textContent = '불러오기';
     load.onclick = () => applySavedLayout(rec);
+    const tagB = document.createElement('button');
+    tagB.type = 'button';
+    tagB.className = 'si-tag' + (compare.before && compare.before.id === rec.id ? ' on' : '');
+    tagB.textContent = '변경전';
+    tagB.title = '이 배치를 변경 전으로 지정';
+    tagB.onclick = () => setSlot('before', rec);
+    const tagA = document.createElement('button');
+    tagA.type = 'button';
+    tagA.className = 'si-tag' + (compare.after && compare.after.id === rec.id ? ' on' : '');
+    tagA.textContent = '변경후';
+    tagA.title = '이 배치를 변경 후로 지정';
+    tagA.onclick = () => setSlot('after', rec);
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'si-del';
     del.setAttribute('aria-label', rec.name + ' 지우기');
     del.textContent = '✕';
     del.onclick = () => deleteSavedLayout(rec);
-    li.appendChild(load);
-    li.appendChild(del);
+    acts.appendChild(load);
+    acts.appendChild(tagB);
+    acts.appendChild(tagA);
+    acts.appendChild(del);
     listEl.appendChild(li);
   });
 }
@@ -1899,7 +2081,238 @@ function openSavedModal() {
   $('#savedModal').hidden = false;
 }
 
+/* ══════════════ 변경 전 / 변경 후 / 비교 ══════════════
+   저장해 둔 배치 두 개를 슬롯에 지정해 두고, 누르면 불러오거나
+   2D 도면 스냅샷 두 장을 위아래로 놓고 비교한다. 슬롯은 이 폰에 저장된다. */
+const CMP_KEY = 'tosil-house-compare-v1';
+function loadCompare() {
+  try {
+    const o = JSON.parse(localStorage.getItem(CMP_KEY) || '{}');
+    return {
+      before: o && o.before && Array.isArray(o.before.items) ? o.before : null,
+      after: o && o.after && Array.isArray(o.after.items) ? o.after : null,
+    };
+  } catch (e) { return { before: null, after: null }; }
+}
+const compare = loadCompare();
+let pickSlot = 'before';
+let pickedAt = 0;
+
+function saveCompare() {
+  try { localStorage.setItem(CMP_KEY, JSON.stringify(compare)); } catch (e) { /* ignore */ }
+}
+
+function updateCompareBar() {
+  [['before', '변경 전'], ['after', '변경 후']].forEach((p) => {
+    const b = $('#comparebar [data-cmp="' + p[0] + '"]');
+    if (!b) return;
+    const rec = compare[p[0]];
+    b.classList.toggle('on', !!rec);
+    b.title = rec
+      ? p[1] + ': ' + rec.name + ' (' + fmtWhen(rec.at) + ') · 길게 눌러 다시 지정'
+      : p[1] + ' 배치 지정 — 눌러서 골라 주세요';
+  });
+  const cb = $('#comparebar [data-cmp="compare"]');
+  if (cb) {
+    const ready = !!(compare.before && compare.after);
+    cb.classList.toggle('on', ready);
+    cb.title = ready ? '변경 전·후 2D 도면 비교' : '변경 전·후 배치를 먼저 지정해 주세요';
+  }
+}
+
+function setSlot(slot, rec) {
+  if (!slot || (slot !== 'before' && slot !== 'after')) return;
+  compare[slot] = rec
+    ? { id: rec.id || 'cur', name: rec.name || '배치', at: rec.at || Date.now(), items: rec.items || [] }
+    : null;
+  saveCompare();
+  updateCompareBar();
+  const label = slot === 'before' ? '변경 전' : '변경 후';
+  if (rec) toast(label + ' 배치를 「' + compare[slot].name + '」로 지정했어요', '', null);
+  else toast(label + ' 배치 지정을 지울었어요', '', null);
+  renderSavedList();
+  if (!$('#pickModal').hidden) $('#pickModal').hidden = true;
+}
+
+function renderPickList() {
+  const listEl = $('#pickList');
+  const emptyEl = $('#pickEmpty');
+  if (!listEl) return;
+  const rows = savedEntries();
+  listEl.innerHTML = '';
+  emptyEl.hidden = rows.length > 0;
+  rows.forEach((rec) => {
+    const li = document.createElement('li');
+    li.className = 'saveditem';
+    li.innerHTML = '<div class="si-main"><b></b><small>' + fmtWhen(rec.at) + ' · 가구 '
+      + (rec.items || []).length + '개' + (rec.local ? ' · 이 폰' : '') + '</small><div class="si-acts"></div></div>';
+    li.querySelector('b').textContent = rec.name;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'si-load';
+    b.textContent = '이 배치로 지정';
+    b.onclick = () => setSlot(pickSlot, rec);
+    li.querySelector('.si-acts').appendChild(b);
+    listEl.appendChild(li);
+  });
+}
+
+function openPick(slot) {
+  pickSlot = slot === 'after' ? 'after' : 'before';
+  $('#pickTitle').textContent = (pickSlot === 'before' ? '변경 전' : '변경 후') + ' 배치 지정';
+  renderPickList();
+  pickedAt = performance.now();
+  $('#pickModal').hidden = false;
+}
+
+function loadSlot(slot) {
+  const rec = compare[slot];
+  const label = slot === 'before' ? '변경 전' : '변경 후';
+  if (!rec) {
+    toast(label + ' 배치가 아직 없어요 · 지정할 배치를 골라 주세요', '', null);
+    openPick(slot);
+    return;
+  }
+  if (eyeReadOnly()) return;
+  applySavedLayout(rec);
+}
+
+/* 저장 배치 하나를 전체(포트) 2D 도면으로 렌더해 이미지로 — 끝나면 화면 상태를 되돌린다 */
+function capturePlan(rec) {
+  const prev = {
+    items: snapshotItems(), view: state.view, area: state.area, wall: state.wallMode,
+    sel: selectedUid, temp: tempFullWalls, roll: planRoll,
+  };
+  let url = '';
+  try {
+    state.items = unpackItems(rec.items || []);
+    normalizeAll();
+    state.area = 'all';
+    state.wallMode = 'cut';
+    state.view = '2d';
+    tempFullWalls = false;
+    rebuildHouse();
+    rebuildItems();
+    fitOrtho();
+    renderer.render(scene, orthoCam);
+    const src = renderer.domElement;
+    /* 집 전체가 화면에 꽉 차도록 2D 카메라 기준 프로젝션 경계로 잘라 낸다 */
+    const [ax0, ax1, az0, az1] = areaCorners();
+    const bs = [];
+    [0, 2.35].forEach((y) => {
+      [ax0, ax1].forEach((x) => {
+        [az0, az1].forEach((z) => bs.push(new THREE.Vector3(x, y, z).project(orthoCam)));
+      });
+    });
+    const b = { minX: 9, maxX: -9, minY: 9, maxY: -9 };
+    bs.forEach((v) => {
+      b.minX = Math.min(b.minX, v.x); b.maxX = Math.max(b.maxX, v.x);
+      b.minY = Math.min(b.minY, v.y); b.maxY = Math.max(b.maxY, v.y);
+    });
+    const px = (nx, ny) => [((nx + 1) / 2) * src.width, ((1 - ny) / 2) * src.height];
+    const q0 = px(b.minX, b.maxY);
+    const q1 = px(b.maxX, b.minY);
+    const mx = (q1[0] - q0[0]) * 0.035, my = (q1[1] - q0[1]) * 0.035;
+    const cropX = Math.max(0, q0[0] - mx), cropY = Math.max(0, q0[1] - my);
+    const cropW = Math.max(120, Math.min(src.width, q1[0] + mx) - cropX);
+    const cropH = Math.max(120, Math.min(src.height, q1[1] + my) - cropY);
+    const outW = Math.min(1000, Math.max(520, Math.round(cropW)));
+    const outH = Math.max(240, Math.round(outW * (cropH / cropW)));
+    const c = document.createElement('canvas');
+    c.width = outW;
+    c.height = outH;
+    const x = c.getContext('2d');
+    x.fillStyle = '#f3ead9';
+    x.fillRect(0, 0, outW, outH);
+    x.drawImage(src, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+    url = c.toDataURL('image/png');
+  } catch (e) {
+    url = '';
+  }
+  /* 원래 화면으로 복원 */
+  state.items = JSON.parse(prev.items);
+  state.view = prev.view;
+  state.area = prev.area;
+  state.wallMode = prev.wall;
+  tempFullWalls = prev.temp;
+  planRoll = prev.roll;
+  rebuildHouse();
+  rebuildItems();
+  $$('#areaTabs button').forEach((b) => b.classList.toggle('on', b.dataset.area === state.area));
+  $$('#viewbar [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
+  controls.enabled = state.view !== '2d';
+  controls2D.enabled = state.view === '2d';
+  if (state.view === '2d') { fitOrtho(); if (planRoll) applyPlanRoll(); }
+  else if (state.view === 'eye') viewEye(true);
+  else view3D(true);
+  if (prev.sel && objects.has(prev.sel)) select(prev.sel);
+  saveLocalNow();
+  return url;
+}
+
+function openCompare() {
+  if (!compare.before || !compare.after) {
+    const missing = !compare.before ? 'before' : 'after';
+    toast((missing === 'before' ? '변경 전' : '변경 후') + ' 배치를 먼저 지정해 주세요', '', null);
+    openPick(missing);
+    return;
+  }
+  const b = compare.before, a = compare.after;
+  $('#cmpBeforeName').textContent = b.name;
+  $('#cmpBeforeAt').textContent = fmtWhen(b.at);
+  $('#cmpAfterName').textContent = a.name;
+  $('#cmpAfterAt').textContent = fmtWhen(a.at);
+  const ib = $('#cmpBeforeImg'), ia = $('#cmpAfterImg');
+  ib.removeAttribute('src');
+  ia.removeAttribute('src');
+  $('#cmpModal').hidden = false;
+  const ub = capturePlan(b);
+  const ua = capturePlan(a);
+  if (ub) ib.src = ub;
+  if (ua) ia.src = ua;
+  if (!ub || !ua) toast('2D 이미지를 만들지 못했어요 · 다시 시도해 주세요', '', null);
+}
+
+$$('#comparebar button').forEach((btn) => {
+  const slot = btn.dataset.cmp;
+  let timer = null, longFired = false;
+  btn.addEventListener('pointerdown', () => {
+    longFired = false;
+    if (slot === 'compare') return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { longFired = true; openPick(slot); }, 600);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => {
+    btn.addEventListener(t, () => { clearTimeout(timer); });
+  });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (longFired) { longFired = false; return; }
+    if (slot === 'compare') openCompare(); else loadSlot(slot);
+  });
+});
+if ($('#pickCurrent')) {
+  $('#pickCurrent').onclick = () => {
+    setSlot(pickSlot, { id: 'cur', name: '지금 화면', at: Date.now(), items: packItems() });
+  };
+}
+if ($('#closePick')) $('#closePick').onclick = () => { $('#pickModal').hidden = true; };
+if ($('#closeCmp')) $('#closeCmp').onclick = () => { $('#cmpModal').hidden = true; };
+['pickModal', 'cmpModal'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', (e) => {
+    if (e.target.id !== id) return;
+    /* 길게 눌러 연 직후의 손가락 떼기(cllick)가 바로 닫지 않게 */
+    if (id === 'pickModal' && performance.now() - pickedAt < 500) return;
+    el.hidden = true;
+  });
+});
+$$('#cmpModal .cmpedit').forEach((b) => {
+  b.onclick = () => { $('#cmpModal').hidden = true; openPick(b.dataset.cmp); };
+});
+
 if ($('#btnBack')) $('#btnBack').addEventListener('click', goBackNoSave);
+if ($('#btnUndo')) $('#btnUndo').onclick = () => undo();
 if ($('#btnSaveLayout')) $('#btnSaveLayout').onclick = openSaveModal;
 if ($('#btnOpenSaved')) $('#btnOpenSaved').onclick = openSavedModal;
 if ($('#confirmSave')) $('#confirmSave').onclick = confirmSaveLayout;
@@ -1918,17 +2331,28 @@ if ($('#saveName')) {
 
 /* ══════════════ 되돌리기·토스트 ══════════════ */
 const undoStack = [];
-function pushUndo() {
-  undoStack.push(JSON.stringify(state.items));
-  if (undoStack.length > 20) undoStack.shift();
+function snapshotItems() { return JSON.stringify(state.items); }
+/* snap을 넘기면 그 시점 스냅샷을 쌓는다(끌기 시작 시점 등) */
+function pushUndo(snap) {
+  undoStack.push(snap || snapshotItems());
+  if (undoStack.length > 40) undoStack.shift();
+  updateUndoBtn();
+}
+function updateUndoBtn() {
+  const b = $('#btnUndo');
+  if (!b) return;
+  b.disabled = undoStack.length === 0 || isLockMode();
 }
 function undo() {
+  if (isLockMode()) return;
   const s = undoStack.pop();
+  updateUndoBtn();
   if (!s) { toast('되돌릴 작업이 없어요', '', null); return; }
   state.items = JSON.parse(s);
+  selectedUid = null;
   rebuildItems();
   save();
-  toast('되돌렸어요', '', null);
+  toast('↶ 실행취소 — 한 단계 되돌렸어요', '', null);
 }
 
 const toastEl = $('#toast');
@@ -2061,6 +2485,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (!selectedUid) return;
   if (state.view === 'eye') return;
+  if (isLockMode()) return;
   const e2 = findEntry(selectedUid);
   if (!e2) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
@@ -2069,6 +2494,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key.startsWith('Arrow')) {
     e.preventDefault();
     if (e2.locked) { toast('🔒 잠긴 가구예요 · 잠금을 풀고 이동하세요', '', null); return; }
+    pushUndo();
     const step = e.shiftKey ? 0.1 : 0.02;
     if (e.key === 'ArrowLeft') e2.x -= step;
     if (e.key === 'ArrowRight') e2.x += step;
@@ -2095,6 +2521,9 @@ function boot() {
   rebuildItems();
   renderGrid();
   syncSettings();
+  syncModeUI();
+  updateCompareBar();
+  updateUndoBtn();
   $$('#areaTabs button').forEach((b) => b.classList.toggle('on', b.dataset.area === state.area));
   $$('#viewbar [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
   controls.enabled = state.view !== '2d';
@@ -2122,6 +2551,9 @@ window.TOSIL = {
   items: () => state.items,
   objects,
   undo,
+  undoDepth: () => undoStack.length,
+  compare: () => compare,
+  setSlot, openPick, openCompare, loadSlot, capturePlan, updateCompareBar,
   layoutSync,
   savedEntries: () => savedEntries(),
   applySavedLayout,
@@ -2130,6 +2562,28 @@ window.TOSIL = {
   goBackNoSave,
   get selected() { return selectedUid; },
   selectedEntry: () => (selectedUid ? findEntry(selectedUid) : null),
+  isLockMode, setMode, eyeStepForward, wallBlockedAt, camPan, camRotate: (d) => camRotate(d),
+  planRoll: () => planRoll,
+  padState: () => ({ x: padHold.x, y: padHold.y, rot: padHold.rot, timer: !!padHold.timer, eyePointers, eyeTap: !!eyeTap, drag: !!drag }),
+  project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(activeCamera()); return [v.x, v.y]; },
+  doorMeshes: () => {
+    const out = [];
+    houseGroup.traverse((o) => {
+      if (!o.isMesh || !o.material || !o.material.color) return;
+      const h = o.material.color.getHexString();
+      if (h !== 'e2c6a0' && h !== 'd2b184') return;
+      const b = new THREE.Box3().setFromObject(o);
+      out.push({ c: h, min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] });
+    });
+    return out;
+  },
+  doorCount: () => WALLS.reduce((n, w) => n + (w.openings || []).filter((o) => o.type === 'door').length, 0),
+  meshColors: (uid) => { 
+    const o = objects.get(uid); if (!o) return [];
+    const set = new Set();
+    o.root.traverse((m) => { if (m.isMesh && m.material && m.material.color) set.add(m.material.color.getHexString()); });
+    return Array.from(set);
+  },
   setTape, addTapePoint, tapePts: () => tapePts,
   TONES, MAX_SIZE, magnetSnap, snapGuideCount: () => snapGroup.children.length, clearSnapGuides,
   houseMeshes: () => {

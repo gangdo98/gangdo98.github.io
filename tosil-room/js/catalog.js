@@ -91,6 +91,20 @@ export const CATALOG = [
   { id: 'folding-mat', name: '거실 폴더매트', cat: 'prop', w: 2.0, d: 1.4, h: 0.04, emoji: '🧩', param: true, range: { w: [1.0, 4.0], d: [1.0, 4.0], h: [0.03, 0.09] } },
   { id: 'recycle-bin', name: '분리수거함', cat: 'prop', w: 0.75, d: 0.4, h: 0.85, emoji: '♻️', param: true, range: { w: [0.5, 1.4], d: [0.3, 0.55], h: [0.6, 1.0] } },
 
+  /* ── 가구·가전: 실생활 아이템 2차 (2026-12-03) ── */
+  { id: 'office-chair', name: '컴퓨터 바퀴 의자', cat: 'furniture', w: 0.66, d: 0.66, h: 1.15, emoji: '💺', param: true, range: { w: [0.5, 0.9], d: [0.5, 0.9], h: [0.9, 1.35] } },
+  { id: 'washer-only', name: '세탁기 (단독)', cat: 'appliance', w: 0.6, d: 0.65, h: 0.85, emoji: '🧼', param: true, sizes: [
+    { id: 'w600', label: '600×650', w: 0.6, d: 0.65, h: 0.85 },
+    { id: 'w550', label: '550×600', w: 0.55, d: 0.6, h: 0.85 },
+  ], range: { w: [0.45, 0.75], d: [0.5, 0.8], h: [0.6, 1.0] } },
+  { id: 'dryer-only', name: '건조기 (단독)', cat: 'appliance', w: 0.6, d: 0.7, h: 0.85, emoji: '🌀', param: true, sizes: [
+    { id: 'd600', label: '600×700', w: 0.6, d: 0.7, h: 0.85 },
+    { id: 'd550', label: '550×650', w: 0.55, d: 0.65, h: 0.85 },
+  ], range: { w: [0.45, 0.75], d: [0.55, 0.85], h: [0.6, 1.0] } },
+  { id: 'vacuum-stick', name: '무선 청소기 (거치대)', cat: 'appliance', w: 0.34, d: 0.3, h: 1.25, emoji: '🧹', param: true, range: { w: [0.26, 0.5], d: [0.24, 0.45], h: [1.0, 1.5] } },
+  { id: 'robot-vac-station', name: '로봇청소기 (스테이션)', cat: 'appliance', w: 0.45, d: 0.5, h: 0.62, emoji: '🤖', param: true, range: { w: [0.38, 0.7], d: [0.42, 0.8], h: [0.32, 0.85] } },
+  { id: 'air-purifier-compact', name: '공기청정기 (컴팩트)', cat: 'appliance', w: 0.3, d: 0.3, h: 0.62, emoji: '🌬️', param: true, range: { w: [0.24, 0.45], d: [0.24, 0.45], h: [0.4, 0.85] } },
+
   /* ── 가전 ── */
   { id: 'fridge', name: '냉장고', cat: 'appliance', w: 0.91, d: 0.68, h: 1.82, emoji: '🧊', param: true, sizes: [
     { id: 'kitchenfit', label: '키친핏 623L 91×68', w: 0.91, d: 0.68, h: 1.82 },

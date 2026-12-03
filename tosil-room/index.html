@@ -27,7 +27,8 @@
     <span class="brand-text"><b>토실이네 집 3D 꾸미기</b><small id="roomLabel">우리 집 59㎡ · 4-Bay</small></span>
   </div>
   <div class="topbtns">
-    <a class="iconbtn back" id="btnBack" href="https://gangdo98.github.io/tosil-home/" aria-label="이전 페이지로 (저장하지 않고 나가기)" title="이전 페이지로 (저장하지 않고 나가기)"><span aria-hidden="true">↩</span><em>나가기</em></a>
+    <a class="iconbtn back" id="btnBack" href="https://gangdo98.github.io/tosil-home/" aria-label="이전 페이지로 (저장하지 않고 나가기)" title="이전 페이지로 (저장하지 않고 나가기)"><span aria-hidden="true">↩</span><em>돌아가기</em></a>
+    <button type="button" class="iconbtn" id="btnUndo" aria-label="실행취소" title="직전 배치 작업을 한 단계 되돌립니다" disabled><span aria-hidden="true">↶</span><em>실행취소</em></button>
     <button type="button" class="iconbtn" id="btnSettings" aria-label="집 설정"><span aria-hidden="true">⚙️</span><em>설정</em></button>
     <button type="button" class="iconbtn" id="btnShot" aria-label="PNG로 저장"><span aria-hidden="true">📷</span><em>PNG</em></button>
   </div>
@@ -39,9 +40,21 @@
   <button type="button" data-area="living">거실</button>
   <button type="button" data-area="master">안방</button>
   <button type="button" data-area="kitchen">주방</button>
+  <button type="button" data-area="small2">작은방 2</button>
 </nav>
 
-<div class="viewbar" id="viewbar">
+<div class="comparebar" id="comparebar" aria-label="변경 전후 비교">
+  <button type="button" data-cmp="before" title="변경 전 배치 불러오기 (길게 누르면 다시 지정)">변경전</button>
+  <button type="button" data-cmp="after" title="변경 후 배치 불러오기 (길게 누르면 다시 지정)">변경후</button>
+  <button type="button" data-cmp="compare" title="변경 전·후를 2D 도면으로 나란히 비교">비교</button>
+</div>
+
+<div class="viewbar" id="viewbar" aria-label="보기·편집 리모컨">
+  <div class="modeseg" id="modeSeg" role="group" aria-label="잠김·편집 모드">
+    <button type="button" data-mode="lock" title="잠김(보기) — 가구 편집을 막습니다">잠김</button>
+    <button type="button" data-mode="edit" class="on" title="편집 — 가구를 놓고 옮깁니다">편집</button>
+  </div>
+  <span class="vsep" aria-hidden="true"></span>
   <button type="button" data-view="3d" class="on" title="3D 조감">3D</button>
   <button type="button" data-view="2d" title="2D 도면(수직 탑뷰)">2D</button>
   <button type="button" data-view="eye" title="아이레벨 시점">👁</button>
@@ -70,6 +83,7 @@
         <button type="button" class="pill" id="btnOpenSaved">📂 저장화면 불러오기</button>
         <span class="syncchip" id="syncChip" data-state="off" title="배치 저장 상태"><i aria-hidden="true"></i><span class="synctext">이 폰에만 저장</span></span>
       </div>
+      <div class="mode-banner" id="modeNote" hidden>👀 보기(잠김) 모드 — 가구는 그대로 · 꾸미려면 리모컨에서 <b>편집</b></div>
     </div>
     <div class="cats" id="cats">
       <button type="button" data-cat="all" class="on">전체</button>
@@ -170,11 +184,39 @@
   </div>
 </div>
 
+<div class="modal" id="pickModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="비교 배치 지정">
+    <div class="modal-head"><h2 id="pickTitle">변경 전 배치 지정</h2><button type="button" id="closePick" aria-label="닫기">✕</button></div>
+    <div class="modal-body">
+      <p class="note" id="pickNote">저장해 둔 배치 중에서 고르거나, 지금 화면을 그대로 지정할 수 있어요.</p>
+      <button type="button" class="pill primary" id="pickCurrent">지금 화면을 이 배치로 지정</button>
+      <ul class="savedlist" id="pickList"></ul>
+      <p class="note" id="pickEmpty" hidden>저장해 둔 배치가 없어요. 먼저 「이 배치 저장」으로 남겨 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cmpModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="변경 전후 비교">
+    <div class="modal-head"><h2>변경 전 · 후 2D 비교</h2><button type="button" id="closeCmp" aria-label="닫기">✕</button></div>
+    <div class="modal-body">
+      <figure class="cmpfig">
+        <figcaption><b id="cmpBeforeName">변경 전</b><small id="cmpBeforeAt"></small><button type="button" class="cmpedit" data-cmp="before">다시 지정</button></figcaption>
+        <img id="cmpBeforeImg" alt="변경 전 2D 도면">
+      </figure>
+      <figure class="cmpfig">
+        <figcaption><b id="cmpAfterName">변경 후</b><small id="cmpAfterAt"></small><button type="button" class="cmpedit" data-cmp="after">다시 지정</button></figcaption>
+        <img id="cmpAfterImg" alt="변경 후 2D 도면">
+      </figure>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button type="button" id="toastAct" hidden>되돌리기</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script type="module" src="./js/app.js?v=20261203g"></script>
+<script type="module" src="./js/app.js?v=20261203h"></script>
 </body>
 </html>
