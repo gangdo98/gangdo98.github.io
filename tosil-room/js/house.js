@@ -125,19 +125,19 @@ function tex(kind) {
   if (TEXTURES[kind]) return TEXTURES[kind];
   if (kind === 'wood') {
     TEXTURES[kind] = makeTex((x, S) => {
-      x.fillStyle = '#dfc4a0'; x.fillRect(0, 0, S, S);
+      x.fillStyle = '#c9b092'; x.fillRect(0, 0, S, S);
       const rows = 5, h = S / rows;
       for (let r = 0; r < rows; r += 1) {
-        const k = 198 + ((r * 37) % 22);
-        x.fillStyle = 'rgb(' + (k + 16) + ',' + (k - 12) + ',' + (k - 52) + ')';
+        const k = 176 + ((r * 37) % 20);
+        x.fillStyle = 'rgb(' + (k + 9) + ',' + (k - 8) + ',' + (k - 40) + ')';
         x.fillRect(0, r * h, S, h - 2);
-        x.strokeStyle = 'rgba(150,118,78,.24)';
+        x.strokeStyle = 'rgba(133,109,80,.28)';
         x.lineWidth = 2;
         x.beginPath(); x.moveTo(0, r * h + 0.5); x.lineTo(S, r * h + 0.5); x.stroke();
-        x.strokeStyle = 'rgba(255,255,255,.25)';
+        x.strokeStyle = 'rgba(255,255,255,.16)';
         x.beginPath(); x.moveTo(0, r * h + (r % 2 ? 6 : S / 2)); x.lineTo(S, r * h + (r % 2 ? 6 : S / 2)); x.stroke();
         for (let g = 0; g < 5; g += 1) {
-          x.strokeStyle = 'rgba(160,126,86,' + (0.05 + g * 0.012) + ')';
+          x.strokeStyle = 'rgba(140,114,82,' + (0.05 + g * 0.013) + ')';
           x.lineWidth = 1;
           const yy = r * h + 4 + g * (h / 5);
           x.beginPath(); x.moveTo(0, yy);
@@ -182,8 +182,14 @@ function tex(kind) {
 }
 
 const MAT = {
-  wall: () => new THREE.MeshStandardMaterial({ color: 0xf7f1e6, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }),
-  ext: () => new THREE.MeshStandardMaterial({ color: 0xefe5d6, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }),
+  wall: (tr) => new THREE.MeshStandardMaterial({
+    color: 0xf7f1e6, roughness: 0.96, metalness: 0, side: THREE.DoubleSide,
+    transparent: !!tr, opacity: tr ? 0.5 : 1, depthWrite: !tr,
+  }),
+  ext: (tr) => new THREE.MeshStandardMaterial({
+    color: 0xefe5d6, roughness: 0.95, metalness: 0, side: THREE.DoubleSide,
+    transparent: !!tr, opacity: tr ? 0.5 : 1, depthWrite: !tr,
+  }),
   trim: () => new THREE.MeshStandardMaterial({ color: 0xfdfaf3, roughness: 0.8 }),
   glass: () => new THREE.MeshStandardMaterial({
     color: 0xd9eef7, roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.28,
@@ -232,7 +238,8 @@ function buildWall(group, spec, opts) {
   const len = horizontal ? Math.abs(x2 - x1) : Math.abs(y2 - y1);
   const fixed = horizontal ? y1 : x1;
   const isExt = spec.kind === 'ext';
-  const mat = isExt ? MAT.ext() : MAT.wall();
+  const tr = !!(opts && opts.translucent);
+  const mat = isExt ? MAT.ext(tr) : MAT.wall(tr);
   const glassMat = MAT.glass();
   const trimMat = MAT.trim();
 
@@ -477,7 +484,7 @@ export function buildHouse(opts) {
       t.needsUpdate = true;
       t.repeat.set(Math.max(1, w / 1.8), Math.max(1, d / 1.8));
       const tint = room.floor !== 'wood' ? 0xffffff
-        : (room.type === 'bedroom' ? 0xfff2e2 : (room.type === 'living' ? 0xfffaf2 : 0xfff6ea));
+        : (room.type === 'bedroom' ? 0xf6efe4 : (room.type === 'living' ? 0xf9f3e9 : 0xf7f0e5));
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(w, d),
         new THREE.MeshStandardMaterial({ map: t, color: tint, roughness: 0.85, metalness: 0 })
@@ -523,7 +530,10 @@ export function buildHouse(opts) {
     const [cx, cz] = to3D((r[0] + r[2]) / 2, r[3] - 0.07);
     const panel = new THREE.Mesh(
       new THREE.BoxGeometry(r[2] - r[0] - 0.08, o.fullWalls ? 2.2 : 1.42, 0.02),
-      new THREE.MeshStandardMaterial({ color: new THREE.Color(room.accent), roughness: 0.95 })
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(room.accent), roughness: 0.95,
+        transparent: !!o.translucent, opacity: o.translucent ? 0.4 : 1, depthWrite: !o.translucent,
+      })
     );
     panel.position.set(cx, (o.fullWalls ? 2.2 : 1.42) / 2, cz);
     panel.receiveShadow = true;

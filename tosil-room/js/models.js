@@ -11,13 +11,22 @@ export const COL = {
   black: '#39353c', screen: '#2c3340', orange: '#f3b98a', brown: '#a97c56',
 };
 
+/* 색상 테마 14종 — 우드(3) · 모노톤(5) · 파스텔·포인트(6) */
 export const TONES = [
-  { id: 'natural', name: '내추럴 우드', swatch: '#dcbb92', wood: '#dcbb92', accent: '#e9c9a6', soft: '#f6e9d8' },
-  { id: 'white', name: '화이트', swatch: '#f7f2e8', wood: '#f6efe2', accent: '#eae1d2', soft: '#fdf8f0' },
-  { id: 'mint', name: '민트', swatch: '#bfe4d2', wood: '#cbe9da', accent: '#a9d8c2', soft: '#eaf7f0' },
-  { id: 'butter', name: '버터옐로우', swatch: '#f8e6ac', wood: '#f8e7b1', accent: '#efd691', soft: '#fbf4dc' },
-  { id: 'pink', name: '파스텔핑크', swatch: '#f7c9d3', wood: '#f9d8df', accent: '#f0b6c5', soft: '#fdeef2' },
+  { id: 'natural', name: '내추럴', swatch: '#dcbb92', wood: '#dcbb92', accent: '#e9c9a6', soft: '#f6e9d8' },
+  { id: 'oak', name: '오크', swatch: '#c9a678', wood: '#c9a678', accent: '#b8935f', soft: '#f1e5d3' },
   { id: 'walnut', name: '월넛', swatch: '#a97c56', wood: '#b08660', accent: '#966a48', soft: '#ece0d2' },
+  { id: 'white', name: '화이트', swatch: '#f7f2e8', wood: '#f6efe2', accent: '#eae1d2', soft: '#fdf8f0' },
+  { id: 'ivory', name: '아이보리', swatch: '#f2e8d5', wood: '#f0e6d1', accent: '#e3d6bd', soft: '#faf4e8' },
+  { id: 'gray', name: '그레이', swatch: '#cfcabf', wood: '#c9c4b9', accent: '#bab4a8', soft: '#ece9e2' },
+  { id: 'charcoal', name: '차콜', swatch: '#5a5560', wood: '#57525c', accent: '#4a4650', soft: '#d8d5da' },
+  { id: 'black', name: '블랙', swatch: '#3a363d', wood: '#3a363d', accent: '#2f2b32', soft: '#cfccd2' },
+  { id: 'mint', name: '민트', swatch: '#bfe4d2', wood: '#cbe9da', accent: '#a9d8c2', soft: '#eaf7f0' },
+  { id: 'pink', name: '베이비핑크', swatch: '#f7c9d3', wood: '#f9d8df', accent: '#f0b6c5', soft: '#fdeef2' },
+  { id: 'butter', name: '버터옐로우', swatch: '#f8e6ac', wood: '#f8e7b1', accent: '#efd691', soft: '#fbf4dc' },
+  { id: 'sky', name: '스카이블루', swatch: '#cfe7f4', wood: '#d5ebf6', accent: '#a9d3e8', soft: '#eef7fc' },
+  { id: 'lav', name: '라벤더', swatch: '#ded2f2', wood: '#e2d7f4', accent: '#c3b1e6', soft: '#f3eefc' },
+  { id: 'sage', name: '세이지그린', swatch: '#b6c9b0', wood: '#bccdb4', accent: '#9fb69a', soft: '#eef4ec' },
 ];
 
 function toneOf(id) {
@@ -986,6 +995,85 @@ function shelves(K, o) {
   }
 }
 
+/* ───────────── 추가 아이템 (2026-12-03) ───────────── */
+
+/* 모듈형 정사각 소파 95×95×72 */
+function sofaSquare(K, o) {
+  const W = o.w || 0.95, D = o.d || 0.95, H = o.h || 0.72;
+  legs(K, W - 0.14, D - 0.14, 0.12, 'woodDark', 0.024);
+  K.box(W, 0.24, D, 'soft', { y: 0.24 });
+  K.box(W - 0.04, 0.1, D - 0.14, 'accent', { y: 0.4, z: 0.05 });
+  K.box(W - 0.02, 0.32, 0.16, 'soft', { y: 0.56, z: -D / 2 + 0.08 });
+  K.box(W - 0.14, 0.24, 0.12, 'accent', { y: 0.54, z: -D / 2 + 0.17 });
+  [-1, 1].forEach((s) => {
+    K.box(0.14, 0.34, D, 'soft', { x: s * (W / 2 - 0.07), y: 0.42 });
+    K.box(0.14, 0.06, D, 'accent', { x: s * (W / 2 - 0.07), y: 0.59 });
+  });
+  K.box(0.26, 0.2, 0.08, 'butter', { x: -W / 2 + 0.26, y: 0.5, z: -D / 2 + 0.28, ry: 0.2 });
+  K.box(0.2, 0.16, 0.07, 'mint', { x: W / 2 - 0.24, y: 0.48, z: -D / 2 + 0.28, ry: -0.2 });
+  if (H > 0.8) K.box(W - 0.2, 0.06, D - 0.3, 'soft', { y: H - 0.09, z: 0.02 });
+}
+
+/* 1도어 키친핏 냉장고·변온고 60×68×185 */
+function fridge1(K, o) {
+  const W = o.w || 0.6, D = o.d || 0.68, H = o.h || 1.85;
+  K.box(W, H, D, 'metal', { y: H / 2 });
+  K.box(W - 0.03, H - 0.06, 0.015, 'white', { y: H / 2, z: D / 2 + 0.005 });
+  K.box(W - 0.03, 0.012, 0.018, 'grayDeep', { y: H * 0.64, z: D / 2 + 0.008 });
+  K.cyl(0.015, 0.015, H * 0.34, 'charcoal', { x: W / 2 - 0.07, y: H * 0.63, z: D / 2 + 0.05 });
+  K.box(0.2, 0.045, 0.008, 'screen', { y: H - 0.14, z: D / 2 + 0.014 });
+  K.box(0.05, 0.008, 0.006, 'sky', { x: 0.05, y: H - 0.14, z: D / 2 + 0.018, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1 } });
+  K.box(W + 0.01, 0.05, D + 0.01, 'charcoal', { y: 0.025 });
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => K.box(0.04, 0.02, 0.04, 'charcoal', {
+    x: sx * (W / 2 - 0.06), y: 0.01, z: sz * (D / 2 - 0.07),
+  })));
+}
+
+/* 의자 없는 식탁 */
+function diningTableOnly(K, o) {
+  const W = o.w || 1.4, D = o.d || 0.8, H = o.h || 0.75;
+  K.box(W, 0.06, D, 'wood', { y: H });
+  K.box(W - 0.02, 0.02, D - 0.02, 'woodDark', { y: H - 0.045 });
+  legs(K, W - 0.16, D - 0.16, H - 0.05, 'woodDark', 0.03);
+  if (W > 1.2) K.box(W - 0.26, 0.04, 0.06, 'woodDark', { y: H * 0.62, z: D / 2 - 0.1 });
+  K.cyl(0.055, 0.045, 0.14, 'white', { x: W * 0.26, y: H + 0.1 });
+  K.sph(0.06, 'leaf', { x: W * 0.26, y: H + 0.22, sy: 0.8 });
+  K.box(W * 0.24, 0.02, D * 0.3, 'mint', { x: -W * 0.18, y: H + 0.04, z: 0.04 });
+}
+
+/* 의자 없는 책상 */
+function deskOnly(K, o) {
+  const W = o.w || 1.2, D = o.d || 0.6, H = o.h || 0.75;
+  K.box(W, 0.05, D, 'wood', { y: H });
+  [-1, 1].forEach((s) => K.box(0.05, H - 0.05, D - 0.04, 'woodDark', { x: s * (W / 2 - 0.04), y: (H - 0.05) / 2 }));
+  K.box(W - 0.16, 0.03, 0.05, 'woodDark', { y: H * 0.42, z: -D / 2 + 0.06 });
+  const dw = Math.min(0.38, W * 0.34);
+  K.box(dw, 0.42, D - 0.1, 'accent', { x: W / 2 - dw / 2 - 0.04, y: H - 0.23 });
+  [0, 1].forEach((i) => K.cyl(0.014, 0.014, Math.min(0.14, dw * 0.4), 'woodDark', {
+    x: W / 2 - dw / 2 - 0.04, y: H - 0.14 - i * 0.19, z: D / 2 - 0.04, rz: Math.PI / 2,
+  }));
+  K.box(Math.min(0.3, W * 0.3), 0.02, 0.22, 'metal', { x: -W * 0.16, y: H + 0.02, z: 0.04 });
+}
+
+/* 단독 의자 */
+function chairOnly(K, o) {
+  const W = o.w || 0.46, D = o.d || 0.52, H = o.h || 0.82;
+  K.box(W, 0.05, D, 'soft', { y: H - 0.37 });
+  K.box(W - 0.02, 0.04, D - 0.06, 'accent', { y: H - 0.33 });
+  K.box(W, 0.36, 0.05, 'accent', { y: H - 0.16, z: -D / 2 + 0.04, rx: -0.06 });
+  legs(K, W - 0.08, D - 0.08, H - 0.38, 'woodDark', 0.018);
+}
+
+/* 기본 네모 칸 — 카탈로그에 없는 가구·수납장을 대신하는 자유 블록 */
+function basicBlock(K, o) {
+  const W = o.w || 1.0, D = o.d || 1.0, H = o.h || 0.5;
+  K.box(W, H, D, 'wood', { y: H / 2 });
+  K.box(W + 0.006, 0.025, D + 0.006, 'woodDark', { y: 0.0125 });
+  K.box(W + 0.004, 0.02, D + 0.004, 'woodDark', { y: H - 0.01 });
+  K.box(W - 0.06, 0.004, 0.02, 'accent', { y: H + 0.002, z: -D / 2 + 0.05 });
+  K.box(0.02, 0.004, D - 0.06, 'accent', { y: H + 0.002, x: W / 2 - 0.05 });
+}
+
 /* ───────────── 텍스처 ───────────── */
 export function tosiliTexture(index) {
   const loader = new THREE.TextureLoader();
@@ -1030,10 +1118,15 @@ const BUILDERS = {
   'toy-box': toyBox,
   'diaper-trolley': diaperTrolley,
   'sofa': sofaM,
+  'sofa-square': sofaSquare,
   'sofa-couch': sofaCouch,
   'low-table': lowTable,
   'side-table': sideTable,
   'dining-table': diningTable,
+  'dining-table-only': diningTableOnly,
+  'desk-only': deskOnly,
+  'chair-only': chairOnly,
+  'block-basic': basicBlock,
   'tv-console': tvConsole,
   'adult-bed': adultBed,
   'desk': deskM,
@@ -1041,6 +1134,7 @@ const BUILDERS = {
   'vanity': vanity,
   'baby-fence': babyFence,
   'fridge': fridgeM,
+  'fridge-1door': fridge1,
   'laundry': laundry,
   'sterilizer': sterilizer,
   'bottle-warmer': bottleWarmer,

@@ -61,11 +61,35 @@ export const CATALOG = [
   { id: 'vanity', name: '화장대', cat: 'furniture', w: 1.0, d: 0.45, h: 0.78, emoji: '🪞', param: true, range: { w: [0.7, 1.3], d: [0.35, 0.55], h: [0.72, 0.85] } },
   { id: 'baby-fence', name: '베이비룸 안전 울타리', cat: 'furniture', w: 1.56, d: 1.16, h: 0.68, emoji: '🚧', range: { w: [1.2, 2.4], d: [1.0, 1.8] } },
 
+  /* ── 가구: 추가 요청 (2026-12-03) ── */
+  { id: 'sofa-square', name: '정사각형 소파', cat: 'furniture', w: 0.95, d: 0.95, h: 0.72, emoji: '🛋️', param: true, range: { w: [0.6, 4.0], d: [0.6, 4.0], h: [0.6, 0.95] } },
+  { id: 'dining-table-only', name: '식탁 (단독)', cat: 'furniture', w: 1.4, d: 0.8, h: 0.75, emoji: '🍽️', param: true, sizes: [
+    { id: 't4', label: '4인 140×80', w: 1.4, d: 0.8, h: 0.75 },
+    { id: 't6', label: '6인 180×85', w: 1.8, d: 0.85, h: 0.75 },
+    { id: 't2', label: '2인 100×70', w: 1.0, d: 0.7, h: 0.75 },
+  ], range: { w: [0.6, 4.0], d: [0.5, 2.2], h: [0.7, 0.78] } },
+  { id: 'desk-only', name: '책상 (단독)', cat: 'furniture', w: 1.2, d: 0.6, h: 0.75, emoji: '🖥️', param: true, sizes: [
+    { id: 'k1200', label: '1200×600', w: 1.2, d: 0.6, h: 0.75 },
+    { id: 'k1400', label: '1400×700', w: 1.4, d: 0.7, h: 0.75 },
+    { id: 'k1600', label: '1600×800', w: 1.6, d: 0.8, h: 0.75 },
+  ], range: { w: [0.8, 4.0], d: [0.4, 1.2], h: [0.7, 0.8] } },
+  { id: 'chair-only', name: '의자 (단독)', cat: 'furniture', w: 0.46, d: 0.52, h: 0.82, emoji: '🪑', param: true, range: { w: [0.36, 0.9], d: [0.4, 1.0], h: [0.7, 1.0] } },
+  { id: 'block-basic', name: '기본 네모 칸', cat: 'furniture', w: 1.0, d: 1.0, h: 0.5, emoji: '🧱', param: true, sizes: [
+    { id: 'blk-low', label: '낮은 칸 50', w: 1.0, d: 1.0, h: 0.5 },
+    { id: 'blk-mid', label: '수납 90', w: 1.0, d: 0.6, h: 0.9 },
+    { id: 'blk-tall', label: '높은 칸 200', w: 1.0, d: 0.6, h: 2.0 },
+  ], range: { w: [0.2, 4.0], d: [0.2, 4.0], h: [0.2, 2.35] } },
+
   /* ── 가전 ── */
   { id: 'fridge', name: '냉장고', cat: 'appliance', w: 0.91, d: 0.68, h: 1.82, emoji: '🧊', param: true, sizes: [
     { id: 'kitchenfit', label: '키친핏 623L 91×68', w: 0.91, d: 0.68, h: 1.82 },
     { id: 'double', label: '양문형 90×72', w: 0.9, d: 0.72, h: 1.78 },
   ], range: { w: [0.6, 1.1], d: [0.6, 0.8], h: [1.6, 1.9] } },
+  { id: 'fridge-1door', name: '1단 냉장고', cat: 'appliance', w: 0.6, d: 0.68, h: 1.85, emoji: '🧊', param: true, sizes: [
+    { id: 'f600', label: '600×680', w: 0.6, d: 0.68, h: 1.85 },
+    { id: 'f550', label: '550×640', w: 0.55, d: 0.64, h: 1.72 },
+    { id: 'f700', label: '700×700', w: 0.7, d: 0.7, h: 1.85 },
+  ], range: { w: [0.45, 1.1], d: [0.55, 0.85], h: [1.2, 2.0] } },
   { id: 'laundry', name: '세탁기·건조기', cat: 'appliance', w: 0.69, d: 0.77, h: 1.9, emoji: '🧺', param: true, sizes: [
     { id: 'tower', label: '타워형 69×77', w: 0.69, d: 0.77, h: 1.9 },
     { id: 'side', label: '병렬형 140×70', w: 1.4, d: 0.7, h: 1.0 },

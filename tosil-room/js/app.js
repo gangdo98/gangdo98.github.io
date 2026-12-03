@@ -9,6 +9,8 @@ import { createLayoutSync } from './sync.js';
 const SAVE_KEY = 'tosil-house-v1';
 const SAVED_KEY = 'tosil-house-saved-v1';
 const BACK_HREF = 'https://gangdo98.github.io/tosil-home/';
+const MAX_SIZE = 4.0;          // 편집 바 크기 조절 최대 400cm
+const SNAP_DIST = 0.16;        // 자석 스냅 거리(m)
 const isTouch = matchMedia('(hover: none)').matches;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -227,10 +229,13 @@ function frameTexture(pose) {
 }
 
 let tempFullWalls = false;
+let houseEye = false;      // 지금 집 벽이 아이레벨용 반투명으로 지어졌는지
 function rebuildHouse() {
   scene.remove(houseGroup);
   houseGroup.traverse((o) => { if (o.isMesh) { o.geometry = null; o.material = null; } });
-  houseGroup = buildHouse({ fullWalls: state.wallMode === 'full' || tempFullWalls });
+  const eye = state.view === 'eye';
+  houseGroup = buildHouse({ fullWalls: state.wallMode === 'full' || tempFullWalls, translucent: eye });
+  houseEye = eye;
   scene.add(houseGroup);
 }
 
@@ -292,13 +297,17 @@ function clampEntry(entry) {
     const hw = (entry.w || def.w) / 2;
     if (pick.side === 'south' || pick.side === 'north') {
       const y = pick.side === 'south' ? rect[1] + 0.12 : rect[3] - 0.12;
-      const x = Math.max(rect[0] + hw, Math.min(rect[2] - hw, pick.pos[0]));
+      const x = hw * 2 > rect[2] - rect[0] - 0.05
+        ? (rect[0] + rect[2]) / 2
+        : Math.max(rect[0] + hw, Math.min(rect[2] - hw, pick.pos[0]));
       const [nx, nz] = to3D(x, y);
       entry.x = nx; entry.z = nz;
       entry.rot = pick.side === 'south' ? Math.PI : 0;
     } else {
       const x = pick.side === 'west' ? rect[0] + 0.12 : rect[2] - 0.12;
-      const y = Math.max(rect[1] + hw, Math.min(rect[3] - hw, pick.pos[1]));
+      const y = hw * 2 > rect[3] - rect[1] - 0.05
+        ? (rect[1] + rect[3]) / 2
+        : Math.max(rect[1] + hw, Math.min(rect[3] - hw, pick.pos[1]));
       const [nx, nz] = to3D(x, y);
       entry.x = nx; entry.z = nz;
       entry.rot = pick.side === 'west' ? Math.PI / 2 : -Math.PI / 2;
@@ -406,6 +415,18 @@ function findFreeSpot(roomId, def) {
   return [cx, cy];
 }
 
+/* ══════════════ 아이레벨 보기 전용 ══════════════ */
+let eyeHintAt = 0;
+function eyeReadOnly() {
+  if (state.view !== 'eye') return false;
+  const now = performance.now();
+  if (now - eyeHintAt > 1500) {
+    eyeHintAt = now;
+    toast('👁 아이레벨은 보기 전용이에요 · 편집은 3D에서 해 주세요', '', null);
+  }
+  return true;
+}
+
 function currentRoomId() {
   const a = AREAS.find((x) => x.id === state.area);
   if (!a || a.id === 'all') return 'living';
@@ -415,6 +436,7 @@ function currentRoomId() {
 function placeItem(type) {
   const def = ITEM_BY_ID[type];
   if (!def) return null;
+  if (eyeReadOnly()) return null;
   pushUndo();
   const entry = {
     uid: uid(), type, x: 0, z: 0, rot: 0, tone: 'natural', mirror: false,
@@ -510,8 +532,8 @@ function applySize(width, depth) {
   if (!e) return;
   const def = ITEM_BY_ID[e.type];
   const rng = def.range || { w: [def.w * 0.7, def.w * 1.3], d: [def.d * 0.7, def.d * 1.3] };
-  e.w = Math.max(rng.w[0], Math.min(rng.w[1], width));
-  e.d = Math.max(rng.d[0], Math.min(rng.d[1], depth));
+  e.w = Math.max(rng.w[0], Math.min(MAX_SIZE, width));
+  e.d = Math.max(rng.d[0], Math.min(MAX_SIZE, depth));
   clampEntry(e);
   const o = objects.get(e.uid);
   if (o) {
@@ -636,9 +658,9 @@ function renderSizePanel(entry) {
   });
   const sw = $('#sizeW'), sd = $('#sizeD');
   sw.min = Math.round(rng.w[0] * 100);
-  sw.max = Math.round(rng.w[1] * 100);
+  sw.max = MAX_SIZE * 100;
   sd.min = Math.round(rng.d[0] * 100);
-  sd.max = Math.round(rng.d[1] * 100);
+  sd.max = MAX_SIZE * 100;
   sw.value = fmtCm(dims.w);
   sd.value = fmtCm(dims.d);
   $('#sizeWv').textContent = fmtCm(dims.w) + ' cm';
@@ -883,6 +905,7 @@ function fitOrtho() {
 
 function setView(mode, instant) {
   state.view = mode;
+  if (mode === 'eye') { deselect(); clearSnapGuides(); }
   /* 2D 도면에서는 빛을 머리 위에서 비춰 그림자가 도면을 가리지 않게 */
   if (mode === '2d') key.position.set(0.15, 22, 0.3);
   else key.position.set(7, 13, 9);
@@ -892,7 +915,8 @@ function setView(mode, instant) {
   controls2D.enabled = is2d;
   if (mode !== 'eye' && camera.fov !== 42) { camera.fov = 42; camera.updateProjectionMatrix(); }
   const wantFull = mode === 'eye';
-  if (wantFull !== tempFullWalls) {
+  const wantEye = mode === 'eye';
+  if (wantFull !== tempFullWalls || wantEye !== houseEye) {
     tempFullWalls = wantFull;
     rebuildHouse();
   }
@@ -959,6 +983,130 @@ $('#btnResetView').onclick = () => {
   if (state.view === '2d') { fitOrtho(); return; }
   if (state.view === 'eye') viewEye(false); else view3D(false);
 };
+
+/* ══════════════ 자석(스냅) — 벽·다른 가구 옆면에 딱 붙기 ══════════════ */
+const snapGroup = new THREE.Group();
+scene.add(snapGroup);
+const snapLineMat = new THREE.LineBasicMaterial({
+  color: 0x4f9c7b, transparent: true, opacity: 0.92, depthTest: false,
+});
+
+function clearSnapGuides() {
+  while (snapGroup.children.length) {
+    const c = snapGroup.children.pop();
+    if (c.geometry) c.geometry.dispose();
+    snapGroup.remove(c);
+  }
+}
+
+/* 평면 좌표 두 점을 바닥 위 가이드 선으로 */
+function addSnapGuide(X1, Y1, X2, Y2) {
+  const [x1, z1] = to3D(X1, Y1);
+  const [x2, z2] = to3D(X2, Y2);
+  if (Math.hypot(x2 - x1, z2 - z1) < 0.02) return;
+  const g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x1, 0.06, z1), new THREE.Vector3(x2, 0.06, z2),
+  ]);
+  const line = new THREE.Line(g, snapLineMat);
+  line.renderOrder = 18;
+  snapGroup.add(line);
+}
+
+/* 움직이는 가구를 평면 좌표 (X,Y)에 놓을 때, 방 경계·다른 가구 AABB에 맞춰 당긴다.
+   · 방 경계는 clamp 가능 범위(벽면) 안에서만, 다른 가구는 실제 모서리 기준
+   · 회전된 가구는 AABB(halfExtents) 기준이라 45°도 자연스럽게 붙는다 */
+function magnetSnap(entry, X, Y) {
+  const def = ITEM_BY_ID[entry.type];
+  const he = halfExtents(def, entry);
+  const [wx, wz] = to3D(X, Y);
+  const hit = roomHit(wx, wz) || nearestRoom(wx, wz);
+  const rect = hit ? hit.rect : null;
+
+  let minX = X, maxX = X, minY = Y, maxY = Y;
+  const candX = [], candY = [];
+  if (rect) {
+    minX = rect[0] + he.hx + 0.04;
+    maxX = rect[2] - he.hx - 0.04;
+    minY = rect[1] + he.hz + 0.04;
+    maxY = rect[3] - he.hz - 0.04;
+    if (minX > maxX) {       // 방보다 큰 가구 → 가운데
+      const c = (rect[0] + rect[2]) / 2;
+      minX = c; maxX = c;
+    }
+    if (minY > maxY) {
+      const c = (rect[1] + rect[3]) / 2;
+      minY = c; maxY = c;
+    }
+    candX.push({ v: minX, wall: 'w' }, { v: maxX, wall: 'e' });
+    candY.push({ v: minY, wall: 'n' }, { v: maxY, wall: 's' });
+  }
+
+  state.items.forEach((o) => {
+    if (o.uid === entry.uid) return;
+    const od = ITEM_BY_ID[o.type];
+    if (!od || od.wall) return;
+    const [oX, oY] = toPlan(o.x, o.z);
+    const oh = halfExtents(od, o);
+    const gapY = Math.max(oY - oh.hz, Y - he.hz) - Math.min(oY + oh.hz, Y + he.hz);
+    const gapX = Math.max(oX - oh.hx, X - he.hx) - Math.min(oX + oh.hx, X + he.hx);
+    if (gapY <= 0.34) {
+      candX.push({ v: oX + oh.hx + he.hx, other: o, side: 'e' });
+      candX.push({ v: oX - oh.hx - he.hx, other: o, side: 'w' });
+    }
+    if (gapX <= 0.34) {
+      candY.push({ v: oY + oh.hz + he.hz, other: o, side: 's' });
+      candY.push({ v: oY - oh.hz - he.hz, other: o, side: 'n' });
+    }
+  });
+
+  X = Math.max(minX, Math.min(maxX, X));
+  Y = Math.max(minY, Math.min(maxY, Y));
+
+  let bx = null, by = null;
+  candX.forEach((c) => {
+    if (c.v < minX - 1e-6 || c.v > maxX + 1e-6) return;
+    const d = Math.abs(c.v - X);
+    if (d <= SNAP_DIST && (!bx || d < bx.d)) bx = { c, d, v: c.v };
+  });
+  candY.forEach((c) => {
+    if (c.v < minY - 1e-6 || c.v > maxY + 1e-6) return;
+    const d = Math.abs(c.v - Y);
+    if (d <= SNAP_DIST && (!by || d < by.d)) by = { c, d, v: c.v };
+  });
+  if (bx) X = bx.v;
+  if (by) Y = by.v;
+
+  /* 스냅 가이드 선 */
+  if (bx) {
+    const c = bx.c;
+    if (c.other) {
+      const [oX, oY] = toPlan(c.other.x, c.other.z);
+      const oh = halfExtents(ITEM_BY_ID[c.other.type], c.other);
+      const y0 = Math.max(Y - he.hz, oY - oh.hz);
+      const y1 = Math.min(Y + he.hz, oY + oh.hz);
+      const cx = c.side === 'e' ? oX + oh.hx : oX - oh.hx;
+      addSnapGuide(cx, y0, cx, y1);
+    } else if (rect) {
+      const cx = c.wall === 'w' ? rect[0] + 0.02 : rect[2] - 0.02;
+      addSnapGuide(cx, Y - he.hz, cx, Y + he.hz);
+    }
+  }
+  if (by) {
+    const c = by.c;
+    if (c.other) {
+      const [oX, oY] = toPlan(c.other.x, c.other.z);
+      const oh = halfExtents(ITEM_BY_ID[c.other.type], c.other);
+      const x0 = Math.max(X - he.hx, oX - oh.hx);
+      const x1 = Math.min(X + he.hx, oX + oh.hx);
+      const cy = c.side === 's' ? oY + oh.hz : oY - oh.hz;
+      addSnapGuide(x0, cy, x1, cy);
+    } else if (rect) {
+      const cy = c.wall === 'n' ? rect[1] + 0.02 : rect[3] - 0.02;
+      addSnapGuide(X - he.hx, cy, X + he.hx, cy);
+    }
+  }
+  return { X, Y, snapped: !!(bx || by) };
+}
 
 /* ══════════════ 줄자 ══════════════ */
 let tapeMode = false;
@@ -1080,6 +1228,12 @@ renderer.domElement.addEventListener('pointerdown', (ev) => {
     if (p) addTapePoint(p);
     return;
   }
+  /* 아이레벨은 보기 전용 — 선택·드래그·편집을 받지 않는다 */
+  if (state.view === 'eye') {
+    if (selectedUid) deselect();
+    if (pickItem()) eyeReadOnly();
+    return;
+  }
   const hitUid = pickItem();
   if (!hitUid) {
     if (selectedUid) deselect();
@@ -1116,7 +1270,12 @@ function onPointerMove(ev) {
       if (!raycaster.ray.intersectPlane(groundPlane, p)) return;
       let nx = p.x + drag.offset.x, nz = p.z + drag.offset.z;
       if (state.snap) { nx = Math.round(nx / 0.1) * 0.1; nz = Math.round(nz / 0.1) * 0.1; }
-      entry.x = nx; entry.z = nz;
+      /* 벽면·다른 가구 옆면에 자석처럼 딱 붙기 */
+      const [pX, pY] = toPlan(nx, nz);
+      clearSnapGuides();
+      const sn = magnetSnap(entry, pX, pY);
+      const [sx, sz] = to3D(sn.X, sn.Y);
+      entry.x = sx; entry.z = sz;
       clampEntry(entry);
       const o = objects.get(drag.uid);
       if (o) o.root.position.set(entry.x, 0, entry.z);
@@ -1149,6 +1308,7 @@ window.addEventListener('pointermove', onPointerMove);
 
 function onPointerUp() {
   if (drag) {
+    clearSnapGuides();
     if (drag.moved) { clampEntry(findEntry(drag.uid) || {}); save(); }
     drag = null;
     controls.enabled = state.view !== '2d';
@@ -1258,6 +1418,7 @@ function renderPresets() {
 }
 
 function loadPreset(p) {
+  if (eyeReadOnly()) return;
   pushUndo();
   state.items = p.items.map(entryFromTuple).filter(Boolean);
   state.preset = p.id;
@@ -1376,6 +1537,7 @@ function fmtWhen(at) {
 }
 
 function applySavedLayout(rec) {
+  if (eyeReadOnly()) return;
   pushUndo();
   state.items = unpackItems(rec.items);
   normalizeAll();
@@ -1598,6 +1760,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (!selectedUid) return;
+  if (state.view === 'eye') return;
   const e2 = findEntry(selectedUid);
   if (!e2) return;
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
@@ -1667,6 +1830,14 @@ window.TOSIL = {
   get selected() { return selectedUid; },
   selectedEntry: () => (selectedUid ? findEntry(selectedUid) : null),
   setTape, addTapePoint, tapePts: () => tapePts,
+  TONES, MAX_SIZE, magnetSnap, snapGuideCount: () => snapGroup.children.length, clearSnapGuides,
+  houseMeshes: () => {
+    const out = [];
+    houseGroup.traverse((o) => {
+      if (o.isMesh && o.material) out.push({ tr: !!o.material.transparent, op: o.material.opacity });
+    });
+    return out;
+  },
   rendererInfo: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   CATALOG, testBuild: (id) => { const d = ITEM_BY_ID[id]; const g = buildModel(id, 'natural', { w: d.w, d: d.d, h: d.h, screenTex: SCREEN, frameTex: frameTexture(POSES[0]) }); return !!g; },
   ready: true,
