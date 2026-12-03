@@ -525,3 +525,53 @@ ul{padding:0;list-style:none}
   .pnav{gap:5px}
   .prevbtn,.pnav .homebtn{padding:5px 9px;font-size:11px}
 }
+
+/* ───────── 연·월 탭 (분기 → 월 단위) ───────── */
+.periods{max-width:720px;margin:0 auto;padding:12px 16px 2px;display:flex;flex-direction:column;gap:7px}
+.ytabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ytab{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 10px;border-radius:13px;
+  border:1px solid var(--line);background:rgba(255,253,248,.75);
+  color:#4A5670;font-weight:800;font-size:14px;letter-spacing:-.02em;
+  transition:background .15s,color .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ytab__label{font-variant-numeric:tabular-nums}
+.ytab__n{font-size:10px;font-weight:700;opacity:.6;font-variant-numeric:tabular-nums}
+.ytab.is-active{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff;box-shadow:0 8px 18px -12px rgba(37,99,235,.9)}
+.ytab.is-active .ytab__n{opacity:.85}
+
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.mtab{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:8px 0 7px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,253,248,.72);
+  color:#6B6456;font-weight:800;font-size:11px;letter-spacing:-.03em;
+  transition:background .15s,color .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.mtab__label{font-variant-numeric:tabular-nums}
+.mtab__dot{width:4px;height:4px;border-radius:50%;background:var(--blue-deep);display:block}
+.mtab.is-active{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff;box-shadow:0 8px 18px -14px rgba(37,99,235,.9)}
+.mtab.is-active .mtab__dot{background:#fff}
+.mtab[disabled]{opacity:.32}
+@media (max-width:359px){
+  .mtabs{gap:2px}
+  .mtab{font-size:11px;padding:7px 0 6px}
+}
+
+/* ───────── 시트의 '등록하기' 버튼 ───────── */
+.evaddbtn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;margin-top:12px;padding:12px 14px;border-radius:15px;
+  border:1px solid #C9D9F4;background:#EEF4FE;color:#1D4ED8;
+  font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+}
+.evaddbtn:active{transform:scale(.99);background:#E3EDFD}
+.evaddbtn[hidden]{display:none}
+.evform[hidden]{display:none}
+.sheet__empty b{color:#4A4034;font-weight:800}
+.sheet__empty>b:first-child{display:block;margin-bottom:3px;font-size:13px}

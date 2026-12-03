@@ -15,7 +15,27 @@
     q.months.forEach(function (m) { MONTHS.push({ y: m[0], m: m[1], q: q.id }); });
   });
 
-  var state = { view: 'quarter', quarter: '26-4Q', theme: 'all', status: 'all', date: null };
+  /* 연·월 탭 (2026.10 ~ 2027.12 범위) */
+  var YEARS = [2026, 2027];
+  var MONTH_LIST = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  var RANGE = { y1: 2026, m1: 10, y2: 2027, m2: 12 };
+  function inRange(y, m) {
+    if (y < RANGE.y1 || y > RANGE.y2) return false;
+    if (y === RANGE.y1 && m < RANGE.m1) return false;
+    if (y === RANGE.y2 && m > RANGE.m2) return false;
+    return true;
+  }
+  function firstMonthOf(y) { return y === RANGE.y1 ? RANGE.m1 : 1; }
+  function clampYearMonth(y, m) {
+    if (y < RANGE.y1) { y = RANGE.y1; m = RANGE.m1; }
+    if (y > RANGE.y2) { y = RANGE.y2; m = RANGE.m2; }
+    if (inRange(y, m)) return { y: y, m: m };
+    return y === RANGE.y1 ? { y: y, m: RANGE.m1 } : { y: y, m: RANGE.m2 };
+  }
+  var NOW = new Date();
+  var CUR = clampYearMonth(NOW.getFullYear(), NOW.getMonth() + 1);
+
+  var state = { view: 'calendar', year: CUR.y, month: CUR.m, theme: 'all', status: 'all', date: null };
   var DATA = null, THEMES = [], ITEMS = [], BASE_ITEMS = [], USER_ITEMS = [];
   var TODAY = isoOf(new Date());
 
@@ -225,15 +245,45 @@
   }
 
   /* ── 분기 탭 ──────────────────────────────── */
-  function renderQuarterTabs() {
-    $('#qtrTabs').innerHTML = QUARTERS.map(function (q) {
-      var on = state.quarter === q.id;
-      var n = itemsInQuarter(q).length;
-      return '<button class="qtr' + (on ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + on +
-        '" data-quarter="' + q.id + '" aria-label="' + q.name + ', ' + n + '건">' +
-        '<span class="qtr__label">' + q.id + '</span>' +
-        '<span class="qtr__n">' + n + '</span></button>';
-    }).join('');
+  function renderTabs() {
+    var yt = $('#yearTabs');
+    if (yt) {
+      yt.innerHTML = YEARS.map(function (y) {
+        var on = state.year === y;
+        var n = ITEMS.filter(function (it) { return passes(it) && it.date.slice(0, 4) === String(y); }).length;
+        return '<button class="ytab' + (on ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + on +
+          '" data-year="' + y + '" aria-label="' + y + '년, ' + n + '건">' +
+          '<span class="ytab__label">' + String(y).slice(2) + '년</span>' +
+          '<span class="ytab__n">' + n + '</span></button>';
+      }).join('');
+    }
+    var mt = $('#monthTabs');
+    if (mt) {
+      mt.innerHTML = MONTH_LIST.map(function (m) {
+        var on = state.year === state.year && state.month === m;
+        var live = inRange(state.year, m);
+        var n = live ? itemsInMonth(state.year, m).length : 0;
+        return '<button class="mtab' + (on ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + on +
+          '" data-month="' + m + '"' + (live ? '' : ' disabled aria-disabled="true"') +
+          ' aria-label="' + state.year + '년 ' + m + '월' + (live ? (n ? ', ' + n + '건' : ', 일정 없음') : ', 기록 범위 밖') + '">' +
+          '<span class="mtab__label">' + m + '월</span>' +
+          (live && n ? '<i class="mtab__dot" aria-hidden="true"></i>' : '') + '</button>';
+      }).join('');
+    }
+  }
+
+  function setYear(y) {
+    if (state.year === y) return;
+    var mm = clampYearMonth(y, state.month);
+    state.year = mm.y; state.month = mm.m; state.date = null;
+    render();
+  }
+
+  function setMonth(m) {
+    if (!inRange(state.year, m)) return;
+    if (state.month === m) return;
+    state.month = m; state.date = null;
+    render();
   }
 
   /* ── 달력 ─────────────────────────────────── */
@@ -309,17 +359,16 @@
     }).join('');
   }
 
-  function renderQuarterView() {
-    var q = quarterById(state.quarter);
-    $('#calendars').innerHTML = q.months.map(function (mm) { return calendarHTML(mm[0], mm[1]); }).join('');
+  function renderCalendarView() {
+    $('#calendars').innerHTML = calendarHTML(state.year, state.month);
 
-    var list = itemsInQuarter(q);
-    $('#quarterListTitle').textContent = q.name + ' 기록';
+    var list = itemsInMonth(state.year, state.month);
+    $('#quarterListTitle').textContent = state.year + '. ' + pad(state.month) + ' 기록';
     $('#quarterListCount').textContent = list.length + '건';
     var filtered = state.theme !== 'all' || state.status !== 'all';
-    $('#quarterList').innerHTML = groupedHTML(list, filtered
-      ? '이 분기에는 선택한 필터에 맞는 기록이 없어요.'
-      : '이 분기에는 아직 기록이 없어요. 새로운 일이 생기면 여기에 쌓여요.');
+    $('#quarterList').innerHTML = groupedHTML(list.sort(cmpItems), filtered
+      ? '이 달에는 선택한 필터에 맞는 기록이 없어요.'
+      : '이 달에는 아직 기록이 없어요. 날짜를 눌러 남겨 보세요.');
   }
 
   function renderMonthView() {
@@ -341,18 +390,18 @@
 
   /* ── 렌더 ─────────────────────────────────── */
   function render() {
-    var quarter = state.view === 'quarter';
-    $('#panel-quarter').hidden = !quarter;
-    $('#panel-month').hidden = quarter;
+    var cal = state.view === 'calendar';
+    $('#panel-quarter').hidden = !cal;
+    $('#panel-month').hidden = cal;
     document.querySelectorAll('.viewswitch__btn').forEach(function (b) {
       var on = b.dataset.view === state.view;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on);
     });
     renderChips();
-    if (quarter) {
-      renderQuarterTabs();
-      renderQuarterView();
+    if (cal) {
+      renderTabs();
+      renderCalendarView();
     } else {
       renderMonthView();
     }
@@ -375,11 +424,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(jump);
   }
 
-  function setQuarter(id) {
-    state.quarter = id;
-    state.date = null;
-    render();
-  }
+  /* (예전 분기 선택 — 지금은 연·월 탭을 씁니다) */
 
   /* ────────────── 날짜 시트 (그 날 기록 + 등록/수정 폼) ────────────── */
   var F = { id: null, theme: 'family', status: 'planned' };
@@ -415,12 +460,25 @@
     return list;
   }
 
+  function hideForm() {
+    var f = $('#evForm');
+    if (f) f.hidden = true;
+    var b = $('#evAddBtn');
+    if (b) b.hidden = false;
+  }
+  function showForm() {
+    var f = $('#evForm');
+    if (f) f.hidden = false;
+    var b = $('#evAddBtn');
+    if (b) b.hidden = true;
+  }
+
   function renderSheetList() {
     if (!state.date) return;
     var list = sheetHeader(state.date);
     $('#sheetList').innerHTML = list.length
       ? list.map(function (it) { return cardHTML(it, { hideDate: true }); }).join('')
-      : '<p class="sheet__empty">아래에 제목을 적으면 이 날 기록으로 남아요.</p>';
+      : '<p class="sheet__empty"><b>일정 없음</b>아래 <b>등록하기</b>를 누르면 이 날 기록을 남길 수 있어요.</p>';
   }
 
   /* 필터·원격 갱신 뒤 시트 내용만 다시 그립니다 (입력 중인 폼은 건드리지 않음) */
@@ -433,8 +491,8 @@
   function openSheet(iso, opts) {
     opts = opts || {};
     if (!isValidISO(iso)) return;
-    var q = quarterOf(iso);
-    if (q) state.quarter = q;
+    var d = parseISO(iso);
+    if (inRange(d.getFullYear(), d.getMonth() + 1)) { state.year = d.getFullYear(); state.month = d.getMonth() + 1; }
     state.date = iso;
     render();
     sheetHeader(iso);
@@ -442,8 +500,10 @@
     if (opts.editId) {
       var it = byId(opts.editId);
       if (it) fillForm(it); else resetForm(iso);
+      showForm();
     } else {
       resetForm(iso);
+      if (opts.add) showForm(); else hideForm();
     }
     $('#sheet').hidden = false;
     document.documentElement.style.overflow = 'hidden';
@@ -462,6 +522,7 @@
     document.documentElement.style.overflow = '';
     state.date = null;
     resetForm(null);
+    hideForm();
     render();
   }
 
@@ -592,10 +653,12 @@
     var job = editingId ? updateEvent(editingId, data) : createEvent(data);
     job.then(function () {
       saveLastTheme(data.theme);
-      state.quarter = quarterOf(data.date) || state.quarter;
+      var dd = parseISO(data.date);
+      if (inRange(dd.getFullYear(), dd.getMonth() + 1)) { state.year = dd.getFullYear(); state.month = dd.getMonth() + 1; }
       state.date = data.date;
       render();
       resetForm(data.date);
+      hideForm();
       renderSheetList();
       setMsg(editingId ? '고친 내용을 저장했어요.' : '이 날 기록으로 남겼어요.', 'ok');
       toast(editingId ? '고쳐서 저장했어요' : '저장했어요');
@@ -735,7 +798,17 @@
   document.addEventListener('click', function (e) {
     var el;
     if ((el = e.target.closest('[data-view]'))) { setView(el.dataset.view); return; }
-    if ((el = e.target.closest('[data-quarter]'))) { setQuarter(el.dataset.quarter); return; }
+    if ((el = e.target.closest('[data-year]'))) { setYear(parseInt(el.dataset.year, 10)); return; }
+    if ((el = e.target.closest('[data-month]'))) { setMonth(parseInt(el.dataset.month, 10)); return; }
+    if ((el = e.target.closest('[data-add-event]'))) {
+      if (!state.date) return;
+      resetForm(state.date);
+      showForm();
+      scrollFormIntoView();
+      var t = $('#evTitle');
+      if (t) setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (err) {} }, 260);
+      return;
+    }
     if ((el = e.target.closest('[data-filter-theme]'))) {
       state.theme = el.dataset.filterTheme;
       render();
@@ -779,7 +852,8 @@
         ITEMS = BASE_ITEMS.slice().sort(cmpItems);
         var t = new Date();
         $('#todayLabel').textContent = t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WEEK[t.getDay()] + '요일';
-        state.quarter = quarterOf(TODAY) || '26-4Q';
+        var cm = clampYearMonth(NOW.getFullYear(), NOW.getMonth() + 1);
+        state.year = cm.y; state.month = cm.m;
         renderStats();
         render();
         renderFormChips();
@@ -808,10 +882,10 @@
     var btn = $('#addBtn');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      var q = quarterOf(TODAY);
-      if (q) state.quarter = q;
-      if (state.view !== 'quarter') state.view = 'quarter';
-      openSheet(TODAY);
+      var d = parseISO(TODAY);
+      if (inRange(d.getFullYear(), d.getMonth() + 1)) { state.year = d.getFullYear(); state.month = d.getMonth() + 1; }
+      state.view = 'calendar';
+      openSheet(TODAY, { add: true });
     });
   }
 

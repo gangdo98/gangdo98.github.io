@@ -94,7 +94,7 @@ button{font:inherit;color:inherit}
   flex:1 1 auto;min-height:0;
   display:grid;
   grid-template-rows:repeat(var(--n,3),var(--card-h));
-  align-content:center;
+  align-content:start;
   gap:8px;
 }
 
