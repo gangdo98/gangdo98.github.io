@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'playroom';
-const VERSION = '2026-12-03f';
+const VERSION = '2026-12-03g';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-playroom-2026-12-03a', 'tosil-pwa-playroom-2026-12-03b', 'tosil-pwa-playroom-2026-12-03c', 'tosil-pwa-playroom-2026-12-03d', 'tosil-pwa-playroom-2026-12-03e'];
 const SITE_BASE = new URL('./', self.location.href).pathname;
@@ -21,7 +21,7 @@ const CORE = [
   './manifest.webmanifest',
   './games.html',
   './games.webmanifest',
-  './styles.css?v=20261203c',
+  './styles.css?v=20261203d',
   './assets/banner-playroom.jpg',
   './data.js?v=20261203a',
   './app.js?v=20261203d',
