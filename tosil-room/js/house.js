@@ -1,79 +1,110 @@
-/* 우리 집 59㎡ 4-Bay — 평면도 기반 3D 집 구조 (방·벽·창문·문·붙박이) */
+/* 우리 집 59㎡ 4-Bay — 평면도(표시 사진) 기준 3D 집 구조 (방·벽·창문·문·붙박이)
+   ─ 평면 좌표는 미터. X는 왼쪽(서) 0 → 오른쪽(동), Y는 아래(남) 0 → 위(북).
+   ─ 87.3㎡ 공급 / 59.87㎡ 전용 도면을 153px = 1m 로 환산해 비율을 그대로 옮겼다.
+   ─ 북쪽은 계단식: 안방·욕실 7.22 / 주방 8.05 / 현관·발코니 7.44 */
 import * as THREE from 'three';
 
 /* 평면 좌표(X 오른쪽, Y 위=북쪽) → 3D 좌표(x, z) */
-export const HOUSE = { W: 13.0, D: 7.3 };
+export const HOUSE = { W: 13.0, D: 8.15 };
 export function to3D(X, Y) { return [X - HOUSE.W / 2, HOUSE.D / 2 - Y]; }
 export function toPlan(x, z) { return [x + HOUSE.W / 2, HOUSE.D / 2 - z]; }
 
 /* 방: 평면 좌표 사각형 */
 export const ROOMS = [
-  { id: 'master-balcony', name: '안방 발코니', type: 'balcony', floor: 'tile', rects: [[0.2, 0.2, 3.5, 1.45]] },
-  { id: 'master', name: '안방', type: 'bedroom', floor: 'wood', rects: [[0.2, 1.45, 3.5, 5.05]] },
-  { id: 'dress', name: '드레스룸', type: 'dress', floor: 'wood', rects: [[2.2, 5.05, 3.5, 6.3]] },
-  { id: 'bath1', name: '부부욕실', type: 'bath', floor: 'tile', rects: [[0.2, 5.05, 2.2, 7.1]] },
-  { id: 'living', name: '거실', type: 'living', floor: 'wood', rects: [[3.7, 0.2, 7.4, 3.8]] },
-  { id: 'kitchen', name: '주방·식당', type: 'kitchen', floor: 'wood', rects: [[3.7, 3.8, 7.4, 7.1]] },
-  { id: 'corridor', name: '복도', type: 'corridor', floor: 'wood', rects: [[7.4, 3.6, 12.8, 4.9]] },
-  { id: 'bath2', name: '공용욕실', type: 'bath', floor: 'tile', rects: [[7.4, 4.9, 8.9, 7.1]] },
-  { id: 'entrance', name: '현관', type: 'hall', floor: 'checker', rects: [[8.9, 4.9, 10.4, 7.1]] },
-  { id: 'utility', name: '다용도 발코니', type: 'balcony', floor: 'tile', rects: [[10.4, 4.9, 12.8, 7.1]] },
-  { id: 'nursery', name: '토실이 방', type: 'bedroom', floor: 'wood', accent: '#eaf5ee', rects: [[7.4, 0.2, 10.1, 3.6]] },
-  { id: 'small2', name: '작은방 2', type: 'bedroom', floor: 'wood', accent: '#f4effa', rects: [[10.1, 0.2, 12.8, 3.6]] },
+  { id: 'master-balcony', name: '안방 발코니', type: 'balcony', floor: 'tile', rects: [[0.15, 0.15, 3.60, 1.42]] },
+  { id: 'master', name: '안방', type: 'bedroom', floor: 'wood', rects: [[0.15, 1.48, 3.60, 4.66]] },
+  { id: 'bath1', name: '부부욕실', type: 'bath', floor: 'tile', rects: [[0.15, 4.72, 1.70, 7.16]] },
+  { id: 'dress', name: '드레스룸', type: 'dress', floor: 'wood', rects: [[1.73, 4.72, 3.62, 7.16]] },
+  { id: 'living', name: '거실', type: 'living', floor: 'wood', rects: [[3.74, 0.15, 7.44, 3.72]] },
+  { id: 'kitchen', name: '주방·식당', type: 'kitchen', floor: 'wood', rects: [[3.74, 3.72, 7.13, 8.00]] },
+  { id: 'corridor', name: '복도', type: 'corridor', floor: 'wood', rects: [[7.13, 3.76, 11.16, 4.92]] },
+  { id: 'bath2', name: '공용욕실', type: 'bath', floor: 'tile', rects: [[7.13, 4.95, 9.55, 6.66]] },
+  { id: 'storage', name: '수납', type: 'storage', floor: 'tile', rects: [[7.18, 6.70, 8.98, 8.00]] },
+  { id: 'entrance', name: '현관', type: 'hall', floor: 'checker', rects: [[9.58, 4.98, 11.16, 6.64], [9.10, 6.64, 11.16, 7.40]] },
+  { id: 'utility', name: '다용도 발코니', type: 'balcony', floor: 'tile', rects: [[11.22, 3.80, 12.84, 7.40]] },
+  { id: 'nursery', name: '토실이 방', type: 'bedroom', floor: 'wood', accent: '#eaf5ee', rects: [[7.50, 0.15, 10.08, 3.70]] },
+  { id: 'small2', name: '작은방 2', type: 'bedroom', floor: 'wood', accent: '#f4effa', rects: [[10.14, 0.15, 12.84, 3.70]] },
 ];
 
 export const AREAS = [
-  { id: 'all', name: '전체', focus: { X: 6.5, Y: 3.65, r: 7.6, pad: 0.97 } },
-  { id: 'nursery', name: '토실이 방', focus: { X: 8.75, Y: 1.9, r: 1.85, pad: 1.5 } },
-  { id: 'living', name: '거실', focus: { X: 5.55, Y: 2.0, r: 2.15, pad: 1.45 } },
-  { id: 'master', name: '안방', focus: { X: 1.85, Y: 3.25, r: 2.1, pad: 1.45 } },
-  { id: 'kitchen', name: '주방', focus: { X: 5.55, Y: 5.45, r: 2.1, pad: 1.45 } },
+  { id: 'all', name: '전체', focus: { X: 6.5, Y: 4.05, r: 8.4, pad: 0.97 } },
+  { id: 'nursery', name: '토실이 방', focus: { X: 8.79, Y: 1.92, r: 1.9, pad: 1.5 } },
+  { id: 'living', name: '거실', focus: { X: 5.59, Y: 1.92, r: 2.15, pad: 1.45 } },
+  { id: 'master', name: '안방', focus: { X: 1.88, Y: 3.05, r: 2.1, pad: 1.45 } },
+  { id: 'kitchen', name: '주방', focus: { X: 5.41, Y: 5.85, r: 2.2, pad: 1.45 } },
 ];
 
 /* 벽: 평면 선분 + 두께 + 높이 + 개구부(문/창) */
 export const WALLS = [
-  /* ── 외벽 ── */
+  /* ── 외벽: 남 · 서 · 북(계단식) · 동 ── */
   { x1: 0.1, y1: 0.1, x2: 12.9, y2: 0.1, t: 0.18, h: 1.15, kind: 'ext', face: 'south', openings: [
-    { a: 0.55, b: 3.15, type: 'window', sill: 0.32, top: 1.1 },
-    { a: 3.95, b: 6.9, type: 'window', sill: 0.28, top: 1.12 },
-    { a: 7.75, b: 9.75, type: 'window', sill: 0.32, top: 1.1 },
-    { a: 10.45, b: 12.45, type: 'window', sill: 0.32, top: 1.1 },
+    { a: 0.50, b: 3.40, type: 'window', sill: 0.24, top: 1.06 },   // 안방 발코니 창
+    { a: 4.30, b: 6.95, type: 'window', sill: 0.28, top: 1.10 },   // 거실 창
+    { a: 8.05, b: 9.70, type: 'window', sill: 0.34, top: 1.10 },   // 토실이 방 창
+    { a: 10.60, b: 12.28, type: 'window', sill: 0.34, top: 1.10 }, // 작은방 2 창
   ] },
-  { x1: 0.1, y1: 0.1, x2: 0.1, y2: 7.2, t: 0.18, h: 2.35, kind: 'ext', face: 'west' },
-  { x1: 12.9, y1: 0.1, x2: 12.9, y2: 7.2, t: 0.18, h: 1.15, kind: 'ext', face: 'east', openings: [
-    { a: 5.35, b: 6.65, type: 'window', sill: 0.32, top: 1.1 },
+  { x1: 0.1, y1: 0.1, x2: 0.1, y2: 7.22, t: 0.18, h: 2.35, kind: 'ext', face: 'west' },
+  /* 북쪽 1단 — 안방 욕실·드레스룸 */
+  { x1: 0.1, y1: 7.22, x2: 3.66, y2: 7.22, t: 0.18, h: 2.35, kind: 'ext', face: 'north', openings: [
+    { a: 0.66, b: 1.54, type: 'window', sill: 0.95, top: 1.95 },
   ] },
-  { x1: 0.1, y1: 7.2, x2: 12.9, y2: 7.2, t: 0.18, h: 2.35, kind: 'ext', face: 'north', openings: [
-    { a: 0.75, b: 1.7, type: 'window', sill: 0.95, top: 1.95 },
-    { a: 4.6, b: 6.4, type: 'window', sill: 0.95, top: 1.95 },
-    { a: 9.35, b: 10.25, type: 'door', door: true },
+  /* 북쪽 2단 — 주방(가장 튀어나온 베이) */
+  { x1: 3.66, y1: 7.22, x2: 3.66, y2: 8.06, t: 0.18, h: 2.35, kind: 'ext', face: 'north' },
+  { x1: 3.66, y1: 8.05, x2: 9.04, y2: 8.05, t: 0.18, h: 2.35, kind: 'ext', face: 'north' },
+  { x1: 9.04, y1: 7.44, x2: 9.04, y2: 8.05, t: 0.18, h: 2.35, kind: 'ext', face: 'north' },
+  /* 북쪽 3단 — 현관·다용도 발코니 */
+  { x1: 9.04, y1: 7.44, x2: 12.9, y2: 7.44, t: 0.18, h: 2.35, kind: 'ext', face: 'north', openings: [
+    { a: 10.20, b: 11.05, type: 'door', door: true },              // 현관문
+    { a: 11.58, b: 12.60, type: 'window', sill: 0.40, top: 1.70 },  // 다용도 발코니 창
+  ] },
+  { x1: 12.9, y1: 0.1, x2: 12.9, y2: 7.44, t: 0.18, h: 1.15, kind: 'ext', face: 'east', openings: [
+    { a: 4.06, b: 5.10, type: 'window', sill: 0.34, top: 1.10 },    // 다용도 발코니 옆창
   ] },
 
   /* ── 내벽 ── */
-  { x1: 3.6, y1: 0.2, x2: 3.6, y2: 7.1, t: 0.1, h: 1.5, openings: [
-    { a: 2.95, b: 3.85, type: 'door' },
+  /* 안방·드레스룸 ↔ 거실·주방 (세로 한 줄) — 안방 여닫이문 */
+  { x1: 3.68, y1: 0.2, x2: 3.68, y2: 7.16, t: 0.12, h: 1.5, openings: [
+    { a: 3.92, b: 4.72, type: 'door' },
   ] },
-  { x1: 0.2, y1: 5.05, x2: 3.5, y2: 5.05, t: 0.1, h: 1.5, openings: [
-    { a: 2.55, b: 3.35, type: 'door' },
+  /* 안방 ↔ 안방 발코니 (슬라이딩) */
+  { x1: 0.2, y1: 1.45, x2: 3.62, y2: 1.45, t: 0.1, h: 1.5, openings: [
+    { a: 0.52, b: 3.42, type: 'open' },
   ] },
-  { x1: 2.2, y1: 5.05, x2: 2.2, y2: 7.1, t: 0.1, h: 1.5, openings: [
-    { a: 5.6, b: 6.4, type: 'door' },
+  /* 부부욕실 남벽 — 안방에서 들어가는 여닫이문 (민트 동그라미) */
+  { x1: 0.2, y1: 4.70, x2: 1.73, y2: 4.70, t: 0.1, h: 1.5, openings: [
+    { a: 0.84, b: 1.63, type: 'door' },
   ] },
-  { x1: 7.4, y1: 0.2, x2: 7.4, y2: 3.6, t: 0.1, h: 1.5 },
-  { x1: 7.4, y1: 3.6, x2: 12.8, y2: 3.6, t: 0.1, h: 1.5, openings: [
-    { a: 7.65, b: 8.45, type: 'door' },
-    { a: 10.3, b: 11.1, type: 'door' },
+  /* 드레스룸 남벽 — 안방 쪽으로 트인 통로 (문 없이 열린 개구부) */
+  { x1: 1.73, y1: 4.70, x2: 3.68, y2: 4.70, t: 0.1, h: 1.5, openings: [
+    { a: 1.76, b: 2.84, type: 'open' },
   ] },
-  { x1: 10.1, y1: 0.2, x2: 10.1, y2: 3.6, t: 0.1, h: 1.5 },
-  { x1: 7.4, y1: 4.9, x2: 12.8, y2: 4.9, t: 0.1, h: 1.5, openings: [
-    { a: 7.7, b: 8.45, type: 'door' },
-    { a: 8.95, b: 10.35, type: 'open' },
-    { a: 10.7, b: 11.5, type: 'door' },
+  /* 부부욕실 ↔ 드레스룸 세로 경계 벽 (파란 선) */
+  { x1: 1.73, y1: 4.70, x2: 1.73, y2: 7.22, t: 0.1, h: 1.5 },
+  /* 주방 ↔ 공용욕실 세로 경계 벽 (파란 선) */
+  { x1: 7.13, y1: 4.92, x2: 7.13, y2: 8.05, t: 0.1, h: 1.5 },
+  /* 공용욕실 북벽(수납 앞) */
+  { x1: 7.13, y1: 6.66, x2: 9.58, y2: 6.66, t: 0.1, h: 1.5 },
+  /* 공용욕실 남벽 — 복도에서 들어가는 문 */
+  { x1: 7.13, y1: 4.95, x2: 9.58, y2: 4.95, t: 0.1, h: 1.5, openings: [
+    { a: 9.02, b: 9.48, type: 'door' },
   ] },
-  { x1: 8.9, y1: 4.9, x2: 8.9, y2: 7.1, t: 0.1, h: 1.5 },
-  { x1: 10.4, y1: 4.9, x2: 10.4, y2: 7.1, t: 0.1, h: 1.5 },
-  /* 거실·주방 사이 낮은 가벽 */
-  { x1: 3.7, y1: 3.8, x2: 4.6, y2: 3.8, t: 0.12, h: 1.05, kind: 'low' },
+  /* 공용욕실 동벽 = 현관 서벽 */
+  { x1: 9.55, y1: 4.95, x2: 9.55, y2: 7.44, t: 0.1, h: 1.5 },
+  /* 수납 ↔ 현관(북쪽 넓은 쪽) */
+  { x1: 9.04, y1: 6.66, x2: 9.04, y2: 7.44, t: 0.1, h: 1.5 },
+  /* 거실 ↔ 토실이 방 */
+  { x1: 7.48, y1: 0.2, x2: 7.48, y2: 3.76, t: 0.12, h: 1.5 },
+  /* 토실이 방 ↔ 작은방 2 */
+  { x1: 10.11, y1: 0.2, x2: 10.11, y2: 3.76, t: 0.1, h: 1.5 },
+  /* 복도 남벽 — 두 방 여닫이문 */
+  { x1: 7.48, y1: 3.74, x2: 12.9, y2: 3.74, t: 0.1, h: 1.5, openings: [
+    { a: 7.62, b: 8.50, type: 'door' },
+    { a: 10.34, b: 11.16, type: 'door' },
+  ] },
+  /* 다용도 발코니 서벽 — 복도 끝 여닫이문 */
+  { x1: 11.19, y1: 3.76, x2: 11.19, y2: 7.44, t: 0.1, h: 1.5, openings: [
+    { a: 4.02, b: 4.84, type: 'door' },
+  ] },
 ];
 
 /* 바닥 텍스처 */
@@ -185,6 +216,12 @@ function boxAt(group, w, h, d, mat, x, y, z, ry) {
   return m;
 }
 
+/* 평면 사각형(중심 X,Y / 크기 w,d)으로 박스 놓기 */
+function planBox(group, X, Y, w, d, h, mat, y0) {
+  const [px, pz] = to3D(X, Y);
+  return boxAt(group, w, h, d, mat, px, (y0 || 0) + h / 2, pz);
+}
+
 /* 벽 + 개구부 */
 function buildWall(group, spec, opts) {
   const full = !!(opts && opts.fullWalls);
@@ -261,138 +298,162 @@ function buildWall(group, spec, opts) {
 }
 
 /* ── 붙박이 가구 ── */
+
+/* 주방: ㄱ자 싱크대 (상단 가로 개수대 + 우측 세로 날개 가스레인지)
+   좌측(냉장고·수납장 자리)은 비워 둔다 — 사용자가 카탈로그에서 직접 배치 */
 function kitchenBuiltins(group) {
   const white = MAT.white();
-  const wood = MAT.wood();
-  const woodDark = MAT.woodDark();
   const stone = MAT.stone();
   const dark = MAT.dark();
   const metal = MAT.metal();
 
-  // ㄱ자 상판 (북쪽 벽 + 서쪽 벽)
-  const northY = 7.1, wX0 = 3.7, wX1 = 6.35;
-  const counterH = 0.9, counterD = 0.6;
-  const [cx, cz] = to3D((wX0 + wX1) / 2, northY - counterD / 2);
-  boxAt(group, wX1 - wX0, counterH, counterD, white, cx, counterH / 2, cz);
-  boxAt(group, wX1 - wX0 + 0.02, 0.05, counterD + 0.04, stone, cx, counterH + 0.02, cz);
-  // 서쪽 벽면 카운터
-  const sy0 = 5.0, sy1 = northY - counterD;
-  const [sx, sz] = to3D(wX0 + counterD / 2, (sy0 + sy1) / 2);
-  boxAt(group, counterD, counterH, sy1 - sy0, white, sx, counterH / 2, sz);
-  boxAt(group, counterD + 0.04, 0.05, sy1 - sy0 + 0.02, stone, sx, counterH + 0.02, sz);
+  const cH = 0.9, cD = 0.6;
+  const backY = 8.02;                    // 북벽 안쪽 면
+  const nx0 = 4.62, nx1 = 7.08;          // 상단 가로(개수대) 구간
+  const wingX0 = 6.48, wingX1 = 7.08;    // 우측 세로 날개
+  const wingY0 = 6.28, wingY1 = backY - cD;
 
-  // 상부장 (북쪽)
-  const [ux, uz] = to3D((wX0 + wX1) / 2, northY - 0.18);
-  boxAt(group, wX1 - wX0, 0.62, 0.36, white, ux, 1.95, uz);
-  for (let i = 0; i < 3; i += 1) {
-    const [hx, hz] = to3D(wX0 + 0.45 + i * (wX1 - wX0 - 0.9) / 2, northY - 0.38);
-    boxAt(group, 0.02, 0.16, 0.02, metal, hx, 1.78, hz);
+  // 상단 가로 상판
+  planBox(group, (nx0 + nx1) / 2, backY - cD / 2, nx1 - nx0, cD, cH, white);
+  planBox(group, (nx0 + nx1) / 2, backY - cD / 2, nx1 - nx0 + 0.02, cD + 0.04, 0.05, stone, cH);
+  // 하부 수납장 앞문선
+  for (let i = 0; i < 4; i += 1) {
+    const x = nx0 + 0.22 + i * 0.2;
+    if (x > nx1 - 0.15) break;
+    planBox(group, x, backY - cD - 0.005, 0.02, 0.02, 0.72, MAT.woodDark(), 0.1);
   }
+  // 우측 세로 날개 상판
+  planBox(group, (wingX0 + wingX1) / 2, (wingY0 + wingY1) / 2, wingX1 - wingX0, wingY1 - wingY0, cH, white);
+  planBox(group, (wingX0 + wingX1) / 2, (wingY0 + wingY1) / 2, wingX1 - wingX0 + 0.04, wingY1 - wingY0 + 0.02, 0.05, stone, cH);
 
-  // 싱크대
-  const [kx, kz] = to3D(5.05, northY - counterD / 2);
-  boxAt(group, 0.72, 0.03, 0.44, MAT.metal(), kx, counterH + 0.045, kz);
-  boxAt(group, 0.6, 0.02, 0.34, MAT.water(), kx, counterH + 0.035, kz);
-  boxAt(group, 0.03, 0.2, 0.03, metal, kx, counterH + 0.14, kz - 0.16);
-  boxAt(group, 0.03, 0.03, 0.14, metal, kx, counterH + 0.23, kz - 0.09);
+  // 개수대 (상단 가로)
+  const sinkX = 5.34, sinkY = backY - cD / 2;
+  planBox(group, sinkX, sinkY, 0.74, 0.44, 0.03, MAT.metal(), cH + 0.03);
+  planBox(group, sinkX, sinkY, 0.62, 0.34, 0.02, MAT.water(), cH + 0.025);
+  planBox(group, sinkX, sinkY - 0.17, 0.03, 0.03, 0.2, metal, cH + 0.1);
+  planBox(group, sinkX, sinkY - 0.10, 0.03, 0.13, 0.03, metal, cH + 0.28);
+  // 수전 손잡이
+  planBox(group, sinkX + 0.16, sinkY - 0.17, 0.02, 0.02, 0.12, metal, cH + 0.18);
 
-  // 인덕션
-  const [ix, iz] = to3D(6.0, northY - counterD / 2);
-  boxAt(group, 0.58, 0.02, 0.44, dark, ix, counterH + 0.045, iz);
-  [-0.14, 0.14].forEach((dx) => [-0.1, 0.1].forEach((dz) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.008, 18),
+  // 가스레인지 (우측 세로 날개) — 화구 2개
+  const cookX = (wingX0 + wingX1) / 2, cookY = 6.86;
+  planBox(group, cookX, cookY, 0.56, 0.78, 0.03, dark, cH + 0.03);
+  [-0.2, 0.2].forEach((dy) => {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 20),
       new THREE.MeshStandardMaterial({ color: 0x2a2830, roughness: 0.35 }));
-    const [bx, bz] = to3D(6.0 + dx, northY - counterD / 2 + dz);
-    m.position.set(bx, counterH + 0.055, bz);
-    group.add(m);
-  }));
-  // 후드
-  const [kx2, kz2] = to3D(6.0, northY - 0.3);
-  boxAt(group, 0.62, 0.3, 0.5, MAT.metal(), kx2, 1.78, kz2);
+    const [bx, bz] = to3D(cookX, cookY + dy);
+    ring.position.set(bx, cH + 0.055, bz);
+    group.add(ring);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16), metal);
+    const [kx, kz] = to3D(cookX - 0.22, cookY + dy);
+    knob.rotation.z = Math.PI / 2;
+    knob.position.set(kx, cH + 0.05, kz);
+    group.add(knob);
+  });
+  // 후드 (날개 위 · 동벽에 붙은 얄은 형태로 두어 위에서 볼 때 화구가 가려지지 않게)
+  planBox(group, 6.96, 6.86, 0.3, 1.06, 0.3, metal, 1.72);
+  planBox(group, 6.96, 6.86, 0.34, 0.5, 0.4, metal, 2.02);
 
-  // 냉장고 자리 표시용 라인
-  const [fx, fz] = to3D(6.85, northY - 0.42);
-  boxAt(group, 0.95, 0.02, 0.7, stone, fx, counterH + 0.01, fz);
+  // 상부장 (상단 가로, 개수대 위)
+  planBox(group, (nx0 + wingX0) / 2, backY - 0.18, wingX0 - nx0, 0.36, 0.62, white, 1.6);
+  for (let i = 0; i < 3; i += 1) {
+    planBox(group, nx0 + 0.42 + i * 0.55, backY - 0.37, 0.02, 0.02, 0.14, metal, 1.62);
+  }
+  // 개수대 위 창가 선반
+  planBox(group, (nx0 + wingX0) / 2, backY - 0.12, wingX0 - nx0, 0.22, 0.03, MAT.wood(), 1.42);
 }
 
 function bath1Builtins(group) {
-  // 부부욕실: 변기·세면대·샤워부스
   const white = MAT.white();
-  const [tx, tz] = to3D(0.62, 5.45);
-  boxAt(group, 0.4, 0.42, 0.6, white, tx, 0.21, tz);
-  boxAt(group, 0.36, 0.16, 0.44, white, tx, 0.5, tz - 0.02);
-  boxAt(group, 0.4, 0.5, 0.18, white, tx, 0.65, tz - 0.28);
-
-  const [vx, vz] = to3D(1.95, 5.25);
-  boxAt(group, 0.9, 0.8, 0.48, MAT.wood(), vx, 0.4, vz);
-  boxAt(group, 0.94, 0.05, 0.52, white, vx, 0.83, vz);
-  boxAt(group, 0.5, 0.06, 0.34, MAT.water(), vx, 0.86, vz);
-  boxAt(group, 0.03, 0.18, 0.03, MAT.metal(), vx, 0.97, vz - 0.16);
+  // 세면대 (서벽)
+  const [vx, vz] = to3D(0.44, 5.62);
+  boxAt(group, 0.52, 0.78, 0.86, MAT.wood(), vx, 0.39, vz);
+  boxAt(group, 0.56, 0.05, 0.9, white, vx, 0.8, vz);
+  boxAt(group, 0.36, 0.07, 0.5, MAT.water(), vx + 0.02, 0.83, vz);
+  boxAt(group, 0.03, 0.18, 0.03, MAT.metal(), vx + 0.2, 0.9, vz);
   // 거울
-  boxAt(group, 0.8, 0.7, 0.03, MAT.glass(), vx, 1.45, vz - 0.24);
+  boxAt(group, 0.03, 0.66, 0.78, MAT.glass(), vx - 0.27, 1.46, vz);
 
-  // 샤워부스 (북서 코너)
-  const [sx, sz] = to3D(0.85, 6.55);
-  boxAt(group, 1.2, 0.06, 0.9, MAT.stone(), sx, 0.03, sz);
-  boxAt(group, 1.2, 1.0, 0.02, MAT.glass(), sx, 1.0, sz + 0.44);
-  boxAt(group, 0.02, 1.0, 0.9, MAT.glass(), sx + 0.59, 1.0, sz);
-  boxAt(group, 0.02, 0.25, 0.02, MAT.metal(), sx, 1.6, sz - 0.3);
+  // 변기 (서벽 아래)
+  const [tx, tz] = to3D(0.36, 5.06);
+  boxAt(group, 0.34, 0.4, 0.36, white, tx, 0.2, tz);
+  boxAt(group, 0.3, 0.14, 0.34, white, tx, 0.47, tz + 0.02);
+  boxAt(group, 0.16, 0.52, 0.42, white, tx - 0.16, 0.66, tz);
+
+  // 샤워부스 (북동 코너)
+  const [sx, sz] = to3D(1.24, 6.68);
+  boxAt(group, 0.94, 0.05, 0.84, MAT.stone(), sx, 0.03, sz);
+  boxAt(group, 0.02, 1.9, 0.84, MAT.glass(), sx - 0.47, 1.0, sz);
+  boxAt(group, 0.94, 1.9, 0.02, MAT.glass(), sx, 1.0, sz - 0.42);
+  boxAt(group, 0.03, 0.22, 0.03, MAT.metal(), sx, 1.7, sz + 0.32);
+  boxAt(group, 0.16, 0.03, 0.16, MAT.metal(), sx, 1.82, sz + 0.26);
+
+  // 북서 수납장 (평면 X자)
+  planBox(group, 0.4, 6.9, 0.5, 0.5, 2.0, MAT.white());
 }
 
 function bath2Builtins(group) {
   const white = MAT.white();
-  // 욕조
-  const [bx, bz] = to3D(7.95, 6.55);
-  boxAt(group, 1.5, 0.55, 0.8, white, bx, 0.275, bz);
-  boxAt(group, 1.32, 0.28, 0.62, MAT.water(), bx, 0.45, bz);
-  boxAt(group, 0.03, 0.16, 0.03, MAT.metal(), bx, 0.62, bz - 0.32);
-  // 변기
-  const [tx, tz] = to3D(7.7, 5.3);
-  boxAt(group, 0.4, 0.42, 0.6, white, tx, 0.21, tz);
-  boxAt(group, 0.36, 0.16, 0.44, white, tx, 0.5, tz - 0.02);
-  boxAt(group, 0.4, 0.5, 0.18, white, tx, 0.65, tz - 0.28);
-  // 세면대
-  const [vx, vz] = to3D(8.55, 5.1);
-  boxAt(group, 0.5, 0.78, 0.42, MAT.wood(), vx, 0.39, vz);
-  boxAt(group, 0.54, 0.05, 0.46, white, vx, 0.8, vz);
-  boxAt(group, 0.34, 0.06, 0.28, MAT.water(), vx, 0.83, vz);
-  boxAt(group, 0.6, 0.6, 0.03, MAT.glass(), vx, 1.4, vz - 0.21);
+  // 욕조 (서쪽)
+  const [bx, bz] = to3D(7.55, 5.72);
+  boxAt(group, 0.72, 0.55, 1.5, white, bx, 0.275, bz);
+  boxAt(group, 0.58, 0.3, 1.32, MAT.water(), bx, 0.45, bz);
+  boxAt(group, 0.03, 0.16, 0.03, MAT.metal(), bx + 0.3, 0.62, bz + 0.6);
+  // 세면대 (북벽)
+  const [vx, vz] = to3D(8.34, 6.28);
+  boxAt(group, 0.56, 0.76, 0.44, MAT.wood(), vx, 0.38, vz);
+  boxAt(group, 0.6, 0.05, 0.48, white, vx, 0.79, vz);
+  boxAt(group, 0.4, 0.07, 0.3, MAT.water(), vx, 0.82, vz);
+  boxAt(group, 0.66, 0.6, 0.03, MAT.glass(), vx, 1.4, vz + 0.21);
+  // 변기 (북벽 오른쪽)
+  const [tx, tz] = to3D(9.06, 6.26);
+  boxAt(group, 0.34, 0.4, 0.36, white, tx, 0.2, tz);
+  boxAt(group, 0.3, 0.14, 0.34, white, tx, 0.47, tz - 0.02);
+  boxAt(group, 0.4, 0.5, 0.16, white, tx, 0.65, tz + 0.2);
+}
+
+function dressBuiltins(group) {
+  const white = MAT.white();
+  // 북쪽 붙박이장 (평면 위쪽 X자 코너)
+  planBox(group, 2.72, 6.83, 1.78, 0.6, 2.32, white);
+  for (let i = 0; i < 3; i += 1) {
+    planBox(group, 2.02 + i * 0.59, 6.52, 0.02, 0.02, 0.22, MAT.metal(), 1.15);
+  }
+  // 동쪽 붙박이장
+  planBox(group, 3.32, 5.42, 0.56, 1.36, 2.32, white);
+  planBox(group, 3.03, 5.42, 0.02, 0.02, 0.22, MAT.metal(), 1.15);
 }
 
 function entranceBuiltins(group) {
-  // 신발장
-  const wood = MAT.wood();
-  const [sx, sz] = to3D(9.15, 6.0);
-  boxAt(group, 0.36, 2.1, 1.7, wood, sx, 1.05, sz);
+  // 신발장 (현관 서쪽 벽면)
+  planBox(group, 9.83, 6.12, 0.44, 1.9, 2.2, MAT.wood());
   for (let i = 0; i < 3; i += 1) {
-    boxAt(group, 0.02, 0.02, 0.4, MAT.woodDark(), sx + 0.19, 0.6 + i * 0.5, sz - 0.5 + i * 0.5);
+    planBox(group, 10.06, 5.5 + i * 0.62, 0.02, 0.02, 0.14, MAT.woodDark(), 1.3);
   }
-  // 현관문
-  const [dx, dz] = to3D(9.8, 7.18);
-  boxAt(group, 0.95, 2.05, 0.08, MAT.woodDark(), dx, 1.03, dz);
-  boxAt(group, 0.06, 0.06, 0.12, MAT.metal(), dx + 0.36, 1.0, dz - 0.06);
+  // 현관문 손잡이 쪽 마감
+  planBox(group, 10.62, 7.40, 0.9, 0.06, 2.05, MAT.woodDark(), 0);
 }
 
-function small2Closet(group) {
-  // 작은방 2 우상단 붙박이장
-  const [cx, cz] = to3D(11.95, 3.12);
-  boxAt(group, 1.5, 2.3, 0.6, MAT.white(), cx, 1.15, cz);
-  for (let i = 0; i < 2; i += 1) {
-    boxAt(group, 0.72, 2.1, 0.02, MAT.trim(), cx - 0.37 + i * 0.74, 1.12, cz - 0.31);
-    boxAt(group, 0.02, 0.2, 0.03, MAT.metal(), cx - 0.03 + i * 0.05, 1.2, cz - 0.33);
-  }
+function storageBuiltins(group) {
+  // 공용욕실 앞 수납 (평면 X자 두 칸)
+  planBox(group, 7.62, 7.34, 0.78, 1.2, 2.3, MAT.white());
+  planBox(group, 8.42, 7.34, 0.78, 1.2, 2.3, MAT.white());
 }
 
 function balconyDetails(group) {
-  // 안방 발코니 난간 + 화분
-  const [bx, bz] = to3D(1.85, 0.32);
-  boxAt(group, 3.0, 0.9, 0.05, MAT.glass(), bx, 0.45, bz);
-  boxAt(group, 3.0, 0.04, 0.08, MAT.trim(), bx, 0.9, bz);
-  // 다용도 발코니 빨래건조대
-  const [ux, uz] = to3D(11.6, 6.2);
-  boxAt(group, 1.6, 0.03, 0.03, MAT.metal(), ux, 1.5, uz);
-  boxAt(group, 0.03, 1.5, 0.03, MAT.metal(), ux - 0.8, 0.75, uz);
-  boxAt(group, 0.03, 1.5, 0.03, MAT.metal(), ux + 0.8, 0.75, uz);
+  // 안방 발코니 유리 난간
+  const [bx, bz] = to3D(1.9, 0.32);
+  boxAt(group, 3.2, 0.85, 0.05, MAT.glass(), bx, 0.45, bz);
+  boxAt(group, 3.2, 0.04, 0.08, MAT.trim(), bx, 0.88, bz);
+  // 다용도 발코니 빨래건조대 + 세탁 볼
+  const [ux, uz] = to3D(12.0, 6.4);
+  boxAt(group, 0.03, 0.03, 1.5, MAT.metal(), ux, 1.55, uz);
+  boxAt(group, 0.03, 1.55, 0.03, MAT.metal(), ux, 0.78, uz - 0.75);
+  boxAt(group, 0.03, 1.55, 0.03, MAT.metal(), ux, 0.78, uz + 0.75);
+  boxAt(group, 0.5, 0.02, 0.02, MAT.metal(), ux, 1.5, uz);
+  // 배수구
+  const [dx, dz] = to3D(11.9, 4.4);
+  boxAt(group, 0.16, 0.01, 0.16, MAT.metal(), dx, 0.02, dz);
 }
 
 /* ── 집 전체 만들기 ── */
@@ -473,8 +534,9 @@ export function buildHouse(opts) {
   kitchenBuiltins(group);
   bath1Builtins(group);
   bath2Builtins(group);
+  dressBuiltins(group);
   entranceBuiltins(group);
-  small2Closet(group);
+  storageBuiltins(group);
   balconyDetails(group);
 
   return group;

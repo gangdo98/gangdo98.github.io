@@ -4,8 +4,11 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { buildModel, TONES, tosiliTexture, screenTexture } from './models.js';
 import { CATALOG, ITEM_BY_ID, PRESETS } from './catalog.js';
 import { buildHouse, ROOMS, AREAS, HOUSE, to3D, toPlan } from './house.js';
+import { createLayoutSync } from './sync.js';
 
 const SAVE_KEY = 'tosil-house-v1';
+const SAVED_KEY = 'tosil-house-saved-v1';
+const BACK_HREF = 'https://gangdo98.github.io/tosil-home/';
 const isTouch = matchMedia('(hover: none)').matches;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -35,21 +38,50 @@ function defaultState() {
   };
 }
 
+function normalizeItems(arr) {
+  return (arr || []).filter((it) => it && ITEM_BY_ID[it.type]).map((it) => {
+    const def = ITEM_BY_ID[it.type];
+    const e = Object.assign({}, it);
+    if (!e.uid) e.uid = uid();
+    if (!e.tone) e.tone = 'natural';
+    if (!e.w) e.w = def.w;
+    if (!e.d) e.d = def.d;
+    if (!e.h) e.h = def.h;
+    if (e.rot == null) e.rot = 0;
+    e.mirror = !!e.mirror;
+    return e;
+  });
+}
+
+const r3 = (v) => Math.round((v || 0) * 1000) / 1000;
+
+/* 동기화용 압축 형식 {t,x,z,r,tn,m,w,d,h,y} — 페이로드를 작게 유지 */
+function packItems() {
+  return state.items.map((it) => {
+    const p = {
+      t: it.type, x: r3(it.x), z: r3(it.z), r: r3(it.rot), tn: it.tone || 'natural',
+      w: r3(it.w), d: r3(it.d), h: r3(it.h),
+    };
+    if (it.mirror) p.m = 1;
+    if (it.y != null) p.y = r3(it.y);
+    return p;
+  });
+}
+
+function unpackItems(arr) {
+  return normalizeItems((arr || []).map((p) => ({
+    type: p.t, x: p.x, z: p.z, rot: p.r, tone: p.tn, mirror: !!p.m,
+    w: p.w, d: p.d, h: p.h, y: p.y,
+  })));
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
     if (!s || !Array.isArray(s.items)) return defaultState();
-    s.items = s.items.filter((it) => ITEM_BY_ID[it.type]);
-    s.items.forEach((it) => {
-      const def = ITEM_BY_ID[it.type];
-      if (!it.uid) it.uid = uid();
-      if (!it.tone) it.tone = 'natural';
-      if (!it.w) it.w = def.w;
-      if (!it.d) it.d = def.d;
-      if (!it.h) it.h = def.h;
-    });
+    s.items = normalizeItems(s.items);
     s.view = ['3d', '2d', 'eye'].includes(s.view) ? s.view : '3d';
     s.area = AREAS.some((a) => a.id === s.area) ? s.area : 'all';
     s.wallMode = s.wallMode === 'full' ? 'full' : 'cut';
@@ -61,12 +93,53 @@ function loadState() {
 
 const state = loadState();
 let saveTimer = null;
+let leaving = false;
+
+function saveLocalNow() {
+  if (leaving) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    saveLocalNow();
+    if (layoutSync) layoutSync.markChanged();
   }, 300);
 }
+
+/* ══════════════ 배치 동기화 (가족 Firebase · 이 폰 폴백) ══════════════ */
+function setSyncStatus(st, text) {
+  const el = $('#syncChip');
+  if (!el) return;
+  el.dataset.state = st;
+  const t = el.querySelector('.synctext');
+  if (t) t.textContent = text;
+}
+
+function readLocalSaved() {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function writeLocalSaved(arr) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(arr.slice(0, 40))); } catch (e) { /* ignore */ }
+}
+
+const layoutSync = createLayoutSync({
+  pack: packItems,
+  onStatus: setSyncStatus,
+  onRemoteItems(items, meta) {
+    if (!Array.isArray(items) || !items.length) return;
+    state.items = unpackItems(items);
+    normalizeAll();
+    rebuildItems();
+    saveLocalNow();
+    toast('다른 기기의 배치를 불러왔어요', '', null);
+  },
+});
 
 /* ══════════════ 씬 ══════════════ */
 const stage = $('#stage');
@@ -98,11 +171,19 @@ controls.maxPolarAngle = Math.PI * 0.492;
 controls.minPolarAngle = 0.08;
 controls.target.set(0, 0.8, 0);
 controls.screenSpacePanning = false;
+controls.enablePan = true;
+/* 3D: 한 손가락·좌클릭은 회전, 우클릭·두 손가락은 이동(팬) */
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 controls.rotateSpeed = isTouch ? 0.7 : 0.85;
 controls.panSpeed = 0.75;
 
 const controls2D = new OrbitControls(orthoCam, renderer.domElement);
 controls2D.enableRotate = false;
+controls2D.enablePan = true;
+/* 2D 도면: 빈 공간을 한 손가락·좌클릭으로 끌면 화면 이동(팬) */
+controls2D.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+controls2D.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 controls2D.enableDamping = true;
 controls2D.dampingFactor = 0.1;
 controls2D.screenSpacePanning = true;
@@ -635,8 +716,8 @@ function areaFocus(areaId) {
 
 function areaCorners() {
   if (state.area === 'all') {
-    const [x0, z0] = to3D(-0.05, 7.4);
-    const [x1, z1] = to3D(13.1, -0.05);
+    const [x0, z0] = to3D(-0.05, HOUSE.D + 0.05);
+    const [x1, z1] = to3D(HOUSE.W + 0.1, -0.05);
     return [x0, x1, z0, z1];
   }
   const room = ROOMS.find((r) => r.id === state.area) || ROOMS[4];
@@ -802,6 +883,9 @@ function fitOrtho() {
 
 function setView(mode, instant) {
   state.view = mode;
+  /* 2D 도면에서는 빛을 머리 위에서 비춰 그림자가 도면을 가리지 않게 */
+  if (mode === '2d') key.position.set(0.15, 22, 0.3);
+  else key.position.set(7, 13, 9);
   $$('#viewbar [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
   const is2d = mode === '2d';
   controls.enabled = !is2d;
@@ -1221,6 +1305,155 @@ $('#btnClear').onclick = () => {
   toast('가구를 모두 치웠어요', '되돌리기', undo);
 };
 
+/* ══════════════ 이전 페이지 · 저장화면 ══════════════ */
+/* 「이전 페이지 가기(저장 안 함)」 — 지금 화면 상태를 저장하지 않고 나간다 */
+function goBackNoSave(ev) {
+  if (ev) ev.preventDefault();
+  leaving = true;
+  clearTimeout(saveTimer);
+  if (layoutSync && layoutSync.cancelPending) layoutSync.cancelPending();
+  deselect();
+  window.location.href = BACK_HREF;
+}
+
+function defaultLayoutName() {
+  const d = new Date();
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일 ' + hh + ':' + mm + ' 배치';
+}
+
+function openSaveModal() {
+  const input = $('#saveName');
+  input.value = defaultLayoutName();
+  $('#saveNote').textContent = (layoutSync.status === 'on')
+    ? '저장하면 두 폰에서 「저장화면 불러오기」로 다시 불러올 수 있어요.'
+    : '지금은 연결이 없어 이 폰에 저장돼요. 두 폰이 연결되면 저장 목록도 함께 맞춰집니다.';
+  $('#saveModal').hidden = false;
+  setTimeout(() => { try { input.focus(); input.select(); } catch (e) { /* ignore */ } }, 60);
+}
+
+function saveToLocalList(name) {
+  const arr = readLocalSaved();
+  arr.unshift({ id: 'l' + Date.now().toString(36), name, at: Date.now(), items: packItems(), local: true });
+  writeLocalSaved(arr);
+}
+
+async function confirmSaveLayout() {
+  const name = ($('#saveName').value || '').trim().slice(0, 40) || defaultLayoutName();
+  $('#saveModal').hidden = true;
+  let done = false;
+  if (layoutSync.ready && layoutSync.status !== 'fail') {
+    try {
+      await layoutSync.saveAs(name);
+      done = true;
+    } catch (e) {
+      console.warn('[tosil-room] 저장 실패', e && e.message);
+    }
+  }
+  if (!done) {
+    saveToLocalList(name);
+    toast('이 폰에 저장했어요 — ' + name, '', null);
+  } else {
+    toast('「' + name + '」 저장했어요', '', null);
+  }
+  renderSavedList();
+}
+
+function savedEntries() {
+  const remote = layoutSync.list().map((r) => ({ id: r.id, name: r.name, at: r.at, items: r.items }));
+  const local = readLocalSaved()
+    .filter((l) => !remote.some((r) => r.id === l.id))
+    .map((l) => ({ id: l.id, name: l.name, at: l.at, items: l.items, local: true }));
+  return remote.concat(local).sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+
+function fmtWhen(at) {
+  if (!at) return '';
+  const d = new Date(at);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function applySavedLayout(rec) {
+  pushUndo();
+  state.items = unpackItems(rec.items);
+  normalizeAll();
+  rebuildItems();
+  $('#savedModal').hidden = true;
+  save();
+  toast('「' + rec.name + '」을 불러왔어요', '되돌리기', undo);
+}
+
+function deleteSavedLayout(rec) {
+  if (!window.confirm('「' + rec.name + '」 저장화면을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+  if (rec.local) {
+    writeLocalSaved(readLocalSaved().filter((l) => l.id !== rec.id));
+    renderSavedList();
+    toast('이 폰의 저장화면을 지웠어요', '', null);
+    return;
+  }
+  layoutSync.remove(rec.id).then(() => {
+    toast('저장화면을 지웠어요', '', null);
+    renderSavedList();
+  }).catch(() => {
+    toast('지우지 못했어요 — 연결을 확인해 주세요', '', null);
+  });
+}
+
+function renderSavedList() {
+  const listEl = $('#savedList');
+  const emptyEl = $('#savedEmpty');
+  if (!listEl) return;
+  const rows = savedEntries();
+  listEl.innerHTML = '';
+  emptyEl.hidden = rows.length > 0;
+  rows.forEach((rec) => {
+    const li = document.createElement('li');
+    li.className = 'saveditem';
+    const n = (rec.items || []).length;
+    li.innerHTML = '<div class="si-main"><b></b><small>' + fmtWhen(rec.at) + ' · 가구 ' + n + '개'
+      + (rec.local ? ' · 이 폰' : '') + '</small></div>';
+    li.querySelector('b').textContent = rec.name;
+    const load = document.createElement('button');
+    load.type = 'button';
+    load.className = 'si-load';
+    load.textContent = '불러오기';
+    load.onclick = () => applySavedLayout(rec);
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'si-del';
+    del.setAttribute('aria-label', rec.name + ' 지우기');
+    del.textContent = '✕';
+    del.onclick = () => deleteSavedLayout(rec);
+    li.appendChild(load);
+    li.appendChild(del);
+    listEl.appendChild(li);
+  });
+}
+
+function openSavedModal() {
+  renderSavedList();
+  $('#savedModal').hidden = false;
+}
+
+if ($('#btnBack')) $('#btnBack').addEventListener('click', goBackNoSave);
+if ($('#btnSaveLayout')) $('#btnSaveLayout').onclick = openSaveModal;
+if ($('#btnOpenSaved')) $('#btnOpenSaved').onclick = openSavedModal;
+if ($('#confirmSave')) $('#confirmSave').onclick = confirmSaveLayout;
+if ($('#cancelSave')) $('#cancelSave').onclick = () => { $('#saveModal').hidden = true; };
+if ($('#closeSave')) $('#closeSave').onclick = () => { $('#saveModal').hidden = true; };
+if ($('#closeSaved')) $('#closeSaved').onclick = () => { $('#savedModal').hidden = true; };
+['saveModal', 'savedModal'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', (e) => { if (e.target.id === id) el.hidden = true; });
+});
+if ($('#saveName')) {
+  $('#saveName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); confirmSaveLayout(); }
+  });
+}
+
 /* ══════════════ 되돌리기·토스트 ══════════════ */
 const undoStack = [];
 function pushUndo() {
@@ -1357,6 +1590,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     deselect();
     $('#settings').hidden = true;
+    const sm = document.getElementById('saveModal');
+    const vm = document.getElementById('savedModal');
+    if (sm) sm.hidden = true;
+    if (vm) vm.hidden = true;
     if (tapeMode) setTape(false);
     return;
   }
@@ -1382,6 +1619,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('pagehide', () => {
+  if (leaving) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
 });
 
@@ -1402,6 +1640,10 @@ function boot() {
   if (state.view === '2d') fitOrtho(); else if (state.view === 'eye') viewEye(true); else view3D(true);
   tick();
   setTimeout(() => { generateThumbnails(); renderGrid(); }, 80);
+
+  // 배치 실시간 동기화 (실패해도 이 폰에만 저장하며 계속 동작)
+  layoutSync.onSaved(() => { if (!$('#savedModal').hidden) renderSavedList(); });
+  layoutSync.start();
 }
 
 boot();
@@ -1416,6 +1658,12 @@ window.TOSIL = {
   items: () => state.items,
   objects,
   undo,
+  layoutSync,
+  savedEntries: () => savedEntries(),
+  applySavedLayout,
+  openSaveModal,
+  openSavedModal,
+  goBackNoSave,
   get selected() { return selectedUid; },
   selectedEntry: () => (selectedUid ? findEntry(selectedUid) : null),
   setTape, addTapePoint, tapePts: () => tapePts,
