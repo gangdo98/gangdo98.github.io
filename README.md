@@ -6,7 +6,7 @@
 
 | 배너 | 링크 | 그 안의 페이지 |
 | --- | --- | --- |
-| 🐣 일상생활 | https://gangdo98.github.io/daily/ | 🗓️ 타임라인 `/timeline/` · 🎲 놀이방 `/playroom/` |
+| 🐣 일상생활 | https://gangdo98.github.io/daily/ | 🗓️ 타임라인 `/timeline/` · 🎲 놀이방 `/playroom/` · 🎨 이모티콘 `/emoticon/` · 📖 토실이 이야기 `/tosil-dailystory_muse/`(별도 저장소) |
 | 🌱 출생 전 | https://gangdo98.github.io/before-birth/ | ✈️ 후쿠오카 태교여행 `/fukuoka-trip/` · 🌱 출산 준비 `/tosil-story/` · 📖 태교 `/prenatal/` |
 | 💰 출생 후 | https://gangdo98.github.io/after-birth/ | 💰 지원금·조리원 `/support-care/` · 🏠 토실이 방 `/tosil-home/` |
 
