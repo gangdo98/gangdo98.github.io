@@ -1,0 +1,1089 @@
+/* 토실이 방 꾸미기 — 3D 로우폴리 미니어처 가구·가전·장난감 모델 */
+import * as THREE from 'three';
+
+export const COL = {
+  wood: '#dcbb92', woodDark: '#bd9668', cream: '#fff7ea', white: '#fdfbf6',
+  mint: '#bfe4d2', mintDeep: '#8ec9ae', pink: '#f7c9d3', pinkDeep: '#eaa9b9',
+  butter: '#f8e6ac', butterDeep: '#eed48b', lav: '#ded2f2', lavDeep: '#c3b1e6',
+  sky: '#cfe7f4', skyDeep: '#a9d3e8', gray: '#e2ddd3', grayDeep: '#c3bcb0',
+  charcoal: '#4a4650', ink: '#3b3742', metal: '#c8ccd2', glass: '#dceef5',
+  leaf: '#a8cf9e', leafDeep: '#7fb478', soil: '#8a6a52', warm: '#ffe6bd',
+  black: '#39353c', screen: '#2c3340', orange: '#f3b98a', brown: '#a97c56',
+};
+
+export const TONES = [
+  { id: 'natural', name: '내추럴 우드', swatch: '#dcbb92', wood: '#dcbb92', accent: '#e9c9a6', soft: '#f6e9d8' },
+  { id: 'white', name: '화이트', swatch: '#f7f2e8', wood: '#f6efe2', accent: '#eae1d2', soft: '#fdf8f0' },
+  { id: 'mint', name: '민트', swatch: '#bfe4d2', wood: '#cbe9da', accent: '#a9d8c2', soft: '#eaf7f0' },
+  { id: 'butter', name: '버터옐로우', swatch: '#f8e6ac', wood: '#f8e7b1', accent: '#efd691', soft: '#fbf4dc' },
+  { id: 'pink', name: '파스텔핑크', swatch: '#f7c9d3', wood: '#f9d8df', accent: '#f0b6c5', soft: '#fdeef2' },
+  { id: 'walnut', name: '월넛', swatch: '#a97c56', wood: '#b08660', accent: '#966a48', soft: '#ece0d2' },
+];
+
+function toneOf(id) {
+  for (let i = 0; i < TONES.length; i += 1) if (TONES[i].id === id) return TONES[i];
+  return TONES[0];
+}
+
+function darker(hex, amt) {
+  const c = new THREE.Color(hex);
+  c.offsetHSL(0, 0, -amt);
+  return '#' + c.getHexString();
+}
+function lighter(hex, amt) {
+  const c = new THREE.Color(hex);
+  c.offsetHSL(0, 0, amt);
+  return '#' + c.getHexString();
+}
+
+const geoCache = new Map();
+function geo(key, make) {
+  let g = geoCache.get(key);
+  if (!g) { g = make(); geoCache.set(key, g); }
+  return g;
+}
+const matCache = new Map();
+export function mat(color, opts) {
+  const o = opts || {};
+  const key = color + '|' + (o.roughness ?? 0.86) + '|' + (o.metalness ?? 0.02) + '|' +
+    (o.transparent ? (o.opacity ?? 0.5) : 1) + '|' + (o.emissive || '') + '|' + (o.emissiveIntensity || 0);
+  let m = matCache.get(key);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color),
+      roughness: o.roughness ?? 0.86,
+      metalness: o.metalness ?? 0.02,
+      side: THREE.DoubleSide,
+      transparent: !!o.transparent,
+      opacity: o.transparent ? (o.opacity ?? 0.5) : 1,
+      emissive: o.emissive ? new THREE.Color(o.emissive) : 0x000000,
+      emissiveIntensity: o.emissiveIntensity ?? 1,
+      depthWrite: !o.transparent,
+    });
+    matCache.set(key, m);
+  }
+  return m;
+}
+
+class Kit {
+  constructor(group, tone) {
+    this.g = group;
+    this.tone = tone;
+  }
+  c(v) {
+    if (v === 'wood') return this.tone.wood;
+    if (v === 'accent') return this.tone.accent;
+    if (v === 'soft') return this.tone.soft;
+    if (v === 'woodDark') return darker(this.tone.wood, 0.09);
+    return COL[v] || v;
+  }
+  add(mesh, opts) {
+    const o = opts || {};
+    mesh.position.set(o.x || 0, o.y || 0, o.z || 0);
+    if (o.rx) mesh.rotation.x = o.rx;
+    if (o.ry) mesh.rotation.y = o.ry;
+    if (o.rz) mesh.rotation.z = o.rz;
+    if (o.sx) mesh.scale.x = o.sx;
+    if (o.sy) mesh.scale.y = o.sy;
+    if (o.sz) mesh.scale.z = o.sz;
+    mesh.castShadow = o.cast !== false;
+    mesh.receiveShadow = o.recv !== false;
+    this.g.add(mesh);
+    return mesh;
+  }
+  box(w, h, d, color, o) {
+    const g = geo('b' + w + '_' + h + '_' + d, () => new THREE.BoxGeometry(w, h, d));
+    return this.add(new THREE.Mesh(g, mat(this.c(color), o && o.matOpts)), o);
+  }
+  cyl(rt, rb, h, color, o) {
+    const seg = (o && o.seg) || 18;
+    const g = geo('c' + rt + '_' + rb + '_' + h + '_' + seg,
+      () => new THREE.CylinderGeometry(rt, rb, h, seg));
+    return this.add(new THREE.Mesh(g, mat(this.c(color), o && o.matOpts)), o);
+  }
+  sph(r, color, o) {
+    const seg = (o && o.seg) || 14;
+    const g = geo('s' + r + '_' + seg, () => new THREE.SphereGeometry(r, seg, Math.max(8, seg - 2)));
+    return this.add(new THREE.Mesh(g, mat(this.c(color), o && o.matOpts)), o);
+  }
+  tor(r, tube, color, o) {
+    const seg = (o && o.seg) || 16;
+    const arc = (o && o.arc) || Math.PI * 2;
+    const g = geo('t' + r + '_' + tube + '_' + seg + '_' + arc.toFixed(3),
+      () => new THREE.TorusGeometry(r, tube, 8, seg, arc));
+    return this.add(new THREE.Mesh(g, mat(this.c(color), o && o.matOpts)), o);
+  }
+  cone(r, h, color, o) {
+    const seg = (o && o.seg) || 16;
+    const g = geo('k' + r + '_' + h + '_' + seg, () => new THREE.ConeGeometry(r, h, seg));
+    return this.add(new THREE.Mesh(g, mat(this.c(color), o && o.matOpts)), o);
+  }
+  plane(w, h, color, o) {
+    const g = geo('p' + w + '_' + h, () => new THREE.PlaneGeometry(w, h));
+    const m = o && o.texture ? new THREE.MeshStandardMaterial({
+      map: o.texture, side: THREE.DoubleSide, roughness: 0.9, metalness: 0,
+    }) : mat(this.c(color), o && o.matOpts);
+    return this.add(new THREE.Mesh(g, m), o);
+  }
+}
+
+/* ───────────── 공용 조각 ───────────── */
+function legs(K, w, d, h, color, t) {
+  const r = t || 0.022;
+  [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach((p) => {
+    K.cyl(r, r * 0.82, h, color, { x: p[0], y: h / 2, z: p[1] });
+  });
+}
+function knob(K, x, y, z, color) {
+  K.sph(0.022, color, { x, y, z, seg: 10 });
+}
+function books(K, x, y, z, count, ry, colors) {
+  let cx = 0;
+  for (let i = 0; i < count; i += 1) {
+    const w = 0.028 + (i % 3) * 0.006;
+    const h = 0.13 + ((i * 7) % 5) * 0.012;
+    K.box(w, h, 0.11, colors[(i + count) % colors.length], {
+      x: x + cx, y: y + h / 2, z, ry: ry || 0,
+    });
+    cx += w + 0.009;
+  }
+}
+
+/* ───────────── 침대·수면 ───────────── */
+function crib(K) {
+  const W = 1.42, D = 0.74, H = 0.94;
+  ['-1', '1'].forEach((sx) => {
+    ['-1', '1'].forEach((sz) => {
+      K.cyl(0.036, 0.04, H, 'wood', { x: +sx * W / 2, y: H / 2, z: +sz * D / 2 });
+    });
+  });
+  // 긴 쪽 창살
+  for (let i = 0; i < 11; i += 1) {
+    const z = -D / 2 + 0.08 + i * ((D - 0.16) / 10);
+    [-1, 1].forEach((s) => K.box(0.026, 0.4, 0.026, 'wood', { x: s * W / 2, y: 0.64, z }));
+  }
+  // 짧은 쪽 창살
+  for (let i = 0; i < 5; i += 1) {
+    const x = -W / 2 + 0.22 + i * ((W - 0.44) / 4);
+    [-1, 1].forEach((s) => K.box(0.026, 0.4, 0.026, 'wood', { x, y: 0.64, z: s * D / 2 }));
+  }
+  // 상단 레일
+  [-1, 1].forEach((s) => {
+    K.box(0.05, 0.055, D, 'wood', { x: s * W / 2, y: 0.9, z: 0 });
+    K.box(W, 0.055, 0.05, 'wood', { x: 0, y: 0.9, z: s * D / 2 });
+    K.box(0.05, 0.04, D, 'wood', { x: s * W / 2, y: 0.4, z: 0 });
+  });
+  // 매트리스 + 침구
+  K.box(W - 0.14, 0.12, D - 0.14, 'cream', { y: 0.47 });
+  K.box(W - 0.2, 0.03, D - 0.24, 'soft', { y: 0.545 });
+  K.box(0.42, 0.085, 0.24, 'white', { x: -W / 2 + 0.36, y: 0.585, z: 0, ry: 0.05 });
+  K.box(0.66, 0.055, D - 0.2, 'accent', { x: 0.22, y: 0.575, z: 0 });
+  // 밑 프레임
+  K.box(W - 0.1, 0.05, D - 0.1, 'woodDark', { y: 0.36 });
+}
+
+function bumperBed(K) {
+  const W = 1.84, D = 0.88;
+  K.box(W, 0.2, D, 'wood', { y: 0.14 });
+  legs(K, W - 0.14, D - 0.1, 0.12, 'woodDark', 0.03);
+  K.box(W - 0.12, 0.16, D - 0.12, 'soft', { y: 0.32 });
+  K.box(W - 0.2, 0.07, D - 0.2, 'cream', { y: 0.44 });
+  // 범퍼(레일)
+  const b = 0.1;
+  K.cyl(b, b, W - 0.1, 'accent', { y: 0.5, z: -D / 2 + 0.07, rz: Math.PI / 2, seg: 12 });
+  [-1, 1].forEach((s) => K.cyl(b, b, D - 0.12, 'accent', { y: 0.5, x: s * (W / 2 - 0.07), rx: Math.PI / 2, seg: 12 }));
+  K.box(0.38, 0.12, 0.22, 'white', { x: -W / 2 + 0.36, y: 0.55, z: 0.02, ry: 0.06 });
+  K.box(0.6, 0.09, D - 0.22, 'pink', { x: 0.36, y: 0.53, z: 0.01 });
+}
+
+function daybed(K) {
+  const W = 1.92, D = 0.94;
+  K.box(W, 0.22, D, 'wood', { y: 0.2 });
+  legs(K, W - 0.12, D - 0.12, 0.16, 'woodDark', 0.028);
+  K.box(W - 0.1, 0.16, D - 0.1, 'soft', { y: 0.39 });
+  K.box(W - 0.16, 0.06, D - 0.16, 'cream', { y: 0.5 });
+  // 등받이
+  K.box(W, 0.5, 0.09, 'wood', { y: 0.62, z: -D / 2 + 0.05 });
+  K.box(W - 0.24, 0.36, 0.12, 'soft', { y: 0.66, z: -D / 2 + 0.13 });
+  K.box(0.5, 0.13, 0.28, 'white', { x: -0.52, y: 0.6, z: -0.16, ry: 0.08 });
+  K.box(0.5, 0.13, 0.28, 'white', { x: 0.04, y: 0.6, z: -0.16, ry: -0.06 });
+  K.box(0.66, 0.08, D - 0.2, 'accent', { x: 0.6, y: 0.57, z: 0.02 });
+}
+
+function babySofa(K) {
+  const W = 0.86, D = 0.6;
+  K.box(W, 0.16, D, 'soft', { y: 0.22 });
+  [-1, 1].forEach((s) => {
+    K.box(0.14, 0.3, D, 'soft', { x: s * (W / 2 - 0.07), y: 0.34, z: 0 });
+  });
+  K.box(W, 0.36, 0.12, 'soft', { y: 0.4, z: -D / 2 + 0.06 });
+  K.box(W - 0.3, 0.1, D - 0.16, 'accent', { y: 0.34, z: 0.02 });
+  K.box(0.2, 0.18, 0.08, 'pink', { x: -0.2, y: 0.42, z: -D / 2 + 0.14, ry: 0.3 });
+  legs(K, W - 0.12, D - 0.12, 0.14, 'wood', 0.02);
+}
+
+/* ───────────── 수유·케어 ───────────── */
+function changingTable(K) {
+  const W = 1.0, D = 0.56;
+  K.box(W, 0.52, D, 'wood', { y: 0.6 });
+  K.box(W + 0.04, 0.05, D + 0.04, 'woodDark', { y: 0.86 });
+  K.box(W - 0.08, 0.3, 0.02, 'accent', { y: 0.55, z: D / 2 });
+  knob(K, -0.15, 0.6, D / 2 + 0.02, 'woodDark');
+  knob(K, 0.15, 0.6, D / 2 + 0.02, 'woodDark');
+  legs(K, W - 0.1, D - 0.1, 0.32, 'woodDark', 0.03);
+  // 교환 매트
+  K.box(W - 0.1, 0.09, D - 0.12, 'soft', { y: 0.93 });
+  K.box(W - 0.14, 0.05, 0.03, 'accent', { y: 0.99, z: -D / 2 + 0.1 });
+  K.box(W - 0.14, 0.05, 0.03, 'accent', { y: 0.99, z: D / 2 - 0.1 });
+  // 옆 수납
+  K.box(0.16, 0.22, D - 0.16, 'cream', { x: W / 2 - 0.02, y: 0.72, z: 0.02 });
+  K.box(0.16, 0.16, D - 0.16, 'pink', { x: W / 2 - 0.02, y: 0.5, z: 0.02 });
+  // 아래 바구니
+  K.box(0.34, 0.16, D - 0.16, 'butter', { x: -0.24, y: 0.42, z: 0 });
+}
+
+function glider(K) {
+  const W = 0.8, D = 0.78;
+  // 바닥 받침 + 흔들 곡선
+  K.box(W - 0.1, 0.06, D - 0.18, 'woodDark', { y: 0.12 });
+  [-1, 1].forEach((s) => {
+    K.tor(0.42, 0.028, 'wood', { x: s * (W / 2 - 0.08), y: 0.42, rx: Math.PI / 2, arc: Math.PI * 0.42, rz: Math.PI / 2, ry: 0, seg: 12 });
+  });
+  K.box(W - 0.16, 0.16, D - 0.28, 'soft', { y: 0.34, z: 0.05 });
+  K.box(W - 0.16, 0.62, 0.16, 'soft', { y: 0.6, z: -D / 2 + 0.16, rx: -0.12 });
+  K.box(W - 0.1, 0.08, 0.2, 'soft', { y: 0.92, z: -D / 2 + 0.2, rx: -0.12 });
+  [-1, 1].forEach((s) => {
+    K.box(0.12, 0.2, D - 0.24, 'soft', { x: s * (W / 2 - 0.06), y: 0.5, z: 0.05 });
+  });
+  K.box(0.24, 0.3, 0.08, 'accent', { x: 0.06, y: 0.56, z: -D / 2 + 0.3, rx: -0.12 });
+  // 발받침
+  K.box(0.46, 0.1, 0.34, 'soft', { y: 0.3, z: D / 2 + 0.18 });
+  K.box(0.46, 0.06, 0.34, 'wood', { y: 0.18, z: D / 2 + 0.18 });
+  legs(K, 0.34, 0.24, 0.16, 'woodDark', 0.024);
+}
+
+function nightstand(K) {
+  const W = 0.44, D = 0.4;
+  K.box(W, 0.42, D, 'wood', { y: 0.28 });
+  K.box(W + 0.03, 0.04, D + 0.03, 'woodDark', { y: 0.51 });
+  [-1, 1].forEach((s) => K.box(W - 0.06, 0.13, 0.02, 'accent', { x: 0, y: 0.34 + s * 0.14, z: D / 2 }));
+  knob(K, 0, 0.44, D / 2 + 0.02, 'woodDark');
+  legs(K, W - 0.08, D - 0.08, 0.16, 'woodDark', 0.022);
+}
+
+/* ───────────── 수납·정리 ───────────── */
+function drawer(K, n) {
+  const W = 0.9, D = 0.46;
+  const H = n === 5 ? 1.22 : 0.78;
+  K.box(W, H, D, 'wood', { y: 0.12 + H / 2 });
+  K.box(W + 0.03, 0.04, D + 0.03, 'woodDark', { y: 0.12 + H });
+  const g = (H - 0.08) / n;
+  for (let i = 0; i < n; i += 1) {
+    const y = 0.12 + 0.04 + g / 2 + i * g;
+    K.box(W - 0.08, g - 0.05, 0.03, 'accent', { y, z: D / 2 });
+    knob(K, 0, y, D / 2 + 0.02, 'woodDark');
+  }
+  legs(K, W - 0.1, D - 0.1, 0.14, 'woodDark', 0.026);
+}
+
+function wardrobe(K) {
+  const W = 1.06, D = 0.54, H = 1.86;
+  K.box(W, H, D, 'wood', { y: 0.1 + H / 2 });
+  K.box(W + 0.05, 0.06, D + 0.05, 'woodDark', { y: 0.1 + H });
+  K.box(W - 0.08, H - 0.12, 0.02, 'accent', { y: 0.1 + H / 2, z: D / 2 - 0.01 });
+  K.box(0.02, H - 0.12, 0.03, 'woodDark', { y: 0.1 + H / 2, z: D / 2 });
+  [-1, 1].forEach((s) => K.cyl(0.012, 0.012, 0.14, 'woodDark', { x: s * 0.06, y: 1.0, z: D / 2 + 0.02 }));
+  // 옆 손잡이 수납
+  K.box(0.02, 0.3, D - 0.2, 'accent', { x: -W / 2 - 0.01, y: 0.7, z: 0 });
+  legs(K, W - 0.12, D - 0.12, 0.1, 'woodDark', 0.03);
+}
+
+function frontShelf(K) {
+  const W = 0.9, D = 0.36, H = 1.0;
+  [-1, 1].forEach((s) => K.box(0.04, H, D, 'wood', { x: s * (W / 2 - 0.02), y: H / 2 }));
+  K.box(W, H, 0.03, 'woodDark', { y: H / 2, z: -D / 2 + 0.02 });
+  K.box(W, 0.05, D, 'wood', { y: H });
+  K.box(W, 0.04, D, 'wood', { y: 0.05 });
+  const bookColors = ['pink', 'mint', 'butter', 'lav', 'sky', 'orange'];
+  for (let s = 0; s < 3; s += 1) {
+    const y = 0.2 + s * 0.28;
+    K.box(W - 0.1, 0.035, D - 0.04, 'wood', { y: y - 0.02, z: 0.02 });
+    for (let i = 0; i < 5; i += 1) {
+      const x = -W / 2 + 0.14 + i * 0.155;
+      K.box(0.12, 0.18, 0.02, bookColors[(i + s * 2) % bookColors.length], { x, y: y + 0.09, z: D / 2 - 0.04, rx: -0.16 });
+    }
+  }
+}
+
+function rotateShelf(K) {
+  const R = 0.27;
+  K.cyl(R, R + 0.02, 0.04, 'woodDark', { y: 0.02 });
+  K.cyl(0.03, 0.03, 1.38, 'wood', { y: 0.7 });
+  const bookColors = ['pink', 'mint', 'butter', 'lav', 'sky'];
+  for (let t = 0; t < 4; t += 1) {
+    const y = 0.28 + t * 0.32;
+    K.cyl(R, R, 0.035, 'wood', { y });
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2 + t * 0.4;
+      K.box(0.05, 0.2, 0.12, bookColors[(i + t) % bookColors.length], {
+        x: Math.cos(a) * (R - 0.08), y: y + 0.11, z: Math.sin(a) * (R - 0.08), ry: -a + Math.PI / 2,
+      });
+    }
+  }
+  K.sph(0.05, 'wood', { y: 1.42 });
+}
+
+function toyBox(K) {
+  const W = 0.76, D = 0.46;
+  K.box(W, 0.4, D, 'wood', { y: 0.22 });
+  K.box(W - 0.06, 0.06, D - 0.06, 'accent', { y: 0.45 });
+  K.box(W, 0.07, D, 'woodDark', { y: 0.5, z: -0.02, rx: -0.16 });
+  K.sph(0.09, 'pink', { x: -0.18, y: 0.55, z: 0.02 });
+  K.sph(0.07, 'mint', { x: 0.05, y: 0.56, z: 0.04 });
+  K.box(0.12, 0.12, 0.12, 'butter', { x: 0.24, y: 0.55, z: 0.02, ry: 0.3 });
+  K.box(W - 0.12, 0.02, 0.02, 'woodDark', { y: 0.32, z: D / 2 });
+  legs(K, W - 0.12, D - 0.12, 0.1, 'woodDark', 0.024);
+}
+
+function diaperTrolley(K) {
+  const W = 0.5, D = 0.38;
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => {
+    K.cyl(0.016, 0.016, 0.92, 'metal', { x: +sx * W / 2, y: 0.5, z: +sz * D / 2 });
+  }));
+  for (let t = 0; t < 3; t += 1) {
+    const y = 0.3 + t * 0.3;
+    K.box(W, 0.035, D, 'accent', { y });
+    K.box(W, 0.05, 0.02, 'accent', { y: y + 0.03, z: D / 2 - 0.01 });
+    K.box(W, 0.05, 0.02, 'accent', { y: y + 0.03, z: -D / 2 + 0.01 });
+  }
+  K.box(W + 0.02, 0.03, 0.03, 'woodDark', { y: 1.0, z: -D / 2 });
+  // 내용물
+  K.box(0.26, 0.14, 0.16, 'white', { y: 0.38, x: -0.06 });
+  K.box(0.12, 0.16, 0.1, 'mint', { y: 0.7, x: 0.12 });
+  K.cyl(0.05, 0.05, 0.16, 'sky', { y: 0.69, x: -0.15 });
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => {
+    K.cyl(0.035, 0.035, 0.03, 'charcoal', { x: +sx * W / 2, y: 0.035, z: +sz * D / 2, rx: Math.PI / 2 });
+  }));
+}
+
+/* ───────────── 거실 가구 ───────────── */
+function sofa3(K) {
+  const W = 2.06, D = 0.9;
+  K.box(W, 0.3, D, 'soft', { y: 0.28 });
+  K.box(W, 0.28, 0.18, 'soft', { y: 0.56, z: -D / 2 + 0.09 });
+  K.box(W, 0.1, D - 0.1, 'accent', { y: 0.42, z: 0.03 });
+  for (let i = 0; i < 3; i += 1) {
+    const x = -W / 3 + i * (W / 3);
+    K.box(W / 3 - 0.06, 0.14, D - 0.2, 'accent', { x, y: 0.48, z: 0.04 });
+    K.box(W / 3 - 0.08, 0.26, 0.14, 'soft', { x, y: 0.62, z: -D / 2 + 0.18 });
+  }
+  [-1, 1].forEach((s) => {
+    K.box(0.16, 0.42, D, 'soft', { x: s * (W / 2 - 0.08), y: 0.4, z: 0 });
+    K.box(0.16, 0.08, D, 'accent', { x: s * (W / 2 - 0.08), y: 0.62, z: 0 });
+  });
+  K.box(0.28, 0.24, 0.09, 'mint', { x: -0.6, y: 0.56, z: -D / 2 + 0.3, ry: 0.2 });
+  K.box(0.28, 0.24, 0.09, 'butter', { x: 0.6, y: 0.56, z: -D / 2 + 0.3, ry: -0.2 });
+  legs(K, W - 0.16, D - 0.16, 0.14, 'woodDark', 0.028);
+}
+
+function lowTable(K) {
+  const W = 1.16, D = 0.68;
+  K.box(W, 0.05, D, 'wood', { y: 0.33 });
+  K.box(W - 0.12, 0.03, D - 0.12, 'woodDark', { y: 0.16 });
+  legs(K, W - 0.16, D - 0.16, 0.32, 'wood', 0.026);
+  // 다과
+  K.cyl(0.07, 0.06, 0.02, 'white', { x: 0.1, y: 0.36, z: 0.02 });
+  K.cyl(0.05, 0.045, 0.07, 'mint', { x: -0.2, y: 0.39, z: 0.05 });
+  K.box(0.16, 0.02, 0.12, 'pink', { x: 0.34, y: 0.36, z: -0.04 });
+}
+
+function sideTable(K) {
+  const R = 0.24;
+  K.cyl(R, R, 0.04, 'wood', { y: 0.46 });
+  K.cyl(R - 0.04, R - 0.04, 0.03, 'woodDark', { y: 0.2 });
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2;
+    K.cyl(0.018, 0.016, 0.46, 'wood', { x: Math.cos(a) * (R - 0.03), y: 0.23, z: Math.sin(a) * (R - 0.03) });
+  }
+  K.box(0.18, 0.04, 0.12, 'lav', { x: 0.02, y: 0.5, z: 0 });
+}
+
+function tvConsole(K) {
+  const W = 1.62, D = 0.42;
+  K.box(W, 0.42, D, 'wood', { y: 0.3 });
+  K.box(W + 0.03, 0.04, D + 0.03, 'woodDark', { y: 0.52 });
+  [-1, 1].forEach((s) => {
+    K.box(W / 2 - 0.06, 0.32, 0.02, 'accent', { x: s * (W / 4), y: 0.3, z: D / 2 });
+    K.cyl(0.01, 0.01, 0.1, 'woodDark', { x: s * (W / 4) + 0.18, y: 0.3, z: D / 2 + 0.02 });
+  });
+  K.box(W / 2 - 0.2, 0.2, 0.24, 'cream', { x: -W / 4, y: 0.32, z: 0.02 });
+  K.box(0.16, 0.06, 0.14, 'charcoal', { x: W / 4 - 0.1, y: 0.58, z: 0 });
+  legs(K, W - 0.14, D - 0.14, 0.1, 'woodDark', 0.024);
+}
+
+function babyFence(K) {
+  const W = 1.54, D = 1.14, H = 0.66;
+  const post = (x, z) => K.cyl(0.032, 0.032, H, 'wood', { x, y: H / 2, z });
+  const sides = [
+    { x: 0, z: -D / 2, w: W, d: 0.06 },
+    { x: 0, z: D / 2, w: W, d: 0.06 },
+    { x: -W / 2, z: 0, w: 0.06, d: D },
+    { x: W / 2, z: 0, w: 0.06, d: D },
+  ];
+  sides.forEach((s) => {
+    K.box(s.w, 0.05, s.d, 'wood', { x: s.x, y: H, z: s.z });
+    K.box(s.w, 0.04, s.d, 'wood', { x: s.x, y: 0.1, z: s.z });
+    // 패널 메시
+    K.box(s.w - 0.02, H - 0.2, s.d * 0.4, 'white', {
+      x: s.x, y: H / 2, z: s.z, matOpts: { transparent: true, opacity: 0.55 },
+    });
+    for (let i = -1; i <= 1; i += 1) {
+      K.box(s.w > s.d ? 0.03 : 0.07, H - 0.16, s.w > s.d ? 0.07 : 0.03, 'wood', {
+        x: s.x + (s.w > s.d ? i * (W / 3.4) : 0), y: H / 2, z: s.z + (s.w > s.d ? 0 : i * (D / 3.4)),
+      });
+    }
+  });
+  post(-W / 2, -D / 2); post(W / 2, -D / 2); post(-W / 2, D / 2); post(W / 2, D / 2);
+  post(0, -D / 2); post(0, D / 2); post(-W / 2, 0); post(W / 2, 0);
+  // 문 손잡이
+  K.cyl(0.02, 0.02, 0.12, 'mintDeep', { x: 0.18, y: 0.5, z: D / 2 + 0.05 });
+  K.sph(0.03, 'mint', { x: 0.18, y: 0.57, z: D / 2 + 0.05 });
+}
+
+/* ───────────── 가전 ───────────── */
+function sterilizer(K) {
+  const W = 0.34, D = 0.3, H = 0.4;
+  K.box(W, H, D, 'white', { y: H / 2 + 0.05 });
+  K.box(W - 0.08, H - 0.12, 0.02, 'glass', { y: H / 2 + 0.06, z: D / 2, matOpts: { transparent: true, opacity: 0.45 } });
+  K.box(W - 0.02, 0.05, D - 0.02, 'mint', { y: 0.02 });
+  K.box(W - 0.06, 0.03, 0.02, 'mintDeep', { y: 0.12, z: D / 2 });
+  K.box(0.06, 0.02, 0.02, 'butter', { x: -0.08, y: 0.38, z: D / 2 + 0.01, matOpts: { emissive: '#f6c86a', emissiveIntensity: 0.6 } });
+  K.cyl(0.02, 0.03, 0.03, 'metal', { x: 0.1, y: 0.44, z: 0.06 });
+  K.cyl(0.02, 0.03, 0.03, 'metal', { x: 0.02, y: 0.44, z: 0.06 });
+}
+
+function bottleWarmer(K) {
+  K.cyl(0.11, 0.12, 0.05, 'white', { y: 0.03 });
+  K.cyl(0.085, 0.1, 0.2, 'white', { y: 0.16 });
+  K.cyl(0.075, 0.075, 0.2, 'sky', { y: 0.16, matOpts: { transparent: true, opacity: 0.4 } });
+  K.cyl(0.04, 0.045, 0.05, 'white', { y: 0.28 });
+  K.cyl(0.012, 0.012, 0.03, 'metal', { x: 0.09, y: 0.26, z: 0.02, rz: -0.6 });
+  K.tor(0.06, 0.012, 'white', { x: 0.1, y: 0.18, arc: Math.PI * 1.2, ry: Math.PI / 2, seg: 12 });
+  K.cyl(0.02, 0.02, 0.015, 'mint', { x: 0.05, y: 0.09, z: 0.09, rx: Math.PI / 2 });
+}
+
+function airPurifier(K) {
+  const H = 0.98;
+  K.cyl(0.15, 0.16, 0.04, 'white', { y: 0.02 });
+  K.cyl(0.14, 0.15, H, 'white', { y: 0.05 + H / 2 });
+  for (let i = 0; i < 7; i += 1) {
+    K.tor(0.145, 0.004, 'gray', { y: 0.3 + i * 0.07, rx: Math.PI / 2, seg: 20 });
+  }
+  K.tor(0.15, 0.012, 'mint', { y: 0.05 + H, rx: Math.PI / 2, seg: 22 });
+  K.cyl(0.1, 0.1, 0.012, 'mintDeep', { y: 0.06 + H });
+  K.sph(0.012, 'mint', { y: 0.06 + H, x: 0.06, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.4 } });
+}
+
+function humidifier(K) {
+  K.cyl(0.15, 0.16, 0.06, 'white', { y: 0.03 });
+  K.cyl(0.125, 0.135, 0.3, 'sky', { y: 0.21, matOpts: { transparent: true, opacity: 0.55 } });
+  K.cyl(0.135, 0.135, 0.05, 'white', { y: 0.38 });
+  K.cyl(0.05, 0.06, 0.06, 'white', { y: 0.43 });
+  K.cyl(0.03, 0.05, 0.05, 'white', { y: 0.48 });
+  K.cyl(0.04, 0.04, 0.02, 'mint', { y: 0.31, x: 0.06, z: 0.11, rx: Math.PI / 2 });
+  K.box(0.03, 0.015, 0.01, 'butter', { x: -0.05, y: 0.14, z: 0.13, matOpts: { emissive: '#f6c86a', emissiveIntensity: 0.8 } });
+}
+
+function moodLight(K) {
+  K.cyl(0.09, 0.11, 0.03, 'wood', { y: 0.015 });
+  K.cyl(0.02, 0.025, 0.2, 'wood', { y: 0.13 });
+  K.sph(0.13, 'warm', { y: 0.26, sy: 0.72, matOpts: { emissive: '#ffd9a0', emissiveIntensity: 0.55 } });
+  K.cyl(0.13, 0.11, 0.04, 'butter', { y: 0.22 });
+}
+
+function babyCam(K) {
+  K.cyl(0.05, 0.06, 0.02, 'white', { y: 0.01 });
+  K.cyl(0.012, 0.012, 0.26, 'white', { y: 0.14 });
+  K.cyl(0.012, 0.012, 0.12, 'white', { y: 0.34, rz: -0.5, x: 0.05 });
+  K.sph(0.06, 'white', { x: 0.1, y: 0.38, z: 0.02 });
+  K.cyl(0.035, 0.035, 0.03, 'charcoal', { x: 0.13, y: 0.38, z: 0.05, rz: Math.PI / 2 });
+  K.cyl(0.022, 0.022, 0.005, 'screen', { x: 0.16, y: 0.38, z: 0.05, rz: Math.PI / 2 });
+  K.sph(0.008, 'pinkDeep', { x: 0.12, y: 0.43, z: 0.03, matOpts: { emissive: '#ff6b81', emissiveIntensity: 1.6 } });
+}
+
+function robotVac(K) {
+  K.cyl(0.17, 0.17, 0.075, 'white', { y: 0.04 });
+  K.tor(0.168, 0.012, 'grayDeep', { y: 0.045, rx: Math.PI / 2, seg: 24 });
+  K.cyl(0.05, 0.05, 0.02, 'charcoal', { y: 0.085 });
+  K.sph(0.012, 'mint', { y: 0.09, x: 0.04, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1.2 } });
+  // 충전독
+  K.box(0.22, 0.1, 0.13, 'white', { x: 0, y: 0.05, z: -0.28 });
+  K.box(0.1, 0.06, 0.04, 'gray', { x: 0, y: 0.06, z: -0.22 });
+  K.box(0.02, 0.02, 0.02, 'mint', { x: 0.09, y: 0.11, z: -0.28, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1 } });
+}
+
+function aircon(K) {
+  const W = 0.38, D = 0.32, H = 1.5;
+  K.box(W, 0.06, D, 'white', { y: 0.03 });
+  K.box(W, H, D, 'white', { y: 0.06 + H / 2 });
+  K.box(W - 0.04, H - 0.3, 0.02, 'gray', { y: 0.06 + H / 2 + 0.1, z: D / 2 });
+  for (let i = 0; i < 9; i += 1) {
+    K.box(W - 0.08, 0.012, 0.02, 'white', { y: 0.4 + i * 0.07, z: D / 2 + 0.005 });
+  }
+  K.box(0.16, 0.08, 0.01, 'screen', { x: 0, y: 1.36, z: D / 2 + 0.01 });
+  K.box(0.05, 0.012, 0.01, 'sky', { x: 0.02, y: 1.36, z: D / 2 + 0.02, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1 } });
+  K.box(W - 0.06, 0.03, D - 0.04, 'gray', { y: 0.08, z: 0 });
+  K.box(0.1, 0.03, 0.14, 'white', { y: 0.06, z: -D / 2 - 0.06 });
+}
+
+function tvWall(K, opts) {
+  const W = 1.24, H = 0.72;
+  K.box(W, H, 0.05, 'charcoal', { y: 0 });
+  K.box(W + 0.03, H + 0.03, 0.03, 'black', { z: -0.03 });
+  K.plane(W - 0.06, H - 0.06, 'screen', {
+    y: 0, z: 0.03, texture: opts && opts.screenTex,
+  });
+  K.box(0.5, 0.06, 0.08, 'charcoal', { y: -H / 2 - 0.08, z: 0.02 });
+  K.sph(0.01, 'mint', { x: W / 2 - 0.05, y: -H / 2 + 0.04, z: 0.03, matOpts: { emissive: '#8ec9ae', emissiveIntensity: 1 } });
+}
+
+function tvStand(K, opts) {
+  const W = 0.88, H = 0.5;
+  K.box(W, H, 0.05, 'charcoal', { y: 0.6 + H / 2 });
+  K.plane(W - 0.05, H - 0.05, 'screen', { y: 0.6 + H / 2, z: 0.03, texture: opts && opts.screenTex });
+  K.box(W + 0.02, 0.03, 0.04, 'black', { y: 0.6 + H + 0.01, z: 0.01 });
+  K.box(0.06, 0.36, 0.05, 'black', { y: 0.42, z: -0.01 });
+  K.box(0.5, 0.035, 0.22, 'black', { y: 0.22, z: -0.01 });
+}
+
+/* ───────────── 장난감 ───────────── */
+function playGym(K) {
+  K.box(1.0, 0.04, 0.8, 'soft', { y: 0.02 });
+  const arc = (ry) => {
+    K.tor(0.4, 0.018, 'wood', { y: 0.02, ry, rx: 0, arc: Math.PI, rz: 0, rotZ: 0 });
+  };
+  // 두 개의 아치
+  [-1, 1].forEach((s) => {
+    K.tor(0.36, 0.016, 'mint', { x: s * 0.36, y: 0.02, ry: Math.PI / 2, arc: Math.PI, seg: 14 });
+  });
+  K.tor(0.36, 0.016, 'pink', { y: 0.02, arc: Math.PI, seg: 14 });
+  const toys = [[-0.25, 'butter'], [0, 'pink'], [0.25, 'sky']];
+  toys.forEach((t, i) => {
+    K.cyl(0.004, 0.004, 0.18, 'grayDeep', { x: t[0], y: 0.66, z: Math.abs(t[0]) * -0.4 });
+    K.sph(0.055, t[1], { x: t[0], y: 0.55, z: Math.abs(t[0]) * -0.4 });
+    K.tor(0.04, 0.012, 'lav', { x: t[0], y: 0.55, z: Math.abs(t[0]) * -0.4, rx: i * 0.6 });
+  });
+  K.box(0.3, 0.02, 0.3, 'lav', { x: 0, y: 0.05, z: 0.05 });
+}
+
+function jumperoo(K) {
+  const R = 0.34;
+  K.tor(R, 0.03, 'metal', { y: 0.1, rx: Math.PI / 2, seg: 24 });
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2;
+    K.cyl(0.022, 0.022, 0.5, 'white', { x: Math.cos(a) * R, y: 0.3, z: Math.sin(a) * R, rz: Math.cos(a) * 0.05 });
+  }
+  K.cyl(0.26, 0.24, 0.1, 'accent', { y: 0.56 });
+  K.cyl(0.2, 0.2, 0.03, 'soft', { y: 0.52 });
+  K.tor(0.26, 0.025, 'pink', { y: 0.62, rx: Math.PI / 2, seg: 24 });
+  K.box(0.12, 0.14, 0.06, 'soft', { y: 0.62, z: -0.2 });
+  // 머리 위 장난감 아치
+  K.tor(0.3, 0.02, 'mint', { y: 0.95, arc: Math.PI, seg: 16 });
+  ['butter', 'sky', 'pink'].forEach((c, i) => {
+    K.sph(0.045, c, { x: -0.18 + i * 0.18, y: 0.86, z: -0.08 });
+    K.cyl(0.004, 0.004, 0.1, 'grayDeep', { x: -0.18 + i * 0.18, y: 0.93, z: -0.08 });
+  });
+  K.box(0.18, 0.02, 0.1, 'butter', { y: 0.63, z: 0.2 });
+}
+
+function bouncer(K) {
+  K.cyl(0.02, 0.02, 0.5, 'metal', { x: -0.22, y: 0.26, rz: 0.25 });
+  K.cyl(0.02, 0.02, 0.5, 'metal', { x: 0.22, y: 0.26, rz: -0.25 });
+  K.box(0.44, 0.04, 0.42, 'woodDark', { y: 0.02 });
+  K.box(0.42, 0.05, 0.5, 'soft', { y: 0.38, z: 0.02, rx: -0.28 });
+  K.box(0.36, 0.03, 0.4, 'accent', { y: 0.42, z: 0.04, rx: -0.28 });
+  K.box(0.34, 0.16, 0.05, 'soft', { y: 0.52, z: -0.18, rx: -0.1 });
+  K.tor(0.22, 0.015, 'mint', { y: 0.62, z: -0.1, arc: Math.PI * 0.8, seg: 14 });
+  ['butter', 'pink'].forEach((c, i) => K.sph(0.04, c, { x: -0.08 + i * 0.16, y: 0.58, z: 0 }));
+}
+
+function walker(K) {
+  K.tor(0.26, 0.035, 'accent', { y: 0.24, rx: Math.PI / 2, seg: 24 });
+  K.cyl(0.25, 0.23, 0.05, 'soft', { y: 0.3 });
+  K.cyl(0.26, 0.26, 0.05, 'pink', { y: 0.36 });
+  K.cyl(0.16, 0.16, 0.04, 'white', { y: 0.38 });
+  ['mint', 'butter', 'sky', 'pink'].forEach((c, i) => {
+    const a = (i / 4) * Math.PI * 2;
+    K.cyl(0.03, 0.03, 0.02, c, { x: Math.cos(a) * 0.19, y: 0.4, z: Math.sin(a) * 0.19 });
+  });
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => {
+    K.cyl(0.045, 0.045, 0.03, 'charcoal', { x: +sx * 0.2, y: 0.045, z: +sz * 0.2, rx: Math.PI / 2 });
+  }));
+}
+
+function tent(K) {
+  K.cyl(0.03, 0.62, 1.12, 'soft', { y: 0.56, seg: 7, matOpts: { transparent: true, opacity: 0.96 } });
+  K.cyl(0.6, 0.6, 0.02, 'accent', { y: 0.01 });
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    K.cyl(0.018, 0.018, 1.2, 'woodDark', { x: Math.cos(a) * 0.28, y: 0.58, z: Math.sin(a) * 0.28, rz: Math.cos(a) * 0.24, rx: -Math.sin(a) * 0.24 });
+  }
+  // 문(열린 천)
+  K.box(0.3, 0.7, 0.03, 'accent', { x: -0.14, y: 0.45, z: 0.32, ry: 0.3, rx: 0 });
+  K.box(0.3, 0.7, 0.03, 'accent', { x: 0.16, y: 0.45, z: 0.3, ry: -0.25 });
+  // 깃발 장식
+  for (let i = 0; i < 5; i += 1) {
+    K.box(0.02, 0.06, 0.02, ['pink', 'mint', 'butter', 'lav', 'sky'][i], { x: -0.4 + i * 0.2, y: 0.9 - Math.abs(i - 2) * 0.06, z: 0.3 });
+  }
+  K.sph(0.1, 'white', { x: 0.2, y: 0.22, z: 0.12 });
+}
+
+function ballPool(K) {
+  const R = 0.44;
+  K.cyl(R, R * 0.9, 0.06, 'white', { y: 0.03 });
+  K.cyl(R, R, 0.26, 'sky', { y: 0.19, matOpts: { transparent: true, opacity: 0.5, side: THREE.DoubleSide } });
+  K.tor(R, 0.035, 'sky', { y: 0.33, rx: Math.PI / 2, seg: 26 });
+  const cols = ['pink', 'mint', 'butter', 'lav', 'sky', 'orange'];
+  for (let i = 0; i < 26; i += 1) {
+    const a = i * 2.39996;
+    const r = R * 0.72 * Math.sqrt((i + 0.6) / 26);
+    K.sph(0.075, cols[i % cols.length], {
+      x: Math.cos(a) * r, y: 0.12 + (i % 3) * 0.055, z: Math.sin(a) * r,
+    });
+  }
+}
+
+function kitchenPlay(K) {
+  const W = 0.8, D = 0.4;
+  K.box(W, 0.7, D, 'wood', { y: 0.45 });
+  K.box(W + 0.04, 0.05, D + 0.04, 'white', { y: 0.83 });
+  K.box(W, 0.5, 0.04, 'woodDark', { y: 0.6, z: -D / 2 + 0.02 });
+  // 화구
+  K.cyl(0.06, 0.06, 0.012, 'charcoal', { x: -0.18, y: 0.86, z: 0.02 });
+  K.cyl(0.05, 0.05, 0.012, 'charcoal', { x: 0.1, y: 0.86, z: 0.02 });
+  K.cyl(0.035, 0.04, 0.03, 'metal', { x: -0.18, y: 0.88, z: 0.02 });
+  // 오븐
+  K.box(0.34, 0.22, 0.02, 'screen', { x: -0.16, y: 0.36, z: D / 2 });
+  K.box(0.03, 0.03, 0.03, 'metal', { x: -0.16, y: 0.48, z: D / 2 + 0.03 });
+  // 손잡이/수납
+  K.box(0.3, 0.16, 0.02, 'accent', { x: 0.2, y: 0.4, z: D / 2 });
+  ['mint', 'pink', 'butter'].forEach((c, i) => K.sph(0.022, c, { x: 0.12 + i * 0.08, y: 0.62, z: D / 2 }));
+  // 냄비/그릇
+  K.cyl(0.055, 0.05, 0.07, 'pinkDeep', { x: 0.2, y: 0.89, z: 0.05 });
+  K.cyl(0.07, 0.06, 0.03, 'white', { x: 0.02, y: 0.87, z: -0.06 });
+  legs(K, W - 0.12, D - 0.12, 0.1, 'woodDark', 0.026);
+}
+
+function slide(K) {
+  // 계단
+  K.box(0.44, 0.06, 0.44, 'wood', { x: -0.42, y: 0.5 });
+  for (let i = 0; i < 3; i += 1) {
+    K.box(0.4, 0.04, 0.09, 'accent', { x: -0.42, y: 0.16 + i * 0.16, z: 0.2 - i * 0.08 });
+  }
+  ['-1', '1'].forEach((s) => K.cyl(0.026, 0.026, 0.62, 'wood', { x: -0.42 + s * 0.2, y: 0.35, z: -0.2 }));
+  // 플랫폼
+  K.box(0.44, 0.05, 0.34, 'mint', { x: -0.18, y: 0.64 });
+  ['-1', '1'].forEach((s) => K.cyl(0.026, 0.026, 0.62, 'wood', { x: 0.02, y: 0.35, z: -0.18 + s * 0.16 }));
+  K.box(0.44, 0.03, 0.02, 'mint', { x: -0.18, y: 0.84, z: 0.15 });
+  // 미끄럼판
+  K.box(0.9, 0.05, 0.42, 'butter', { x: 0.42, y: 0.36, z: 0.02, rz: 0.4 });
+  ['-1', '1'].forEach((s) => K.box(0.9, 0.1, 0.03, 'pink', { x: 0.42, y: 0.42, z: s * 0.21, rz: 0.4 }));
+  K.box(0.08, 0.04, 0.44, 'white', { x: 0.86, y: 0.08, z: 0.02 });
+}
+
+function rideOn(K) {
+  K.box(0.42, 0.16, 0.34, 'mint', { y: 0.22 });
+  K.box(0.3, 0.1, 0.2, 'butter', { y: 0.31, x: -0.02, z: 0 });
+  K.box(0.14, 0.1, 0.06, 'pink', { y: 0.33, z: -0.16 });
+  K.cyl(0.02, 0.02, 0.3, 'metal', { x: 0.15, y: 0.42, rz: 0.3 });
+  K.cyl(0.02, 0.02, 0.22, 'metal', { x: 0.2, y: 0.5, ry: Math.PI / 2, rz: Math.PI / 2 });
+  K.sph(0.03, 'pinkDeep', { x: 0.3, y: 0.2, z: 0 });
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => {
+    K.cyl(0.07, 0.07, 0.04, 'charcoal', { x: sx * 0.14, y: 0.07, z: sz * 0.18, rx: Math.PI / 2 });
+    K.cyl(0.03, 0.03, 0.045, 'white', { x: sx * 0.14, y: 0.07, z: sz * 0.18, rx: Math.PI / 2 });
+  }));
+  K.sph(0.025, 'butter', { x: 0.21, y: 0.24, z: 0.12 });
+}
+
+function tosiliDoll(K) {
+  // 세이지 민트 병아리 인형
+  K.sph(0.12, 'mint', { y: 0.13, sy: 1.05, sz: 0.95 });
+  K.sph(0.09, 'mint', { y: 0.27, z: 0.01 });
+  K.sph(0.075, 'cream', { y: 0.12, z: 0.055, sz: 0.55 });
+  K.cone(0.028, 0.06, 'butter', { y: 0.26, z: 0.1, rx: Math.PI / 2 });
+  K.sph(0.012, 'charcoal', { x: 0.04, y: 0.31, z: 0.075 });
+  K.sph(0.012, 'charcoal', { x: -0.04, y: 0.31, z: 0.075 });
+  K.sph(0.014, 'pink', { x: 0.07, y: 0.275, z: 0.055 });
+  K.sph(0.014, 'pink', { x: -0.07, y: 0.275, z: 0.055 });
+  K.cone(0.03, 0.07, 'mintDeep', { y: 0.36, z: -0.01 });
+  ['-1', '1'].forEach((s) => {
+    K.cyl(0.02, 0.016, 0.04, 'butter', { x: s * 0.05, y: 0.02, z: 0.03 });
+    K.sph(0.035, 'mintDeep', { x: s * 0.1, y: 0.13, z: 0, sz: 0.7 });
+  });
+}
+
+/* ───────────── 소품 ───────────── */
+function playMat(K) {
+  const W = 1.78, D = 1.34;
+  K.box(W, 0.05, D, 'soft', { y: 0.025 });
+  const cols = ['mint', 'butter', 'pink', 'sky', 'lav', 'cream'];
+  for (let i = 0; i < 4; i += 1) {
+    for (let j = 0; j < 3; j += 1) {
+      K.box(W / 4 - 0.03, 0.02, D / 3 - 0.03, cols[(i + j * 2) % cols.length], {
+        x: -W / 2 + W / 8 + i * (W / 4), y: 0.05, z: -D / 2 + D / 6 + j * (D / 3),
+      });
+    }
+  }
+  K.box(0.02, 0.055, D, 'gray', { x: 0, y: 0.03 });
+}
+
+function roundRug(K) {
+  K.cyl(0.74, 0.74, 0.022, 'cream', { y: 0.011 });
+  K.tor(0.74, 0.03, 'accent', { y: 0.012, rx: Math.PI / 2, seg: 40 });
+  K.tor(0.52, 0.022, 'pink', { y: 0.025, rx: Math.PI / 2, seg: 40 });
+  K.tor(0.3, 0.02, 'mint', { y: 0.028, rx: Math.PI / 2, seg: 32 });
+  K.cyl(0.12, 0.12, 0.024, 'butter', { y: 0.026 });
+}
+
+function plant(K) {
+  K.cyl(0.13, 0.1, 0.22, 'orange', { y: 0.11 });
+  K.cyl(0.135, 0.135, 0.03, 'orange', { y: 0.22 });
+  K.cyl(0.115, 0.115, 0.02, 'soil', { y: 0.235 });
+  K.cyl(0.015, 0.015, 0.24, 'leafDeep', { y: 0.34 });
+  const leaves = [[0, 0.5, 0, 0.16], [0.1, 0.44, 0.04, 0.12], [-0.1, 0.46, -0.04, 0.13], [0.05, 0.58, -0.05, 0.1], [-0.06, 0.6, 0.05, 0.09]];
+  leaves.forEach((l, i) => {
+    K.sph(l[3], 'leaf', { x: l[0], y: l[1], z: l[2], sy: 0.55, ry: i * 1.1 });
+  });
+  K.sph(0.06, 'leafDeep', { y: 0.62, sy: 0.7 });
+}
+
+function wallFrame(K, opts) {
+  const W = 0.46, H = 0.38;
+  K.box(W, H, 0.035, 'wood', { y: 0 });
+  K.box(W - 0.05, H - 0.05, 0.02, 'white', { y: 0, z: 0.012 });
+  K.plane(W - 0.09, H - 0.09, 'cream', { y: 0, z: 0.026, texture: opts && opts.frameTex });
+}
+
+function mobile(K) {
+  K.cyl(0.16, 0.18, 0.03, 'wood', { y: 0.015 });
+  K.cyl(0.02, 0.02, 1.5, 'wood', { y: 0.77 });
+  K.cyl(0.016, 0.016, 0.44, 'wood', { y: 1.5, x: 0.2, rz: Math.PI / 2 });
+  K.tor(0.18, 0.014, 'wood', { y: 1.5, x: 0.42, rz: Math.PI / 2, arc: Math.PI, seg: 12 });
+  const items = [
+    { x: 0.12, c: 'white', kind: 'cloud' },
+    { x: 0.42, c: 'mint', kind: 'tosili' },
+    { x: 0.68, c: 'butter', kind: 'star' },
+  ];
+  items.forEach((it, i) => {
+    K.cyl(0.004, 0.004, 0.34, 'grayDeep', { x: it.x, y: 1.33, z: 0 });
+    if (it.kind === 'cloud') {
+      K.sph(0.07, it.c, { x: it.x, y: 1.12, z: 0 });
+      K.sph(0.05, it.c, { x: it.x + 0.06, y: 1.13, z: 0 });
+      K.sph(0.045, it.c, { x: it.x - 0.06, y: 1.13, z: 0 });
+    } else if (it.kind === 'tosili') {
+      K.sph(0.075, 'mint', { x: it.x, y: 1.1, z: 0 });
+      K.cone(0.022, 0.05, 'butter', { x: it.x, y: 1.09, z: 0.07, rx: Math.PI / 2 });
+      K.sph(0.025, 'cream', { x: it.x, y: 1.07, z: 0.04, sz: 0.5 });
+    } else {
+      K.cone(0.075, 0.13, it.c, { x: it.x, y: 1.1, z: 0, seg: 5 });
+    }
+  });
+}
+
+/* ───────────── 일반 가구(실규격 파라메트릭) ───────────── */
+function adultBed(K, o) {
+  const W = o.w || 1.5, D = o.d || 2.0;
+  legs(K, W - 0.14, D - 0.14, 0.12, 'woodDark', 0.03);
+  K.box(W, 0.26, D, 'wood', { y: 0.2 });
+  K.box(W - 0.06, 0.05, D - 0.06, 'woodDark', { y: 0.34 });
+  // 헤드보드
+  K.box(W, 0.66, 0.09, 'wood', { y: 0.52, z: -D / 2 + 0.045 });
+  K.box(W - 0.14, 0.42, 0.02, 'accent', { y: 0.56, z: -D / 2 + 0.095 });
+  // 매트리스·이불·베개
+  K.box(W - 0.1, 0.24, D - 0.12, 'cream', { y: 0.47 });
+  K.box(W - 0.06, 0.08, D * 0.6, 'accent', { y: 0.62, z: D * 0.13 });
+  K.box(W * 0.3, 0.13, 0.4, 'white', { x: -W * 0.22, y: 0.65, z: -D / 2 + 0.34, ry: 0.04 });
+  K.box(W * 0.3, 0.13, 0.4, 'white', { x: W * 0.22, y: 0.65, z: -D / 2 + 0.34, ry: -0.04 });
+  K.box(W - 0.1, 0.05, 0.42, 'soft', { y: 0.67, z: D / 2 - 0.36 });
+}
+
+function wardrobeM(K, o) {
+  const W = o.w || 1.8, D = o.d || 0.6, H = o.h || 2.35;
+  K.box(W, H, D, 'wood', { y: H / 2 });
+  K.box(W + 0.04, 0.06, D + 0.02, 'woodDark', { y: H + 0.01 });
+  const n = Math.max(2, Math.round(W / 0.6));
+  const pw = W / n;
+  for (let i = 0; i < n; i += 1) {
+    K.box(pw - 0.02, H - 0.16, 0.02, 'accent', { x: -W / 2 + pw / 2 + i * pw, y: H / 2, z: D / 2 + 0.005 });
+    K.cyl(0.01, 0.01, 0.16, 'woodDark', {
+      x: -W / 2 + pw / 2 + i * pw + (i % 2 ? -0.04 : 0.04), y: H * 0.55, z: D / 2 + 0.03,
+    });
+  }
+  K.box(W - 0.06, 0.06, 0.02, 'woodDark', { y: 0.06, z: D / 2 + 0.01 });
+}
+
+function builtinCloset(K, o) {
+  const W = o.w || 1.8, D = o.d || 0.6, H = o.h || 2.3;
+  K.box(W, H, D, 'white', { y: H / 2 });
+  const n = Math.max(2, Math.round(W / 0.7));
+  const pw = W / n;
+  for (let i = 0; i < n; i += 1) {
+    K.box(pw - 0.02, H - 0.1, 0.025, 'soft', {
+      x: -W / 2 + pw / 2 + i * pw, y: H / 2 + 0.02, z: D / 2 + 0.008,
+    });
+    K.box(0.02, 0.26, 0.03, 'metal', {
+      x: -W / 2 + pw / 2 + i * pw + (i % 2 ? -0.05 : 0.05), y: H * 0.52, z: D / 2 + 0.03,
+    });
+  }
+  K.box(W, 0.08, D + 0.02, 'white', { y: H - 0.02 });
+}
+
+function deskM(K, o) {
+  const W = o.w || 1.2, D = o.d || 0.6, H = o.h || 0.75;
+  K.box(W, 0.05, D, 'wood', { y: H });
+  [-1, 1].forEach((s) => K.box(0.05, H - 0.05, D - 0.04, 'woodDark', { x: s * (W / 2 - 0.04), y: (H - 0.05) / 2, z: 0 }));
+  K.box(W - 0.14, 0.03, D - 0.1, 'woodDark', { y: H * 0.42, z: 0 });
+  // 서랍장
+  K.box(0.4, 0.46, D - 0.08, 'accent', { x: W / 2 - 0.24, y: H - 0.28, z: 0 });
+  [0, 1].forEach((i) => K.cyl(0.018, 0.018, 0.12, 'woodDark', { x: W / 2 - 0.24, y: H - 0.16 - i * 0.2, z: D / 2 - 0.02, rz: Math.PI / 2 }));
+  // 노트북·스탠드
+  K.box(0.32, 0.02, 0.24, 'metal', { x: -W * 0.16, y: H + 0.02, z: 0.02 });
+  K.box(0.32, 0.22, 0.02, 'metal', { x: -W * 0.16, y: H + 0.12, z: -0.11, rx: -0.18 });
+  K.cyl(0.08, 0.09, 0.02, 'white', { x: W * 0.34, y: H + 0.02, z: -0.14 });
+  K.cyl(0.012, 0.012, 0.3, 'metal', { x: W * 0.34, y: H + 0.17, z: -0.14 });
+  K.cone(0.09, 0.12, 'butter', { x: W * 0.34, y: H + 0.36, z: -0.14 });
+  // 의자
+  K.box(0.42, 0.05, 0.42, 'soft', { x: 0, y: 0.45, z: D / 2 + 0.3 });
+  K.box(0.42, 0.4, 0.05, 'soft', { x: 0, y: 0.66, z: D / 2 + 0.52 });
+  ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => K.cyl(0.016, 0.016, 0.45, 'woodDark', {
+    x: +sx * 0.17, y: 0.22, z: D / 2 + 0.3 + (+sz * 0.17),
+  })));
+}
+
+function sofaM(K, o) {
+  const W = o.w || 2.1, D = o.d || 0.9;
+  const seats = Math.max(2, Math.round(W / 0.72));
+  const H = 0.82;
+  K.box(W, 0.3, D, 'soft', { y: 0.3 });
+  K.box(W, 0.34, 0.16, 'soft', { y: 0.62, z: -D / 2 + 0.08 });
+  [-1, 1].forEach((s) => K.box(0.16, 0.44, D, 'soft', { x: s * (W / 2 - 0.08), y: 0.42, z: 0 }));
+  for (let i = 0; i < seats; i += 1) {
+    const x = -W / 2 + W / seats / 2 + i * (W / seats);
+    K.box(W / seats - 0.06, 0.14, D - 0.2, 'accent', { x, y: 0.5, z: 0.04 });
+    K.box(W / seats - 0.1, 0.3, 0.13, 'soft', { x, y: 0.68, z: -D / 2 + 0.2 });
+  }
+  K.box(0.26, 0.22, 0.08, 'mint', { x: -W / 2 + 0.35, y: 0.6, z: -D / 2 + 0.32, ry: 0.2 });
+  K.box(0.26, 0.22, 0.08, 'butter', { x: W / 2 - 0.35, y: 0.6, z: -D / 2 + 0.32, ry: -0.2 });
+  legs(K, W - 0.2, D - 0.16, 0.14, 'woodDark', isFinite(0) ? 0.025 : 0.025);
+}
+
+function sofaCouch(K, o) {
+  const W = o.w || 2.9, D = 1.6;
+  sofaM(K, { w: W, d: 0.92 });
+  // 카우치 확장
+  const cw = W * 0.34;
+  K.box(cw, 0.34, D - 0.9, 'soft', { x: W / 2 - cw / 2, y: 0.28, z: D / 2 - (D - 0.9) / 2 });
+  K.box(cw - 0.05, 0.14, D - 0.98, 'accent', { x: W / 2 - cw / 2, y: 0.47, z: D / 2 - (D - 0.9) / 2 });
+}
+
+function diningTable(K, o) {
+  const W = o.w || 1.4, D = o.d || 0.8, H = o.h || 0.75;
+  K.box(W, 0.05, D, 'wood', { y: H });
+  legs(K, W - 0.16, D - 0.16, H - 0.05, 'woodDark', 0.03);
+  K.box(W - 0.2, 0.03, D - 0.2, 'woodDark', { y: H * 0.55 });
+  // 상차림
+  K.cyl(0.12, 0.12, 0.02, 'white', { y: H + 0.02 });
+  K.cyl(0.05, 0.05, 0.12, 'mint', { x: W * 0.22, y: H + 0.07 });
+  // 의자
+  const chairs = W > 1.6 ? 6 : 4;
+  const chair = (x, z, ry) => {
+    K.box(0.38, 0.04, 0.38, 'soft', { x, y: 0.44, z, ry });
+    K.box(0.38, 0.36, 0.04, 'accent', { x, y: 0.62, z: z + (z > 0 ? 0.17 : -0.17), ry });
+    ['-1', '1'].forEach((sx) => ['-1', '1'].forEach((sz) => K.cyl(0.014, 0.014, 0.44, 'woodDark', {
+      x: x + (+sx * 0.15), y: 0.22, z: z + (+sz * 0.15),
+    })));
+  };
+  if (chairs === 4) {
+    chair(-W / 4, D / 2 + 0.28, 0);
+    chair(W / 4, D / 2 + 0.28, 0);
+    chair(-W / 4, -D / 2 - 0.28, 0);
+    chair(W / 4, -D / 2 - 0.28, 0);
+  } else {
+    [-W / 3, 0, W / 3].forEach((x) => { chair(x, D / 2 + 0.28, 0); chair(x, -D / 2 - 0.28, 0); });
+  }
+}
+
+function vanity(K, o) {
+  const W = o.w || 1.0, D = o.d || 0.45, H = 0.78;
+  K.box(W, 0.5, D, 'wood', { y: H - 0.25 });
+  K.box(W + 0.03, 0.04, D + 0.03, 'white', { y: H + 0.02 });
+  [-1, 1].forEach((s) => K.box(W / 2 - 0.06, 0.16, 0.02, 'accent', { x: s * W / 4, y: H - 0.2, z: D / 2 }));
+  [-1, 1].forEach((s) => K.cyl(0.012, 0.012, 0.08, 'woodDark', { x: s * W / 4, y: H - 0.2, z: D / 2 + 0.02, rz: Math.PI / 2 }));
+  legs(K, W - 0.1, D - 0.08, H - 0.5, 'woodDark', 0.022);
+  // 거울
+  K.box(W * 0.7, 0.7, 0.03, 'wood', { y: H + 0.5, z: -D / 2 + 0.04 });
+  K.box(W * 0.62, 0.62, 0.01, 'glass', { y: H + 0.5, z: -D / 2 + 0.06, matOpts: { roughness: 0.1, metalness: 0.2 } });
+  // 화장품
+  K.cyl(0.035, 0.03, 0.12, 'pink', { x: -W * 0.25, y: H + 0.09, z: 0.04 });
+  K.cyl(0.03, 0.03, 0.08, 'butter', { x: -W * 0.12, y: H + 0.07, z: 0.02 });
+  // 스툴
+  K.cyl(0.16, 0.17, 0.1, 'soft', { y: 0.42, z: D / 2 + 0.35 });
+  K.cyl(0.06, 0.09, 0.36, 'woodDark', { y: 0.2, z: D / 2 + 0.35 });
+}
+
+function fridgeM(K, o) {
+  const W = o.w || 0.91, D = o.d || 0.68, H = o.h || 1.82;
+  K.box(W, H, D, 'metal', { y: H / 2 });
+  K.box(W - 0.04, H - 0.1, 0.02, 'white', { y: H / 2 + 0.02, z: D / 2 + 0.005 });
+  K.box(0.02, H - 0.14, 0.03, 'grayDeep', { y: H / 2, z: D / 2 + 0.02 });
+  [-1, 1].forEach((s) => K.cyl(0.014, 0.014, 0.6, 'charcoal', { x: s * 0.05, y: H * 0.55, z: D / 2 + 0.035 }));
+  K.box(W - 0.1, 0.28, 0.01, 'screen', { x: 0, y: 1.42, z: D / 2 + 0.02 });
+  K.box(0.05, 0.01, 0.01, 'sky', { x: 0.1, y: 1.42, z: D / 2 + 0.03, matOpts: { emissive: '#8ec9f0', emissiveIntensity: 1 } });
+  K.box(W + 0.02, 0.04, D + 0.02, 'charcoal', { y: 0.02 });
+}
+
+function laundry(K, o) {
+  const W = o.w || 0.69, D = o.d || 0.77, H = o.h || 1.9;
+  if (W > 1.05) {
+    // 병렬형
+    const each = W / 2 - 0.02;
+    [-1, 1].forEach((s) => {
+      K.box(each, 0.85, D, 'white', { x: s * (W / 4), y: 0.45 });
+      K.cyl(each * 0.32, each * 0.32, 0.03, 'screen', { x: s * (W / 4), y: 0.48, z: D / 2 + 0.01, rx: Math.PI / 2 });
+      K.cyl(each * 0.26, each * 0.26, 0.02, 'glass', { x: s * (W / 4), y: 0.48, z: D / 2 + 0.03, rx: Math.PI / 2 });
+    });
+    K.box(W, 0.05, D, 'stone', { y: 0.9 });
+    return;
+  }
+  const unit = H / 2 - 0.03;
+  [0, 1].forEach((i) => {
+    const y = 0.05 + unit / 2 + i * (unit + 0.03);
+    K.box(W, unit, D, 'white', { y });
+    K.cyl(W * 0.3, W * 0.3, 0.03, 'screen', { y: y + 0.04, z: D / 2 + 0.012, rx: Math.PI / 2 });
+    K.cyl(W * 0.24, W * 0.24, 0.02, 'glass', { y: y + 0.04, z: D / 2 + 0.03, rx: Math.PI / 2 });
+    K.box(W - 0.08, 0.06, 0.02, 'gray', { y: y + unit / 2 - 0.07, z: D / 2 + 0.012 });
+  });
+  K.box(W + 0.02, 0.04, D + 0.02, 'grayDeep', { y: 0.02 });
+}
+
+function shelves(K, o) {
+  const W = o.w || 0.8, D = o.d || 0.3, H = o.h || 1.8;
+  [-1, 1].forEach((s) => K.box(0.04, H, D, 'wood', { x: s * (W / 2 - 0.02), y: H / 2 }));
+  K.box(W, H, 0.02, 'woodDark', { y: H / 2, z: -D / 2 + 0.01 });
+  const tiers = Math.max(3, Math.round(H / 0.38));
+  const colors = ['pink', 'mint', 'butter', 'lav', 'sky', 'orange'];
+  for (let i = 0; i < tiers; i += 1) {
+    const y = 0.06 + i * ((H - 0.12) / (tiers - 1));
+    K.box(W - 0.06, 0.03, D - 0.02, 'wood', { y });
+    if (i < tiers - 1) {
+      let cx = -W / 2 + 0.1;
+      for (let b = 0; b < 3; b += 1) {
+        const bw = 0.08 + ((i + b) % 3) * 0.02;
+        K.box(bw, 0.2, D - 0.1, colors[(i * 3 + b) % colors.length], { x: cx + bw / 2, y: y + 0.12, z: 0 });
+        cx += bw + 0.02;
+      }
+    }
+  }
+}
+
+/* ───────────── 텍스처 ───────────── */
+export function tosiliTexture(index) {
+  const loader = new THREE.TextureLoader();
+  const tex = loader.load('../assets/tosili/3d-poses-100/' + String(index).padStart(3, '0') + '.png');
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+export function screenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 288;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 288);
+  g.addColorStop(0, '#2b3444');
+  g.addColorStop(1, '#4a5568');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 288);
+  x.fillStyle = 'rgba(255,255,255,0.08)';
+  for (let i = 0; i < 3; i += 1) x.fillRect(40, 60 + i * 60, 300 - i * 60, 10);
+  x.fillStyle = 'rgba(191,228,210,0.55)';
+  x.beginPath(); x.arc(400, 90, 46, 0, Math.PI * 2); x.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ───────────── 빌더 등록 ───────────── */
+const BUILDERS = {
+  'crib': crib,
+  'bumper-bed': bumperBed,
+  'daybed': daybed,
+  'baby-sofa': babySofa,
+  'changing-table': changingTable,
+  'glider': glider,
+  'nightstand': nightstand,
+  'drawer3': (K) => drawer(K, 3),
+  'drawer5': (K) => drawer(K, 5),
+  'wardrobe': wardrobeM,
+  'builtin-closet': builtinCloset,
+  'front-shelf': frontShelf,
+  'rotate-shelf': rotateShelf,
+  'toy-box': toyBox,
+  'diaper-trolley': diaperTrolley,
+  'sofa': sofaM,
+  'sofa-couch': sofaCouch,
+  'low-table': lowTable,
+  'side-table': sideTable,
+  'dining-table': diningTable,
+  'tv-console': tvConsole,
+  'adult-bed': adultBed,
+  'desk': deskM,
+  'shelves': shelves,
+  'vanity': vanity,
+  'baby-fence': babyFence,
+  'fridge': fridgeM,
+  'laundry': laundry,
+  'sterilizer': sterilizer,
+  'bottle-warmer': bottleWarmer,
+  'air-purifier': airPurifier,
+  'humidifier': humidifier,
+  'mood-light': moodLight,
+  'baby-cam': babyCam,
+  'robot-vac': robotVac,
+  'aircon': aircon,
+  'tv-wall': tvWall,
+  'tv-stand': tvStand,
+  'play-gym': playGym,
+  'jumperoo': jumperoo,
+  'bouncer': bouncer,
+  'walker': walker,
+  'tent': tent,
+  'ball-pool': ballPool,
+  'kitchen-play': kitchenPlay,
+  'slide': slide,
+  'ride-on': rideOn,
+  'tosili-doll': tosiliDoll,
+  'play-mat': playMat,
+  'round-rug': roundRug,
+  'plant': plant,
+  'wall-frame': wallFrame,
+  'mobile': mobile,
+};
+
+export function buildModel(type, toneId, opts) {
+  const g = new THREE.Group();
+  const K = new Kit(g, toneOf(toneId));
+  const fn = BUILDERS[type];
+  if (fn) fn(K, opts || {});
+  g.traverse((o) => { if (o.isMesh) o.userData.isPart = true; });
+  return g;
+}
+
+export function disposeObject(root) {
+  root.traverse((o) => {
+    if (o.isMesh) {
+      // geometry와 material은 공유 캐시라 지우지 않고 참조만 해제
+      o.geometry = null;
+      o.material = null;
+    }
+  });
+}
