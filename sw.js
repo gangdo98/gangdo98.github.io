@@ -9,9 +9,25 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-03aj';
+const VERSION = '2026-12-03ak';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o', 'tosil-pwa-2026-12-01p', 'tosil-pwa-2026-12-01q', 'tosil-pwa-2026-12-01r', 'tosil-pwa-2026-12-01s', 'tosil-pwa-2026-12-01t', 'tosil-pwa-2026-12-01u', 'tosil-pwa-2026-12-01v', 'tosil-pwa-2026-12-01w', 'tosil-pwa-2026-12-01x', 'tosil-pwa-2026-12-01z', 'tosil-pwa-2026-12-01aa', 'tosil-pwa-2026-12-01ab', 'tosil-pwa-2026-12-01ac', 'tosil-pwa-2026-12-01ad', 'tosil-pwa-2026-12-01ae', 'tosil-pwa-2026-12-01af', 'tosil-pwa-2026-12-01ag', 'tosil-pwa-2026-12-01ah', 'tosil-pwa-2026-12-01ai', 'tosil-pwa-2026-12-01aj', 'tosil-pwa-2026-12-01ao', 'tosil-pwa-2026-12-01ap', 'tosil-pwa-2026-12-01aq', 'tosil-pwa-2026-12-01ar', 'tosil-pwa-2026-12-01as', 'tosil-pwa-2026-12-01at', 'tosil-pwa-2026-12-01au', 'tosil-pwa-2026-12-01av', 'tosil-pwa-2026-12-01aw', 'tosil-pwa-2026-12-01ax', 'tosil-pwa-2026-12-01ay', 'tosil-pwa-2026-12-01az', 'tosil-pwa-2026-12-01ba', 'tosil-pwa-2026-12-01bb', 'tosil-pwa-2026-12-01bc', 'tosil-pwa-2026-12-01bd', 'tosil-pwa-2026-12-01be', 'tosil-pwa-2026-12-01bf', 'tosil-pwa-2026-12-01bg', 'tosil-pwa-2026-12-01bh', 'tosil-pwa-2026-12-01bi', 'tosil-pwa-2026-12-01bj', 'tosil-pwa-2026-12-01bk', 'tosil-pwa-2026-12-02a', 'tosil-pwa-2026-12-02b', 'tosil-pwa-2026-12-02c', 'tosil-pwa-2026-12-02d', 'tosil-pwa-2026-12-02e', 'tosil-pwa-2026-12-02f', 'tosil-pwa-2026-12-02g', 'tosil-pwa-2026-12-02h', 'tosil-pwa-2026-12-02i', 'tosil-pwa-2026-12-02j', 'tosil-pwa-2026-12-02k', 'tosil-pwa-2026-12-02r', 'tosil-pwa-2026-12-02s', 'tosil-pwa-2026-12-02t'];
+/*
+ * 다른 저장소에서 따로 배포되는 사이트. 내 캐시·화면 틀로 가로채지 않고
+ * 네트워크로 그대로 넘긴다(느린 회선에서 포털 화면이 대신 뜨는 일을 막는다).
+ */
+const PASSTHROUGH = [
+  '/tosil-dailystory_muse',
+];
+
+function isPassthrough(pathname) {
+  for (let i = 0; i < PASSTHROUGH.length; i += 1) {
+    const base = PASSTHROUGH[i];
+    if (pathname === base || pathname.indexOf(base + '/') === 0) return true;
+  }
+  return false;
+}
+
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
 const NET_TIMEOUT = 3500;
 
@@ -418,6 +434,7 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;      /* 외부 요청(Firebase·폰트·CDN·타일)은 그대로 */
   if (url.pathname.endsWith('/sw.js')) return;          /* 워커 스크립트 자체는 통과 */
+  if (isPassthrough(url.pathname)) return;              /* 다른 저장소에서 배포한 하위 사이트는 그대로 */
   if (request.headers.get('range')) return;             /* 부분 요청(영상 등)은 통과 */
 
   event.respondWith((async function () {
