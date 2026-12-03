@@ -1,0 +1,41 @@
+{
+  "name": "토실이 이모티콘",
+  "short_name": "토실이 이모티콘",
+  "description": "토실이 이모티콘 370개 — 크레용 138 · Muse 100 · 카톡 샘플 32 · 3D 100. 크게 보고 한 장씩 또는 ZIP으로 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#FAF7F1",
+  "theme_color": "#FBF6EC",
+  "categories": [
+    "lifestyle",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

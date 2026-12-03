@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="토실이 놀이방">
 <meta name="robots" content="noindex, nofollow">
-<title>토실이 놀이방 · 게임존 · 이모티콘</title>
-<meta name="description" content="토실이 놀이방 — 게임존 열한 가지 게임(토실도쿠·포켓 정렬·스도쿠·네모네모·디펜스·슈팅·점프·메모리 카드·HIT,STAY·틀린그림찾기)과 크레용 토실이 이모티콘 갤러리.">
+<title>토실이 놀이방 · 게임존</title>
+<meta name="description" content="토실이 놀이방 게임존 — 토실도쿠·포켓 정렬·스도쿠·네모네모·디펜스·슈팅·점프·메모리 카드·HIT,STAY·틀린그림찾기 열한 가지 게임.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23E4D8FB'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -20,11 +20,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261203b">
+<link rel="stylesheet" href="styles.css?v=20261203c">
+<script>
+  /* 이모티콘은 단독 페이지로 옮겼어요 — 예전 즐겨찾기(/playroom/#emoticon)로 들어오면 그쪽으로 */
+  (function () {
+    var h = (location.hash || '').replace('#', '').toLowerCase();
+    if (h === 'emoticon' || h === 'e') location.replace('/emoticon/');
+  })();
+</script>
 </head>
 <body>
 
-<div class="app">
+<div class="app" id="top">
 
   <!-- ───────── 머리 ───────── -->
   <header class="hero">
@@ -41,7 +48,7 @@
     </div>
     <p class="hero__kicker">우리 집 · 놀이</p>
     <h1 class="hero__title">토실이 놀이방</h1>
-    <p class="hero__sub">같이 놀 게임 열한 가지와 토실이 이모티콘.<br>배너를 꾹 누르면 순서도 바꿀 수 있어요.</p>
+    <p class="hero__sub">같이 놀 게임 열한 가지.<br>배너를 꾹 누르면 순서도 바꿀 수 있어요.</p>
 
     <div class="hero__stats">
       <div class="stat">
@@ -50,9 +57,9 @@
         <span class="stat__meta">지금 놀 수 있는</span>
       </div>
       <div class="stat">
-        <span class="stat__label">이모티콘</span>
-        <span class="stat__value" id="emoNum">130<span class="stat__of">+</span></span>
-        <span class="stat__meta">크레용 · Muse · 카톡 샘플 · 3D</span>
+        <span class="stat__label">같이 하기</span>
+        <span class="stat__value">2P</span>
+        <span class="stat__meta">방 코드로 둘이서</span>
       </div>
       <div class="stat">
         <span class="stat__label">오늘의 뽑기</span>
@@ -66,20 +73,6 @@
     </p>
   </header>
 
-  <!-- ───────── 탭 ───────── -->
-  <div class="controls">
-    <nav class="tabs" id="tabs" aria-label="놀이방 메뉴">
-      <button class="tab" type="button" role="tab" data-tab="games" aria-selected="true">
-        <span class="tab__icon" aria-hidden="true">🎲</span>
-        <span class="tab__text"><span class="tab__name">게임존</span></span>
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="emoticon" aria-selected="false">
-        <span class="tab__icon" aria-hidden="true">🎨</span>
-        <span class="tab__text"><span class="tab__name">이모티콘</span></span>
-      </button>
-    </nav>
-  </div>
-
   <!-- ───────── 본문 ───────── -->
   <main class="board" id="board" aria-live="polite"></main>
 
@@ -89,6 +82,8 @@
       <a href="https://gangdo98.github.io/prenatal/">태교 (동화·요가·음악)</a>
       <span aria-hidden="true">·</span>
       <a href="https://gangdo98.github.io/timeline/">타임라인</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://gangdo98.github.io/emoticon/">토실이 이모티콘</a>
       <span aria-hidden="true">·</span>
       <a href="https://gangdo98.github.io/tosil-home/">토실이 방</a>
       <span aria-hidden="true">·</span>
@@ -112,7 +107,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="data.js?v=20261203a"></script>
 <script src="gameorder.js?v=20261203a"></script>
-<script src="app.js?v=20261203c"></script>
+<script src="app.js?v=20261203d"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

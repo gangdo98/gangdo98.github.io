@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="토실이 이모티콘">
+<meta name="robots" content="noindex, nofollow">
+<title>토실이 이모티콘 — 토실이네</title>
+<meta name="description" content="토실이 이모티콘 370개 — 크레용 138 · Muse 100 · 카톡 샘플 32 · 3D 100. 크게 보고, 한 장씩 저장하거나 ZIP으로 한 번에 받아요.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F9D9E4'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261203a">
+</head>
+<body>
+
+<div class="app" id="top">
+
+  <!-- ───────── 머리 ───────── -->
+  <header class="hero">
+    <div class="hero__bg" aria-hidden="true"><img src="../assets/tosili/poses-100/013.png" alt="" width="384" height="384" decoding="async"></div>
+    <div class="hero__nav">
+      <a class="backbtn" href="../daily/" aria-label="일상생활 페이지로 돌아가기">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>일상생활</span>
+      </a>
+      <a class="homebtn" href="../" aria-label="메인 포털로 돌아가기">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+        <span>메인</span>
+      </a>
+    </div>
+    <p class="hero__kicker">우리 집 · 이모티콘</p>
+    <h1 class="hero__title">토실이 이모티콘</h1>
+    <p class="hero__sub">크레용 138 · Muse 100 · 카톡 샘플 32 · 3D 100.<br>그림을 누르면 크게 보고, ↓로 바로 저장해요.</p>
+
+    <div class="hero__stats">
+      <div class="stat">
+        <span class="stat__label">전체</span>
+        <span class="stat__value"><span id="emoNum">370</span><span class="stat__of">개</span></span>
+        <span class="stat__meta">한곳에 모았어요</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">크레용</span>
+        <span class="stat__value"><span id="crayonNum">138</span><span class="stat__of">개</span></span>
+        <span class="stat__meta">표정 · 일상 · 아기용품</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">3D</span>
+        <span class="stat__value"><span id="d3Num">100</span><span class="stat__of">개</span></span>
+        <span class="stat__meta">입체 포즈</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────── 본문 ───────── -->
+  <main class="board" id="board" aria-live="polite"></main>
+
+  <footer class="foot">
+    <p class="foot__note">토실이는 강도완 님 가족의 개인 캐릭터예요. 가족 사이트·스티커·게임에 자유롭게 써 주세요.</p>
+    <p class="foot__links">
+      <a href="../playroom/">놀이방 (게임존)</a>
+      <span aria-hidden="true">·</span>
+      <a href="../daily/">일상생활</a>
+      <span aria-hidden="true">·</span>
+      <a href="../">메인</a>
+    </p>
+  </footer>
+</div>
+
+<!-- ───────── 하단 플로팅 버튼 ───────── -->
+<a class="fab fab--top" id="fabTop" href="#top" aria-label="맨 위로">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</a>
+<a class="fab fab--home" href="../" aria-label="메인 포털로">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 10.5 12 3.4l8.4 7.1"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M9.9 20v-5.4h4.2V20"/></svg>
+</a>
+
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<script src="app.js?v=20261203a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>
