@@ -1237,6 +1237,7 @@
     { id: 'all', name: '전체' },
     { id: 'crayon', name: '크레용' },
     { id: 'muse', name: 'Muse' },
+    { id: 'kakao', name: '카톡 샘플' },
     { id: '3d', name: '3D' }
   ];
 
@@ -1259,6 +1260,9 @@
       } else if (c === 'muse' || c === 'poses_muse' || p.indexOf('poses-muse/') === 0) {
         if (/preview/i.test(p)) return;
         cat = 'muse';
+      } else if (c === 'poses_kakao' || p.indexOf('poses-kakao/') === 0) {
+        if (/preview|manifest/i.test(p)) return;
+        cat = 'kakao';
       } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
         cat = 'sticker';
@@ -1277,7 +1281,7 @@
         file: p.split('/').pop()
       });
     });
-    const rank = { poses_100: 0, muse: 1, sticker: 2, base: 3, '3d': 4 };
+    const rank = { poses_100: 0, muse: 1, kakao: 2, sticker: 3, base: 4, '3d': 5 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -1325,14 +1329,16 @@
     if (cat === 'all') return l.length;
     if (cat === '3d') return l.filter(function (it) { return it.cat === '3d'; }).length;
     if (cat === 'muse') return l.filter(function (it) { return it.cat === 'muse'; }).length;
-    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse'; }).length;
+    if (cat === 'kakao') return l.filter(function (it) { return it.cat === 'kakao'; }).length;
+    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao'; }).length;
   }
 
   function emoMatch(it, f) {
     if (!f || f === 'all') return true;
     if (f === '3d') return it.cat === '3d';
     if (f === 'muse') return it.cat === 'muse';
-    return it.cat !== '3d' && it.cat !== 'muse';
+    if (f === 'kakao') return it.cat === 'kakao';
+    return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao';
   }
 
   function emoGridHtml() {

@@ -1,0 +1,276 @@
+{
+ "name": "카톡 이모티콘 샘플 32종",
+ "count": 32,
+ "canvas": 512,
+ "format": "PNG RGBA (transparent background)",
+ "style": "crayon / oil-pastel scribble, mint body",
+ "palette": [
+  "#2F2A26",
+  "#FFFFFF",
+  "#F6C945",
+  "#F09C89",
+  "#F8F1C8",
+  "#A6DFC9",
+  "#7FC9B0",
+  "#A9D8EE"
+ ],
+ "note": "따라 그려 카카오톡 이모티콘 심사를 준비하는 샘플. 단순한 구도, 8색 팔레트, 글자는 아기 손글씨(가애·감자꽃·나눔손글씨 계열)로 합성. 글자 없는 그림 5종 포함.",
+ "poses": [
+  {
+   "id": 1,
+   "file": "001.png",
+   "name": "hello",
+   "title": "안녕!",
+   "description": "손 흔들며 방긋 인사",
+   "handwriting": "안녕!"
+  },
+  {
+   "id": 2,
+   "file": "002.png",
+   "name": "good-night",
+   "title": "잘 자~",
+   "description": "이불 덮고 스르르 잠드는 모습",
+   "handwriting": "잘 자~"
+  },
+  {
+   "id": 3,
+   "file": "003.png",
+   "name": "going-out",
+   "title": "다녀올게!",
+   "description": "가방 메고 나가며 손 흔들기",
+   "handwriting": "다녀올게!"
+  },
+  {
+   "id": 4,
+   "file": "004.png",
+   "name": "nod",
+   "title": "응응!",
+   "description": "끄덕끄덕 고개 끄덕이기",
+   "handwriting": "응응!"
+  },
+  {
+   "id": 5,
+   "file": "005.png",
+   "name": "no",
+   "title": "아니~",
+   "description": "고개 절레절레",
+   "handwriting": "아니~"
+  },
+  {
+   "id": 6,
+   "file": "006.png",
+   "name": "wait",
+   "title": "잠깐만!",
+   "description": "손바닥 내밀어 멈춤",
+   "handwriting": "잠깐만!"
+  },
+  {
+   "id": 7,
+   "file": "007.png",
+   "name": "love",
+   "title": "사랑해♡",
+   "description": "하트 껴안고 방긋",
+   "handwriting": "사랑해♡"
+  },
+  {
+   "id": 8,
+   "file": "008.png",
+   "name": "like",
+   "title": "좋아해!",
+   "description": "손끝으로 작은 하트",
+   "handwriting": "좋아해!"
+  },
+  {
+   "id": 9,
+   "file": "009.png",
+   "name": "thanks",
+   "title": "고마워!",
+   "description": "두 손 모아 고개 숙여 인사",
+   "handwriting": "고마워!"
+  },
+  {
+   "id": 10,
+   "file": "010.png",
+   "name": "sorry",
+   "title": "미안해..",
+   "description": "눈물 글썽 시무룩",
+   "handwriting": "미안해.."
+  },
+  {
+   "id": 11,
+   "file": "011.png",
+   "name": "fighting",
+   "title": "파이팅!",
+   "description": "양 주먹 불끈",
+   "handwriting": "파이팅!"
+  },
+  {
+   "id": 12,
+   "file": "012.png",
+   "name": "best",
+   "title": "최고야!",
+   "description": "엄지 척",
+   "handwriting": "최고야!"
+  },
+  {
+   "id": 13,
+   "file": "013.png",
+   "name": "laugh",
+   "title": "ㅋㅋㅋㅋ",
+   "description": "깔깔 웃기",
+   "handwriting": ""
+  },
+  {
+   "id": 14,
+   "file": "014.png",
+   "name": "cry",
+   "title": "으앙ㅠ",
+   "description": "눈물 펑펑 울기",
+   "handwriting": "으앙ㅠ"
+  },
+  {
+   "id": 15,
+   "file": "015.png",
+   "name": "sulk",
+   "title": "삐짐..",
+   "description": "볼 빵빵 뒤돌아서기",
+   "handwriting": "삐짐.."
+  },
+  {
+   "id": 16,
+   "file": "016.png",
+   "name": "shock",
+   "title": "헉?!",
+   "description": "눈 땡그래지며 깜짝",
+   "handwriting": ""
+  },
+  {
+   "id": 17,
+   "file": "017.png",
+   "name": "bored",
+   "title": "심심해..",
+   "description": "바닥에 축 늘어짐",
+   "handwriting": "심심해.."
+  },
+  {
+   "id": 18,
+   "file": "018.png",
+   "name": "proud",
+   "title": "뿌듯!",
+   "description": "허리에 손 올리고 으쓱",
+   "handwriting": "뿌듯!"
+  },
+  {
+   "id": 19,
+   "file": "019.png",
+   "name": "hungry",
+   "title": "배고파..",
+   "description": "배 만지며 꼬르륵",
+   "handwriting": "배고파.."
+  },
+  {
+   "id": 20,
+   "file": "020.png",
+   "name": "feed-me",
+   "title": "밥 줘!",
+   "description": "숟가락 들고 조르기",
+   "handwriting": "밥 줘!"
+  },
+  {
+   "id": 21,
+   "file": "021.png",
+   "name": "yum",
+   "title": "냠냠!",
+   "description": "쿠키 냠냠 먹기",
+   "handwriting": "냠냠!"
+  },
+  {
+   "id": 22,
+   "file": "022.png",
+   "name": "coffee",
+   "title": "커피 타임~",
+   "description": "머그컵 들고 여유",
+   "handwriting": "커피 타임~"
+  },
+  {
+   "id": 23,
+   "file": "023.png",
+   "name": "off-work",
+   "title": "퇴근!",
+   "description": "만세하며 점프",
+   "handwriting": "퇴근!"
+  },
+  {
+   "id": 24,
+   "file": "024.png",
+   "name": "commute",
+   "title": "출근 중..",
+   "description": "영혼 나간 눈",
+   "handwriting": "출근 중.."
+  },
+  {
+   "id": 25,
+   "file": "025.png",
+   "name": "sleepy",
+   "title": "졸려..",
+   "description": "눈 반쯤 감고 하품",
+   "handwriting": "졸려.."
+  },
+  {
+   "id": 26,
+   "file": "026.png",
+   "name": "sleeping",
+   "title": "쿨쿨..",
+   "description": "베개 베고 낮잠",
+   "handwriting": ""
+  },
+  {
+   "id": 27,
+   "file": "027.png",
+   "name": "sick",
+   "title": "아파..",
+   "description": "이마에 냉찜질",
+   "handwriting": "아파.."
+  },
+  {
+   "id": 28,
+   "file": "028.png",
+   "name": "bother",
+   "title": "귀찮아..",
+   "description": "이불 돌돌 김밥",
+   "handwriting": "귀찮아.."
+  },
+  {
+   "id": 29,
+   "file": "029.png",
+   "name": "congrats",
+   "title": "축하해!!",
+   "description": "고깔모자 쓰고 폭죽",
+   "handwriting": ""
+  },
+  {
+   "id": 30,
+   "file": "030.png",
+   "name": "wow",
+   "title": "오오 대박!",
+   "description": "눈 반짝이며 박수",
+   "handwriting": "오오 대박!"
+  },
+  {
+   "id": 31,
+   "file": "031.png",
+   "name": "curious",
+   "title": "궁금..",
+   "description": "갸우뚱 고개",
+   "handwriting": "궁금.."
+  },
+  {
+   "id": 32,
+   "file": "032.png",
+   "name": "look-at-me",
+   "title": "봐줘..♡",
+   "description": "초롱초롱 눈망울",
+   "handwriting": ""
+  }
+ ]
+}

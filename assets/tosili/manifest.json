@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 5,
+ "version": 6,
  "updated": "2026-12-03",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -42,9 +42,15 @@
    "description": "3D 토실이 표정·포즈 100종 (512×512 투명 PNG, 메신저 이모티콘·게임·UI용)",
    "manifest": "3d-poses-100/manifest.json",
    "preview": "3d-poses-100/preview-100.png"
+  },
+  "poses_kakao": {
+   "path": "poses-kakao/",
+   "count": 32,
+   "description": "카톡 이모티콘 샘플 32종 (512×512 투명 PNG, 8색 팔레트·아기 손글씨)",
+   "manifest": "poses-kakao/manifest.json"
   }
  },
- "count": 350,
+ "count": 382,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3622,6 +3628,326 @@
    "width": 512,
    "height": 512,
    "bytes": 284567
+  },
+  {
+   "path": "poses-kakao/001.png",
+   "category": "poses_kakao",
+   "title": "안녕!",
+   "description": "손 흔들며 방긋 인사 · 손글씨 '안녕!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/001.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 51538
+  },
+  {
+   "path": "poses-kakao/002.png",
+   "category": "poses_kakao",
+   "title": "잘 자~",
+   "description": "이불 덮고 스르르 잠드는 모습 · 손글씨 '잘 자~'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/002.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 41803
+  },
+  {
+   "path": "poses-kakao/003.png",
+   "category": "poses_kakao",
+   "title": "다녀올게!",
+   "description": "가방 메고 나가며 손 흔들기 · 손글씨 '다녀올게!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/003.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 59155
+  },
+  {
+   "path": "poses-kakao/004.png",
+   "category": "poses_kakao",
+   "title": "응응!",
+   "description": "끄덕끄덕 고개 끄덕이기 · 손글씨 '응응!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/004.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 50831
+  },
+  {
+   "path": "poses-kakao/005.png",
+   "category": "poses_kakao",
+   "title": "아니~",
+   "description": "고개 절레절레 · 손글씨 '아니~'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/005.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 45163
+  },
+  {
+   "path": "poses-kakao/006.png",
+   "category": "poses_kakao",
+   "title": "잠깐만!",
+   "description": "손바닥 내밀어 멈춤 · 손글씨 '잠깐만!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/006.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 59193
+  },
+  {
+   "path": "poses-kakao/007.png",
+   "category": "poses_kakao",
+   "title": "사랑해♡",
+   "description": "하트 껴안고 방긋 · 손글씨 '사랑해♡'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/007.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 48691
+  },
+  {
+   "path": "poses-kakao/008.png",
+   "category": "poses_kakao",
+   "title": "좋아해!",
+   "description": "손끝으로 작은 하트 · 손글씨 '좋아해!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/008.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 50720
+  },
+  {
+   "path": "poses-kakao/009.png",
+   "category": "poses_kakao",
+   "title": "고마워!",
+   "description": "두 손 모아 고개 숙여 인사 · 손글씨 '고마워!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/009.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 54216
+  },
+  {
+   "path": "poses-kakao/010.png",
+   "category": "poses_kakao",
+   "title": "미안해..",
+   "description": "눈물 글썽 시무룩 · 손글씨 '미안해..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/010.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 52887
+  },
+  {
+   "path": "poses-kakao/011.png",
+   "category": "poses_kakao",
+   "title": "파이팅!",
+   "description": "양 주먹 불끈 · 손글씨 '파이팅!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/011.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 56978
+  },
+  {
+   "path": "poses-kakao/012.png",
+   "category": "poses_kakao",
+   "title": "최고야!",
+   "description": "엄지 척 · 손글씨 '최고야!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/012.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47540
+  },
+  {
+   "path": "poses-kakao/013.png",
+   "category": "poses_kakao",
+   "title": "ㅋㅋㅋㅋ",
+   "description": "깔깔 웃기 · 그림만",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/013.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 44704
+  },
+  {
+   "path": "poses-kakao/014.png",
+   "category": "poses_kakao",
+   "title": "으앙ㅠ",
+   "description": "눈물 펑펑 울기 · 손글씨 '으앙ㅠ'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/014.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 50625
+  },
+  {
+   "path": "poses-kakao/015.png",
+   "category": "poses_kakao",
+   "title": "삐짐..",
+   "description": "볼 빵빵 뒤돌아서기 · 손글씨 '삐짐..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/015.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 49215
+  },
+  {
+   "path": "poses-kakao/016.png",
+   "category": "poses_kakao",
+   "title": "헉?!",
+   "description": "눈 땡그래지며 깜짝 · 그림만",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/016.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47111
+  },
+  {
+   "path": "poses-kakao/017.png",
+   "category": "poses_kakao",
+   "title": "심심해..",
+   "description": "바닥에 축 늘어짐 · 손글씨 '심심해..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/017.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 27931
+  },
+  {
+   "path": "poses-kakao/018.png",
+   "category": "poses_kakao",
+   "title": "뿌듯!",
+   "description": "허리에 손 올리고 으쓱 · 손글씨 '뿌듯!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/018.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 52671
+  },
+  {
+   "path": "poses-kakao/019.png",
+   "category": "poses_kakao",
+   "title": "배고파..",
+   "description": "배 만지며 꼬르륵 · 손글씨 '배고파..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/019.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 51557
+  },
+  {
+   "path": "poses-kakao/020.png",
+   "category": "poses_kakao",
+   "title": "밥 줘!",
+   "description": "숟가락 들고 조르기 · 손글씨 '밥 줘!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/020.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 56300
+  },
+  {
+   "path": "poses-kakao/021.png",
+   "category": "poses_kakao",
+   "title": "냠냠!",
+   "description": "쿠키 냠냠 먹기 · 손글씨 '냠냠!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/021.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 50918
+  },
+  {
+   "path": "poses-kakao/022.png",
+   "category": "poses_kakao",
+   "title": "커피 타임~",
+   "description": "머그컵 들고 여유 · 손글씨 '커피 타임~'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/022.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 50348
+  },
+  {
+   "path": "poses-kakao/023.png",
+   "category": "poses_kakao",
+   "title": "퇴근!",
+   "description": "만세하며 점프 · 손글씨 '퇴근!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/023.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47955
+  },
+  {
+   "path": "poses-kakao/024.png",
+   "category": "poses_kakao",
+   "title": "출근 중..",
+   "description": "영혼 나간 눈 · 손글씨 '출근 중..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/024.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47378
+  },
+  {
+   "path": "poses-kakao/025.png",
+   "category": "poses_kakao",
+   "title": "졸려..",
+   "description": "눈 반쯤 감고 하품 · 손글씨 '졸려..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/025.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 43654
+  },
+  {
+   "path": "poses-kakao/026.png",
+   "category": "poses_kakao",
+   "title": "쿨쿨..",
+   "description": "베개 베고 낮잠 · 그림만",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/026.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 41428
+  },
+  {
+   "path": "poses-kakao/027.png",
+   "category": "poses_kakao",
+   "title": "아파..",
+   "description": "이마에 냉찜질 · 손글씨 '아파..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/027.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 54720
+  },
+  {
+   "path": "poses-kakao/028.png",
+   "category": "poses_kakao",
+   "title": "귀찮아..",
+   "description": "이불 돌돌 김밥 · 손글씨 '귀찮아..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/028.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 34763
+  },
+  {
+   "path": "poses-kakao/029.png",
+   "category": "poses_kakao",
+   "title": "축하해!!",
+   "description": "고깔모자 쓰고 폭죽 · 그림만",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/029.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 56168
+  },
+  {
+   "path": "poses-kakao/030.png",
+   "category": "poses_kakao",
+   "title": "오오 대박!",
+   "description": "눈 반짝이며 박수 · 손글씨 '오오 대박!'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/030.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 60555
+  },
+  {
+   "path": "poses-kakao/031.png",
+   "category": "poses_kakao",
+   "title": "궁금..",
+   "description": "갸우뚱 고개 · 손글씨 '궁금..'",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/031.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47244
+  },
+  {
+   "path": "poses-kakao/032.png",
+   "category": "poses_kakao",
+   "title": "봐줘..♡",
+   "description": "초롱초롱 눈망울 · 그림만",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao/032.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 47629
   }
  ]
 }
