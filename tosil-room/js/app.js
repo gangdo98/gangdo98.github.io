@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { buildModel, TONES, tosiliTexture, screenTexture } from './models.js';
-import { CATALOG, ITEM_BY_ID, PRESETS } from './catalog.js';
-import { buildHouse, ROOMS, AREAS, HOUSE, to3D, toPlan } from './house.js';
+import { CATALOG, ITEM_BY_ID } from './catalog.js';
+import { buildHouse, ROOMS, AREAS, HOUSE, WALLS, to3D, toPlan } from './house.js';
 import { createLayoutSync } from './sync.js';
 
 const SAVE_KEY = 'tosil-house-v1';
@@ -19,13 +19,23 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 let uidSeq = 1;
 const uid = () => 'i' + (uidSeq++);
 
+/* 첫 진입(로컬·Firebase 데이터 없음) 기본 배치 — 추천 배치 없이 최소한만 */
+const K = Math.PI / 2;
+const DEFAULT_ITEMS = [
+  ['sofa', 6.9, 1.5, -K, 'soft'],
+  ['low-table', 5.25, 1.45, 0, 'natural'],
+  ['tv-wall', 3.82, 1.4, K, 'natural'],
+  ['adult-bed', 1.78, 3.58, 0, 'natural'],
+  ['crib', 9.66, 1.0, -K, 'natural'],
+];
+
 function entryFromTuple(t) {
   const def = ITEM_BY_ID[t[0]];
   if (!def) return null;
   const [x, z] = to3D(t[1], t[2]);
   const e = {
     uid: uid(), type: t[0], x, z, rot: t[3] || 0,
-    tone: t[4] || 'natural', mirror: false,
+    tone: t[4] || 'natural', mirror: false, locked: false,
     w: def.w, d: def.d, h: def.h,
   };
   if (def.wall) e.y = def.mountY;
@@ -35,8 +45,8 @@ function entryFromTuple(t) {
 
 function defaultState() {
   return {
-    v: 1, preset: 'full', snap: false, wallMode: 'cut', view: '3d', area: 'all',
-    items: PRESETS[0].items.map(entryFromTuple).filter(Boolean),
+    v: 1, snap: false, wallMode: 'cut', view: '3d', area: 'all',
+    items: DEFAULT_ITEMS.map(entryFromTuple).filter(Boolean),
   };
 }
 
@@ -51,6 +61,7 @@ function normalizeItems(arr) {
     if (!e.h) e.h = def.h;
     if (e.rot == null) e.rot = 0;
     e.mirror = !!e.mirror;
+    e.locked = !!e.locked;
     return e;
   });
 }
@@ -65,6 +76,7 @@ function packItems() {
       w: r3(it.w), d: r3(it.d), h: r3(it.h),
     };
     if (it.mirror) p.m = 1;
+    if (it.locked) p.lk = 1;
     if (it.y != null) p.y = r3(it.y);
     return p;
   });
@@ -73,7 +85,7 @@ function packItems() {
 function unpackItems(arr) {
   return normalizeItems((arr || []).map((p) => ({
     type: p.t, x: p.x, z: p.z, rot: p.r, tone: p.tn, mirror: !!p.m,
-    w: p.w, d: p.d, h: p.h, y: p.y,
+    w: p.w, d: p.d, h: p.h, y: p.y, locked: !!p.lk,
   })));
 }
 
@@ -230,12 +242,20 @@ function frameTexture(pose) {
 
 let tempFullWalls = false;
 let houseEye = false;      // 지금 집 벽이 아이레벨용 반투명으로 지어졌는지
+let houseAlpha = 1;        // 지금 벽 불투명도 (2D 1 · 3D 0.55 · 아이레벨 0.42)
+function wallAlphaFor(view) {
+  if (view === '2d') return 1;
+  if (view === 'eye') return 0.42;
+  return 0.55;
+}
 function rebuildHouse() {
   scene.remove(houseGroup);
   houseGroup.traverse((o) => { if (o.isMesh) { o.geometry = null; o.material = null; } });
   const eye = state.view === 'eye';
-  houseGroup = buildHouse({ fullWalls: state.wallMode === 'full' || tempFullWalls, translucent: eye });
+  const alpha = wallAlphaFor(state.view);
+  houseGroup = buildHouse({ fullWalls: state.wallMode === 'full' || tempFullWalls, translucent: alpha < 1, wallAlpha: alpha });
   houseEye = eye;
+  houseAlpha = alpha;
   scene.add(houseGroup);
 }
 
@@ -272,6 +292,110 @@ function itemDims(def, entry) {
   };
 }
 
+/* ══════════════ 실제 벽면 — 방마다 존재하는 벽 (벽걸이 가구가 붙는 면) ══════════════
+   ─ ROOMS의 방 사각형 네 변 중 WALLS에 실제 벽이 있는 변만 벽면으로 인정한다.
+     거실의 북쪽처럼 주방과 트인 경계는 벽이 없으므로 빠진다.
+   ─ face: 벽 안쪽 면의 평면 좌표. rot: 가구 정면(+z)이 방 안쪽을 보는 회전각. */
+const FACE_CACHE = {};
+const FACE_ROT = { south: Math.PI, north: 0, west: Math.PI / 2, east: -Math.PI / 2 };
+
+function edgeWall(q, side) {
+  const horiz = side === 'south' || side === 'north';
+  const edge = horiz ? (side === 'south' ? q[1] : q[3]) : (side === 'west' ? q[0] : q[2]);
+  const lo = horiz ? q[0] : q[1];
+  const hi = horiz ? q[2] : q[3];
+  const cen = horiz ? (q[1] + q[3]) / 2 : (q[0] + q[2]) / 2;
+  let best = null;
+  WALLS.forEach((w) => {
+    const wh = Math.abs(w.y2 - w.y1) < 1e-6;
+    if (wh !== horiz) return;
+    const wc = wh ? w.y1 : w.x1;
+    if (Math.abs(wc - edge) > 0.14) return;
+    const wlo = wh ? Math.min(w.x1, w.x2) : Math.min(w.y1, w.y2);
+    const whi = wh ? Math.max(w.x1, w.x2) : Math.max(w.y1, w.y2);
+    const ov = Math.min(hi, whi) - Math.max(lo, wlo);
+    if (ov < 0.35) return;
+    if (!best || ov > best.ov) best = { w, ov };
+  });
+  if (!best) return null;
+  const t = best.w.t || 0.1;
+  const face = horiz
+    ? (cen > best.w.y1 ? best.w.y1 + t / 2 : best.w.y1 - t / 2)
+    : (cen > best.w.x1 ? best.w.x1 + t / 2 : best.w.x1 - t / 2);
+  return { side, horiz, face, rot: FACE_ROT[side], lo, hi, rect: q };
+}
+
+function roomFaces(room) {
+  if (!room) return [];
+  if (FACE_CACHE[room.id]) return FACE_CACHE[room.id];
+  const out = [];
+  room.rects.forEach((q) => {
+    ['south', 'north', 'west', 'east'].forEach((side) => {
+      const f = edgeWall(q, side);
+      if (f) out.push(f);
+    });
+  });
+  FACE_CACHE[room.id] = out;
+  return out;
+}
+
+function faceDistance(f, X, Y) {
+  const along = f.horiz ? X : Y;
+  const a = Math.max(f.lo, Math.min(f.hi, along));
+  const across = (f.horiz ? Y : X) - f.face;
+  return Math.hypot(across, along - a);
+}
+
+function nearestFace(faces, X, Y) {
+  let best = null;
+  faces.forEach((f) => {
+    const d = faceDistance(f, X, Y);
+    if (!best || d < best.d) best = { f, d, along: f.horiz ? X : Y };
+  });
+  return best;
+}
+
+/* 벽면에 붙이기 — 벽을 따라 along(평면 좌표) 위치에, 가구 등면이 벽에 닿도록 */
+function placeOnFace(entry, f, along) {
+  const def = ITEM_BY_ID[entry.type];
+  if (!def) return;
+  const w = entry.w || def.w, d = entry.d || def.d;
+  const half = w / 2 + 0.04;
+  const span = f.hi - f.lo;
+  const a = span > half * 2 ? Math.max(f.lo + half, Math.min(f.hi - half, along)) : (f.lo + f.hi) / 2;
+  const inward = d / 2 + 0.01;
+  let X, Y;
+  if (f.horiz) {
+    X = a; Y = f.side === 'south' ? f.face + inward : f.face - inward;
+  } else {
+    Y = a; X = f.side === 'west' ? f.face + inward : f.face - inward;
+  }
+  const [nx, nz] = to3D(X, Y);
+  entry.x = nx; entry.z = nz; entry.rot = f.rot;
+  entry.y = Math.min(def.mountY || 1.1, state.wallMode === 'full' ? 1.9 : 1.15);
+}
+
+/* 벽걸이 가구를 같은 방의 다음(±1) 벽면으로 옮긴다 — rotate 버튼으로 방향 확인 */
+function cycleWallFace(entry, dir) {
+  const hit = roomHit(entry.x, entry.z) || nearestRoom(entry.x, entry.z);
+  const faces = hit ? roomFaces(hit.room) : [];
+  if (faces.length < 2) return false;
+  const norm = (a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const order = faces.slice().sort((a, b) => norm(a.rot) - norm(b.rot));
+  let cur = order.findIndex((f) => Math.abs(norm(f.rot) - norm(entry.rot || 0)) < 0.05);
+  if (cur < 0) cur = 0;
+  const nf = order[(cur + dir + order.length) % order.length];
+  const [X, Y] = toPlan(entry.x, entry.z);
+  placeOnFace(entry, nf, nf.horiz ? X : Y);
+  return true;
+}
+
+function facingName(rot) {
+  const n = ((rot || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  const a = Math.round(n / (Math.PI / 2)) % 4;
+  return ['남쪽', '동쪽', '북쪽', '서쪽'][a];
+}
+
 function halfExtents(def, entry) {
   const { w, d } = itemDims(def, entry);
   const c = Math.abs(Math.cos(entry.rot || 0)), s = Math.abs(Math.sin(entry.rot || 0));
@@ -287,6 +411,10 @@ function clampEntry(entry) {
   const rect = hit.rect;
   if (def.wall) {
     const [X, Y] = toPlan(entry.x, entry.z);
+    const faces = roomFaces(hit.room);
+    const pf = faces.length ? nearestFace(faces, X, Y) : null;
+    if (pf) { placeOnFace(entry, pf.f, pf.along); return; }
+    /* 실제 벽면을 못 찾은 경우(방 사각형만 있는 예외) 옛 방식대로 경계에 붙인다 */
     const dists = [
       { side: 'south', d: Math.abs(Y - rect[1]), pos: [X, rect[1]] },
       { side: 'north', d: Math.abs(rect[3] - Y), pos: [X, rect[3]] },
@@ -345,6 +473,36 @@ function modelOpts(entry) {
   return opts;
 }
 
+/* 잠금 배지 텍스처 (이모지 대신 직접 그린 자물쇠) */
+let lockTex = null;
+function lockMarkerTexture() {
+  if (lockTex) return lockTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 128, 128);
+  x.fillStyle = 'rgba(255,251,242,.95)';
+  x.beginPath(); x.arc(64, 64, 57, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#c98a2e'; x.lineWidth = 6; x.stroke();
+  x.strokeStyle = '#e0a13c'; x.lineWidth = 11; x.lineCap = 'round';
+  x.beginPath(); x.arc(64, 58, 19, Math.PI, 0); x.stroke();
+  const rr = 11, bx = 34, by = 60, bw = 60, bh = 46;
+  x.fillStyle = '#e0a13c';
+  x.beginPath();
+  x.moveTo(bx + rr, by);
+  x.arcTo(bx + bw, by, bx + bw, by + bh, rr);
+  x.arcTo(bx + bw, by + bh, bx, by + bh, rr);
+  x.arcTo(bx, by + bh, bx, by, rr);
+  x.arcTo(bx, by, bx + bw, by, rr);
+  x.closePath(); x.fill();
+  x.fillStyle = 'rgba(96,60,12,.55)';
+  x.beginPath(); x.arc(64, 78, 6, 0, Math.PI * 2); x.fill();
+  x.fillRect(61, 82, 6, 13);
+  lockTex = new THREE.CanvasTexture(c);
+  lockTex.colorSpace = THREE.SRGBColorSpace;
+  return lockTex;
+}
+
 function addItemObject(entry) {
   const def = ITEM_BY_ID[entry.type];
   if (!def) return null;
@@ -354,6 +512,18 @@ function addItemObject(entry) {
   if (!def.param) model.scale.set(dims.w / def.w, dims.h / def.h, dims.d / def.d);
   if (entry.mirror) model.scale.x *= -1;
   root.add(model);
+  /* 잠금 표시 — 가구 위에 작은 자물쇠 배지 */
+  if (entry.locked) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: lockMarkerTexture(), transparent: true, depthTest: false, depthWrite: false,
+    }));
+    const top = def.wall ? dims.h / 2 + 0.24 : dims.h + 0.24;
+    sp.position.set(0, top, 0);
+    sp.scale.set(0.3, 0.3, 1);
+    sp.renderOrder = 24;
+    sp.userData.lockBadge = true;
+    root.add(sp);
+  }
   root.position.set(entry.x, def.wall ? (entry.y == null ? def.mountY : entry.y) : 0, entry.z);
   root.rotation.y = entry.rot || 0;
   root.userData.uid = entry.uid;
@@ -439,7 +609,7 @@ function placeItem(type) {
   if (eyeReadOnly()) return null;
   pushUndo();
   const entry = {
-    uid: uid(), type, x: 0, z: 0, rot: 0, tone: 'natural', mirror: false,
+    uid: uid(), type, x: 0, z: 0, rot: 0, tone: 'natural', mirror: false, locked: false,
     w: def.w, d: def.d, h: def.h,
   };
   const roomId = currentRoomId();
@@ -491,7 +661,19 @@ function rotateSelected(delta) {
   if (!selectedUid) return;
   const e = findEntry(selectedUid);
   if (!e) return;
-  if (ITEM_BY_ID[e.type].wall) { toast('벽걸이 가구는 벽에 고정돼요', '', null); return; }
+  if (ITEM_BY_ID[e.type].wall) {
+    /* 벽걸이: rotate 버튼으로 같은 방의 다음 벽면으로 옮겨 방향을 확인한다 */
+    if (!cycleWallFace(e, delta > 0 ? 1 : -1)) { toast('벽걸이 가구는 벽에 고정돼요', '', null); return; }
+    const o = objects.get(e.uid);
+    if (o) {
+      o.root.rotation.y = e.rot;
+      o.root.position.set(e.x, e.y, e.z);
+    }
+    updateSelectionVisual();
+    save();
+    toast('벽면을 옮겼어요 · 화면이 ' + facingName(e.rot) + '을 봐요', '', null);
+    return;
+  }
   e.rot = (e.rot || 0) + delta;
   clampEntry(e);
   const o = objects.get(e.uid);
@@ -501,6 +683,17 @@ function rotateSelected(delta) {
   }
   updateSelectionVisual();
   save();
+}
+
+function toggleLock() {
+  if (!selectedUid) return;
+  const e = findEntry(selectedUid);
+  if (!e) return;
+  e.locked = !e.locked;
+  refreshItem(e.uid);
+  select(e.uid);
+  save();
+  toast(e.locked ? '🔒 위치를 잠갔어요 · 이제 끌어도 움직이지 않아요' : '🔓 잠금을 풀었어요', '', null);
 }
 
 function mirrorSelected() {
@@ -572,6 +765,9 @@ function updateSelectionVisual() {
   selBox.box.copy(tmpBox).expandByScalar(0.02);
   selBox.updateMatrixWorld(true);
   const def = ITEM_BY_ID[o.entry.type];
+  const locked = !!o.entry.locked;
+  selBox.material.color.set(locked ? 0xd79a35 : 0x5aa886);
+  selRing.material.color.set(locked ? 0xd79a35 : 0x5aa886);
   const { w, d } = itemDims(def, o.entry);
   const r = Math.max(w, d) * 0.62;
   selRing.scale.set(r / 0.5, r / 0.5, 1);
@@ -614,8 +810,14 @@ function updateToolbar() {
   const def = ITEM_BY_ID[e.type];
   const dims = itemDims(def, e);
   toolbar.hidden = false;
-  selname.textContent = def.name;
+  selname.textContent = (e.locked ? '🔒 ' : '') + def.name;
   seldim.textContent = fmtCm(dims.w) + ' × ' + fmtCm(dims.d) + ' × ' + fmtCm(dims.h) + ' cm';
+  const lockBtn = toolbar.querySelector('[data-act="lock"]');
+  if (lockBtn) {
+    lockBtn.classList.toggle('on', !!e.locked);
+    lockBtn.setAttribute('aria-pressed', e.locked ? 'true' : 'false');
+    lockBtn.title = e.locked ? '잠금 풀기 (지금은 이동 잠김)' : '위치 잠금';
+  }
   tonesEl.hidden = !tonesOpen;
   sizepanel.hidden = !sizeOpen;
   if (tonesOpen) renderTones(e);
@@ -682,6 +884,7 @@ toolbar.addEventListener('click', (ev) => {
   if (act === 'rot-45') rotateSelected(-Math.PI / 4);
   else if (act === 'rot+45') rotateSelected(Math.PI / 4);
   else if (act === 'mirror') mirrorSelected();
+  else if (act === 'lock') toggleLock();
   else if (act === 'tone') { tonesOpen = !tonesOpen; sizeOpen = false; updateToolbar(); }
   else if (act === 'size') { sizeOpen = !sizeOpen; tonesOpen = false; updateToolbar(); }
   else if (act === 'dup') duplicateSelected();
@@ -820,6 +1023,11 @@ function view3D(instant) {
   movePersp(out.pos, out.tgt, instant);
 }
 
+function resetView() {
+  if (state.view === '2d') { fitOrtho(); return; }
+  if (state.view === 'eye') viewEye(false); else view3D(false);
+}
+
 function viewEye(instant) {
   const a = state.area === 'all' ? 'living' : state.area;
   const room = ROOMS.find((r) => r.id === a) || ROOMS[4];
@@ -881,6 +1089,7 @@ function tickTween(dt) {
 }
 
 function fitOrtho() {
+  planRoll = 0;
   const a = aspect();
   const fr = freeRect();
   const W = window.innerWidth, H = window.innerHeight;
@@ -916,18 +1125,22 @@ function setView(mode, instant) {
   if (mode !== 'eye' && camera.fov !== 42) { camera.fov = 42; camera.updateProjectionMatrix(); }
   const wantFull = mode === 'eye';
   const wantEye = mode === 'eye';
-  if (wantFull !== tempFullWalls || wantEye !== houseEye) {
+  const wantAlpha = wallAlphaFor(mode);
+  if (wantFull !== tempFullWalls || wantEye !== houseEye || wantAlpha !== houseAlpha) {
     tempFullWalls = wantFull;
     rebuildHouse();
   }
   const panelEl = document.getElementById('panel');
+  const panelGone = panelEl.classList.contains('gone');
   if (mode === 'eye') {
-    panelEl.dataset.prevCollapsed = panelEl.classList.contains('collapsed') ? '1' : '';
-    panelEl.classList.add('collapsed');
-    document.getElementById('panelToggle').textContent = '⌃';
+    if (!panelGone) {
+      panelEl.dataset.prevCollapsed = panelEl.classList.contains('collapsed') ? '1' : '';
+      panelEl.classList.add('collapsed');
+      document.getElementById('panelToggle').textContent = '숨기기 ⌄';
+    }
   } else if (panelEl.dataset.prevCollapsed !== undefined) {
     if (panelEl.dataset.prevCollapsed !== '1') panelEl.classList.remove('collapsed');
-    document.getElementById('panelToggle').textContent = panelEl.classList.contains('collapsed') ? '⌃' : '⌄';
+    document.getElementById('panelToggle').textContent = '숨기기 ⌄';
     delete panelEl.dataset.prevCollapsed;
   }
   if (is2d) {
@@ -979,10 +1192,74 @@ function focusArea(id) {
 
 $$('#areaTabs button').forEach((b) => { b.onclick = () => focusArea(b.dataset.area); });
 $$('#viewbar [data-view]').forEach((b) => { b.onclick = () => setView(b.dataset.view, false); });
-$('#btnResetView').onclick = () => {
-  if (state.view === '2d') { fitOrtho(); return; }
-  if (state.view === 'eye') viewEye(false); else view3D(false);
-};
+$('#btnResetView').onclick = () => resetView();
+
+/* ══════════════ 한 손 카메라 패드 — 상하좌우 이동·회전 ══════════════ */
+var planRoll = 0;
+const padHold = { x: 0, y: 0, rot: 0, timer: null };
+
+function camPan(dx, dy) {
+  const cam = activeCamera();
+  const ctl = state.view === '2d' ? controls2D : controls;
+  cam.updateMatrixWorld();
+  const dist = cam.position.distanceTo(ctl.target);
+  const k = state.view === '2d'
+    ? ((orthoCam.top - orthoCam.bottom) / Math.max(0.5, orthoCam.zoom)) * 0.05
+    : Math.max(0.1, dist * 0.05);
+  const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+  const move = new THREE.Vector3().addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  cam.position.add(move);
+  ctl.target.add(move);
+  ctl.update();
+}
+function applyPlanRoll() {
+  const t = controls2D.target;
+  orthoCam.up.set(Math.sin(planRoll), 0, -Math.cos(planRoll));
+  orthoCam.position.set(t.x, 30, t.z + 0.001);
+  orthoCam.lookAt(t);
+  controls2D.update();
+}
+function camRotate(dir) {
+  if (state.view === '2d') {
+    planRoll = (planRoll + dir * Math.PI / 2) % (Math.PI * 2);
+    applyPlanRoll();
+    return;
+  }
+  const cam = activeCamera();
+  tween = null;
+  const off = cam.position.clone().sub(controls.target);
+  const r = Math.hypot(off.x, off.z) || 0.001;
+  const a = Math.atan2(off.x, off.z) + dir * 0.18;
+  off.x = Math.sin(a) * r;
+  off.z = Math.cos(a) * r;
+  cam.position.copy(controls.target).add(off);
+  cam.lookAt(controls.target);
+  controls.update();
+}
+function padStep(mul) {
+  if (padHold.x || padHold.y) camPan(padHold.x * mul, padHold.y * mul);
+  if (padHold.rot) camRotate(padHold.rot * mul);
+}
+function padStop() {
+  if (padHold.timer) { clearInterval(padHold.timer); padHold.timer = null; }
+  padHold.x = 0; padHold.y = 0; padHold.rot = 0;
+}
+function padStart(btn) {
+  padStop();
+  const pan = btn.dataset.pan;
+  padHold.x = pan === 'left' ? -1 : (pan === 'right' ? 1 : 0);
+  padHold.y = pan === 'up' ? 1 : (pan === 'down' ? -1 : 0);
+  padHold.rot = Number(btn.dataset.rot) || 0;
+  padStep(1);             /* 짧게 탭해도 한 칸씩 움직이게 */
+  padHold.timer = setInterval(() => padStep(0.42), 60);   /* 길게 누르면 부드럽게 계속 */
+}
+$$('#campad button').forEach((b) => {
+  if (b.dataset.cam === 'reset') { b.onclick = () => resetView(); return; }
+  b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); padStart(b); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, padStop));
+});
+window.addEventListener('blur', padStop);
 
 /* ══════════════ 자석(스냅) — 벽·다른 가구 옆면에 딱 붙기 ══════════════ */
 const snapGroup = new THREE.Group();
@@ -1006,6 +1283,25 @@ function addSnapGuide(X1, Y1, X2, Y2) {
   if (Math.hypot(x2 - x1, z2 - z1) < 0.02) return;
   const g = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(x1, 0.06, z1), new THREE.Vector3(x2, 0.06, z2),
+  ]);
+  const line = new THREE.Line(g, snapLineMat);
+  line.renderOrder = 18;
+  snapGroup.add(line);
+}
+
+/* 벽걸이 가구가 붙은 벽면을 가구 높이에 가이드로 */
+function addWallGuide(entry, f) {
+  const def = ITEM_BY_ID[entry.type];
+  if (!def) return;
+  const half = (entry.w || def.w) / 2;
+  const [X, Y] = toPlan(entry.x, entry.z);
+  const a = f.horiz ? X : Y;
+  const y = entry.y || 0;
+  let p1, p2;
+  if (f.horiz) { p1 = to3D(a - half, f.face); p2 = to3D(a + half, f.face); }
+  else { p1 = to3D(f.face, a - half); p2 = to3D(f.face, a + half); }
+  const g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(p1[0], y, p1[1]), new THREE.Vector3(p2[0], y, p2[1]),
   ]);
   const line = new THREE.Line(g, snapLineMat);
   line.renderOrder = 18;
@@ -1243,15 +1539,19 @@ renderer.domElement.addEventListener('pointerdown', (ev) => {
   if (!entry) return;
   const def = ITEM_BY_ID[entry.type];
   select(hitUid);
+  if (entry.locked) {
+    toast('🔒 잠긴 가구예요 · 잠금을 풀고 이동하세요', '', null);
+    return;
+  }
   if (state.view === '2d') controls2D.enabled = false; else controls.enabled = false;
-  const plane = def.wall
-    ? new THREE.Plane(new THREE.Vector3(0, 0, 1), -entry.z)
-    : new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const plane = groundPlane;
   raycaster.setFromCamera(pointer, activeCamera());
   const p = new THREE.Vector3();
   raycaster.ray.intersectPlane(plane, p);
+  const home = roomHit(entry.x, entry.z) || nearestRoom(entry.x, entry.z);
   drag = {
     uid: hitUid, mode: def.wall ? 'wall' : 'floor',
+    roomId: home ? home.room.id : null,
     offset: p ? new THREE.Vector3(entry.x - p.x, (entry.y || 0) - p.y, entry.z - p.z) : new THREE.Vector3(),
     moved: false,
   };
@@ -1280,18 +1580,36 @@ function onPointerMove(ev) {
       const o = objects.get(drag.uid);
       if (o) o.root.position.set(entry.x, 0, entry.z);
     } else {
-      // 벽걸이: 벽을 따라 좌우로만 이동
-      const alongX = Math.abs(Math.cos(entry.rot)) > 0.5;
-      if (alongX) {
-        let nx = p.x + drag.offset.x;
-        if (state.snap) nx = Math.round(nx / 0.1) * 0.1;
-        entry.x = nx;
+      // 벽걸이: 바닥 평면(XZ)을 따라 끌고, 지금 방의 실제 벽면 중 가장 가까운 벽에 스냅
+      if (!raycaster.ray.intersectPlane(groundPlane, p)) return;
+      const [pX, pY] = toPlan(p.x, p.z);
+      const hitRoom = roomHit(p.x, p.z) || nearestRoom(p.x, p.z);
+      const ids = [];
+      if (drag.roomId) ids.push(drag.roomId);
+      if (hitRoom && hitRoom.room.id !== drag.roomId) ids.push(hitRoom.room.id);
+      let best = null;
+      ids.forEach((id) => {
+        const r = ROOMS.find((x) => x.id === id);
+        const f = nearestFace(roomFaces(r), pX, pY);
+        if (f && (!best || f.d < best.d)) best = f;
+      });
+      clearSnapGuides();
+      if (best) {
+        placeOnFace(entry, best.f, best.along);
+        addWallGuide(entry, best.f);
       } else {
-        let nz = p.z + drag.offset.z;
-        if (state.snap) nz = Math.round(nz / 0.1) * 0.1;
-        entry.z = nz;
+        const alongX = Math.abs(Math.cos(entry.rot)) > 0.5;
+        if (alongX) {
+          let nx = p.x + drag.offset.x;
+          if (state.snap) nx = Math.round(nx / 0.1) * 0.1;
+          entry.x = nx;
+        } else {
+          let nz = p.z + drag.offset.z;
+          if (state.snap) nz = Math.round(nz / 0.1) * 0.1;
+          entry.z = nz;
+        }
+        clampEntry(entry);
       }
-      clampEntry(entry);
       const o = objects.get(drag.uid);
       if (o) o.root.position.set(entry.x, entry.y, entry.z);
     }
@@ -1350,16 +1668,24 @@ $$('#cats [data-cat]').forEach((b) => {
     renderGrid();
   };
 });
-$('#panelToggle').onclick = () => {
+/* 하단 패널 전체(저장 바 + 카테고리 + 카탈로그) 숨기기 / 보이기 */
+function setPanelHidden(hidden) {
   const p = $('#panel');
-  p.classList.toggle('collapsed');
-  $('#panelToggle').textContent = p.classList.contains('collapsed') ? '⌃' : '⌄';
+  p.classList.toggle('gone', hidden);
+  p.classList.remove('collapsed');
+  document.body.classList.toggle('panel-gone', hidden);
+  $('#panelShow').hidden = !hidden;
+  $('#panelToggle').textContent = '숨기기 ⌄';
   setTimeout(() => {
     computeShift();
-    if (state.view === '2d') fitOrtho(); else if (state.view === '3d') view3D(false);
+    if (state.view === '2d') fitOrtho();
+    else if (state.view === 'eye') viewEye(false);
+    else view3D(false);
     applyProjection();
-  }, 260);
-};
+  }, 80);
+}
+$('#panelToggle').onclick = () => setPanelHidden(true);
+$('#panelShow').onclick = () => setPanelHidden(false);
 
 function generateThumbnails() {
   let tr;
@@ -1402,33 +1728,7 @@ function generateThumbnails() {
   if (tr.forceContextLoss) tr.forceContextLoss();
 }
 
-/* ══════════════ UI: 프리셋·설정 ══════════════ */
-const presetsEl = $('#presets');
-function renderPresets() {
-  presetsEl.innerHTML = '';
-  PRESETS.forEach((p) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = p.name;
-    b.title = p.desc;
-    b.className = state.preset === p.id ? 'on' : '';
-    b.onclick = () => loadPreset(p);
-    presetsEl.appendChild(b);
-  });
-}
-
-function loadPreset(p) {
-  if (eyeReadOnly()) return;
-  pushUndo();
-  state.items = p.items.map(entryFromTuple).filter(Boolean);
-  state.preset = p.id;
-  normalizeAll();
-  rebuildItems();
-  renderPresets();
-  save();
-  toast('「' + p.name + '」을 불러왔어요', '되돌리기', undo);
-}
-
+/* ══════════════ UI: 설정 ══════════════ */
 function syncSettings() {
   $$('#wallChips button').forEach((b) => b.classList.toggle('on', b.dataset.wall === state.wallMode));
   $('#snapSwitch').checked = !!state.snap;
@@ -1768,6 +2068,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'd' || e.key === 'D') duplicateSelected();
   else if (e.key.startsWith('Arrow')) {
     e.preventDefault();
+    if (e2.locked) { toast('🔒 잠긴 가구예요 · 잠금을 풀고 이동하세요', '', null); return; }
     const step = e.shiftKey ? 0.1 : 0.02;
     if (e.key === 'ArrowLeft') e2.x -= step;
     if (e.key === 'ArrowRight') e2.x += step;
@@ -1793,7 +2094,6 @@ function boot() {
   normalizeAll();
   rebuildItems();
   renderGrid();
-  renderPresets();
   syncSettings();
   $$('#areaTabs button').forEach((b) => b.classList.toggle('on', b.dataset.area === state.area));
   $$('#viewbar [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
@@ -1812,12 +2112,13 @@ function boot() {
 boot();
 
 /* 테스트·디버그 */
-window.__PRESETS = PRESETS;
 window.TOSIL = {
   state, scene, camera, orthoCam, renderer, controls, controls2D,
-  placeItem, select, deselect, deleteSelected, rotateSelected, mirrorSelected, setTone, applySize,
-  loadPreset, focusArea, setView, snapshotCanvas, rebuildItems, rebuildHouse, clampEntry,
-  to3D, toPlan, ROOMS, AREAS,
+  placeItem, select, deselect, deleteSelected, rotateSelected, mirrorSelected, setTone, applySize, toggleLock,
+  focusArea, setView, snapshotCanvas, rebuildItems, rebuildHouse, clampEntry,
+  to3D, toPlan, ROOMS, AREAS, WALLS,
+  roomFaces: (id) => roomFaces(ROOMS.find((r) => r.id === id)),
+  nearestFace, placeOnFace, cycleWallFace, facingName,
   items: () => state.items,
   objects,
   undo,
@@ -1839,6 +2140,8 @@ window.TOSIL = {
     return out;
   },
   rendererInfo: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
+  wallAlpha: () => houseAlpha,
+  setPanelHidden,
   CATALOG, testBuild: (id) => { const d = ITEM_BY_ID[id]; const g = buildModel(id, 'natural', { w: d.w, d: d.d, h: d.h, screenTex: SCREEN, frameTex: frameTexture(POSES[0]) }); return !!g; },
   ready: true,
 };

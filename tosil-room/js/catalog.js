@@ -4,8 +4,6 @@ export const CAT_LABEL = {
   all: '전체', furniture: '가구', appliance: '가전', toy: '장난감', prop: '소품',
 };
 
-const K = Math.PI / 2;
-
 export const CATALOG = [
   /* ── 가구: 아기방 ── */
   { id: 'crib', name: '아기 원목 침대', cat: 'furniture', w: 1.44, d: 0.78, h: 0.96, emoji: '🛏️', range: { w: [0.9, 1.7], d: [0.6, 0.9] } },
@@ -63,6 +61,7 @@ export const CATALOG = [
 
   /* ── 가구: 추가 요청 (2026-12-03) ── */
   { id: 'sofa-square', name: '정사각형 소파', cat: 'furniture', w: 0.95, d: 0.95, h: 0.72, emoji: '🛋️', param: true, range: { w: [0.6, 4.0], d: [0.6, 4.0], h: [0.6, 0.95] } },
+  { id: 'sofa-armless', name: '모듈 소파 (팔걸이 없음)', cat: 'furniture', w: 0.95, d: 0.95, h: 0.72, emoji: '🛋️', param: true, range: { w: [0.6, 4.0], d: [0.6, 4.0], h: [0.6, 0.95] } },
   { id: 'dining-table-only', name: '식탁 (단독)', cat: 'furniture', w: 1.4, d: 0.8, h: 0.75, emoji: '🍽️', param: true, sizes: [
     { id: 't4', label: '4인 140×80', w: 1.4, d: 0.8, h: 0.75 },
     { id: 't6', label: '6인 180×85', w: 1.8, d: 0.85, h: 0.75 },
@@ -79,6 +78,18 @@ export const CATALOG = [
     { id: 'blk-mid', label: '수납 90', w: 1.0, d: 0.6, h: 0.9 },
     { id: 'blk-tall', label: '높은 칸 200', w: 1.0, d: 0.6, h: 2.0 },
   ], range: { w: [0.2, 4.0], d: [0.2, 4.0], h: [0.2, 2.35] } },
+
+  /* ── 가구·가전·소품: 실생활 아이템 (2026-12-03 추가) ── */
+  { id: 'system-hanger', name: '시스템 행거', cat: 'furniture', w: 1.6, d: 0.5, h: 1.9, emoji: '🧥', param: true, range: { w: [0.8, 3.0], d: [0.35, 0.7], h: [1.5, 2.3] } },
+  { id: 'pantry-shelf', name: '철제 수납 선반', cat: 'furniture', w: 0.9, d: 0.45, h: 1.8, emoji: '🗄️', param: true, range: { w: [0.5, 2.0], d: [0.3, 0.6], h: [1.0, 2.3] } },
+  { id: 'massage-chair', name: '안마의자', cat: 'furniture', w: 0.78, d: 1.15, h: 1.15, emoji: '💺', param: true, range: { w: [0.6, 1.0], d: [0.9, 1.4], h: [0.9, 1.3] } },
+  { id: 'kitchen-cart', name: '주방 수납장·홈바 트롤리', cat: 'furniture', w: 0.8, d: 0.45, h: 0.85, emoji: '🍾', param: true, range: { w: [0.5, 1.6], d: [0.35, 0.6], h: [0.6, 1.1] } },
+  { id: 'styler', name: '의류관리기 (스타일러)', cat: 'appliance', w: 0.6, d: 0.66, h: 1.85, emoji: '👔', param: true, range: { w: [0.5, 0.8], d: [0.55, 0.8], h: [1.6, 2.0] } },
+  { id: 'drying-rack', name: '빨래 건조대', cat: 'prop', w: 1.4, d: 0.62, h: 1.25, emoji: '🧺', param: true, range: { w: [0.8, 2.2], d: [0.45, 0.8], h: [0.9, 1.5] } },
+  { id: 'full-mirror', name: '전신거울', cat: 'prop', w: 0.55, d: 0.4, h: 1.65, emoji: '🪞', param: true, range: { w: [0.4, 0.9], d: [0.3, 0.55], h: [1.2, 2.0] } },
+  { id: 'floor-lamp', name: '스탠드 조명 (장스탠드)', cat: 'prop', w: 0.4, d: 0.4, h: 1.65, emoji: '💡', param: true, range: { w: [0.25, 0.6], d: [0.25, 0.6], h: [1.2, 2.0] } },
+  { id: 'folding-mat', name: '거실 폴더매트', cat: 'prop', w: 2.0, d: 1.4, h: 0.04, emoji: '🧩', param: true, range: { w: [1.0, 4.0], d: [1.0, 4.0], h: [0.03, 0.09] } },
+  { id: 'recycle-bin', name: '분리수거함', cat: 'prop', w: 0.75, d: 0.4, h: 0.85, emoji: '♻️', param: true, range: { w: [0.5, 1.4], d: [0.3, 0.55], h: [0.6, 1.0] } },
 
   /* ── 가전 ── */
   { id: 'fridge', name: '냉장고', cat: 'appliance', w: 0.91, d: 0.68, h: 1.82, emoji: '🧊', param: true, sizes: [
@@ -135,100 +146,4 @@ export const WALL_COLORS = [
   { id: 'lav', name: '라벤더', color: '#ede8f7' },
   { id: 'butter', name: '버터옐로우', color: '#fbf1d9' },
   { id: 'sky', name: '스카이', color: '#e5f0f7' },
-];
-
-/* 추천 배치: [type, X(평면 m), Y(평면 m), 회전(rad), 톤]
-   ─ 평면은 표시 사진 기준. 주방 왼쪽(냉장고·수납장 자리, X 3.74~4.61)은 비워 두고
-     프리셋에서 냉장고를 그 자리에 놓아 사용자가 그대로 쓰거나 치워서 직접 배치할 수 있게 했다. */
-export const PRESETS = [
-  {
-    id: 'full', name: '토실이 신생아 풀세팅', desc: '아기방·거실·안방·주방까지 한 번에',
-    items: [
-      // 아기방
-      ['crib', 9.66, 1.0, -K, 'natural'],
-      ['changing-table', 7.86, 2.62, K, 'natural'],
-      ['glider', 8.62, 1.58, K, 'natural'],
-      ['drawer3', 9.55, 3.36, 0, 'natural'],
-      ['nightstand', 7.78, 0.92, K, 'natural'],
-      ['round-rug', 8.62, 2.6, 0, 'mint'],
-      ['air-purifier', 7.80, 0.45, 0, 'white'],
-      ['wall-frame', 7.55, 1.35, K, 'natural'],
-      ['tosili-doll', 8.4, 3.3, 0.4, 'natural'],
-      // 거실
-      ['sofa', 6.9, 1.5, -K, 'soft'],
-      ['tv-console', 3.98, 1.4, K, 'natural'],
-      ['tv-wall', 3.82, 1.4, K, 'natural'],
-      ['low-table', 5.25, 1.45, 0, 'natural'],
-      ['play-mat', 5.0, 2.92, 0, 'mint'],
-      ['air-purifier', 7.1, 3.5, 0, 'white'],
-      ['plant', 4.2, 3.25, 0, 'natural'],
-      // 안방
-      ['adult-bed', 1.78, 3.58, 0, 'natural'],
-      ['nightstand', 0.66, 4.34, 0, 'natural'],
-      ['nightstand', 2.9, 4.34, 0, 'natural'],
-      ['builtin-closet', 0.55, 2.95, K, 'white'],
-      ['vanity', 3.26, 2.1, -K, 'natural'],
-      // 작은방 2
-      ['adult-bed', 11.55, 1.5, -K, 'natural', { w: 1.0, d: 2.0 }],
-      ['desk', 10.95, 0.62, Math.PI, 'natural'],
-      ['shelves', 10.4, 2.3, K, 'natural'],
-      // 주방 — 냉장고 자리(비워 둔 곳)에 냉장고
-      ['fridge', 4.17, 6.55, 0, 'white'],
-      ['dining-table', 5.55, 5.35, 0, 'natural'],
-      // 다용도 발코니
-      ['laundry', 12.15, 6.6, 0, 'white'],
-      ['plant', 12.4, 4.35, 0, 'natural'],
-    ],
-  },
-  {
-    id: 'babyzone', name: '거실 베이비룸+놀이존형', desc: '거실 한쪽에 울타리 놀이존, 아기방은 풀세팅',
-    items: [
-      ['crib', 9.66, 1.0, -K, 'natural'],
-      ['changing-table', 7.86, 2.62, K, 'natural'],
-      ['glider', 8.62, 1.58, K, 'natural'],
-      ['drawer3', 9.55, 3.36, 0, 'natural'],
-      ['round-rug', 8.62, 2.6, 0, 'pink'],
-      ['air-purifier', 7.80, 0.45, 0, 'white'],
-      ['wall-frame', 7.55, 1.35, K, 'natural'],
-      ['tosili-doll', 8.4, 3.3, 0.4, 'natural'],
-      // 거실 놀이존
-      ['play-mat', 5.35, 2.6, 0, 'pink'],
-      ['baby-fence', 5.35, 2.6, 0, 'natural'],
-      ['jumperoo', 5.35, 2.55, 0, 'mint'],
-      ['sofa', 6.9, 1.2, -K, 'soft'],
-      ['tv-console', 3.98, 1.4, K, 'natural'],
-      ['tv-wall', 3.82, 1.4, K, 'natural'],
-      ['low-table', 5.2, 1.1, 0, 'natural'],
-      ['air-purifier', 7.1, 3.5, 0, 'white'],
-      // 안방
-      ['adult-bed', 1.78, 3.58, 0, 'butter'],
-      ['nightstand', 0.66, 4.34, 0, 'natural'],
-      ['builtin-closet', 0.55, 2.95, K, 'white'],
-      // 주방
-      ['fridge', 4.17, 6.55, 0, 'white'],
-      ['dining-table', 5.55, 5.35, 0, 'natural'],
-      ['laundry', 12.15, 6.6, 0, 'white'],
-    ],
-  },
-  {
-    id: 'minimal', name: '미니멀 원목 하우스', desc: '필요한 것만, 월넛 톤으로 차분하게',
-    items: [
-      ['crib', 9.66, 1.0, -K, 'walnut'],
-      ['drawer5', 9.55, 3.3, 0, 'walnut'],
-      ['glider', 8.62, 1.58, K, 'walnut'],
-      ['round-rug', 8.62, 2.6, 0, 'natural'],
-      ['sofa', 6.9, 1.5, -K, 'natural'],
-      ['tv-console', 3.98, 1.4, K, 'walnut'],
-      ['tv-wall', 3.82, 1.4, K, 'walnut'],
-      ['low-table', 5.25, 1.45, 0, 'walnut'],
-      ['adult-bed', 1.78, 3.58, 0, 'walnut'],
-      ['nightstand', 0.66, 4.34, 0, 'walnut'],
-      ['builtin-closet', 0.55, 2.95, K, 'walnut'],
-      ['adult-bed', 11.55, 1.5, -K, 'walnut', { w: 1.0, d: 2.0 }],
-      ['desk', 10.95, 0.62, Math.PI, 'walnut'],
-      ['fridge', 4.17, 6.55, 0, 'white'],
-      ['dining-table', 5.55, 5.35, 0, 'walnut'],
-      ['plant', 4.2, 3.25, 0, 'natural'],
-    ],
-  },
 ];

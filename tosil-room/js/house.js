@@ -182,13 +182,13 @@ function tex(kind) {
 }
 
 const MAT = {
-  wall: (tr) => new THREE.MeshStandardMaterial({
+  wall: (tr, alpha) => new THREE.MeshStandardMaterial({
     color: 0xf7f1e6, roughness: 0.96, metalness: 0, side: THREE.DoubleSide,
-    transparent: !!tr, opacity: tr ? 0.5 : 1, depthWrite: !tr,
+    transparent: !!tr, opacity: tr ? (alpha == null ? 0.5 : alpha) : 1, depthWrite: !tr,
   }),
-  ext: (tr) => new THREE.MeshStandardMaterial({
+  ext: (tr, alpha) => new THREE.MeshStandardMaterial({
     color: 0xefe5d6, roughness: 0.95, metalness: 0, side: THREE.DoubleSide,
-    transparent: !!tr, opacity: tr ? 0.5 : 1, depthWrite: !tr,
+    transparent: !!tr, opacity: tr ? (alpha == null ? 0.5 : alpha) : 1, depthWrite: !tr,
   }),
   trim: () => new THREE.MeshStandardMaterial({ color: 0xfdfaf3, roughness: 0.8 }),
   glass: () => new THREE.MeshStandardMaterial({
@@ -239,7 +239,8 @@ function buildWall(group, spec, opts) {
   const fixed = horizontal ? y1 : x1;
   const isExt = spec.kind === 'ext';
   const tr = !!(opts && opts.translucent);
-  const mat = isExt ? MAT.ext(tr) : MAT.wall(tr);
+  const alpha = opts && opts.wallAlpha;
+  const mat = isExt ? MAT.ext(tr, alpha) : MAT.wall(tr, alpha);
   const glassMat = MAT.glass();
   const trimMat = MAT.trim();
 
@@ -524,6 +525,7 @@ export function buildHouse(opts) {
   WALLS.forEach((w) => buildWall(group, w, o));
 
   // 방별 포인트 벽 (안쪽 면)
+  const wallA = o.translucent ? Math.max(0.3, (o.wallAlpha == null ? 0.5 : o.wallAlpha) - 0.08) : 1;
   ROOMS.forEach((room) => {
     if (!room.accent) return;
     const r = room.rects[0];
@@ -532,7 +534,7 @@ export function buildHouse(opts) {
       new THREE.BoxGeometry(r[2] - r[0] - 0.08, o.fullWalls ? 2.2 : 1.42, 0.02),
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(room.accent), roughness: 0.95,
-        transparent: !!o.translucent, opacity: o.translucent ? 0.4 : 1, depthWrite: !o.translucent,
+        transparent: !!o.translucent, opacity: wallA, depthWrite: !o.translucent,
       })
     );
     panel.position.set(cx, (o.fullWalls ? 2.2 : 1.42) / 2, cz);
