@@ -48,7 +48,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261203b">
+<link rel="stylesheet" href="styles.css?v=20261203c">
 </head>
 <body>
 
@@ -85,7 +85,13 @@
 
   <header class="top">
     <span class="top__mark">🐣 토실이네</span>
-    <span class="top__date" id="topDate">2026.12.03</span>
+    <span class="top__right">
+      <button class="ordopen" type="button" data-ord-open="1" aria-label="배너 순서 바꾸기" title="순서 바꾸기">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>
+        <span>순서</span>
+      </button>
+      <span class="top__date" id="topDate">2026.12.03</span>
+    </span>
   </header>
 
   <!-- ───────── 디데이 3종 (빠른 날짜 순 · Asia/Seoul 오늘 날짜로 자동 계산) ───────── -->
@@ -286,7 +292,7 @@
   </script>
 
   <!-- ───────── 세 갈래 배너 ───────── -->
-  <a class="banner banner--daily" href="https://gangdo98.github.io/daily/" aria-label="일상생활 — 타임라인과 놀이방">
+  <a class="banner banner--daily" data-pid="daily" href="https://gangdo98.github.io/daily/" aria-label="일상생활 — 타임라인과 놀이방">
     <img class="banner__mascot" src="assets/tosili/poses-100/037.png" alt="찻잔을 든 크레용 토실이" width="384" height="384" fetchpriority="high" decoding="async">
     <span class="banner__body">
       <span class="banner__title">일상생활</span>
@@ -297,7 +303,7 @@
     </span>
   </a>
 
-  <a class="banner banner--before" href="https://gangdo98.github.io/before-birth/" aria-label="출생 전 — 후쿠오카 태교여행, 출산 준비, 태교">
+  <a class="banner banner--before" data-pid="before" href="https://gangdo98.github.io/before-birth/" aria-label="출생 전 — 후쿠오카 태교여행, 출산 준비, 태교">
     <img class="banner__mascot" src="assets/tosili/poses-100/085.png" alt="벚꽃을 날리는 크레용 토실이" width="384" height="384" loading="lazy" decoding="async">
     <span class="banner__body">
       <span class="banner__title">출생 전</span>
@@ -308,11 +314,11 @@
     </span>
   </a>
 
-  <a class="banner banner--after" href="https://gangdo98.github.io/after-birth/" aria-label="출생 후 — 지원금·조리원, 토실이 방">
+  <a class="banner banner--after" data-pid="after" href="https://gangdo98.github.io/after-birth/" aria-label="출생 후 — 지원금·조리원, 토실이 방">
     <img class="banner__mascot" src="assets/tosili/poses-100/011.png" alt="하트를 껴안은 크레용 토실이" width="384" height="384" loading="lazy" decoding="async">
     <span class="banner__body">
       <span class="banner__title">출생 후</span>
-      <span class="banner__sub">지원금·조리원 · 토실이 방</span>
+      <span class="banner__sub">지원금·조리원 · 토실이방 · 기록 3종</span>
     </span>
     <span class="banner__go" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
@@ -394,6 +400,15 @@
 
   if (html.classList.contains('unlocked')) relock.hidden = false;
 })();
+</script>
+
+<script src="assets/order.js?v=20261203c"></script>
+<script>
+  (function () {
+    if (window.TosiliPortalOrder) {
+      window.TosiliPortalOrder.start({ key: 'main', container: '.stage', selector: '.banner' });
+    }
+  })();
 </script>
 
 <script>

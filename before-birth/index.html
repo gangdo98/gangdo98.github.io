@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="../assets/groups.css?v=20261203b">
+<link rel="stylesheet" href="../assets/groups.css?v=20261203c">
 <style>
   :root{--acc:#C8402F;--acc-soft:#FDEFE6;--acc-deep:#A03125}
 </style>
@@ -22,20 +22,29 @@
 <main class="stage">
 
   <header class="ghead">
-    <a class="gback" href="../" aria-label="메인 포털로 돌아가기">
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      메인
-    </a>
+    <img class="ghead__mascot" src="../assets/tosili/poses-100/049.png" alt="" width="80" height="80" decoding="async">
     <span class="ghead__txt">
-      <span class="ghead__kicker">토실이네 · 만나기 전</span>
+      <span class="ghead__kicker">만나기 전</span>
       <span class="ghead__title">출생 전</span>
     </span>
-    <img class="ghead__mascot" src="../assets/tosili/poses-100/049.png" alt="" width="88" height="88" decoding="async">
+    <span class="gnav">
+      <button class="ordopen" type="button" data-ord-open="1" aria-label="배너 순서 바꾸기" title="순서 바꾸기">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>
+      </button>
+      <a class="prevbtn" href="https://gangdo98.github.io/daily/" aria-label="이전 단계 — 일상생활로">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>일상생활</span>
+      </a>
+      <a class="homebtn" href="../" aria-label="메인 포털로">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+        <span>메인</span>
+      </a>
+    </span>
   </header>
 
-  <section class="gbanners" style="--n:3" aria-label="출생 전 페이지">
+  <section class="gbanners" id="gbanners" style="--n:3" aria-label="출생 전 페이지">
 
-    <a class="gcard" href="https://gangdo98.github.io/fukuoka-trip/"
+    <a class="gcard" data-pid="fukuoka" href="https://gangdo98.github.io/fukuoka-trip/"
        style="--c:#C8402F;--c-ink:#8E3022;--c-soft:#FDF0E7;--c-line:#F6D9C8"
        aria-label="후쿠오카 태교여행 — 2027년 1월 7일부터 10일, 3박 4일 여행 사이트 열기">
       <img class="gcard__art" src="../assets/tosili/poses-100/085.png" alt="벚꽃을 날리며 걷는 크레용 토실이" width="384" height="384" decoding="async">
@@ -45,11 +54,11 @@
         <span class="gcard__sub">맛집·쇼핑 일정과 지도</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/tosil-story/"
+    <a class="gcard" data-pid="story" href="https://gangdo98.github.io/tosil-story/"
        style="--c:#2F7F68;--c-ink:#245C4C;--c-soft:#EDF8F2;--c-line:#CFE9DB"
        aria-label="출산 준비 — 사진·휴직일정·살 것·할 일·병원·출산가방·이름 일곱 탭">
       <img class="gcard__art" src="../assets/tosili/poses-100/050.png" alt="쪽쪽이를 문 크레용 토실이" width="384" height="384" decoding="async">
@@ -59,11 +68,11 @@
         <span class="gcard__sub">사진·휴직·살 것·할 일·병원·가방·이름</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/prenatal/"
+    <a class="gcard" data-pid="prenatal" href="https://gangdo98.github.io/prenatal/"
        style="--c:#7C3AED;--c-ink:#4B3577;--c-soft:#F5EFFE;--c-line:#DCCFF8"
        aria-label="태교 — 동화책·요가·태교음악·위시 네 탭">
       <img class="gcard__art" src="../assets/tosili/poses-100/053.png" alt="동화책을 펼쳐 읽는 크레용 토실이" width="384" height="384" decoding="async">
@@ -73,32 +82,31 @@
         <span class="gcard__sub">동화책 · 요가 · 태교음악 · 위시</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
   </section>
+
+  <p class="gnote"><img src="../assets/tosili/poses-100/080.png" alt="" width="68" height="68" decoding="async"><span><b>만나기 전 세 가지</b> — 여행, 출산 준비, 태교.</span></p>
 
 </main>
 
 <a class="fab fab--top" id="fabTop" href="#" aria-label="맨 위로">
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </a>
-<a class="fab fab--home" href="../" aria-label="메인 포털로">
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 10.5 12 3.4l8.4 7.1"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M9.9 20v-5.4h4.2V20"/></svg>
-</a>
 
+<script src="../assets/order.js?v=20261203c"></script>
 <script>
   (function () {
     var b = document.getElementById('fabTop');
-    if (!b) return;
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    window.addEventListener('scroll', function () {
-      b.classList.toggle('is-on', window.scrollY > 120);
-    }, { passive: true });
+    if (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      window.addEventListener('scroll', function () { b.classList.toggle('is-on', window.scrollY > 120); }, { passive: true });
+    }
+    if (window.TosiliPortalOrder) {
+      window.TosiliPortalOrder.start({ key: 'before', container: '#gbanners', selector: '.gcard' });
+    }
   })();
 </script>
 </body>

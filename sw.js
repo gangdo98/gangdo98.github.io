@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'portal';
-const VERSION = '2026-12-03ae';
+const VERSION = '2026-12-03af';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-2026-11-29a', 'tosil-pwa-2026-11-29b', 'tosil-pwa-2026-11-29c', 'tosil-pwa-2026-11-29d', 'tosil-pwa-2026-11-29e', 'tosil-pwa-2026-11-30a', 'tosil-pwa-2026-11-30b', 'tosil-pwa-2026-11-30c', 'tosil-pwa-2026-11-30d', 'tosil-pwa-2026-11-30e', 'tosil-pwa-2026-11-30f', 'tosil-pwa-2026-11-30g', 'tosil-pwa-2026-11-30n', 'tosil-pwa-2026-12-01a', 'tosil-pwa-2026-12-01b', 'tosil-pwa-2026-12-01c', 'tosil-pwa-2026-12-01d', 'tosil-pwa-2026-12-01e', 'tosil-pwa-2026-12-01f', 'tosil-pwa-2026-12-01g', 'tosil-pwa-2026-12-01h', 'tosil-pwa-2026-12-01i', 'tosil-pwa-2026-12-01j', 'tosil-pwa-2026-12-01k', 'tosil-pwa-2026-12-01l', 'tosil-pwa-2026-12-01m', 'tosil-pwa-2026-12-01n', 'tosil-pwa-2026-12-01o', 'tosil-pwa-2026-12-01p', 'tosil-pwa-2026-12-01q', 'tosil-pwa-2026-12-01r', 'tosil-pwa-2026-12-01s', 'tosil-pwa-2026-12-01t', 'tosil-pwa-2026-12-01u', 'tosil-pwa-2026-12-01v', 'tosil-pwa-2026-12-01w', 'tosil-pwa-2026-12-01x', 'tosil-pwa-2026-12-01z', 'tosil-pwa-2026-12-01aa', 'tosil-pwa-2026-12-01ab', 'tosil-pwa-2026-12-01ac', 'tosil-pwa-2026-12-01ad', 'tosil-pwa-2026-12-01ae', 'tosil-pwa-2026-12-01af', 'tosil-pwa-2026-12-01ag', 'tosil-pwa-2026-12-01ah', 'tosil-pwa-2026-12-01ai', 'tosil-pwa-2026-12-01aj', 'tosil-pwa-2026-12-01ao', 'tosil-pwa-2026-12-01ap', 'tosil-pwa-2026-12-01aq', 'tosil-pwa-2026-12-01ar', 'tosil-pwa-2026-12-01as', 'tosil-pwa-2026-12-01at', 'tosil-pwa-2026-12-01au', 'tosil-pwa-2026-12-01av', 'tosil-pwa-2026-12-01aw', 'tosil-pwa-2026-12-01ax', 'tosil-pwa-2026-12-01ay', 'tosil-pwa-2026-12-01az', 'tosil-pwa-2026-12-01ba', 'tosil-pwa-2026-12-01bb', 'tosil-pwa-2026-12-01bc', 'tosil-pwa-2026-12-01bd', 'tosil-pwa-2026-12-01be', 'tosil-pwa-2026-12-01bf', 'tosil-pwa-2026-12-01bg', 'tosil-pwa-2026-12-01bh', 'tosil-pwa-2026-12-01bi', 'tosil-pwa-2026-12-01bj', 'tosil-pwa-2026-12-01bk', 'tosil-pwa-2026-12-02a', 'tosil-pwa-2026-12-02b', 'tosil-pwa-2026-12-02c', 'tosil-pwa-2026-12-02d', 'tosil-pwa-2026-12-02e', 'tosil-pwa-2026-12-02f', 'tosil-pwa-2026-12-02g', 'tosil-pwa-2026-12-02h', 'tosil-pwa-2026-12-02i', 'tosil-pwa-2026-12-02j', 'tosil-pwa-2026-12-02k', 'tosil-pwa-2026-12-02r', 'tosil-pwa-2026-12-02s', 'tosil-pwa-2026-12-02t'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -23,7 +23,7 @@ const CORE = [
   './daily/index.html',
   './before-birth/index.html',
   './after-birth/index.html',
-  './assets/groups.css?v=20261203b',
+  './assets/groups.css?v=20261203c',
   './assets/tosili/poses-100/037.png',
   './assets/tosili/poses-100/085.png',
   './assets/tosili/poses-100/011.png',
@@ -34,7 +34,10 @@ const CORE = [
   './assets/tosili/poses-100/053.png',
   './assets/tosili/poses-100/088.png',
   './assets/tosili/poses-100/043.png',
+  './assets/order.js?v=20261203c',
   './assets/tosili/poses-100/030.png',
+  './assets/tosili/poses-100/048.png',
+  './assets/tosili/poses-100/080.png',
   './assets/tosili/poses-100/096.png',
   './prenatal/index.html',
   './prenatal/manifest.webmanifest',
@@ -82,7 +85,7 @@ const CORE = [
   './tosil-story/assets/banner-tosil.jpg',
   './timeline/index.html',
   './timeline/manifest.webmanifest',
-  './timeline/styles.css?v=20261203f',
+  './timeline/styles.css?v=20261203b',
   './timeline/app.js?v=20261203f',
   './timeline/data/timeline.json?v=20261128a',
   './timeline/assets/banner-timeline.jpg',

@@ -510,3 +510,18 @@ ul{padding:0;list-style:none}
 @media (max-width:600px){
   .foot{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
+
+/* ───────── 위 오른쪽: [‹ 일상생활] [🏠 메인] ───────── */
+.pnav{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.prevbtn{
+  display:inline-flex;align-items:center;gap:4px;flex:none;
+  padding:6px 11px 6px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+  color:#1D4ED8;background:rgba(255,255,255,.78);border:1px solid rgba(37,99,235,.22);
+  text-decoration:none;-webkit-tap-highlight-color:transparent;
+}
+.prevbtn:hover{background:#fff}
+.prevbtn svg{flex:0 0 auto}
+@media (max-width:420px){
+  .pnav{gap:5px}
+  .prevbtn,.pnav .homebtn{padding:5px 9px;font-size:11px}
+}

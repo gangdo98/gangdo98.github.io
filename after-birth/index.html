@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>출생 후 · 지원금·조리원 · 토실이 방 · 일일 기록 · 이유식 · 성장앨범 — 토실이네</title>
-<meta name="description" content="토실이네 출생 후 — 지원금·조리원, 토실이 방, 일일 기록, 이유식 플래너, 성장앨범.">
+<title>출생 후 · 지원금·조리원 · 토실이방 준비물 · 토실이방 · 일일 기록 · 이유식 · 성장앨범 — 토실이네</title>
+<meta name="description" content="토실이네 출생 후 — 지원금·조리원, 토실이방 준비물, 토실이방(방배치), 일일 기록, 이유식 플래너, 성장앨범.">
 <link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23C7DAF7'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle'%3E%F0%9F%90%A3%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="../assets/groups.css?v=20261203b">
+<link rel="stylesheet" href="../assets/groups.css?v=20261203c">
 <style>
   :root{--acc:#3B6FB6;--acc-soft:#EAF1FD;--acc-deep:#2C558F}
 </style>
@@ -22,20 +22,29 @@
 <main class="stage">
 
   <header class="ghead">
-    <a class="gback" href="../" aria-label="메인 포털로 돌아가기">
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      메인
-    </a>
+    <img class="ghead__mascot" src="../assets/tosili/poses-100/011.png" alt="" width="80" height="80" decoding="async">
     <span class="ghead__txt">
-      <span class="ghead__kicker">토실이네 · 만난 뒤</span>
+      <span class="ghead__kicker">만난 뒤</span>
       <span class="ghead__title">출생 후</span>
     </span>
-    <img class="ghead__mascot" src="../assets/tosili/poses-100/011.png" alt="" width="88" height="88" decoding="async">
+    <span class="gnav">
+      <button class="ordopen" type="button" data-ord-open="1" aria-label="배너 순서 바꾸기" title="순서 바꾸기">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>
+      </button>
+      <a class="prevbtn" href="https://gangdo98.github.io/before-birth/" aria-label="이전 단계 — 출생 전으로">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>출생 전</span>
+      </a>
+      <a class="homebtn" href="../" aria-label="메인 포털로">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+        <span>메인</span>
+      </a>
+    </span>
   </header>
 
-  <section class="gbanners" style="--n:5" aria-label="출생 후 페이지">
+  <section class="gbanners" id="gbanners" style="--n:6" aria-label="출생 후 페이지">
 
-    <a class="gcard" href="https://gangdo98.github.io/support-care/"
+    <a class="gcard" data-pid="support" href="https://gangdo98.github.io/support-care/"
        style="--c:#B85A70;--c-ink:#8E3F53;--c-soft:#FDEEF2;--c-line:#F4D4DD"
        aria-label="지원금·조리원 — 루안느 산후조리원 계약·준비물과 지원금 전체">
       <img class="gcard__art" src="../assets/tosili/poses-100/088.png" alt="선물 상자를 안은 크레용 토실이" width="384" height="384" decoding="async">
@@ -45,25 +54,39 @@
         <span class="gcard__sub">루안느 계약·준비물 · 첫만남·부모급여 · 동구 혜택 · 산후도우미</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/tosil-home/"
+    <a class="gcard" data-pid="home" href="https://gangdo98.github.io/tosil-home/"
        style="--c:#C2590A;--c-ink:#8A4A0E;--c-soft:#FFF3E0;--c-line:#F6D8B4"
-       aria-label="토실이 방 — 출생 후 공간별 육아용품 체크리스트와 방배치">
+       aria-label="토실이방 준비물 — 출생 후 공간별 육아용품 체크리스트">
       <img class="gcard__art" src="../assets/tosili/poses-100/043.png" alt="담요를 덮고 자는 크레용 토실이" width="384" height="384" decoding="async">
       <span class="gcard__body">
         <span class="gcard__tag">🛏 육아용품 62개</span>
-        <span class="gcard__title">토실이 방</span>
-        <span class="gcard__sub">공간별 체크리스트 · 시세 · 📐 방배치</span>
+        <span class="gcard__title">토실이방 준비물</span>
+        <span class="gcard__sub">공간별 체크리스트 · 항목별 시세</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/tosil-daily_muse/"
+    <a class="gcard" data-pid="room" href="https://gangdo98.github.io/tosil-room/"
+       style="--c:#4C63C8;--c-ink:#37479B;--c-soft:#EFF1FE;--c-line:#D3D9F8"
+       aria-label="토실이방 — 3D 방배치로 아기방 가구를 놓아 보기">
+      <img class="gcard__art" src="../assets/tosili/poses-100/048.png" alt="리본 머리핀을 한 크레용 토실이" width="384" height="384" decoding="async">
+      <span class="gcard__body">
+        <span class="gcard__tag">📐 방배치 3D</span>
+        <span class="gcard__title">토실이방</span>
+        <span class="gcard__sub">가구 놓아 보기 · 3D 방배치</span>
+      </span>
+      <span class="gcard__go" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <a class="gcard" data-pid="daily" href="https://gangdo98.github.io/tosil-daily_muse/"
        style="--c:#2F7FB8;--c-ink:#22587F;--c-soft:#ECF7FF;--c-line:#CBE5F7"
        aria-label="일일 기록 — 아기의 하루를 날마다 남기는 기록">
       <img class="gcard__art" src="../assets/tosili/poses-100/049.png" alt="딸랑이를 든 크레용 토실이" width="384" height="384" decoding="async">
@@ -73,11 +96,11 @@
         <span class="gcard__sub">수유·수면·기분, 하루하루 남기기</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/tosil-weaning_muse/"
+    <a class="gcard" data-pid="weaning" href="https://gangdo98.github.io/tosil-weaning_muse/"
        style="--c:#5C7A2E;--c-ink:#435C1F;--c-soft:#F4F8E8;--c-line:#DCE8C2"
        aria-label="이유식 플래너 — 이유식 시작 시기와 재료 계획">
       <img class="gcard__art" src="../assets/tosili/poses-100/030.png" alt="숟가락을 든 크레용 토실이" width="384" height="384" decoding="async">
@@ -87,11 +110,11 @@
         <span class="gcard__sub">재료·양·알레르기 체크</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
-    <a class="gcard" href="https://gangdo98.github.io/tosil-album_muse/"
+    <a class="gcard" data-pid="album" href="https://gangdo98.github.io/tosil-album_muse/"
        style="--c:#7C5CD6;--c-ink:#503A9C;--c-soft:#F4EFFE;--c-line:#DED2F8"
        aria-label="성장앨범 — 주수별 사진과 성장 기록">
       <img class="gcard__art" src="../assets/tosili/poses-100/096.png" alt="카메라로 찰칵하는 크레용 토실이" width="384" height="384" decoding="async">
@@ -101,7 +124,7 @@
         <span class="gcard__sub">주수별 사진과 키·몸무게 기록</span>
       </span>
       <span class="gcard__go" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </span>
     </a>
 
@@ -112,21 +135,18 @@
 <a class="fab fab--top" id="fabTop" href="#" aria-label="맨 위로">
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </a>
-<a class="fab fab--home" href="../" aria-label="메인 포털로">
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 10.5 12 3.4l8.4 7.1"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M9.9 20v-5.4h4.2V20"/></svg>
-</a>
 
+<script src="../assets/order.js?v=20261203c"></script>
 <script>
   (function () {
     var b = document.getElementById('fabTop');
-    if (!b) return;
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    window.addEventListener('scroll', function () {
-      b.classList.toggle('is-on', window.scrollY > 120);
-    }, { passive: true });
+    if (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      window.addEventListener('scroll', function () { b.classList.toggle('is-on', window.scrollY > 120); }, { passive: true });
+    }
+    if (window.TosiliPortalOrder) {
+      window.TosiliPortalOrder.start({ key: 'after', container: '#gbanners', selector: '.gcard' });
+    }
   })();
 </script>
 </body>
