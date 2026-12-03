@@ -24,7 +24,7 @@
 
   /* ───────── 상태 ───────── */
   const state = {
-    tab: 'stories',
+    tab: 'games',
     filter: 'all',
     stories: {},     // { storyId: true }
     wishChecks: {},  // { wishId: true }
@@ -54,8 +54,7 @@
   };
 
   /* 탭 해시 — #music 처럼, 짧게 #m 으로도 바로 열린다 */
-  const TAB_ALIAS = { stories: 'stories', yoga: 'yoga', games: 'games', music: 'music', emoticon: 'emoticon', wish: 'wish',
-    s: 'stories', y: 'yoga', g: 'games', m: 'music', e: 'emoticon', w: 'wish' };
+  const TAB_ALIAS = { games: 'games', emoticon: 'emoticon', g: 'games', e: 'emoticon' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -269,6 +268,10 @@
     if (wT) wT.textContent = wl.length;
     const g = $('#gameNum');
     if (g) g.textContent = DATA.games.filter((x) => x.live).length;
+    const en = $('#emoNum');
+    if (en && state.emoticons.list.length) {
+      en.innerHTML = state.emoticons.list.length + '<span class="stat__of">개</span>';
+    }
   }
 
   /* ───────── 화면: 동화책 ───────── */
@@ -977,12 +980,8 @@
   function render() {
     const board = $('#board');
     if (!board) return;
-    if (state.tab === 'stories') board.innerHTML = renderStories();
-    else if (state.tab === 'yoga') board.innerHTML = renderYoga();
-    else if (state.tab === 'games') board.innerHTML = renderGames();
-    else if (state.tab === 'music') board.innerHTML = renderMusic();
-    else if (state.tab === 'emoticon') board.innerHTML = renderEmoticon();
-    else board.innerHTML = renderWish();
+    if (state.tab === 'emoticon') board.innerHTML = renderEmoticon();
+    else board.innerHTML = renderGames();
 
     $$('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === state.tab ? 'true' : 'false'));
     if (state.tab === 'games') {
@@ -993,7 +992,7 @@
   }
 
   function setTab(tab, push) {
-    tab = TAB_ALIAS[tab] || 'stories';
+    tab = TAB_ALIAS[tab] || 'games';
     state.tab = tab;
     state.filter = 'all';
     render();
@@ -1643,7 +1642,7 @@
   function start() {
     loadLocal();
     const hash = (location.hash || '').replace('#', '').toLowerCase();
-    state.tab = TAB_ALIAS[hash] || 'stories';
+    state.tab = TAB_ALIAS[hash] || 'games';
     const cachedEmo = readEmoCache();
     if (cachedEmo) { state.emoticons.list = cachedEmo; state.emoticons.loading = false; }
     render();

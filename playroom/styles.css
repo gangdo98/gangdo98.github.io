@@ -929,3 +929,86 @@ html.go-editing{overscroll-behavior:none}
 html.go-editing .board{padding-bottom:96px}
 .is-ordering .gamecard{padding-right:46px}
 .is-ordering .gamecard__desc{white-space:normal}
+
+/* ───────── 놀이방 전용 (게임존 · 이모티콘) ───────── */
+/* 상단 버튼 줄 — 왼쪽 '일상생활', 오른쪽 '메인' */
+.hero__nav{
+  position:relative;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 4px;
+}
+.hero__nav .homebtn{position:static;top:auto;right:auto;margin-left:auto}
+.backbtn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:6px 11px 6px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:700;color:var(--purple-deep);
+  background:rgba(255,255,255,.8);border:1px solid rgba(109,40,217,.18);
+  -webkit-tap-highlight-color:transparent;
+}
+.backbtn:hover{background:#fff}
+.backbtn svg{flex:0 0 auto}
+.hero__kicker{margin-top:2px}
+.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tab__name{font-size:11.5px}
+
+/* 게임 카드 색 — 열한 가지가 서로 다른 파스텔 (민트·피치·스카이·버터·세이지·코랄 등) */
+.gamecard[data-id="tosildoku"]{
+  --g-accent:#A8820F;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#FCF7E3 0%,#F7EDCB 100%);
+  border-color:#EADCB0;
+}
+.gamecard[data-id="memory-card"]{
+  --g-accent:#B85A70;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#FDF0F4 0%,#F8DEE6 100%);
+  border-color:#F0CFDA;
+}
+.gamecard[data-id="defense"]{
+  --g-accent:#4C63C8;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#F0F2FE 0%,#E1E6FB 100%);
+  border-color:#D2DAF6;
+}
+.gamecard[data-id="pocket-sort"]{
+  --g-accent:#B5761B;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#FDF5E6 0%,#FAE9CB 100%);
+  border-color:#F0DDBB;
+}
+.gamecard[data-id="sudoku"]{
+  --g-accent:#1F7A86;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#EAF8F9 0%,#D8EFF1 100%);
+  border-color:#C3E4E8;
+}
+.gamecard[data-id="nonogram"]{
+  --g-accent:#5C7A2E;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#F4F8E8 0%,#E7F0D4 100%);
+  border-color:#D7E5BC;
+}
+.gamecard[data-id="find-diff"]{
+  --g-accent:#C8402F;
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,#FDF0EA 0%,#FADFD4 100%);
+  border-color:#F3D2C3;
+}
+/* 빈 자리 — 보라 대신 중립 크림 */
+.slot{border-color:#E2D8C6}
+.slot__plus{color:#C9B79C}
+
+/* ───────── 순서 편집 — 하단 ↑/🏠 와 편집 바가 겹치지 않게 ───────── */
+/* 편집 중에는 편집 바를 맨 위로 올리고, 플로팅 버튼은 잠시 숨긴다 */
+.ordbar{z-index:120}
+html.go-editing .fab{opacity:0;visibility:hidden;pointer-events:none}
+html.go-editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+/* 맨 아래 카드도 편집 바에 가리지 않게 여백 확보 */
+html.go-editing .board{padding-bottom:calc(112px + env(safe-area-inset-bottom))}

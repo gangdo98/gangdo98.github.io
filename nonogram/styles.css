@@ -346,3 +346,19 @@ img{display:block;max-width:100%}
 @media (min-width:480px){
   .collgrid{grid-template-columns:repeat(5,1fr)}
 }
+
+/* ── 배경 파스텔: 스카이 + 버터 (게임존 카드와 같은 색) ── */
+body{
+  background:
+    radial-gradient(1100px 500px at 50% -10%, #EAF4FD 0%, rgba(234,244,253,0) 60%),
+    radial-gradient(700px 420px at 96% 100%, #FDF6E3 0%, rgba(253,246,227,0) 66%),
+    #F6FAFE;
+}
+
+/* ── 액센트도 스카이로 ── */
+:root{
+  --purple:#2F7FB8; --purple-2:#4C97CC; --lav:#E4F1FB;
+}
+
+/* 주요 버튼도 스카이 그라데이션으로 */
+.btn--main{background:linear-gradient(150deg,#4C97CC,#2F5F8F);border-color:#2F5F8F}

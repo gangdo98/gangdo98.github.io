@@ -565,3 +565,21 @@ img,canvas{display:block;max-width:100%;-webkit-user-drag:none}
   .padbtn{width:48px;height:48px}
   .padbtn--jump{width:58px;height:58px}
 }
+
+/* ── 배경 파스텔: 민트 (게임존 카드와 같은 색) ── */
+body{
+  background:
+    radial-gradient(120% 46% at 50% 0%,#E4F7EF 0%,rgba(228,247,239,0) 64%),
+    radial-gradient(90% 40% at 94% 100%,#FDF2E4 0%,rgba(253,242,228,0) 72%),
+    #F5FBF7;
+}
+
+/* ── 액센트도 민트로 (게임존 카드와 같은 톤) ── */
+:root{
+  --purple:#2F8064; --purple-deep:#22674F;
+  --lav-50:#EFFAF5; --lav-100:#DDF3E8; --lav-200:#C6E7D7;
+}
+
+/* 주요 버튼도 민트 그라데이션으로 */
+.diff.is-on,.spick.is-on{background:linear-gradient(150deg,#3E9C7C,#22674F);box-shadow:0 6px 12px -8px rgba(34,103,79,.9)}
+.startbtn,.rbtn--go{background:linear-gradient(160deg,#3E9C7C,#22674F);box-shadow:0 8px 18px -10px rgba(34,103,79,.85)}

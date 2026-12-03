@@ -443,3 +443,23 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
   .card.is-done,.card.is-bad,.stars span.on{animation:none}
   .confetti i{animation-duration:.3s}
 }
+
+/* ── 배경 파스텔: 로즈 (예전 라벤더 대신) ── */
+body{
+  background:
+    radial-gradient(120% 60% at 50% 0%, #FCE9EF 0%, rgba(252,233,239,0) 62%),
+    radial-gradient(80% 40% at 96% 100%, #FDF3E2 0%, rgba(253,243,226,0) 70%),
+    #FDF6F2;
+}
+
+/* ── 액센트도 로즈로 (예전 라벤더 대신) ── */
+:root{
+  --purple:#B85A70; --purple-deep:#8E3F53;
+  --lav-50:#FDF3F6; --lav-100:#F8E1E8; --lav-200:#F0C9D5;
+}
+
+/* 주요 버튼도 로즈 그라데이션으로 */
+.startbtn,.rbtn--go{background:linear-gradient(180deg,#C9778B 0%,#8E3F53 100%);box-shadow:0 10px 20px -12px rgba(142,63,83,.9), 0 1px 0 rgba(255,255,255,.35) inset}
+.lvl.is-on .lvl__best{background:#F8E1E8;color:#8E3F53}
+/* 스플래시 뒤 어두운 막도 보랏빛 대신 로즈 톤으로 */
+.splash,.result{background:rgba(88,48,60,.30)}

@@ -1,16 +1,17 @@
 # 토실이네 🐣
 
-도완·명주 부부의 페이지 다섯 개를 모은 메인 포털. 폰에서 세로 스크롤 없이 배너 5개가 한 화면에 들어옵니다. 들어올 때 4자리 비밀번호를 한 번 풀면 그 기기에서는 계속 열립니다.
+도완·명주 부부의 페이지를 세 갈래로 나눈 메인 포털. 폰에서 세로 스크롤 없이 **디데이 3개 + 이번 주 일정 + 배너 3개**가 한 화면에 들어옵니다. 들어올 때 4자리 비밀번호를 한 번 풀면 그 기기에서는 계속 열립니다.
 
 - 배포: https://gangdo98.github.io/
 
-| 배너 | 링크 | 내용 |
+| 배너 | 링크 | 그 안의 페이지 |
 | --- | --- | --- |
-| ✈️ 후쿠오카 태교여행 | https://gangdo98.github.io/fukuoka-trip/ | 2027.01.07–10 3박 4일 일정·지도·쇼핑 |
-| 🤰 토실이 출산 및 지원금 | https://gangdo98.github.io/tosil-story/ | 준비물·검진·지원금·휴직 계획 |
-| 🏠 토실이 방 | https://gangdo98.github.io/tosil-home/ | 출생 후 공간별 육아용품 체크리스트 |
-| 🗓️ 타임라인 | https://gangdo98.github.io/timeline/ | 26.10–27.12 집·토실이·회사·가족·친구 기록과 예정 |
-| 🎵 토실이 태교 및 놀이방 | https://gangdo98.github.io/playroom/ | 태교 동화 32편·엄빠 게임·태교 음악·위시 |
+| 🐣 일상생활 | https://gangdo98.github.io/daily/ | 🗓️ 타임라인 `/timeline/` · 🎲 놀이방 `/playroom/` |
+| 🌱 출생 전 | https://gangdo98.github.io/before-birth/ | ✈️ 후쿠오카 태교여행 `/fukuoka-trip/` · 🌱 출산 준비 `/tosil-story/` · 📖 태교 `/prenatal/` |
+| 💰 출생 후 | https://gangdo98.github.io/after-birth/ | 💰 지원금·조리원 `/support-care/` · 🏠 토실이 방 `/tosil-home/` |
+
+- 메인 중단의 **이번 주** 칸은 `timeline/data/timeline.json`의 일정(+ 두 폰에서 타임라인에 직접 올린 Firebase `tosil_story/playroom/timeline/events`)에서 오늘(KST)부터 7일 안의 일정을 최대 3개 보여 줍니다. 없으면 가장 가까운 다음 일정 하나.
+- 세부 그룹 페이지(`/daily/`, `/before-birth/`, `/after-birth/`)는 공용 스타일 `assets/groups.css`를 쓰고, 위쪽 `메인`·아래쪽 `↑` `🏠` 버튼이 있습니다.
 
 ## 놀이방 안의 게임 (하위 페이지)
 
@@ -24,7 +25,7 @@
 | 🔍 달라진 그림 찾기 | https://gangdo98.github.io/find-diff/ | 데블스 플랜3 유배지 매치, 그림 30장 · 3분 관찰 · 10초 암전 · 2분에 5곳 · 방 코드 실시간 대전 |
 | 🕹️ 그냥 틀린그림찾기 | https://gangdo98.github.io/spot-diff/ | 오락실 모드 · 그림 50판 · 생명 5개 누적 · 2인 온라인 대결 |
 
-게임 페이지들은 놀이방의 하위 페이지라 액센트 색을 따로 두지 않고 놀이방의 퍼플(`#7C3AED`)을 그대로 씁니다. `find-diff/img/`는 그림 50장을 각각 원본(A)·문제(B) 두 장(webp)으로 둔 공용 저장소이고, `find-diff/scenes.js`(30장)와 `spot-diff/scenes.js`(50장)가 같은 그림을 나눠 씁니다. 바뀐 5곳 좌표는 그림 너비 기준 비율로 저장합니다. 문제 그림은 원본에서 5곳만 픽셀 단위로 바꿔 만들고, 바뀐 영역이 정확히 5덩어리인지 diff로 검증했습니다. 실시간 대전은 HIT, STAY와 같은 Firebase(`tosil_story/finddiff`) 방을 씁니다.
+게임 페이지들은 놀이방의 하위 페이지지만, 2026-12-03부터 카드와 페이지 배경·액센트를 게임마다 다른 파스텔(민트·피치·스카이·버터·세이지·코랄·로즈 등)로 나눠 씁니다. `find-diff/img/`는 그림 50장을 각각 원본(A)·문제(B) 두 장(webp)으로 둔 공용 저장소이고, `find-diff/scenes.js`(30장)와 `spot-diff/scenes.js`(50장)가 같은 그림을 나눠 씁니다. 바뀐 5곳 좌표는 그림 너비 기준 비율로 저장합니다. 문제 그림은 원본에서 5곳만 픽셀 단위로 바꿔 만들고, 바뀐 영역이 정확히 5덩어리인지 diff로 검증했습니다. 실시간 대전은 HIT, STAY와 같은 Firebase(`tosil_story/finddiff`) 방을 씁니다.
 
 ## 토실이 비행기 슈팅 (`shooter/`) — 파스텔 하늘 슈팅
 

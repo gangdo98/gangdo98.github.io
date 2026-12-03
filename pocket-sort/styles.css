@@ -470,3 +470,12 @@ input,select{font:inherit;color:inherit}
   .tool{height:38px}
   .tool small{font-size:9.8px}
 }
+
+/* ── 배경 파스텔: 살구 + 민트 (게임존 카드와 같은 색) ── */
+body{
+  background:
+    radial-gradient(120% 44% at 50% 0%,#FDEEDF 0%,rgba(253,238,223,0) 62%),
+    radial-gradient(78% 34% at 4% 100%,#E9F7EF 0%,rgba(233,247,239,0) 70%),
+    radial-gradient(70% 32% at 96% 88%,#FCEFF4 0%,rgba(252,239,244,0) 72%),
+    #FDF7EF;
+}

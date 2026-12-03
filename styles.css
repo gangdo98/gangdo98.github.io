@@ -25,7 +25,7 @@ body{
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--mint-deep);outline-offset:3px;border-radius:26px}
 
-/* 잠금 전에는 배너를 감춰 두고, 풀면 바로 보여요 */
+/* 잠금 전에는 본문을 감춰 두고, 풀면 바로 보여요 */
 html:not(.unlocked) .stage{visibility:hidden}
 html.unlocked .lock{display:none}
 
@@ -66,7 +66,7 @@ html.unlocked .lock{display:none}
 .top__date{font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:11px;font-weight:600;opacity:.8;white-space:nowrap}
 
 /* ───────── 디데이 3종 ─────────
-   라벨 + 남은 날짜만. 색은 1번 초록 · 2번 빨강(여행 계열) · 3번 파랑 계열로 살짝만 얹어요. */
+   라벨 + 남은 날짜만. 색은 1번 빨강(여행 계열) · 2번 파랑 · 3번 초록으로 살짝만 얹어요. */
 .dday{
   flex:0 0 auto;
   display:grid;
@@ -130,139 +130,199 @@ html.unlocked .lock{display:none}
   white-space:nowrap;
 }
 
-/* ───────── 배너 ─────────
-   사이트별 액센트 색 (2026-11-30): 후쿠오카 #C8402F 빨강 · 토실이 출산·지원금 #2F7F68 초록
-   · 토실이 방 #C2590A 오렌지(D97706 계열) · 타임라인 #2563EB 파랑 · 태교 및 놀이방 #7C3AED 보라.
-   새 사이트는 이 다섯 색과 겹치지 않는 색으로. */
+/* ───────── 이번 주 일정 (디데이 박스와 같은 높이) ───────── */
+.week{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  min-height:44px;
+  padding:4px 8px 4px 9px;
+  border-radius:14px;
+  background:rgba(255,253,248,.9);
+  border:1px solid rgba(84,66,40,.09);
+  box-shadow:inset 0 2px 0 #8A8377,0 1px 2px rgba(60,44,30,.04),0 10px 20px -20px rgba(60,44,30,.5);
+}
+.week__head{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:0;
+  padding-right:7px;
+  border-right:1px solid rgba(84,66,40,.10);
+  line-height:1.15;
+}
+.week__title{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  color:#6E6558;
+  white-space:nowrap;
+}
+.week__more{
+  font-size:9px;
+  font-weight:700;
+  color:#2563EB;
+  white-space:nowrap;
+  opacity:.9;
+}
+.week__list{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  overflow:hidden;
+}
+.week__item{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  flex:0 1 auto;
+  max-width:46%;
+  padding:3px 7px 3px 3px;
+  border-radius:999px;
+  background:#F6F1E4;
+  border:1px solid rgba(84,66,40,.07);
+}
+.week__item.is-done{opacity:.62}
+.week__item--next{max-width:64%;background:#EDF4FE;border-color:#D3E3FA}
+.week__chip{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:baseline;
+  gap:2px;
+  padding:2px 5px;
+  border-radius:999px;
+  background:#FFFDF8;
+  font-variant-numeric:tabular-nums;
+  line-height:1.1;
+}
+.week__chip b{font-size:9px;font-weight:800;color:#C8402F;letter-spacing:-.03em}
+.week__chip i{font-size:8.5px;font-weight:700;font-style:normal;color:var(--muted)}
+.week__emoji{flex:0 0 auto;font-size:10px;line-height:1}
+.week__text{
+  min-width:0;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1.25;
+  letter-spacing:-.03em;
+  color:#3A352C;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.week__rest{
+  flex:0 0 auto;
+  font-size:9.5px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.week__empty,.week__note{
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.week__note{color:#A79C8C;font-size:9.5px}
+.week[data-state="empty"]{box-shadow:inset 0 2px 0 #C9C0B0,0 1px 2px rgba(60,44,30,.04),0 10px 20px -20px rgba(60,44,30,.5)}
+
+/* ───────── 배너 (일상생활 · 출생 전 · 출생 후) ─────────
+   사이트별 액센트: 일상생활 민트 #2F8064 · 출생 전 코랄 #C8402F · 출생 후 스카이 #3B6FB6 */
 .banner{
+  --acc:#2F8064;
+  --acc-ink:#22674F;
+  --acc-soft:#EAF7F1;
+  --acc-line:#CDE9DB;
   position:relative;
   flex:1 1 0;
   min-height:0;
   display:flex;
-  align-items:flex-end;
+  align-items:center;
+  gap:clamp(8px,3vw,16px);
   overflow:hidden;
-  border-radius:22px;
+  padding:10px clamp(12px,4vw,20px);
+  border-radius:24px;
   isolation:isolate;
-  background:#1B2033;
-  box-shadow:0 1px 2px rgba(60,44,30,.06),0 16px 34px -22px rgba(60,44,30,.5);
+  background:
+    radial-gradient(120% 130% at 100% 0%,rgba(255,255,255,.92) 0%,rgba(255,255,255,0) 62%),
+    linear-gradient(150deg,var(--acc-soft) 0%,#FFFDF8 82%);
+  border:1px solid var(--acc-line);
+  box-shadow:0 1px 2px rgba(60,44,30,.05),0 16px 34px -24px rgba(60,44,30,.55);
   transition:transform .18s ease,box-shadow .18s ease;
   -webkit-tap-highlight-color:transparent;
 }
 @media (hover:hover){
-  .banner:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,44,30,.07),0 22px 40px -22px rgba(60,44,30,.55)}
-  .banner:hover .banner__img{transform:scale(1.035)}
-  .banner:hover .banner__go{background:rgba(255,255,255,.96);color:#241F1B}
+  .banner:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,44,30,.07),0 22px 40px -24px rgba(60,44,30,.6)}
+  .banner:hover .banner__mascot{transform:rotate(-3deg) scale(1.04)}
+  .banner:hover .banner__go{transform:translateX(2px)}
 }
-.banner:active{transform:scale(.988)}
+.banner:active{transform:scale(.99)}
 
-.banner__img{
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  object-fit:cover;
-  z-index:-2;
-  transition:transform .5s ease;
+.banner__mascot{
+  flex:0 0 auto;
+  width:clamp(84px,26vw,132px);
+  height:clamp(84px,26vw,132px);
+  object-fit:contain;
+  mix-blend-mode:multiply;
+  transition:transform .35s ease;
+  pointer-events:none;
 }
-.banner__veil{position:absolute;inset:0;z-index:-1}
 
 .banner__body{
+  flex:1 1 auto;
+  min-width:0;
   display:flex;
   flex-direction:column;
-  gap:2px;
-  padding:10px 15px 11px;
-  min-width:0;
-  max-width:100%;
-  color:inherit;
+  gap:3px;
 }
 .banner__title{
   font-family:var(--serif);
-  font-size:clamp(17px,5.3vw,24px);
+  font-size:clamp(24px,7.4vw,34px);
   font-weight:700;
-  letter-spacing:-.035em;
-  line-height:1.22;
+  letter-spacing:-.045em;
+  line-height:1.12;
+  color:var(--acc-ink);
   word-break:keep-all;
-  overflow-wrap:anywhere;
 }
 .banner__sub{
-  font-size:11.5px;
-  line-height:1.42;
-  font-weight:500;
-  opacity:.94;
+  font-size:clamp(10.5px,3vw,13px);
+  line-height:1.4;
+  font-weight:600;
+  color:#6E6558;
   word-break:keep-all;
   overflow-wrap:anywhere;
 }
 
 .banner__go{
-  position:absolute;
-  top:12px;right:12px;
+  flex:0 0 auto;
   display:inline-flex;
   align-items:center;
-  gap:5px;
-  padding:6px 11px 6px 12px;
-  border-radius:999px;
-  background:rgba(255,255,255,.84);
-  color:#241F1B;
-  font-size:12px;
-  font-weight:700;
-  letter-spacing:-.01em;
-  box-shadow:0 2px 10px rgba(20,14,8,.18);
-  backdrop-filter:blur(6px);
-  transition:background .18s ease;
+  justify-content:center;
+  width:clamp(30px,8.4vw,38px);
+  height:clamp(30px,8.4vw,38px);
+  border-radius:50%;
+  background:var(--acc);
+  color:#FFFFFF;
+  box-shadow:0 6px 14px -8px rgba(60,44,30,.8);
+  transition:transform .18s ease;
 }
-.banner__go svg{flex:0 0 auto}
+.banner__go svg{display:block}
 
-/* 1 · 후쿠오카 — 밝은 수채화 파스텔, 크림 막 + 진한 글자 */
-.banner--trip{color:#3B2C2A;background:#FDF3EA}
-.banner--trip .banner__veil{
-  background:
-    radial-gradient(124% 120% at 2% 104%,rgba(255,252,246,.96) 0%,rgba(255,250,242,.82) 38%,rgba(255,250,242,.20) 68%,rgba(255,250,242,0) 84%),
-    linear-gradient(180deg,rgba(255,253,249,.36) 0%,rgba(255,253,249,0) 42%);
-}
-.banner--trip .banner__sub{color:#6B5044;opacity:1}
-.banner--trip .banner__go{background:#C8402F;color:#FFFFFF}
-
-/* 2 · 토실이 — 밝은 수채화라 크림빛 막 + 진한 초록 글자 */
-.banner--tosil{color:#2A463C;background:#FBF3E6}
-.banner--tosil .banner__veil{
-  background:
-    radial-gradient(124% 120% at 2% 104%,rgba(255,252,243,.96) 0%,rgba(255,250,240,.80) 38%,rgba(255,250,240,.18) 68%,rgba(255,250,240,0) 84%),
-    linear-gradient(180deg,rgba(255,253,247,.34) 0%,rgba(255,253,247,0) 40%);
-}
-.banner--tosil .banner__sub{color:#4C6357;opacity:1}
-.banner--tosil .banner__go{background:#2F7F68;color:#FFFFFF}
-
-/* 3 · 토실이 방 — 따뜻한 오렌지/앰버 테마 (#C2590A) */
-.banner--home{color:#3A2410;background:#FFF3E0}
-.banner--home .banner__veil{
-  background:
-    radial-gradient(126% 122% at 2% 104%,rgba(255,248,238,.95) 0%,rgba(255,243,228,.80) 40%,rgba(255,243,228,.18) 68%,rgba(255,243,228,0) 84%),
-    linear-gradient(180deg,rgba(255,247,235,.34) 0%,rgba(255,247,235,0) 40%);
-}
-.banner--home .banner__sub{color:#8A4A0E;opacity:1}
-.banner--home .banner__go{background:#C2590A;color:#FFFFFF}
-
-/* 4 · 타임라인 — 깔끔한 블루/네이비 테마 (#2563EB) */
-.banner--timeline{color:#1E3A6B;background:#EEF4FE}
-.banner--timeline .banner__veil{
-  background:
-    radial-gradient(126% 122% at 2% 104%,rgba(248,251,255,.96) 0%,rgba(238,244,254,.84) 40%,rgba(238,244,254,.18) 68%,rgba(238,244,254,0) 84%),
-    linear-gradient(180deg,rgba(243,248,255,.34) 0%,rgba(243,248,255,0) 40%);
-}
-.banner--timeline .banner__sub{color:#3F5B8A;opacity:1}
-.banner--timeline .banner__go{background:#2563EB;color:#FFFFFF}
-
-/* 5 · 태교 및 놀이방 — 포근한 퍼플/라벤더 테마 (#7C3AED) */
-.banner--playroom{color:#3B2E63;background:#F5EFFE}
-.banner--playroom .banner__veil{
-  background:
-    radial-gradient(126% 122% at 2% 104%,rgba(252,249,255,.97) 0%,rgba(245,239,254,.84) 40%,rgba(245,239,254,.18) 68%,rgba(245,239,254,0) 84%),
-    linear-gradient(180deg,rgba(249,245,255,.34) 0%,rgba(249,245,255,0) 40%);
-}
-.banner--playroom .banner__sub{color:#5C4B80;opacity:1}
-.banner--playroom .banner__go{background:#7C3AED;color:#FFFFFF}
-/* 제목이 길어도 오른쪽 캐릭터를 침범하지 않게 (글자 크기는 5개 배너 공통) */
-@media (max-width:470px){
-  .banner--playroom .banner__body{padding-right:84px}
-}
+.banner--daily{--acc:#2F8064;--acc-ink:#22674F;--acc-soft:#EAF7F1;--acc-line:#CDE9DB}
+.banner--before{--acc:#C8402F;--acc-ink:#9C3123;--acc-soft:#FDEFE6;--acc-line:#F5D7C6}
+.banner--after{--acc:#3B6FB6;--acc-ink:#2C558F;--acc-soft:#EAF1FD;--acc-line:#CFDFF7}
 
 /* ── 낮은 화면(가로 모드·작은 폰)에서도 스크롤 없이 ── */
 @media (max-height:660px){
@@ -274,11 +334,13 @@ html.unlocked .lock{display:none}
   .dday__label{font-size:9px}
   .dday__num{font-size:14px;gap:3px}
   .dday__date{font-size:9px}
-  .banner{border-radius:18px}
-  .banner__body{padding:8px 13px 9px;gap:1px}
-  .banner__title{font-size:clamp(16px,4.8vw,21px)}
-  .banner__sub{font-size:10.5px}
-  .banner__go{top:9px;right:9px;padding:5px 9px;font-size:11px}
+  .week{min-height:32px;padding:3px 7px 3px 8px;border-radius:11px;gap:6px}
+  .week__title{font-size:9px}
+  .week__text{font-size:9.5px}
+  .banner{border-radius:18px;padding:7px 14px}
+  .banner__mascot{width:clamp(56px,17vw,80px);height:clamp(56px,17vw,80px)}
+  .banner__title{font-size:clamp(20px,6vw,26px)}
+  .banner__sub{font-size:10px}
 }
 @media (max-height:520px){
   .stage{gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
@@ -289,36 +351,23 @@ html.unlocked .lock{display:none}
   .dday__label{font-size:8.5px}
   .dday__num{font-size:13px}
   .dday__date{font-size:8.5px}
-  .banner{border-radius:14px}
-  .banner__body{padding:6px 12px 7px}
+  .week{min-height:28px}
+  .week__more{display:none}
+  .banner{border-radius:14px;padding:5px 12px}
   .banner__sub{display:none}
-  .banner__title{font-size:clamp(15px,3.8vw,18px)}
-  .banner__go{top:6px;right:6px;padding:4px 8px;font-size:10.5px}
+  .banner__title{font-size:clamp(19px,5vw,24px)}
+  .banner__mascot{width:48px;height:48px}
 }
 @media (max-width:360px){
-  .banner__go-label{display:none}
-  .banner__go{padding:7px;border-radius:50%}
-  .banner__body{padding:11px 12px 12px}
-  .banner__title{font-size:clamp(16px,4.4vw,20px)}
+  .week__rest{display:none}
+  .banner__sub{font-size:10px}
 }
 
-@media (min-width:720px){
-  /* 가로로 길고 낮은 카드에서는 낙서체 토실이 얼굴이 카드 가운데 오게 잘라 보이는 위치를 조정 */
-  .banner__img{object-position:78% 58%}
-  .banner--trip .banner__img{object-position:80% 58%}
-  .banner--tosil .banner__img{object-position:78% 58%}
-  .banner--home .banner__img{object-position:80% 58%}
-  .banner--timeline .banner__img{object-position:76% 41%}
-  .banner--playroom .banner__img{object-position:78% 36%}
-}
-/* 넓은 화면 크기 조정 — 가로로 눕힌 폰(높이 520px 이하)은 아래 낮은 화면 규칙이 이어받습니다 */
 @media (min-width:720px) and (min-height:521px){
   .stage{gap:12px;padding-left:20px;padding-right:20px}
-  .banner{border-radius:26px}
-  .banner__body{padding:16px 24px 18px}
-  .banner__title{font-size:26px}
-  .banner__sub{font-size:13px}
-  .banner__go{top:16px;right:16px;padding:7px 12px;font-size:12.5px}
+  .banner{border-radius:28px;padding:16px 24px}
+  .banner__title{font-size:36px}
+  .banner__sub{font-size:14px}
   .top__mark{font-size:27px}
   .top__date{font-size:12.5px}
   .dday{gap:10px}
@@ -326,9 +375,12 @@ html.unlocked .lock{display:none}
   .dday__label{font-size:12.5px}
   .dday__date{font-size:12.5px}
   .dday__num{font-size:27px}
+  .week{min-height:52px;border-radius:18px;padding:6px 12px}
+  .week__title{font-size:12px}
+  .week__text{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  .banner,.banner__img{transition:none}
+  .banner,.banner__mascot,.banner__go{transition:none}
 }
 
 /* ───────── 잠금 화면 ───────── */

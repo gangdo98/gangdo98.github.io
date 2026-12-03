@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EC">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="지원금·조리원">
+<meta name="robots" content="noindex, nofollow">
+<title>지원금 · 조리원 · 토실이네</title>
+<meta name="description" content="출생 후 — 산후조리원(루안느) 계약·준비물·요금표와 받을 수 있는 지원금(첫만남이용권·부모급여·아동수당·부산형 산후조리경비·산후도우미·육아휴직) 정리.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F6D4DD'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261203a">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ───────── 상단 히어로 ───────── -->
+  <header class="hero" id="top">
+    <div class="hero__bg" aria-hidden="true"><img src="./assets/banner-tosil.jpg" alt="" width="1200" height="675" decoding="async"></div>
+    <div class="hero__inner">
+      <div class="hero__top">
+        <p class="hero__kicker">우리 아기 · 출생 후</p>
+        <div class="hero__nav">
+          <a class="backbtn" href="https://gangdo98.github.io/after-birth/" aria-label="출생 후 페이지로 돌아가기">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span>출생 후</span>
+          </a>
+          <a class="homebtn" href="https://gangdo98.github.io/" aria-label="메인 포털로 돌아가기">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+            <span>메인</span>
+          </a>
+        </div>
+      </div>
+
+      <h1 class="hero__week">지원금 · 조리원</h1>
+      <p class="hero__dday"><span>출생부터 24개월</span><span class="hero__sep" aria-hidden="true">·</span><span>약 2,252만 원 + 조리원</span></p>
+      <p class="sync" id="syncState" data-state="connecting" role="status" aria-live="polite" title="체크 상태를 두 폰에서 함께 쓰고 있어요">
+        <span class="sync__dot" aria-hidden="true"></span><span class="sync__text">동기화 연결 중…</span>
+      </p>
+
+      <div class="hero__cards">
+        <div class="mini">
+          <p class="mini__k">산후조리원</p>
+          <p class="mini__v">루안느 · 9박 10일</p>
+          <p class="mini__n">B 프레스티지 · 잔금 3,465,000원</p>
+        </div>
+        <div class="mini">
+          <p class="mini__k">지원금</p>
+          <p class="mini__v">첫만남 · 부모급여</p>
+          <p class="mini__n">+ 아동수당 · 산후조리경비 · 도우미</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────── 탭 ───────── -->
+  <nav class="tabs" id="tabs" aria-label="지원금·조리원 탭">
+    <button class="tab is-active" type="button" data-tab="care" aria-selected="true"><span class="tab__icon" aria-hidden="true">🏥</span><span class="tab__label">조리원</span></button>
+    <button class="tab" type="button" data-tab="money" aria-selected="false"><span class="tab__icon" aria-hidden="true">💰</span><span class="tab__label">지원금</span></button>
+  </nav>
+
+  <main>
+
+    <!-- ───────── 1. 조리원 ───────── -->
+    <section class="panel is-active" id="panel-care" aria-label="산후조리원">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>산후조리원 · 루안느</h2>
+          <p>부산 서면. 2026년 8월 28일에 계약하고 예약금까지 결제했어요.</p>
+        </div>
+        <div class="card care">
+          <div class="appointment__head">
+            <span class="badge badge--peach">예약 완료</span>
+            <span class="appointment__state is-set">B 프레스티지 · 9박 10일</span>
+          </div>
+          <p class="appointment__title">루안느 산후조리원</p>
+          <p class="appointment__sub">부산 부산진구 서면로 32, 501호 (부전동) · ☎ 051-815-1004</p>
+          <dl class="kv">
+            <div><dt>입실</dt><dd>2027. 4. 12 출산 예정 기준 · 9박 10일</dd></div>
+            <div><dt>총액</dt><dd>3,850,000원</dd></div>
+            <div><dt>예약금</dt><dd>385,000원 결제 완료 (2026-08-28 · 신용카드)</dd></div>
+            <div><dt>잔금</dt><dd>3,465,000원 → 이벤트 10만 원 할인 시 3,365,000원 (입실 당일 완납)</dd></div>
+            <div><dt>조식</dt><dd>챙김 (want +)</dd></div>
+            <div><dt>분만병원</dt><dd>계약서 표기 ‘문화(산입)’ — 지금 다니는 병원과 다르니 입실 전에 한 번 확인</dd></div>
+          </dl>
+          <p class="item__next"><b>1주 이상 입실 혜택</b> — B 프레스티지 룸은 <b>전신순환케어 75분 1회 무료</b>(메디스파 B 프레스티지 콤). 관리 비용은 모두 선불 결제예요.</p>
+        </div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>취소 규정 · 입실 준비물</h2>
+          <p>계약서에 적힌 그대로예요. 준비물은 챙기면 체크해 두세요 (두 폰에 함께 저장).</p>
+        </div>
+        <div class="card caution">
+          <p class="caution__title">취소하면 예약금이 이렇게 깎여요</p>
+          <ul>
+            <li>분만예정일 31일 전까지 취소 → 예약금 전액 청구</li>
+            <li>21~30일 전 → 예약금의 60% 청구</li>
+            <li>10~20일 전 → 예약금의 30% 청구</li>
+            <li>1~9일 전 → 예약금 전액 반환 청구 안 함 (전액 몰수)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="h3">입실 준비물</h3>
+          <ul class="carechecks" id="careChecks">
+            <li><label><input type="checkbox" data-chk="care-oropad"><span>산모 오로패드 · 수유패드</span></label></li>
+            <li><label><input type="checkbox" data-chk="care-wipes"><span>아기 물티슈 2개 · 마스크</span></label></li>
+            <li><label><input type="checkbox" data-chk="care-milkbag"><span>모유보관팩 · 텀블러</span></label></li>
+            <li><label><input type="checkbox" data-chk="care-toiletries"><span>양말 · 손수건 · 개인 세면도구</span></label></li>
+          </ul>
+          <p class="source" style="margin-top:10px">입실 1일 전에 퇴원 시기를 꼭 알려달라고 안내돼 있어요 (☎ 051-815-1004).</p>
+        </div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>메디스파 요금표</h2>
+          <p>루안느 안에 있는 관리실. 1회 / 10회 가격이에요.</p>
+        </div>
+        <div class="tablewrap">
+          <table class="table">
+            <caption class="sr-only">메디스파 요금표</caption>
+            <thead><tr><th>관리</th><th>1회</th><th>10회</th></tr></thead>
+            <tbody>
+              <tr><th>VIP 순환케어 100분</th><td>200,000</td><td>1,950,000</td></tr>
+              <tr><th>스페셜 순환케어 90분</th><td>150,000</td><td>1,450,000</td></tr>
+              <tr><th>전신 순환케어 60분</th><td>110,000</td><td>1,050,000</td></tr>
+              <tr><th>가슴케어 30분</th><td>70,000</td><td>650,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">할인가 기준. 정상가는 1회 121,000 / 165,000 / 220,000 / 77,000원. 1주 이상 입실 산모는 전신순환케어 1회 무료.</p>
+
+        <div class="sec-head sec-head--tight">
+          <h2>서류 · 요금표</h2>
+          <p>산후조리원 서류와 메디스파 요금표예요. 눌러서 크게 보세요.</p>
+        </div>
+        <div class="gal" id="careGallery"></div>
+        <p class="source">예약확인서·결제내역 캡처는 개인정보 보호를 위해 공개 페이지에서 내려 두었어요. 원본은 가족이 따로 보관하고, 예약 내용 · 기간 · 금액 · 준비물 · 취소 규정은 위 정리에 그대로 적어 두었습니다.</p>
+      </div>
+    </section>
+
+    <!-- ───────── 2. 지원금 ───────── -->
+    <section class="panel" id="panel-money" aria-label="지원금과 휴직" hidden>
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>지원금 · 휴직 플랜</h2>
+          <p>2026년 11월 기준으로 확인한 제도예요. 2027년 예산·조례에 따라 달라질 수 있으니 신청 전에 한 번 더 확인하세요.</p>
+        </div>
+
+        <div class="total" id="moneyTotal"></div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>받을 수 있는 지원</h2>
+        </div>
+        <div class="stack" id="moneyList"></div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>회사 출산축하선물 (복지)</h2>
+          <p>토실이 엄마 회사 CV. 아래 5종 중 하나를 골라 신청해요.</p>
+        </div>
+        <div class="card company">
+          <div class="appointment__head">
+            <span class="badge badge--rose">복지 · 5종 중 택1</span>
+            <span class="appointment__state">출산 후 신청</span>
+          </div>
+          <p class="appointment__title">CV 출산축하선물</p>
+          <p class="appointment__sub">운영지원실 → 현신센터 소속. 출산서류(출산증명서)를 인사팀 담당자 메일로 보내면 신청해 줘요.</p>
+          <ul class="money__list" id="companyGifts"></ul>
+          <dl class="kv">
+            <div><dt>담당</dt><dd>인사경영지원팀 담당자 (사내 연락처로 문의)</dd></div>
+            <div><dt>휴직</dt><dd>휴직 담당자 (사내 연락처로 문의)</dd></div>
+            <div><dt>신청</dt><dd>출산증명서 메일 제출 → 담당자가 신청 처리</dd></div>
+          </dl>
+          <p class="item__next"><b>2027. 4. 12</b> 캘린더에 신청 일정을 등록해 뒀어요.</p>
+        </div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>조리원비 결제 순서</h2>
+          <p>이 순서를 지켜야 30만 원을 더 돌려받아요.</p>
+        </div>
+        <div class="card payorder">
+          <ol class="payorder__list">
+            <li><b>① 부산형 산후조리경비</b> 먼저 청구 — 조리원 몫은 최대 50만 원. 바우처 카드로 낸 금액은 지원 대상이 아니에요.</li>
+            <li><b>② 개인 카드로 200만 원</b> 결제 — 연말정산 의료비 세액공제 한도(출산 1회 200만 원 × 15% = 최대 30만 원).</li>
+            <li><b>③ 남은 금액은 첫만남이용권</b>으로 — 첫만남이용권으로 낸 금액은 세액공제가 안 돼요.</li>
+          </ol>
+          <p class="calc__note">세액공제는 결제한 사람 명의로만 적용돼요. 맞벌이라면 소득이 낮은 쪽 카드로 결제하는 게 유리해요. 조리원 잔금 3,465,000원(할인 시 3,365,000원) 기준으로 짜면 ② 200만 원 + ③ 나머지로 나눠 결제하면 돼요.</p>
+        </div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>산후조리 전략 · 산후도우미</h2>
+          <p>조리원 9박 10일 뒤, 집에서의 2주를 어떻게 채울지 정리했어요.</p>
+        </div>
+        <div class="card">
+          <div class="appointment__head">
+            <span class="badge badge--mint">신청 준비</span>
+            <span class="appointment__state">예정일 40일 전 ~ 출산 후 60일</span>
+          </div>
+          <p class="appointment__title">산모·신생아 건강관리사 (산후도우미)</p>
+          <p class="appointment__sub">복지로 또는 동구보건소(☎ 051-440-6564)에서 신청. 인기 관리사는 <b>25~30주에 가예약</b>해 두는 게 안전해요.</p>
+          <ul class="money__list">
+            <li>신청 기간: 출산예정일 <b>40일 전 ~ 출산 후 60일 이내</b></li>
+            <li>서비스 기간: 2주(평일 10일) / 3주(15일) / 한 달(평일 20일) 중 선택</li>
+            <li>정부 바우처는 <b>도우미 결제 전용</b> — 조리원비에는 쓸 수 없어요</li>
+            <li>3인 가구(태아 포함) 직장 건강보험료 기준: 150% 이하 <b>290,169원</b> / 180% 이하 <b>348,913원</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="h3">추천 타임라인</h3>
+          <ol class="payorder__list" style="margin-top:9px">
+            <li><b>출산휴가 앞 2주</b> — 병원 + 루안느 조리원 9박 10일</li>
+            <li><b>뒤 2주</b> — 집에서 부부 + 토실 + 이모님(산후도우미) 네 명이 함께 적응</li>
+            <li><b>그다음</b> — 도완 유아휴직으로 넘어가기</li>
+          </ol>
+        </div>
+        <div class="tablewrap">
+          <table class="table">
+            <caption class="sr-only">산후도우미 2주와 한 달 비교</caption>
+            <thead><tr><th>구분</th><th>2주 (평일 10일)</th><th>한 달 (평일 20일)</th></tr></thead>
+            <tbody>
+              <tr><th>총 비용</th><td>146만 4천 원</td><td>업체별 상이 (2주 요율의 약 2배)</td></tr>
+              <tr><th>지원</th><td>정부 바우처 + 부산형 산후조리경비 90% 환급</td><td>첫째아 바우처 상한 10~15일까지만</td></tr>
+              <tr><th>실부담</th><td>약 4만 6천 ~ 20만 원</td><td>약 112만 ~ 170만 원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">2026년 부산시 기준. 한 달은 바우처 상한(10~15일)을 넘는 기간이 전액 사비라 실부담이 크게 올라가요. 2주는 부산형 산후조리경비 90% 환급이 붙어 실부담이 확 줄고, 조리원 직후 한 번은 꼭 신청하세요.</p>
+
+        <div class="sec-head sec-head--tight">
+          <h2>육아휴직 플랜</h2>
+          <p>도완 6개월(3개월 + 3개월) + 명주 18개월. 부모 함께 육아휴직제(6+6)를 끝까지 쓰는 조합이에요.</p>
+        </div>
+
+        <div class="card leave-summary" id="leaveSummary"></div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>6+6 월 상한</h2>
+          <p>부모가 같이 쓴 개월 수만큼 첫 6개월 상한이 올라가요. 지급률은 통상임금 100%.</p>
+        </div>
+        <div class="tablewrap">
+          <table class="table">
+            <caption class="sr-only">부모 함께 육아휴직제 6개월 상한</caption>
+            <thead><tr><th>휴직 개월</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+            <tbody><tr><th>월 상한</th><td>250</td><td>250</td><td>300</td><td>350</td><td>400</td><td>450</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-note">단위 만 원. 7개월째부터는 통상임금 80% · 월 160만 원 상한, 하한은 월 70만 원이에요.</p>
+
+        <div class="sec-head sec-head--tight">
+          <h2>휴직 타임라인</h2>
+        </div>
+        <div class="plan" id="leavePlan"></div>
+
+        <div class="sec-head sec-head--tight">
+          <h2>계산해 보면</h2>
+        </div>
+        <div class="card calc" id="leaveCalc"></div>
+
+        <div class="card caution" id="leaveCaution"></div>
+
+        <p class="source">출처 · 보건복지부·복지로(첫만남이용권·부모급여·아동수당), 부산광역시·동구보건소(출산지원금·부산형 산후조리경비), 국민건강보험공단(임신·출산 진료비), 고용노동부(육아휴직 급여·배우자 출산전후휴가), 한국전력(출산가구 전기요금 할인). 확인일 2026-11-25.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p class="footer__title">지원금 · 조리원</p>
+    <p class="footer__meta">출생 후 · 조리원과 지원금만 모아 둔 페이지</p>
+    <p class="footer__note">마지막 업데이트 <span id="updated">2026-12-03</span> · 가족만 보는 페이지예요</p>
+  </footer>
+
+</div>
+
+<button class="fab fab--top" id="toTop" type="button" aria-label="맨 위로">↑</button>
+<a class="fab fab--home" href="https://gangdo98.github.io/" aria-label="메인 포털로 이동">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="app.js?v=20261203a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      function post(sw) {
+        try {
+          var base = location.origin + location.pathname.replace(/[^/]*$/, '');
+          var urls = performance.getEntriesByType('resource').map(function (e) { return e.name; })
+            .filter(function (u) {
+              return u.indexOf(base) === 0 && /\.(css|js|json|png|jpe?g|webp|svg|woff2?)(\?|$)/i.test(u);
+            });
+          if (sw && urls.length) sw.postMessage({ type: 'CACHE_URLS', urls: urls });
+        } catch (e) {}
+      }
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function () {
+        return navigator.serviceWorker.ready;
+      }).then(function (reg) {
+        var sw = navigator.serviceWorker.controller || reg.active;
+        if (sw) { post(sw); return; }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          post(navigator.serviceWorker.controller);
+        }, { once: true });
+      }).catch(function (err) {
+        console.warn('서비스 워커 등록 실패', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

@@ -216,3 +216,20 @@ ol,ul{padding:0;list-style:none}
   box-shadow:0 12px 30px -16px #000;max-width:88vw;text-align:center}
 
 @media (min-width:560px){.title{font-size:34px}.duel__score{font-size:38px}}
+
+/* ── 배경 파스텔: 버터 크림 (게임존 카드와 같은 코랄) ── */
+body{
+  background:
+    radial-gradient(120% 46% at 50% 0%,#FCEFEA 0%,rgba(252,239,234,0) 62%),
+    radial-gradient(90% 40% at 6% 100%,#FDF7E6 0%,rgba(253,247,230,0) 72%),
+    #FDF8F1;
+}
+
+/* ── 액센트도 코랄로 ── */
+:root{
+  --purple:#C8402F; --purple-deep:#A03125;
+  --lav-100:#FADFD4;
+}
+
+/* 주요 버튼도 코랄 그라데이션으로 */
+.btn--go{background:linear-gradient(160deg,#D9583F,#A03125);box-shadow:0 10px 22px -14px rgba(160,49,37,.9)}

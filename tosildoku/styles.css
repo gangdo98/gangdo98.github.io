@@ -192,3 +192,14 @@ input,select{font:inherit;color:inherit}
 .btn--main{background:linear-gradient(145deg,#96E3CB,#5ACCA8);border-color:#7FD6BC;color:#0B3A30;box-shadow:0 12px 24px -18px rgba(47,142,114,.6),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn--main .btn__txt small{color:#2F6E5C}
 .btn--main .btn__go{color:#0B3A30}
+
+/* ── 배경 파스텔: 세이지 + 버터 ── */
+body{
+  background:
+    radial-gradient(120% 50% at 50% 0%,#E8F7EE 0%,rgba(232,247,238,0) 60%),
+    radial-gradient(90% 40% at 85% 100%,#FDF5DF 0%,rgba(253,245,223,0) 70%),
+    #F8FBF3;
+}
+
+/* ── 액센트도 민트로 ── */
+:root{ --purple:#2F8F72; }

@@ -10,24 +10,35 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="토실이네">
-<title>토실이네 · 후쿠오카 여행 &amp; 출산 준비</title>
-<meta name="description" content="도완·명주 부부의 페이지 모음. 후쿠오카 태교여행, 토실이 출산 및 지원금, 토실이 방 육아용품 체크리스트, 집·가족 타임라인, 태교 및 놀이방.">
+<title>토실이네 · 가족 페이지</title>
+<meta name="description" content="가족만 보는 페이지 모음. 오늘의 디데이와 이번 주 일정, 그리고 일상생활·출생 전·출생 후 세 갈래로 나눈 페이지.">
 <link rel="canonical" href="https://gangdo98.github.io/">
 <meta name="robots" content="noindex, nofollow">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="토실이네">
-<meta property="og:title" content="토실이네 · 다섯 개의 페이지">
-<meta property="og:description" content="후쿠오카 태교여행 · 토실이 출산 및 지원금 · 토실이 방 · 타임라인 · 태교 및 놀이방.">
+<meta property="og:title" content="토실이네 · 가족 페이지">
+<meta property="og:description" content="디데이와 이번 주 일정, 일상생활 · 출생 전 · 출생 후.">
 <meta property="og:url" content="https://gangdo98.github.io/">
 
 <script>
   /* 이 기기에서 한 번 풀면 계속 열려요 (localStorage) */
   try { if (localStorage.getItem('tosil.portal.lock.v1') === '1') { document.documentElement.className += ' unlocked'; } } catch (e) {}
 
-  /* 주소 뒤에 #fukuoka / #tosil / #home / #timeline / #playroom 을 붙이면 그 배너로 바로 들어가요 */
+  /* 주소 뒤에 #daily / #before / #after 같은 꼬리를 붙이면 그 페이지로 바로 들어가요 */
   if (location.hash) {
-    var map = { '#fukuoka': 'https://gangdo98.github.io/fukuoka-trip/', '#tosil': 'https://gangdo98.github.io/tosil-story/', '#home': 'https://gangdo98.github.io/tosil-home/', '#timeline': 'https://gangdo98.github.io/timeline/', '#playroom': 'https://gangdo98.github.io/playroom/' };
+    var map = {
+      '#daily': 'https://gangdo98.github.io/daily/',
+      '#before': 'https://gangdo98.github.io/before-birth/',
+      '#after': 'https://gangdo98.github.io/after-birth/',
+      '#timeline': 'https://gangdo98.github.io/timeline/',
+      '#playroom': 'https://gangdo98.github.io/playroom/',
+      '#fukuoka': 'https://gangdo98.github.io/fukuoka-trip/',
+      '#tosil': 'https://gangdo98.github.io/tosil-story/',
+      '#home': 'https://gangdo98.github.io/tosil-home/',
+      '#prenatal': 'https://gangdo98.github.io/prenatal/',
+      '#support': 'https://gangdo98.github.io/support-care/'
+    };
     var to = map[location.hash.toLowerCase()];
     if (to) location.replace(to);
   }
@@ -36,7 +47,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261201b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261203a">
 </head>
 <body>
 
@@ -73,7 +85,7 @@
 
   <header class="top">
     <span class="top__mark">🐣 토실이네</span>
-    <span class="top__date" id="topDate">2026.12.01</span>
+    <span class="top__date" id="topDate">2026.12.03</span>
   </header>
 
   <!-- ───────── 디데이 3종 (빠른 날짜 순 · Asia/Seoul 오늘 날짜로 자동 계산) ───────── -->
@@ -121,83 +133,189 @@
   if (topDate) topDate.textContent = t.y + '.' + ('0' + t.m).slice(-2) + '.' + ('0' + t.day).slice(-2);
 })();
 </script>
-  <a class="banner banner--trip" href="https://gangdo98.github.io/fukuoka-trip/" aria-label="후쿠오카 태교여행 — 2027년 1월 7일부터 10일, 3박 4일 여행 사이트 열기">
-    <picture>
-      <source srcset="assets/banner-fukuoka-v2.webp" type="image/webp">
-      <img class="banner__img" src="assets/banner-fukuoka-v2.jpg" alt="크레파스 낙서체 토실이 캐릭터가 여권과 캐리어를 들고, 후쿠오카 타워·벚꽃·눈 낙서 사이에 서 있는 손그림 배너" width="1200" height="675" fetchpriority="high">
-    </picture>
-    <span class="banner__veil" aria-hidden="true"></span>
+
+  <!-- ───────── 이번 주 일정 (디데이 박스와 같은 높이 · 오늘부터 7일) ───────── -->
+  <section class="week" id="week" aria-label="이번 주 일정" aria-live="polite" data-state="load">
+    <div class="week__head">
+      <span class="week__title">이번 주</span>
+      <a class="week__more" href="https://gangdo98.github.io/timeline/" aria-label="타임라인에서 전체 일정 보기">전체</a>
+    </div>
+    <ul class="week__list" id="weekList">
+      <li class="week__empty">일정을 불러오는 중…</li>
+    </ul>
+  </section>
+
+  <script>
+  (function () {
+    'use strict';
+    /* 오늘(KST)부터 7일 안의 일정을 타임라인 JSON + Firebase 가족 기록에서 모아 최대 3개만 보여 줍니다. */
+    var WEEK_DAYS = 7;
+    var MAX = 3;
+    var THEME_EMOJI = { home: '🏠', tosil: '🐣', work: '💼', family: '👨‍👩‍👧', friends: '🍻' };
+    var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function parseISO(s) { var a = String(s || '').split('-').map(Number); return (a.length === 3 && a[0]) ? new Date(a[0], a[1] - 1, a[2]) : null; }
+    function todayKST() {
+      var now = new Date();
+      var k = new Date(now.getTime() + 9 * 3600000);
+      return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+    }
+    function fmtChip(d, today) {
+      var diff = Math.round((d - today) / 86400000);
+      var m = d.getMonth() + 1, day = d.getDate();
+      var body = m + '.' + pad(day);
+      if (diff === 0) return { top: '오늘', body: body };
+      if (diff === 1) return { top: '내일', body: body };
+      return { top: WD[d.getDay()], body: body };
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    var TODAY = todayKST();
+    var END = new Date(TODAY.getTime() + WEEK_DAYS * 86400000);
+    var events = [];   /* { date, title, theme, status } */
+
+    function collect(data) {
+      var items = (data && data.items) || [];
+      items.forEach(function (it) {
+        if (!it || !it.date) return;
+        events.push({
+          date: String(it.date), title: String(it.title || ''),
+          theme: it.theme || 'family', status: it.status || 'planned'
+        });
+        (it.follow || []).forEach(function (f) {
+          if (!f || !f.date) return;
+          events.push({ date: String(f.date), title: String(f.text || ''), theme: it.theme || 'family', status: 'planned' });
+        });
+      });
+    }
+
+    function paint() {
+      var box = document.getElementById('week');
+      var list = document.getElementById('weekList');
+      if (!box || !list) return;
+
+      var seen = {};
+      var soon = events.filter(function (e) {
+        var d = parseISO(e.date);
+        if (!d || d < TODAY || d >= END) return false;
+        var key = e.date + '|' + e.title;
+        if (seen[key]) return false;
+        seen[key] = 1;
+        return true;
+      }).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return (a.status === 'planned' ? 0 : 1) - (b.status === 'planned' ? 0 : 1);
+      });
+
+      /* 이번 주에 아무것도 없으면 가장 가까운 다음 일정 하나를 살짝 보여 줍니다 */
+      if (!soon.length) {
+        var later = events.filter(function (e) {
+          var d = parseISO(e.date);
+          return d && d >= TODAY;
+        }).sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); })[0];
+        if (later) {
+          box.dataset.state = 'next';
+          list.innerHTML = '<li class="week__item week__item--next">' +
+            '<span class="week__chip"><b>' + esc(fmtChip(parseISO(later.date), TODAY).top) + '</b><i>' + esc(fmtChip(parseISO(later.date), TODAY).body) + '</i></span>' +
+            '<span class="week__text">' + esc(later.title) + '</span></li>' +
+            '<li class="week__note">이번 주는 일정이 없어요</li>';
+          return;
+        }
+        box.dataset.state = 'empty';
+        list.innerHTML = '<li class="week__empty">이번 주는 일정이 없어요 · 여유롭게 🐣</li>';
+        return;
+      }
+
+      var shown = soon.slice(0, MAX);
+      var rest = soon.length - shown.length;
+      box.dataset.state = 'ok';
+      list.innerHTML = shown.map(function (e) {
+        var d = parseISO(e.date);
+        var chip = fmtChip(d, TODAY);
+        var done = e.status === 'done';
+        return '<li class="week__item' + (done ? ' is-done' : '') + '">' +
+          '<span class="week__chip"><b>' + esc(chip.top) + '</b><i>' + esc(chip.body) + '</i></span>' +
+          '<span class="week__emoji" aria-hidden="true">' + (THEME_EMOJI[e.theme] || '•') + '</span>' +
+          '<span class="week__text">' + esc(e.title) + '</span></li>';
+      }).join('') + (rest > 0 ? '<li class="week__rest">+' + rest + '개 더</li>' : '');
+    }
+
+    /* 1) 타임라인 고정 일정 */
+    fetch('./timeline/data/timeline.json?v=20261203a', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (json) { if (json) collect(json); })
+      .catch(function () {})
+      .then(function () { paint(); })
+      .then(function () { loadFamilyEvents(); })
+      .catch(function () {});
+
+    /* 2) 두 폰에서 타임라인에 직접 올린 가족 기록 (같은 Firebase 경로) */
+    function loadFamilyEvents() {
+      var KEY = 'AIzaSyCvKMCwlJ-C0hgNQU_9mdWckhWciYa49js';
+      var BASE = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app';
+      var PATH = '/tosil_story/playroom/timeline/events.json';
+      fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}'
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (auth) {
+          if (!auth || !auth.idToken) return null;
+          return fetch(BASE + PATH + '?auth=' + encodeURIComponent(auth.idToken), { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : null; });
+        })
+        .then(function (map) {
+          if (!map || typeof map !== 'object') return;
+          var add = [];
+          Object.keys(map).forEach(function (k) {
+            var v = map[k];
+            if (!v || typeof v !== 'object' || !v.date) return;
+            add.push({ date: String(v.date), title: String(v.title || ''), theme: v.theme || 'family', status: v.status === 'done' ? 'done' : 'planned' });
+          });
+          if (!add.length) return;
+          events = events.concat(add);
+          paint();
+        })
+        .catch(function () {});
+    }
+  })();
+  </script>
+
+  <!-- ───────── 세 갈래 배너 ───────── -->
+  <a class="banner banner--daily" href="https://gangdo98.github.io/daily/" aria-label="일상생활 — 타임라인과 놀이방">
+    <img class="banner__mascot" src="assets/tosili/poses-100/037.png" alt="찻잔을 든 크레용 토실이" width="384" height="384" fetchpriority="high" decoding="async">
     <span class="banner__body">
-      <span class="banner__title">후쿠오카 태교여행</span>
-      <span class="banner__sub">3박 4일 · 맛집·쇼핑 일정과 지도</span>
+      <span class="banner__title">일상생활</span>
+      <span class="banner__sub">타임라인 · 놀이방</span>
     </span>
     <span class="banner__go" aria-hidden="true">
-      <span class="banner__go-label">여행 보기</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
     </span>
   </a>
 
-  <a class="banner banner--tosil" href="https://gangdo98.github.io/tosil-story/" aria-label="토실이 출산 및 지원금 — 출산 준비 노트 열기">
-    <picture>
-      <source srcset="assets/banner-tosil.webp" type="image/webp">
-      <img class="banner__img" src="assets/banner-tosil.jpg" alt="크레파스 낙서체 토실이가 두 날개로 빨간 하트를 꼭 안고 웃는 세이지 그린 손그림 배너" width="1200" height="675" loading="lazy">
-    </picture>
-    <span class="banner__veil" aria-hidden="true"></span>
+  <a class="banner banner--before" href="https://gangdo98.github.io/before-birth/" aria-label="출생 전 — 후쿠오카 태교여행, 출산 준비, 태교">
+    <img class="banner__mascot" src="assets/tosili/poses-100/085.png" alt="벚꽃을 날리는 크레용 토실이" width="384" height="384" loading="lazy" decoding="async">
     <span class="banner__body">
-      <span class="banner__title">토실이 출산 및 지원금</span>
-      <span class="banner__sub">준비물 · 검진 · 지원금 · 휴직 계획</span>
+      <span class="banner__title">출생 전</span>
+      <span class="banner__sub">후쿠오카 태교여행 · 출산 준비 · 태교</span>
     </span>
     <span class="banner__go" aria-hidden="true">
-      <span class="banner__go-label">노트 보기</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
     </span>
   </a>
 
-  <a class="banner banner--home" href="https://gangdo98.github.io/tosil-home/" aria-label="토실이 방 — 출생 후 공간별 육아용품 체크리스트 열기">
-    <picture>
-      <source srcset="assets/banner-home.webp" type="image/webp">
-      <img class="banner__img" src="assets/banner-home.jpg" alt="크레파스 낙서체 토실이가 파란 이불을 덮고 원목 아기침대 앞에서 쿠울 자는 오렌지 손그림 배너" width="1200" height="675" loading="lazy">
-    </picture>
-    <span class="banner__veil" aria-hidden="true"></span>
+  <a class="banner banner--after" href="https://gangdo98.github.io/after-birth/" aria-label="출생 후 — 지원금·조리원, 토실이 방">
+    <img class="banner__mascot" src="assets/tosili/poses-100/011.png" alt="하트를 껴안은 크레용 토실이" width="384" height="384" loading="lazy" decoding="async">
     <span class="banner__body">
-      <span class="banner__title">토실이 방</span>
-      <span class="banner__sub">출생 후 공간별 육아용품 체크</span>
+      <span class="banner__title">출생 후</span>
+      <span class="banner__sub">지원금·조리원 · 토실이 방</span>
     </span>
     <span class="banner__go" aria-hidden="true">
-      <span class="banner__go-label">체크리스트</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-    </span>
-  </a>
-
-  <a class="banner banner--timeline" href="https://gangdo98.github.io/timeline/" aria-label="타임라인 — 2026년 10월부터 2027년 12월까지 집·토실이·회사·가족·친구 기록 보기">
-    <picture>
-      <source srcset="assets/banner-timeline.webp" type="image/webp">
-      <img class="banner__img" src="assets/banner-timeline.jpg" alt="크레파스 낙서체 토실이가 돋보기로 탁상 달력을 들여다보는 블루 손그림 배너" width="1200" height="675" loading="lazy">
-    </picture>
-    <span class="banner__veil" aria-hidden="true"></span>
-    <span class="banner__body">
-      <span class="banner__title">타임라인</span>
-      <span class="banner__sub">26.10 ~ 27.12 · 집·토실이·회사·가족·친구 기록</span>
-    </span>
-    <span class="banner__go" aria-hidden="true">
-      <span class="banner__go-label">기록 보기</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-    </span>
-  </a>
-
-  <a class="banner banner--playroom" href="https://gangdo98.github.io/playroom/" aria-label="토실이 태교 및 놀이방 — 태교 동화 32편과 읽음 체크, 엄빠 게임, 태교 음악, 문화·여가 위시리스트 열기">
-    <picture>
-      <source srcset="assets/banner-playroom.webp" type="image/webp">
-      <img class="banner__img" src="assets/banner-playroom.jpg" alt="크레파스 낙서체 토실이가 펼친 동화책 위에서 입을 크게 벌리고 신나게 노래하는 라벤더 손그림 배너" width="1200" height="675" loading="lazy">
-    </picture>
-    <span class="banner__veil" aria-hidden="true"></span>
-    <span class="banner__body">
-      <span class="banner__title">토실이 태교 및 놀이방</span>
-      <span class="banner__sub">동화책 · 엄빠 게임 · 태교 음악</span>
-    </span>
-    <span class="banner__go" aria-hidden="true">
-      <span class="banner__go-label">놀이방</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
     </span>
   </a>
 
@@ -279,9 +397,7 @@
 </script>
 
 <script>
-  /* PWA — 서비스 워커 등록. 실패해도 화면 기능은 그대로입니다.
-     sw.js 가 설치 때 화면 자산을 미리 받아 두고, 여기서는 이 화면이 실제로 쓴
-     css·js·json·이미지를 한 번 더 확인해 빠진 것만 보충합니다. */
+  /* PWA — 서비스 워커 등록. 실패해도 화면 기능은 그대로입니다. */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       function post(sw) {

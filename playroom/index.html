@@ -9,21 +9,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="태교 및 놀이방">
+<meta name="apple-mobile-web-app-title" content="토실이 놀이방">
 <meta name="robots" content="noindex, nofollow">
-<title>토실이 태교 및 놀이방 · 동화책 · 산전요가 · 게임 · 음악</title>
-<meta name="description" content="태교 동화 32편 링크와 읽음 체크, 아빠 태담 동화, 시기별 산전요가 5구간(인라인 유튜브 플레이어)과 국내 산전요가 채널 6곳, 부부 게임(토실이 점프 액션 · 토실이 비행기 슈팅 · 토실이 디펜스 · 토실이 메모리 카드 · HIT, STAY · 달라진 그림 찾기 · 그냥 틀린그림찾기), 테마를 누르면 바로 재생되는 태교 음악 플레이어, 출산 전 문화·여가 위시리스트를 한 화면에.">
-<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23DFF2E9'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
+<title>토실이 놀이방 · 게임존 · 이모티콘</title>
+<meta name="description" content="토실이 놀이방 — 게임존 열한 가지 게임(토실도쿠·포켓 정렬·스도쿠·네모네모·디펜스·슈팅·점프·메모리 카드·HIT,STAY·틀린그림찾기)과 크레용 토실이 이모티콘 갤러리.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23E4D8FB'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="styles.css?v=20261203f">
+<link rel="stylesheet" href="styles.css?v=20261203a">
 </head>
 <body>
 
@@ -32,29 +29,35 @@
   <!-- ───────── 머리 ───────── -->
   <header class="hero">
     <div class="hero__bg" aria-hidden="true"><img src="./assets/banner-playroom.jpg" alt="" width="1200" height="675" decoding="async"></div>
-    <a class="homebtn" href="https://gangdo98.github.io/" aria-label="메인 포털로 돌아가기">
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
-      <span>메인</span>
-    </a>
-    <p class="hero__kicker">우리 집 · 태교와 놀이</p>
-    <h1 class="hero__title">토실이 태교 및 놀이방</h1>
-    <p class="hero__sub">읽어 줄 동화, 같이 할 게임, 들려줄 음악, 몸 푸는 요가.<br>체크하면 두 폰에 바로 함께 남아요.</p>
+    <div class="hero__nav">
+      <a class="backbtn" href="https://gangdo98.github.io/daily/" aria-label="일상생활 페이지로 돌아가기">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>일상생활</span>
+      </a>
+      <a class="homebtn" href="https://gangdo98.github.io/" aria-label="메인 포털로 돌아가기">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+        <span>메인</span>
+      </a>
+    </div>
+    <p class="hero__kicker">우리 집 · 놀이</p>
+    <h1 class="hero__title">토실이 놀이방</h1>
+    <p class="hero__sub">같이 놀 게임 열한 가지와 토실이 이모티콘.<br>배너를 꾹 누르면 순서도 바꿀 수 있어요.</p>
 
     <div class="hero__stats">
       <div class="stat">
-        <span class="stat__label">읽은 동화</span>
-        <span class="stat__value"><span id="stDone">0</span><span class="stat__of">/ <span id="stTotal">0</span></span></span>
-        <span class="stat__meta" id="stPct">0%</span>
-      </div>
-      <div class="stat">
         <span class="stat__label">게임</span>
-        <span class="stat__value" id="gameNum">1</span>
+        <span class="stat__value" id="gameNum">11</span>
         <span class="stat__meta">지금 놀 수 있는</span>
       </div>
       <div class="stat">
-        <span class="stat__label">위시</span>
-        <span class="stat__value"><span id="wishDone">0</span><span class="stat__of">/ <span id="wishTotal">0</span></span></span>
-        <span class="stat__meta">다녀온 것</span>
+        <span class="stat__label">이모티콘</span>
+        <span class="stat__value" id="emoNum">130<span class="stat__of">+</span></span>
+        <span class="stat__meta">크레용 · 3D</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">오늘의 뽑기</span>
+        <span class="stat__value" id="rouletteNum">🎲</span>
+        <span class="stat__meta">누가 할까</span>
       </div>
     </div>
 
@@ -66,29 +69,13 @@
   <!-- ───────── 탭 ───────── -->
   <div class="controls">
     <nav class="tabs" id="tabs" aria-label="놀이방 메뉴">
-      <button class="tab" type="button" role="tab" data-tab="stories" aria-selected="true">
-        <span class="tab__icon" aria-hidden="true">📖</span>
-        <span class="tab__text"><span class="tab__name">동화책</span></span>
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="yoga" aria-selected="false">
-        <span class="tab__icon" aria-hidden="true">🧘‍♀️</span>
-        <span class="tab__text"><span class="tab__name">요가</span></span>
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="games" aria-selected="false">
+      <button class="tab" type="button" role="tab" data-tab="games" aria-selected="true">
         <span class="tab__icon" aria-hidden="true">🎲</span>
         <span class="tab__text"><span class="tab__name">게임존</span></span>
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="music" aria-selected="false">
-        <span class="tab__icon" aria-hidden="true">🎵</span>
-        <span class="tab__text"><span class="tab__name">태교음악</span></span>
       </button>
       <button class="tab" type="button" role="tab" data-tab="emoticon" aria-selected="false">
         <span class="tab__icon" aria-hidden="true">🎨</span>
         <span class="tab__text"><span class="tab__name">이모티콘</span></span>
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="wish" aria-selected="false">
-        <span class="tab__icon" aria-hidden="true">🎬</span>
-        <span class="tab__text"><span class="tab__name">위시</span></span>
       </button>
     </nav>
   </div>
@@ -97,26 +84,13 @@
   <main class="board" id="board" aria-live="polite"></main>
 
   <footer class="foot">
-    <p class="foot__note">동화는 fairytalez 한국어 페이지에 실제로 올라온 목록이고, 누르면 그 사이트에서 바로 읽혀요. 읽음 체크·위시는 두 폰에 실시간으로 함께 저장됩니다.</p>
+    <p class="foot__note">게임은 모두 두 폰에서 같이 할 수 있어요. 배너를 450ms 동안 꾹 누르면 순서 편집 모드가 열리고, 바꾼 순서는 두 폰에 함께 저장됩니다.</p>
     <p class="foot__links">
-      <a href="https://gangdo98.github.io/jump-action/">토실이 점프 액션</a>
+      <a href="https://gangdo98.github.io/prenatal/">태교 (동화·요가·음악)</a>
       <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/shooter/">토실이 비행기 슈팅</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/defense/">토실이 디펜스</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/tosildoku/">토실도쿠</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/memory-card/">토실이 메모리 카드</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/hit-stay/">HIT, STAY</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/find-diff/">달라진 그림 찾기</a>
-      <a href="https://gangdo98.github.io/spot-diff/">그냥 틀린그림찾기</a>
+      <a href="https://gangdo98.github.io/timeline/">타임라인</a>
       <span aria-hidden="true">·</span>
       <a href="https://gangdo98.github.io/tosil-home/">토실이 방</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://gangdo98.github.io/tosil-story/">출산 및 지원금</a>
       <span aria-hidden="true">·</span>
       <a href="https://gangdo98.github.io/">메인</a>
     </p>
@@ -136,9 +110,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="data.js?v=20261203f"></script>
-<script src="gameorder.js?v=20261203f"></script>
-<script src="app.js?v=20261203f"></script>
+<script src="data.js?v=20261203a"></script>
+<script src="gameorder.js?v=20261203a"></script>
+<script src="app.js?v=20261203a"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
