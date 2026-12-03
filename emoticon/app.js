@@ -470,6 +470,18 @@
 
   /* ───────── 이벤트 ───────── */
   function wire() {
+    /* 그림이 한 번에 안 받아지면(느린 회선·서비스 워커 첫 설치) 두 번까지 다시 받아요 */
+    document.addEventListener('error', function (e) {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.classList || !img.classList.contains('emo__img')) return;
+      const tries = Number(img.dataset.retry || 0);
+      if (tries >= 2) return;
+      img.dataset.retry = String(tries + 1);
+      const base = String(img.src || '').split('?')[0];
+      if (!base) return;
+      setTimeout(function () { img.src = base + '?r=' + (tries + 1); }, 400 * (tries + 1));
+    }, true);
+
     document.addEventListener('click', function (e) {
       const chip = e.target.closest('.echip');
       if (chip) {
