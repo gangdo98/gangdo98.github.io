@@ -1636,6 +1636,7 @@
       else delete checks[id];
       saveChecks();
       pushCheck(id, box.checked);
+      if (id.indexOf('care-') === 0) applyCareChecks();
       if (id.startsWith('t-')) renderTasks();
       if (id.startsWith('b-')) renderBag();
     });

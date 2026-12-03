@@ -9,7 +9,7 @@
 'use strict';
 
 const SITE = 'support-care';
-const VERSION = '2026-12-03a';
+const VERSION = '2026-12-03b';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const LEGACY = ['tosil-pwa-support-care-2026-12-03a'];
 const SITE_BASE = new URL('./', self.location.href).pathname;   /* 예: '/', '/fukuoka-trip/' */
@@ -21,7 +21,7 @@ const CORE = [
   './index.html',
   './manifest.webmanifest',
   './styles.css?v=20261203a',
-  './app.js?v=20261203a',
+  './app.js?v=20261203b',
   './assets/banner-tosil.jpg',
   './assets/luanne-contract.jpg?v=20261130s',
   './assets/luanne-payment.jpg?v=20261130s',
