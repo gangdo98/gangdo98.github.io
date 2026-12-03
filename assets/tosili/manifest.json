@@ -1,7 +1,7 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 3,
- "updated": "2026-12-02",
+ "version": 4,
+ "updated": "2026-12-03",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
  "repo_path": "assets/tosili/",
@@ -30,6 +30,12 @@
    "manifest": "poses-100/manifest.json",
    "preview": "poses-100/preview-100.png"
   },
+  "poses_muse": {
+   "path": "poses-muse/",
+   "count": 10,
+   "description": "Muse 아기 돌봄 장면 10종 (512×512 투명 PNG, 게임·스티커·UI용)",
+   "manifest": "poses-muse/manifest.json"
+  },
   "3d_poses_100": {
    "path": "3d-poses-100/",
    "count": 100,
@@ -38,7 +44,7 @@
    "preview": "3d-poses-100/preview-100.png"
   }
  },
- "count": 250,
+ "count": 260,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -2616,6 +2622,106 @@
    "width": 512,
    "height": 512,
    "bytes": 123596
+  },
+  {
+   "path": "poses-muse/001.png",
+   "category": "poses_muse",
+   "title": "젖병 마시기",
+   "description": "젖병을 두 손으로 쥐고 꿀꺽꿀꺽 우유를 마시는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/001.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 328278
+  },
+  {
+   "path": "poses-muse/002.png",
+   "category": "poses_muse",
+   "title": "기저귀 갈기",
+   "description": "기저귀 갈이 매트에 누워 기분 좋게 갈아 입는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/002.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 335928
+  },
+  {
+   "path": "poses-muse/003.png",
+   "category": "poses_muse",
+   "title": "예방접종 용감하게",
+   "description": "팔에 반창고를 붙이고 엄지척으로 용감하게 접종을 마친 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/003.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 310021
+  },
+  {
+   "path": "poses-muse/004.png",
+   "category": "poses_muse",
+   "title": "이유식 첫 숟가락",
+   "description": "앞치마를 두르고 첫 숟가락을 받아 먹는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/004.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 316684
+  },
+  {
+   "path": "poses-muse/005.png",
+   "category": "poses_muse",
+   "title": "첫 걸음마",
+   "description": "두 팔을 벌리고 발도장을 남기며 첫걸음을 떼는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/005.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 356130
+  },
+  {
+   "path": "poses-muse/006.png",
+   "category": "poses_muse",
+   "title": "백일상",
+   "description": "백일상을 차려 놓고 고깔모자를 쓴 채 방긋 웃는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/006.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 332820
+  },
+  {
+   "path": "poses-muse/007.png",
+   "category": "poses_muse",
+   "title": "돌잡이",
+   "description": "돌잡이 상 앞에서 책·실타래·동전을 고르는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/007.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 354110
+  },
+  {
+   "path": "poses-muse/008.png",
+   "category": "poses_muse",
+   "title": "치발기",
+   "description": "알록달록 치발기를 물고 잇몸을 달래는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/008.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 346031
+  },
+  {
+   "path": "poses-muse/009.png",
+   "category": "poses_muse",
+   "title": "체온 재기",
+   "description": "체온계를 겨드랑이에 끼고 열을 재는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/009.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 352440
+  },
+  {
+   "path": "poses-muse/010.png",
+   "category": "poses_muse",
+   "title": "트림하기",
+   "description": "가슴을 토닥이며 트림을 받아 주는 장면.",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-muse/010.png",
+   "width": 512,
+   "height": 512,
+   "bytes": 344176
   }
  ]
 }

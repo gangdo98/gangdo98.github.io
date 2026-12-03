@@ -1,0 +1,80 @@
+{
+ "name": "Muse 토실이 10종",
+ "count": 10,
+ "canvas": 512,
+ "format": "PNG RGBA (transparent background)",
+ "style": "crayon / oil-pastel scribble, mint body",
+ "note": "아기 돌봄 장면 10종. 이미지 안에 글자·말풍선 없음.",
+ "poses": [
+  {
+   "id": 1,
+   "file": "001.png",
+   "name": "bottle",
+   "title": "젖병 마시기",
+   "description": "젖병을 두 손으로 쥐고 꿀꺽꿀꺽 우유를 마시는 장면."
+  },
+  {
+   "id": 2,
+   "file": "002.png",
+   "name": "diaper",
+   "title": "기저귀 갈기",
+   "description": "기저귀 갈이 매트에 누워 기분 좋게 갈아 입는 장면."
+  },
+  {
+   "id": 3,
+   "file": "003.png",
+   "name": "vaccine",
+   "title": "예방접종 용감하게",
+   "description": "팔에 반창고를 붙이고 엄지척으로 용감하게 접종을 마친 장면."
+  },
+  {
+   "id": 4,
+   "file": "004.png",
+   "name": "first-spoon",
+   "title": "이유식 첫 숟가락",
+   "description": "앞치마를 두르고 첫 숟가락을 받아 먹는 장면."
+  },
+  {
+   "id": 5,
+   "file": "005.png",
+   "name": "first-steps",
+   "title": "첫 걸음마",
+   "description": "두 팔을 벌리고 발도장을 남기며 첫걸음을 떼는 장면."
+  },
+  {
+   "id": 6,
+   "file": "006.png",
+   "name": "baekil",
+   "title": "백일상",
+   "description": "백일상을 차려 놓고 고깔모자를 쓴 채 방긋 웃는 장면."
+  },
+  {
+   "id": 7,
+   "file": "007.png",
+   "name": "doljabi",
+   "title": "돌잡이",
+   "description": "돌잡이 상 앞에서 책·실타래·동전을 고르는 장면."
+  },
+  {
+   "id": 8,
+   "file": "008.png",
+   "name": "teether",
+   "title": "치발기",
+   "description": "알록달록 치발기를 물고 잇몸을 달래는 장면."
+  },
+  {
+   "id": 9,
+   "file": "009.png",
+   "name": "thermometer",
+   "title": "체온 재기",
+   "description": "체온계를 겨드랑이에 끼고 열을 재는 장면."
+  },
+  {
+   "id": 10,
+   "file": "010.png",
+   "name": "burp",
+   "title": "트림하기",
+   "description": "가슴을 토닥이며 트림을 받아 주는 장면."
+  }
+ ]
+}

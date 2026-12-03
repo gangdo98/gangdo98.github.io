@@ -1236,11 +1236,13 @@
   const EMO_CATS = [
     { id: 'all', name: '전체' },
     { id: 'crayon', name: '크레용' },
+    { id: 'muse', name: 'Muse' },
     { id: '3d', name: '3D' }
   ];
 
   /* manifest의 파일 목록 → 이모티콘만 (미리보기·탭 아이콘·3D 보관 시트·배너는 제외)
-     3d-poses-100/ 은 올라오는 대로 자동으로 3D 그룹에 들어간다. */
+     3d-poses-100/ 은 올라오는 대로 자동으로 3D 그룹에 들어가고,
+     poses-muse/ 는 Muse 그룹으로 따로 모은다. */
   function pickEmoticons(files) {
     const out = [];
     (files || []).forEach(function (f) {
@@ -1254,6 +1256,9 @@
       } else if (c === 'poses_100') {
         if (/preview/i.test(p)) return;
         cat = 'poses_100';
+      } else if (c === 'muse' || c === 'poses_muse' || p.indexOf('poses-muse/') === 0) {
+        if (/preview/i.test(p)) return;
+        cat = 'muse';
       } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
         cat = 'sticker';
@@ -1272,7 +1277,7 @@
         file: p.split('/').pop()
       });
     });
-    const rank = { poses_100: 0, sticker: 1, base: 2, '3d': 3 };
+    const rank = { poses_100: 0, muse: 1, sticker: 2, base: 3, '3d': 4 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -1319,13 +1324,15 @@
     const l = state.emoticons.list;
     if (cat === 'all') return l.length;
     if (cat === '3d') return l.filter(function (it) { return it.cat === '3d'; }).length;
-    return l.filter(function (it) { return it.cat !== '3d'; }).length;
+    if (cat === 'muse') return l.filter(function (it) { return it.cat === 'muse'; }).length;
+    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse'; }).length;
   }
 
   function emoMatch(it, f) {
     if (!f || f === 'all') return true;
     if (f === '3d') return it.cat === '3d';
-    return it.cat !== '3d';
+    if (f === 'muse') return it.cat === 'muse';
+    return it.cat !== '3d' && it.cat !== 'muse';
   }
 
   function emoGridHtml() {
