@@ -186,7 +186,7 @@ html.unlocked .lock{display:none}
   gap:4px;
   min-width:0;
   flex:0 1 auto;
-  max-width:46%;
+  max-width:48%;
   padding:3px 7px 3px 3px;
   border-radius:999px;
   background:#F6F1E4;
@@ -212,12 +212,14 @@ html.unlocked .lock{display:none}
   min-width:0;
   font-size:10.5px;
   font-weight:700;
-  line-height:1.25;
+  line-height:1.2;
   letter-spacing:-.03em;
   color:#3A352C;
-  white-space:nowrap;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
   overflow:hidden;
-  text-overflow:ellipsis;
+  word-break:keep-all;
 }
 .week__rest{
   flex:0 0 auto;
