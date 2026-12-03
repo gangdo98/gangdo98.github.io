@@ -1012,3 +1012,6 @@ html.go-editing .fab{opacity:0;visibility:hidden;pointer-events:none}
 html.go-editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 /* 맨 아래 카드도 편집 바에 가리지 않게 여백 확보 */
 html.go-editing .board{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+
+/* 맨 아래 카드가 하단 🏠 버튼에 가리지 않게 여백 */
+.board{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
