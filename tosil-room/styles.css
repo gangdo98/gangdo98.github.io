@@ -42,6 +42,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 .iconbtn em{font-style:normal}
 .iconbtn span{font-size:14px}
+.iconbtn svg{flex:0 0 auto;display:block}
+.iconbtn.back{background:var(--mint-soft);border-color:#cfe6d8;color:#2f6b4f}
+.iconbtn.back:active{background:#d9edde}
 
 /* ── 구역 탭 ── */
 .areatabs{
