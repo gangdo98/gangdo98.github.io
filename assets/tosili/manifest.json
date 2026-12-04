@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 13,
+ "version": 14,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -3962,7 +3962,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/001.png",
    "width": 360,
    "height": 360,
-   "bytes": 120872
+   "bytes": 116315
   },
   {
    "path": "poses-kakao-submit/002.png",
@@ -3972,7 +3972,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/002.png",
    "width": 360,
    "height": 360,
-   "bytes": 115207
+   "bytes": 110774
   },
   {
    "path": "poses-kakao-submit/003.png",
@@ -3982,7 +3982,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/003.png",
    "width": 360,
    "height": 360,
-   "bytes": 116367
+   "bytes": 110599
   },
   {
    "path": "poses-kakao-submit/004.png",
@@ -3992,7 +3992,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/004.png",
    "width": 360,
    "height": 360,
-   "bytes": 101227
+   "bytes": 97301
   },
   {
    "path": "poses-kakao-submit/005.png",
@@ -4002,7 +4002,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/005.png",
    "width": 360,
    "height": 360,
-   "bytes": 128995
+   "bytes": 124490
   },
   {
    "path": "poses-kakao-submit/006.png",
@@ -4012,7 +4012,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/006.png",
    "width": 360,
    "height": 360,
-   "bytes": 119233
+   "bytes": 115078
   },
   {
    "path": "poses-kakao-submit/007.png",
@@ -4022,7 +4022,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/007.png",
    "width": 360,
    "height": 360,
-   "bytes": 108950
+   "bytes": 104262
   },
   {
    "path": "poses-kakao-submit/008.png",
@@ -4032,7 +4032,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
    "width": 360,
    "height": 360,
-   "bytes": 126154
+   "bytes": 122239
   },
   {
    "path": "poses-kakao-submit/009.png",
@@ -4042,7 +4042,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/009.png",
    "width": 360,
    "height": 360,
-   "bytes": 120921
+   "bytes": 115844
   },
   {
    "path": "poses-kakao-submit/010.png",
@@ -4052,7 +4052,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/010.png",
    "width": 360,
    "height": 360,
-   "bytes": 113981
+   "bytes": 108647
   },
   {
    "path": "poses-kakao-submit/011.png",
@@ -4062,7 +4062,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/011.png",
    "width": 360,
    "height": 360,
-   "bytes": 115350
+   "bytes": 110791
   },
   {
    "path": "poses-kakao-submit/012.png",
@@ -4072,7 +4072,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/012.png",
    "width": 360,
    "height": 360,
-   "bytes": 122016
+   "bytes": 117648
   },
   {
    "path": "poses-kakao-submit/013.png",
@@ -4082,7 +4082,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/013.png",
    "width": 360,
    "height": 360,
-   "bytes": 114744
+   "bytes": 111650
   }
  ]
 }
