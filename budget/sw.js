@@ -16,7 +16,7 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261204a',
+  './styles.css?v=20261204b',
   './app.js?v=20261204a',
   '../assets/tosili/poses-100/052.png',
   '../assets/tosili/poses-100/088.png',
