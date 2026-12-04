@@ -1095,6 +1095,53 @@ toolbar.addEventListener('click', (ev) => {
   else if (act === 'close') deselect();
 });
 
+/* ── 미세 이동(5cm) ──
+   자석/스냅 때문에 드래그로 원하는 자리에 안 놓일 때 쓰는 버튼.
+   키보드 방향키와 같은 동작(←→ = x, ↑↓ = z, 한 번에 5cm).
+   길게 누르면 계속 이동한다(undo는 누른 한 번만 쌓는다).
+   clampEntry + refreshSupports를 거쳐 가구 위 아이템은 가장자리 밖으로
+   밀리면 바닥으로 떨어진다. */
+const NUDGE_STEP = 0.05;
+function nudgeSelected(dx, dz) {
+  if (!selectedUid) return;
+  if (state.view === 'eye') return;
+  if (isLockMode()) return;
+  const e = findEntry(selectedUid);
+  if (!e) return;
+  if (e.locked) { toast('🔒 잠긴 가구예요 · 잠금을 풀고 이동하세요', '', null); return; }
+  e.x += dx; e.z += dz;
+  clampEntry(e);
+  const o = objects.get(e.uid);
+  if (o) o.root.position.set(e.x, ITEM_BY_ID[e.type].wall ? e.y : (e.y || 0), e.z);
+  refreshSupports();
+  updateSelectionVisual();
+  save();
+}
+const nudgeHold = { timer: null, dx: 0, dz: 0 };
+function nudgeStop() {
+  if (nudgeHold.timer) { clearInterval(nudgeHold.timer); nudgeHold.timer = null; }
+  nudgeHold.dx = 0; nudgeHold.dz = 0;
+}
+function nudgeStart(btn) {
+  nudgeStop();
+  if (!selectedUid || state.view === 'eye' || isLockMode()) return;
+  const e = findEntry(selectedUid);
+  if (!e) return;
+  if (e.locked) { toast('🔒 잠긴 가구예요 · 잠금을 풀고 이동하세요', '', null); return; }
+  const dir = btn.dataset.nudge;
+  const dx = dir === 'left' ? -NUDGE_STEP : (dir === 'right' ? NUDGE_STEP : 0);
+  const dz = dir === 'up' ? -NUDGE_STEP : (dir === 'down' ? NUDGE_STEP : 0);
+  pushUndo();
+  nudgeHold.dx = dx; nudgeHold.dz = dz;
+  nudgeSelected(dx, dz);
+  nudgeHold.timer = setInterval(() => nudgeSelected(nudgeHold.dx, nudgeHold.dz), 150);
+}
+$$('#toolbar [data-nudge]').forEach((b) => {
+  b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); nudgeStart(b); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, nudgeStop));
+});
+window.addEventListener('blur', nudgeStop);
+
 /* ══════════════ 카메라 뷰 ══════════════ */
 const aspect = () => window.innerWidth / Math.max(1, window.innerHeight);
 

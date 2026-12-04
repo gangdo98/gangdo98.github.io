@@ -347,9 +347,6 @@ function toyBox(K) {
   K.box(W, 0.4, D, 'wood', { y: 0.22 });
   K.box(W - 0.06, 0.06, D - 0.06, 'accent', { y: 0.45 });
   K.box(W, 0.07, D, 'woodDark', { y: 0.5, z: -0.02, rx: -0.16 });
-  K.sph(0.09, 'pink', { x: -0.18, y: 0.55, z: 0.02 });
-  K.sph(0.07, 'mint', { x: 0.05, y: 0.56, z: 0.04 });
-  K.box(0.12, 0.12, 0.12, 'butter', { x: 0.24, y: 0.55, z: 0.02, ry: 0.3 });
   K.box(W - 0.12, 0.02, 0.02, 'woodDark', { y: 0.32, z: D / 2 });
   legs(K, W - 0.12, D - 0.12, 0.1, 'woodDark', 0.024);
 }
@@ -400,10 +397,6 @@ function lowTable(K) {
   K.box(W, 0.05, D, 'wood', { y: 0.33 });
   K.box(W - 0.12, 0.03, D - 0.12, 'woodDark', { y: 0.16 });
   legs(K, W - 0.16, D - 0.16, 0.32, 'wood', 0.026);
-  // 다과
-  K.cyl(0.07, 0.06, 0.02, 'white', { x: 0.1, y: 0.36, z: 0.02 });
-  K.cyl(0.05, 0.045, 0.07, 'mint', { x: -0.2, y: 0.39, z: 0.05 });
-  K.box(0.16, 0.02, 0.12, 'pink', { x: 0.34, y: 0.36, z: -0.04 });
 }
 
 function sideTable(K) {
@@ -414,7 +407,6 @@ function sideTable(K) {
     const a = (i / 3) * Math.PI * 2;
     K.cyl(0.018, 0.016, 0.46, 'wood', { x: Math.cos(a) * (R - 0.03), y: 0.23, z: Math.sin(a) * (R - 0.03) });
   }
-  K.box(0.18, 0.04, 0.12, 'lav', { x: 0.02, y: 0.5, z: 0 });
 }
 
 function tvConsole(K) {
@@ -426,7 +418,6 @@ function tvConsole(K) {
     K.cyl(0.01, 0.01, 0.1, 'woodDark', { x: s * (W / 4) + 0.18, y: 0.3, z: D / 2 + 0.02 });
   });
   K.box(W / 2 - 0.2, 0.2, 0.24, 'cream', { x: -W / 4, y: 0.32, z: 0.02 });
-  K.box(0.16, 0.06, 0.14, 'charcoal', { x: W / 4 - 0.1, y: 0.58, z: 0 });
   legs(K, W - 0.14, D - 0.14, 0.1, 'woodDark', 0.024);
 }
 
@@ -855,12 +846,6 @@ function deskM(K, o) {
   // 서랍장
   K.box(0.4, 0.46, D - 0.08, 'accent', { x: W / 2 - 0.24, y: H - 0.28, z: 0 });
   [0, 1].forEach((i) => K.cyl(0.018, 0.018, 0.12, 'woodDark', { x: W / 2 - 0.24, y: H - 0.16 - i * 0.2, z: D / 2 - 0.02, rz: Math.PI / 2 }));
-  // 노트북·스탠드
-  K.box(0.32, 0.02, 0.24, 'metal', { x: -W * 0.16, y: H + 0.02, z: 0.02 });
-  K.box(0.32, 0.22, 0.02, 'metal', { x: -W * 0.16, y: H + 0.12, z: -0.11, rx: -0.18 });
-  K.cyl(0.08, 0.09, 0.02, 'white', { x: W * 0.34, y: H + 0.02, z: -0.14 });
-  K.cyl(0.012, 0.012, 0.3, 'metal', { x: W * 0.34, y: H + 0.17, z: -0.14 });
-  K.cone(0.09, 0.12, 'butter', { x: W * 0.34, y: H + 0.36, z: -0.14 });
   // 의자
   K.box(0.42, 0.05, 0.42, 'soft', { x: 0, y: 0.45, z: D / 2 + 0.3 });
   K.box(0.42, 0.4, 0.05, 'soft', { x: 0, y: 0.66, z: D / 2 + 0.52 });
@@ -900,9 +885,6 @@ function diningTable(K, o) {
   K.box(W, 0.05, D, 'wood', { y: H });
   legs(K, W - 0.16, D - 0.16, H - 0.05, 'woodDark', 0.03);
   K.box(W - 0.2, 0.03, D - 0.2, 'woodDark', { y: H * 0.55 });
-  // 상차림
-  K.cyl(0.12, 0.12, 0.02, 'white', { y: H + 0.02 });
-  K.cyl(0.05, 0.05, 0.12, 'mint', { x: W * 0.22, y: H + 0.07 });
   // 의자
   const chairs = W > 1.6 ? 6 : 4;
   const chair = (x, z, ry) => {
@@ -932,9 +914,6 @@ function vanity(K, o) {
   // 거울
   K.box(W * 0.7, 0.7, 0.03, 'wood', { y: H + 0.5, z: -D / 2 + 0.04 });
   K.box(W * 0.62, 0.62, 0.01, 'glass', { y: H + 0.5, z: -D / 2 + 0.06, matOpts: { roughness: 0.1, metalness: 0.2 } });
-  // 화장품
-  K.cyl(0.035, 0.03, 0.12, 'pink', { x: -W * 0.25, y: H + 0.09, z: 0.04 });
-  K.cyl(0.03, 0.03, 0.08, 'butter', { x: -W * 0.12, y: H + 0.07, z: 0.02 });
   // 스툴
   K.cyl(0.16, 0.17, 0.1, 'soft', { y: 0.42, z: D / 2 + 0.35 });
   K.cyl(0.06, 0.09, 0.36, 'woodDark', { y: 0.2, z: D / 2 + 0.35 });
@@ -1051,9 +1030,6 @@ function diningTableOnly(K, o) {
   K.box(W - 0.02, 0.02, D - 0.02, 'woodDark', { y: H - 0.045 });
   legs(K, W - 0.16, D - 0.16, H - 0.05, 'woodDark', 0.03);
   if (W > 1.2) K.box(W - 0.26, 0.04, 0.06, 'woodDark', { y: H * 0.62, z: D / 2 - 0.1 });
-  K.cyl(0.055, 0.045, 0.14, 'white', { x: W * 0.26, y: H + 0.1 });
-  K.sph(0.06, 'leaf', { x: W * 0.26, y: H + 0.22, sy: 0.8 });
-  K.box(W * 0.24, 0.02, D * 0.3, 'mint', { x: -W * 0.18, y: H + 0.04, z: 0.04 });
 }
 
 /* 의자 없는 책상 */
@@ -1067,7 +1043,6 @@ function deskOnly(K, o) {
   [0, 1].forEach((i) => K.cyl(0.014, 0.014, Math.min(0.14, dw * 0.4), 'woodDark', {
     x: W / 2 - dw / 2 - 0.04, y: H - 0.14 - i * 0.19, z: D / 2 - 0.04, rz: Math.PI / 2,
   }));
-  K.box(Math.min(0.3, W * 0.3), 0.02, 0.22, 'metal', { x: -W * 0.16, y: H + 0.02, z: 0.04 });
 }
 
 /* 단독 의자 */
@@ -1223,9 +1198,6 @@ function kitchenCart(K, o) {
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((p) => {
     K.cyl(0.03, 0.03, 0.028, 'charcoal', { x: p[0] * (W / 2 - 0.07), y: 0.05, z: p[1] * (D / 2 - 0.07), rz: Math.PI / 2 });
   });
-  K.cyl(0.035, 0.035, 0.24, 'mint', { x: -W / 2 + 0.18, y: H + 0.14 });
-  K.cyl(0.03, 0.03, 0.2, 'sky', { x: -W / 2 + 0.28, y: H + 0.12 });
-  K.box(0.2, 0.16, 0.14, 'butter', { x: W / 2 - 0.2, y: H + 0.1 });
 }
 
 /* 분리수거함 — 3칸 */

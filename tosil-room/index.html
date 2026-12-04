@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261204a">
+<link rel="stylesheet" href="./styles.css?v=20261204b">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
@@ -118,6 +118,16 @@
       <button type="button" data-act="close" title="선택 해제" class="ghost">✕</button>
     </div>
   </div>
+  <div class="nudge-row" id="nudgeRow">
+    <span class="nudge-label">미세 이동</span>
+    <div class="nudge">
+      <button type="button" data-nudge="left" title="왼쪽으로 5cm" aria-label="왼쪽으로 5cm 이동">←</button>
+      <button type="button" data-nudge="up" title="위쪽으로 5cm" aria-label="위쪽으로 5cm 이동">↑</button>
+      <button type="button" data-nudge="down" title="아래쪽으로 5cm" aria-label="아래쪽으로 5cm 이동">↓</button>
+      <button type="button" data-nudge="right" title="오른쪽으로 5cm" aria-label="오른쪽으로 5cm 이동">→</button>
+    </div>
+    <span class="nudge-hint">5cm씩 · 길게 누르면 계속</span>
+  </div>
   <div class="tones" id="tones" hidden></div>
   <div class="sizepanel" id="sizepanel" hidden>
     <div class="size-presets" id="sizePresets"></div>
@@ -217,6 +227,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script type="module" src="./js/app.js?v=20261204a"></script>
+<script type="module" src="./js/app.js?v=20261204b"></script>
 </body>
 </html>
