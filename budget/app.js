@@ -10,6 +10,9 @@
   'use strict';
 
   var FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/muse_budget';
+  /* 출산가방(토실이 스토리) — 부부가 직접 추가·지운 항목을 그대로 읽어 옵니다. 읽기만 해요. */
+  var BAG_FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/story/';
+  var BAG_LS = 'tosil.budget.bag.v1';
   var LS = 'tosil.budget.v1';
   var DEFAULT_RATE = 843.9;   /* 100엔 = 843.9원 · 후쿠오카 여행 계산기 기본값(2026-11-26 시세) */
   var TOMB_MS = 5000;
@@ -80,8 +83,103 @@
     ] }
   ];
 
+  /* ── 출산가방 : 토실이 스토리 「출산 가방」 탭과 같은 목록 (repos/tosil-story/app.js BAG) ──
+     · 부부가 스토리에서 직접 추가·삭제한 항목은 라이브 경로(bagCustom·bagDeleted)에서 함께 읽어 합칩니다.
+     · 이름 끝에 '94,250원'처럼 금액이 적힌 항목은 불러올 때 이름과 금액을 나눠 채워요. */
+  var BAG = [
+    { id: 'bag-birth', title: '출산 직후 바로 쓸 것', short: '출산 직후', icon: '🩹', cat: 'hospital', items: [
+      { id: 'b-x1', t: '헤겐 PPSU 애착 젖병 트윈 세트 4P', note: '150ml 2P + 240ml 2P' },
+      { id: 'b-x2', t: '솔리디아 압박스타킹 94,250원', note: '발등 덮고 무릎 위 · 제왕절개 대비', star: 1 },
+      { id: 'b-x3', t: 'Mom+ 제왕절개 복대', note: '이중 고정' },
+      { id: 'b-x4', t: '제왕 흉터 관리용품 (겔시트 · 연고)', note: '제왕절개 시' }
+    ] },
+    { id: 'bag-luanne', title: '루안느 입실 준비물', short: '루안느', icon: '🏨', cat: 'hospital', items: [
+      { id: 'b-l1', t: '산모 오로패드' },
+      { id: 'b-l2', t: '수유패드' },
+      { id: 'b-l3', t: '아기 물티슈 2개' },
+      { id: 'b-l4', t: '마스크' },
+      { id: 'b-l5', t: '모유보관팩' },
+      { id: 'b-l6', t: '텀블러' },
+      { id: 'b-l7', t: '양말 · 손수건' },
+      { id: 'b-l8', t: '개인 세면도구' }
+    ] },
+    { id: 'bag-mom', title: '산모용', short: '산모용', icon: '🤍', cat: 'online', items: [
+      { id: 'b-m1', t: '산모패드 (대형)' },
+      { id: 'b-m2', t: '수유브라 · 수유패드' },
+      { id: 'b-m3', t: '회음부 냉찜질 패드' },
+      { id: 'b-m4', t: '넉넉한 파자마 2벌 · 양말' },
+      { id: 'b-m5', t: '세면도구 · 스킨케어' },
+      { id: 'b-m6', t: '수건 3장 · 슬리퍼' },
+      { id: 'b-m7', t: '물병 · 빨대 (누워서 마시기)' },
+      { id: 'b-m8', t: '속옷 여유분' },
+      { id: 'b-m9', t: '수면양말 · 보호자 침구' },
+      { id: 'b-m10', t: '롤휴지 · 핸드워시' },
+      { id: 'b-m11', t: '휴대폰 충전기 · 보조배터리 · 멀티탭' },
+      { id: 'b-m12', t: '손목보호대 · 마스크', star: 1 },
+      { id: 'b-m13', t: '산모용 영양제 · 붓기차' },
+      { id: 'b-m14', t: '아이패드 · 에어팟', star: 1 },
+      { id: 'b-m15', t: '맘스안심팬티' },
+      { id: 'b-m16', t: '생리대 (오버나이트 · 대형/중형)' },
+      { id: 'b-m17', t: '무압박 양말' },
+      { id: 'b-m18', t: '레깅스 · 잠옷 바지', note: '원피스 병원복 안에 입기 좋아요', cat: 'hospital' },
+      { id: 'b-m19', t: '가그린 · 튼살크림 · 립밤' },
+      { id: 'b-m20', t: '마이비데 · 바디샤워티슈' },
+      { id: 'b-m21', t: '가슴 냉온찜질팩' },
+      { id: 'b-m22', t: '양배추 가슴팩', note: '개인 선택' },
+      { id: 'b-m23', t: '일회용 수세미' },
+      { id: 'b-m24', t: '가습기', note: '병실 건조 대비' },
+      { id: 'b-m25', t: '풀리오 다리 마사지기', note: '있다면 챙기면 좋아요', star: 1 },
+      { id: 'b-m26', t: '세탁 캡슐세제', note: '조리원 세탁기 이용 시' },
+      { id: 'b-m27', t: '퇴원복' },
+      { id: 'b-m28', t: '도넛방석', note: '자연분만 · 병원/조리원 제공 확인', cat: 'hospital' },
+      { id: 'b-m29', t: '좌욕판 · 좌욕젤', note: '자연분만 · 보통 병원 구매', cat: 'hospital' },
+      { id: 'b-m30', t: '지노베니탄 질세정제', note: '자연분만 · 보통 병원 구매', cat: 'hospital' },
+      { id: 'b-m31', t: '마데카솔 분말', note: '자연분만 · 보통 병원 구매', cat: 'hospital' }
+    ] },
+    { id: 'bag-baby', title: '아기용', short: '아기용', icon: '🍼', cat: 'online', items: [
+      { id: 'b-b1', t: '배냇저고리 2~3장' },
+      { id: 'b-b2', t: '내복(우주복) 2장' },
+      { id: 'b-b3', t: '기저귀 신생아용 · 물티슈' },
+      { id: 'b-b4', t: '속싸개 · 겉싸개' },
+      { id: 'b-b5', t: '아기 수건 3장' },
+      { id: 'b-b6', t: '손싸개 · 양말 · 모자' },
+      { id: 'b-b7', t: '젖병 · 분유 (병원 지시 시)' },
+      { id: 'b-b8', t: '로션 · 크림' },
+      { id: 'b-b9', t: '초점책 · 장난감' },
+      { id: 'b-b10', t: '디데이 달력' },
+      { id: 'b-b11', t: 'D판테놀' },
+      { id: 'b-b12', t: '아기 영양제 (비타민D · 유산균)', note: '병원 지정 여부 확인 후 미리 구매 추천' },
+      { id: 'b-b13', t: '가제손수건 10장 · 천기저귀 2장' },
+      { id: 'b-b14', t: '쪽쪽이' },
+      { id: 'b-b15', t: '온습도계' },
+      { id: 'b-b16', t: '스와들파우치 / 스와들업', note: '모자동실 시 유용' }
+    ] },
+    { id: 'bag-dad', title: '아빠용', short: '아빠용', icon: '🧢', cat: 'etc', items: [
+      { id: 'b-d1', t: '여벌 옷 1벌' },
+      { id: 'b-d2', t: '충전기 · 보조배터리' },
+      { id: 'b-d3', t: '간식 · 물' },
+      { id: 'b-d4', t: '현금 · 카드' },
+      { id: 'b-d5', t: '카시트 (퇴원길)' },
+      { id: 'b-d6', t: '가족 연락처 메모' },
+      { id: 'b-d7', t: '보호자 개인수건' },
+      { id: 'b-d8', t: '보호자 세면도구' },
+      { id: 'b-d9', t: '보호자 슬리퍼' }
+    ] },
+    { id: 'bag-doc', title: '서류', short: '서류', icon: '📄', cat: 'etc', items: [
+      { id: 'b-s1', t: '신분증 (부부 모두)', star: 1 },
+      { id: 'b-s2', t: '산모수첩', star: 1 },
+      { id: 'b-s3', t: '건강보험증 · 국민행복카드' },
+      { id: 'b-s4', t: '출생신고서 (병원 작성분)' },
+      { id: 'b-s5', t: '가족관계증명서 (필요 시)' },
+      { id: 'b-s6', t: '보호자 연락처' },
+      { id: 'b-s7', t: '병원 분만 안내서' }
+    ] }
+  ];
+
   /* ───────── 상태 ───────── */
   var state = { budgetGoal: null, jpyRate: DEFAULT_RATE, items: {}, filter: 'all', q: '', sort: 'recent' };
+  var pickState = { tab: 'quick', bagCat: 'all' };   /* 불러오기 시트 : 살 것 / 출산가방 */
+  var bagLive = { custom: {}, deleted: {}, t: 0 };   /* 스토리에서 추가·삭제한 출산가방 상태 */
   var remote = { budgetGoal: null, jpyRate: null, items: {} };
   var pending = [];          /* { path, method, value } */
   var recent = {};           /* id → { t, del } — 방금 쓴 값이 되살아나지 않게 */
@@ -587,7 +685,7 @@
     formCat = (editItem ? editItem.category : (pre && pre.category)) || 'online';
     $('fDate').value = editItem ? (editItem.date || todayStr()) : todayStr();
     $('fQty').value = editItem ? (editItem.qty || '') : '';
-    $('fMemo').value = editItem ? (editItem.memo || '') : '';
+    $('fMemo').value = editItem ? (editItem.memo || '') : ((pre && pre.memo) || '');
     $('formErr').hidden = true;
     renderCatSeg();
     convertHint();
@@ -627,37 +725,200 @@
     editingId = null;
   }
 
-  /* ───────── 살 것에서 불러오기 ───────── */
+  /* ───────── 살 것에서 불러오기 · 출산가방 ───────── */
+  var pickIndex = {};        /* 지금 그린 목록의 key → 입력창에 채울 값 */
+  var bagFetching = false;
+
+  /* '솔리디아 압박스타킹 94,250원' → 이름과 금액으로 나눠요 */
+  function splitPrice(text) {
+    var raw = String(text == null ? '' : text);
+    var m = /^(.*?)\s*([\d,]{2,})\s*원\s*$/.exec(raw);
+    if (!m) return { name: raw.trim(), amount: 0 };
+    var a = Number(digits(m[2]));
+    if (!a) return { name: raw.trim(), amount: 0 };
+    return { name: m[1].trim(), amount: a };
+  }
+
+  /* 스토리 화면과 같은 목록 — 기본 항목에서 지운 것 빼고, 직접 추가한 것을 담은 순서로 붙여요 */
+  function bagGroups() {
+    var custom = (bagLive && bagLive.custom) || {};
+    var deleted = (bagLive && bagLive.deleted) || {};
+    return BAG.map(function (g) {
+      var base = g.items.filter(function (it) {
+        var d = deleted[it.id];
+        return !(d && d.d);
+      }).map(function (it) {
+        var p = splitPrice(it.t);
+        return {
+          key: 'bag:' + it.id, name: p.name, amount: p.amount,
+          note: it.note || '', star: !!it.star, custom: false,
+          currency: 'KRW', cat: CAT[it.cat] ? it.cat : g.cat
+        };
+      });
+      var mine = Object.keys(custom).filter(function (id) {
+        var c = custom[id];
+        return c && !c.d && c.g === g.id && c.x;
+      }).sort(function (a, b) {
+        return (Number(custom[b].t) || 0) - (Number(custom[a].t) || 0);
+      }).map(function (id) {
+        var c = custom[id];
+        return {
+          key: 'bag:' + id, name: String(c.x), amount: 0,
+          note: String(c.n || ''), star: false, custom: true,
+          currency: 'KRW', cat: CAT[g.cat] ? g.cat : 'online'
+        };
+      });
+      return { g: g, items: base.concat(mine) };
+    });
+  }
+  function bagTotal() {
+    return bagGroups().reduce(function (s, grp) { return s + grp.items.length; }, 0);
+  }
+
+  function pickRow(x, hadNames) {
+    pickIndex[x.key] = x;
+    var c = catOf(x.cat);
+    var price = x.amount
+      ? (x.currency === 'JPY' ? '¥' + won(x.amount) : won(x.amount) + '원')
+      : (x.hint ? '금액은 나중에' : '');
+    var had = hadNames[x.name] ? '<span class="pick__had">기록 있음</span>' : '';
+    return '<button class="pick" type="button" data-pick="' + esc(x.key) + '" style="--cc:' + c.c + '">' +
+      '<span class="pick__dot" aria-hidden="true"></span>' +
+      '<span class="pick__n">' + esc(x.name) +
+        (x.star ? ' <span class="pick__star" aria-hidden="true">⭐</span>' : '') +
+        (x.note ? '<em class="pick__note">' + esc(x.note) + '</em>' : '') +
+      '</span>' + had +
+      (price ? '<span class="pick__p">' + esc(price) + '</span>' : '') +
+      '<span class="pick__go" aria-hidden="true">›</span>' +
+    '</button>';
+  }
+
   function renderPick(q) {
     q = (q || '').trim().toLowerCase();
+    pickIndex = {};
+    var hadNames = {};
+    list().forEach(function (it) { hadNames[it.name] = 1; });
     var html = '';
+
+    if (pickState.tab === 'bag') {
+      bagGroups().forEach(function (grp) {
+        if (pickState.bagCat !== 'all' && grp.g.id !== pickState.bagCat) return;
+        var hits = grp.items.filter(function (x) {
+          return !q || (x.name + ' ' + x.note).toLowerCase().indexOf(q) >= 0;
+        });
+        if (!hits.length) return;
+        html += '<p class="pickgroup">' + grp.g.icon + ' ' + esc(grp.g.title) + ' <b>' + hits.length + '</b></p>';
+        hits.forEach(function (x) { html += pickRow(x, hadNames); });
+      });
+      $('pickList').innerHTML = html || '<p class="pickgroup">찾는 품목이 없어요</p>';
+      return;
+    }
+
+    var n = 0;
     QUICK.forEach(function (g) {
       var hits = g.items.filter(function (x) { return !q || x.n.toLowerCase().indexOf(q) >= 0; });
       if (!hits.length) return;
       html += '<p class="pickgroup">' + esc(g.group) + '</p>';
       hits.forEach(function (x) {
-        var c = catOf(x.cat);
-        var price = (x.a && x.cur === 'JPY') ? '¥' + won(x.a) : (x.a ? won(x.a) + '원' : '금액은 나중에');
-        html += '<button class="pick" type="button" data-pick="' + esc(x.n) + '" style="--cc:' + c.c + '">' +
-          '<span class="pick__dot" aria-hidden="true"></span>' +
-          '<span class="pick__n">' + esc(x.n) + '</span>' +
-          '<span class="pick__p">' + esc(price) + '</span>' +
-          '<span class="pick__go" aria-hidden="true">›</span>' +
-        '</button>';
+        html += pickRow({
+          key: 'quick:' + (n++), name: x.n, amount: x.a || 0,
+          currency: x.cur || 'KRW', note: '', star: false, cat: x.cat, hint: !x.a
+        }, hadNames);
       });
     });
     $('pickList').innerHTML = html || '<p class="pickgroup">찾는 품목이 없어요</p>';
   }
-  function pickQuick(name) {
-    var found = null;
-    QUICK.forEach(function (g) {
-      g.items.forEach(function (x) { if (x.n === name) found = x; });
+
+  function renderBagChips() {
+    var box = $('bagChips');
+    if (!box) return;
+    if (pickState.tab !== 'bag') { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var groups = bagGroups();
+    var total = 0;
+    groups.forEach(function (grp) { total += grp.items.length; });
+    var html = '<button class="bagchip' + (pickState.bagCat === 'all' ? ' is-on' : '') + '" type="button" data-bagcat="all">전체 ' + total + '</button>';
+    groups.forEach(function (grp) {
+      html += '<button class="bagchip' + (pickState.bagCat === grp.g.id ? ' is-on' : '') + '" type="button" data-bagcat="' + grp.g.id + '">' +
+        grp.g.icon + ' ' + esc(grp.g.short) + ' ' + grp.items.length + '</button>';
     });
-    if (!found) return;
+    box.innerHTML = html;
+  }
+
+  function renderPickTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ptab]'), function (b) {
+      var on = b.getAttribute('data-ptab') === pickState.tab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var cnt = $('pickCount');
+    if (cnt) cnt.textContent = bagTotal();
+    renderBagChips();
+    var note = $('pickNote');
+    if (note) {
+      note.textContent = pickState.tab === 'bag'
+        ? (bagLive.t ? '토실이 스토리 출산가방과 같은 목록이에요 · 직접 추가하거나 지운 것도 함께 반영돼요' : '출산가방 기본 목록이에요 · 불러온 뒤 구매처와 금액은 입력창에서 고칠 수 있어요')
+        : '가격이 적힌 품목은 금액도 함께 채워 둬요 — 영수증 보고 고치면 돼요.';
+    }
+  }
+
+  function pickItem(key) {
+    var x = pickIndex[key];
+    if (!x) return;
     closeAllSheets();
     setTimeout(function () {
-      openForm({ name: found.n, category: found.cat, currency: found.cur || 'KRW', amount: found.a || 0 });
+      openForm({
+        name: x.name, category: x.cat, currency: x.currency || 'KRW',
+        amount: x.amount || 0, memo: x.note || ''
+      });
     }, 180);
+  }
+
+  /* ── 출산가방 라이브 상태 (읽기 전용) ── */
+  function bagFetch(name) {
+    return fetch(BAG_FB + name + '.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+  function applyBagState(custom, deleted) {
+    bagLive = {
+      custom: (custom && typeof custom === 'object') ? custom : {},
+      deleted: (deleted && typeof deleted === 'object') ? deleted : {},
+      t: Date.now()
+    };
+    try {
+      localStorage.setItem(BAG_LS, JSON.stringify({ custom: bagLive.custom, deleted: bagLive.deleted, t: bagLive.t }));
+    } catch (e) {}
+    var sheet = $('pickSheet');
+    if (sheet && !sheet.hidden) {
+      renderPickTabs();
+      if (pickState.tab === 'bag') renderPick($('pickQ').value);
+    }
+  }
+  function loadBagCache() {
+    try {
+      var raw = localStorage.getItem(BAG_LS);
+      if (!raw) return;
+      var v = JSON.parse(raw);
+      if (!v) return;
+      bagLive = {
+        custom: (v.custom && typeof v.custom === 'object') ? v.custom : {},
+        deleted: (v.deleted && typeof v.deleted === 'object') ? v.deleted : {},
+        t: Number(v.t) || 0
+      };
+    } catch (e) {}
+  }
+  function fetchBagState() {
+    if (bagFetching) return;
+    bagFetching = true;
+    Promise.all([bagFetch('bagCustom'), bagFetch('bagDeleted')]).then(function (res) {
+      bagFetching = false;
+      applyBagState(res[0], res[1]);
+    }).catch(function () {
+      /* 권한·연결이 막히면 이 폰에 남은 상태 → 기본 75개로 그대로 동작 */
+      bagFetching = false;
+    });
   }
 
   /* ───────── 삭제(2회 탭) ───────── */
@@ -712,11 +973,38 @@
   /* ───────── 이벤트 연결 ───────── */
   function bind() {
     $('btnAdd').addEventListener('click', function () { openForm(null, null); });
-    $('btnPick').addEventListener('click', function () { $('pickQ').value = ''; renderPick(''); openSheet('pickSheet'); });
+    $('btnPick').addEventListener('click', function () {
+      $('pickQ').value = '';
+      pickState.tab = 'quick';
+      pickState.bagCat = 'all';
+      renderPickTabs();
+      renderPick('');
+      openSheet('pickSheet');
+      fetchBagState();
+    });
     $('pickQ').addEventListener('input', function (e) { renderPick(e.target.value); });
+    $('pickTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ptab]');
+      if (!b) return;
+      var tab = b.getAttribute('data-ptab');
+      if (tab === pickState.tab) return;
+      pickState.tab = tab;
+      pickState.bagCat = 'all';
+      $('pickQ').value = '';
+      renderPickTabs();
+      renderPick('');
+      if (tab === 'bag') fetchBagState();
+    });
+    $('bagChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bagcat]');
+      if (!b) return;
+      pickState.bagCat = b.getAttribute('data-bagcat');
+      renderBagChips();
+      renderPick($('pickQ').value);
+    });
     $('pickList').addEventListener('click', function (e) {
       var b = e.target.closest('[data-pick]');
-      if (b) pickQuick(b.getAttribute('data-pick'));
+      if (b) pickItem(b.getAttribute('data-pick'));
     });
 
     $('catChips').addEventListener('click', function (e) {
@@ -807,6 +1095,7 @@
 
   /* ───────── 시작 ───────── */
   loadLocal();
+  loadBagCache();
   bind();
   renderAll();
   setSync('checking');

@@ -7,7 +7,7 @@
 'use strict';
 
 const SITE = 'budget';
-const VERSION = '2026-12-04b';
+const VERSION = '2026-12-04c';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
@@ -16,8 +16,8 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261204b',
-  './app.js?v=20261204b',
+  './styles.css?v=20261204c',
+  './app.js?v=20261204c',
   '../assets/tosili/poses-100/052.png',
   '../assets/tosili/poses-100/088.png',
   '../icon-192.png',
