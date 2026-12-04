@@ -378,8 +378,7 @@ ul{padding:0;list-style:none}
 .picktab.is-on .picktab__n{background:#3A2E1C;color:#FFF8EA}
 .picksearch{margin:2px 0 8px}
 .picksearch .fld__in{height:40px;font-size:13px}
-.bagchips{display:flex;gap:4px;overflow-x:auto;padding:0 0 8px;margin:0;scrollbar-width:none;-ms-overflow-style:none}
-.bagchips::-webkit-scrollbar{display:none}
+.bagchips{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 8px;margin:0}
 .bagchip{
   flex:0 0 auto;padding:5px 10px;border-radius:999px;
   background:#FFFDF8;border:1px solid var(--line);
