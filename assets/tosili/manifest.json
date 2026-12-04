@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 12,
+ "version": 13,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -4032,7 +4032,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
    "width": 360,
    "height": 360,
-   "bytes": 127361
+   "bytes": 126154
   },
   {
    "path": "poses-kakao-submit/009.png",
@@ -4072,7 +4072,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/012.png",
    "width": 360,
    "height": 360,
-   "bytes": 124237
+   "bytes": 122016
   },
   {
    "path": "poses-kakao-submit/013.png",
@@ -4082,7 +4082,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/013.png",
    "width": 360,
    "height": 360,
-   "bytes": 117674
+   "bytes": 114744
   }
  ]
 }
