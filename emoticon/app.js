@@ -1,6 +1,6 @@
 /* 토실이 이모티콘 — 단독 갤러리
    assets/tosili/manifest.json 의 파일 목록에서 이모티콘만 골라 보여 줍니다.
-   · 칩으로 전체 · 크레용 · Muse · 카톡 샘플 · 3D 를 골라 보고
+   · 칩으로 전체 · 크레용 · Muse · 카톡 샘플 · 카톡제출용 · 3D 를 골라 보고
    · 그림을 누르면 크게 보기 모달, 칸 오른쪽 아래 ↓ 로 한 장 저장
    · 전체 저장을 누르면 ZIP 하나로 받아요 (압축 없이 담기)
    서버·계정 없이 정적 파일만으로 동작합니다. */
@@ -16,6 +16,7 @@
     { id: 'crayon', name: '크레용' },
     { id: 'muse', name: 'Muse' },
     { id: 'kakao', name: '카톡 샘플' },
+    { id: 'kakao-submit', name: '카톡제출용' },
     { id: '3d', name: '3D' }
   ];
 
@@ -33,7 +34,7 @@
 
   /* ───────── manifest → 이모티콘 목록 ───────── */
   /* 미리보기·탭 아이콘·3D 보관 시트·배너는 뺀다.
-     poses-muse/ 는 Muse, poses-kakao/ 는 카톡 샘플, 3d-poses-100/ 은 3D 로 모은다. */
+     poses-muse/ 는 Muse, poses-kakao/ 는 카톡 샘플, poses-kakao-submit/ 은 카톡제출용, 3d-poses-100/ 은 3D 로 모은다. */
   function pickEmoticons(files) {
     const out = [];
     (files || []).forEach(function (f) {
@@ -53,6 +54,9 @@
       } else if (c === 'poses_kakao' || p.indexOf('poses-kakao/') === 0) {
         if (/preview|manifest/i.test(p)) return;
         cat = 'kakao';
+      } else if (c === 'poses_kakao_submit' || p.indexOf('poses-kakao-submit/') === 0) {
+        if (/preview|manifest/i.test(p)) return;
+        cat = 'kakao-submit';
       } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
         cat = 'sticker';
@@ -71,7 +75,7 @@
         file: p.split('/').pop()
       });
     });
-    const rank = { poses_100: 0, muse: 1, kakao: 2, sticker: 3, base: 4, '3d': 5 };
+    const rank = { poses_100: 0, muse: 1, kakao: 2, 'kakao-submit': 3, sticker: 4, base: 5, '3d': 6 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -124,7 +128,8 @@
     if (cat === '3d') return l.filter(function (it) { return it.cat === '3d'; }).length;
     if (cat === 'muse') return l.filter(function (it) { return it.cat === 'muse'; }).length;
     if (cat === 'kakao') return l.filter(function (it) { return it.cat === 'kakao'; }).length;
-    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao'; }).length;
+    if (cat === 'kakao-submit') return l.filter(function (it) { return it.cat === 'kakao-submit'; }).length;
+    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit'; }).length;
   }
 
   function emoMatch(it, f) {
@@ -132,7 +137,8 @@
     if (f === '3d') return it.cat === '3d';
     if (f === 'muse') return it.cat === 'muse';
     if (f === 'kakao') return it.cat === 'kakao';
-    return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao';
+    if (f === 'kakao-submit') return it.cat === 'kakao-submit';
+    return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit';
   }
 
   function paintStats() {

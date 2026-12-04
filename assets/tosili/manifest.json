@@ -1,7 +1,7 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 6,
- "updated": "2026-12-03",
+ "version": 7,
+ "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
  "repo_path": "assets/tosili/",
@@ -48,9 +48,14 @@
    "count": 32,
    "description": "카톡 이모티콘 샘플 32종 (512×512 투명 PNG, 8색 팔레트·아기 손글씨)",
    "manifest": "poses-kakao/manifest.json"
+  },
+  "poses_kakao_submit": {
+   "path": "poses-kakao-submit/",
+   "count": 2,
+   "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 382,
+ "count": 384,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3948,6 +3953,26 @@
    "width": 512,
    "height": 512,
    "bytes": 47629
+  },
+  {
+   "path": "poses-kakao-submit/001.png",
+   "category": "poses_kakao_submit",
+   "title": "안녕",
+   "description": "날개 활짝 펼치고 인사 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/001.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 137841
+  },
+  {
+   "path": "poses-kakao-submit/002.png",
+   "category": "poses_kakao_submit",
+   "title": "사랑해",
+   "description": "하트 꼭 안고 사랑해 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/002.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 119441
   }
  ]
 }
