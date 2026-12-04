@@ -1,0 +1,29 @@
+{
+  "name": "실구매 · 예산 보드 · 토실이네",
+  "short_name": "실구매·예산",
+  "description": "아기용품 실제 구매 내역과 목표 예산 — 엔화 자동 환산, 구매처별 합계, 두 폰 실시간 동기화.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
+  "categories": ["lifestyle", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

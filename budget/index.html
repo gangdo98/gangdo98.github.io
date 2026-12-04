@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EC">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="실구매·예산">
+<title>실구매 · 예산 보드 — 토실이네</title>
+<meta name="description" content="아기용품 실제 구매 내역과 목표 예산을 한곳에. 엔화 자동 환산, 구매처별 합계, 두 폰 실시간 동기화.">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBEFD2'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261204a">
+</head>
+<body>
+
+<div class="app" id="top">
+
+  <!-- ───────── 히어로 · 요약 ───────── -->
+  <header class="hero">
+    <div class="hero__inner">
+
+      <div class="hero__top">
+        <p class="hero__kicker">만나기 전 · 실구매 기록</p>
+        <span class="pnav">
+          <a class="prevbtn" href="../before-birth/" aria-label="만나기 전으로 돌아가기">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            <span>만나기 전</span>
+          </a>
+          <a class="homebtn" href="../" aria-label="메인 포털로 돌아가기">
+            <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6h2.4V20h5.1v-5.4h3V20h5.1v-9.4H21L12 3.2Z"/></svg>
+            <span>메인</span>
+          </a>
+        </span>
+      </div>
+
+      <div class="hero__head">
+        <div class="hero__headTxt">
+          <h1 class="hero__title">실구매 · 예산</h1>
+          <p class="hero__sub">산 것은 여기에 모으고, 예산은 여기서 맞춰요</p>
+        </div>
+        <img class="hero__mascot" src="../assets/tosili/poses-100/052.png" alt="유모차를 끄는 크레용 토실이" width="100" height="100" decoding="async">
+      </div>
+
+      <p class="sync" id="syncBadge" data-s="checking" role="status" aria-live="polite">
+        <span class="sync__dot" aria-hidden="true"></span><span id="syncText">연결하는 중…</span>
+      </p>
+
+      <section class="sum" aria-label="지출 요약">
+        <p class="sum__label">총 실구매 지출</p>
+        <p class="sum__value"><span id="sumTotal">0</span><span class="sum__won">원</span></p>
+        <p class="sum__meta"><b id="sumCount">0</b>건 구매<span class="sum__sep">·</span><span id="sumCats">아직 기록 없음</span></p>
+        <div class="sum__bar" id="sumBar" aria-hidden="true"></div>
+        <ul class="legend" id="sumLegend" aria-label="구매처별 합계"></ul>
+      </section>
+
+      <!-- 목표 예산 -->
+      <section class="goal" id="goalBox" aria-label="목표 예산"></section>
+
+      <p class="rate">
+        <span class="rate__txt">엔화 환율 <b>100엔 = <span id="rateView">843.9</span>원</b></span>
+        <button class="rate__btn" type="button" id="rateEdit">환율 수정</button>
+      </p>
+
+    </div>
+  </header>
+
+  <!-- ───────── 도구줄 ───────── -->
+  <div class="tools">
+    <div class="tools__inner">
+      <div class="chips" id="catChips" role="group" aria-label="구매처 필터"></div>
+
+      <div class="acts">
+        <button class="btn btn--add" type="button" id="btnAdd">
+          <span class="btn__plus" aria-hidden="true">+</span> 구매 내역 추가
+        </button>
+        <button class="btn btn--pick" type="button" id="btnPick">
+          <span aria-hidden="true">📋</span> 살 것에서 불러오기
+        </button>
+      </div>
+
+      <div class="searchrow">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>
+          <input type="search" id="q" placeholder="물품명·메모 검색" autocomplete="off" aria-label="구매 내역 검색">
+        </label>
+        <label class="sortsel">
+          <span class="sr">정렬</span>
+          <select id="sort">
+            <option value="recent">최신순</option>
+            <option value="amount">금액순</option>
+            <option value="name">이름순</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── 목록 ───────── -->
+  <main class="main">
+    <div class="listhead">
+      <p class="listhead__t" id="listTitle">구매 내역</p>
+      <p class="listhead__n" id="listSum"></p>
+    </div>
+    <div class="list" id="list"></div>
+
+    <section class="empty" id="empty" hidden>
+      <img src="../assets/tosili/poses-100/088.png" alt="" width="128" height="128" decoding="async">
+      <p class="empty__t">아직 기록이 없어요</p>
+      <p class="empty__s">산 물건부터 하나씩 적어 보세요.<br><b>+ 구매 내역 추가</b>로 금액만 넣으면 돼요.</p>
+    </section>
+
+    <p class="footnote">
+      기록은 <b>토실이네 두 폰</b>에 함께 저장돼요<span id="footState"> · 연결되면 자동으로 맞춰져요</span>
+    </p>
+  </main>
+
+</div>
+
+<!-- ───────── 구매 내역 입력/수정 ───────── -->
+<div class="sheet" id="formSheet" hidden>
+  <div class="sheet__backdrop" data-close="1"></div>
+  <form class="sheet__panel" id="itemForm" novalidate>
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="formTitle">구매 내역 추가</h2>
+      <button class="xbtn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+
+    <label class="fld">
+      <span class="fld__lab">물품명 <i class="req">필수</i></span>
+      <input class="fld__in" type="text" id="fName" placeholder="예: 스토케 트립트랩 5-in-1 뉴본 세트" maxlength="80" required>
+    </label>
+
+    <div class="fld">
+      <span class="fld__lab">금액 <i class="req">필수</i></span>
+      <div class="amountrow">
+        <input class="fld__in fld__in--num" type="text" id="fAmount" inputmode="numeric" placeholder="0" autocomplete="off" required>
+        <select class="fld__sel fld__sel--cur" id="fCurrency" aria-label="통화">
+          <option value="KRW">원 KRW</option>
+          <option value="JPY">엔 JPY</option>
+        </select>
+      </div>
+      <p class="fld__hint" id="fConvert">엔화를 고르면 환율로 원화를 함께 계산해요</p>
+    </div>
+
+    <div class="fld">
+      <span class="fld__lab">구매처</span>
+      <div class="seg" id="fCat" role="radiogroup" aria-label="구매처"></div>
+    </div>
+
+    <div class="two">
+      <label class="fld">
+        <span class="fld__lab">구매일</span>
+        <input class="fld__in" type="date" id="fDate">
+      </label>
+      <label class="fld">
+        <span class="fld__lab">수량 <i class="opt">선택</i></span>
+        <input class="fld__in" type="text" id="fQty" inputmode="numeric" placeholder="1" autocomplete="off">
+      </label>
+    </div>
+
+    <label class="fld">
+      <span class="fld__lab">메모 <i class="opt">선택</i></span>
+      <textarea class="fld__in fld__in--area" id="fMemo" rows="2" maxlength="160" placeholder="모델명 · 결제수단 · 수령 장소 등"></textarea>
+    </label>
+
+    <div class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close="1">취소</button>
+      <button class="btn btn--save" type="submit" id="btnSave">저장</button>
+    </div>
+    <p class="formerr" id="formErr" hidden></p>
+  </form>
+</div>
+
+<!-- ───────── 살 것에서 불러오기 ───────── -->
+<div class="sheet" id="pickSheet" hidden>
+  <div class="sheet__backdrop" data-close="1"></div>
+  <div class="sheet__panel sheet__panel--tall">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <div>
+        <h2 class="sheet__title">살 것에서 불러오기</h2>
+        <p class="sheet__sub">출산 준비 · 후쿠오카 쇼핑 목록에서 골라 담아요</p>
+      </div>
+      <button class="xbtn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="picksearch">
+      <input class="fld__in" type="search" id="pickQ" placeholder="품목 검색" autocomplete="off" aria-label="살 것 검색">
+    </div>
+    <div class="picklist" id="pickList"></div>
+    <p class="sheet__note">금액은 비워 둘게요 — 영수증 보고 채워 넣으면 돼요.</p>
+  </div>
+</div>
+
+<!-- 목표 예산 입력 -->
+<div class="sheet" id="goalSheet" hidden>
+  <div class="sheet__backdrop" data-close="1"></div>
+  <form class="sheet__panel" id="goalForm" novalidate>
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title">목표 예산</h2>
+      <button class="xbtn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <label class="fld">
+      <span class="fld__lab">얼마까지 쓸까요?</span>
+      <input class="fld__in fld__in--num" type="text" id="gAmount" inputmode="numeric" placeholder="예: 5,000,000" autocomplete="off">
+      <p class="fld__hint">비워 두면 예산 미설정으로 돌아가요</p>
+    </label>
+    <div class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close="1">취소</button>
+      <button class="btn btn--save" type="submit">저장</button>
+    </div>
+  </form>
+</div>
+
+<!-- 환율 입력 -->
+<div class="sheet" id="rateSheet" hidden>
+  <div class="sheet__backdrop" data-close="1"></div>
+  <form class="sheet__panel" id="rateForm" novalidate>
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title">엔화 환율</h2>
+      <button class="xbtn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <label class="fld">
+      <span class="fld__lab">100엔 = ? 원</span>
+      <input class="fld__in fld__in--num" type="text" id="rAmount" inputmode="decimal" placeholder="843.9" autocomplete="off">
+      <p class="fld__hint">후쿠오카 여행 계산기와 같은 기준이에요 · 바꾸면 두 폰에 함께 적용돼요</p>
+    </label>
+    <div class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close="1">취소</button>
+      <button class="btn btn--save" type="submit">저장</button>
+    </div>
+  </form>
+</div>
+
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<a class="fab fab--top" id="fabTop" href="#top" aria-label="맨 위로">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</a>
+<a class="fab fab--home" href="../" aria-label="메인 포털로">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.4l8.4 7.1"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M9.9 20v-5.4h4.2V20"/></svg>
+</a>
+
+<script src="app.js?v=20261204a"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (e) {
+        console.warn('서비스 워커 등록 실패', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>
