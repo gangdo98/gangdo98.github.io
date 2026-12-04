@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 9,
+ "version": 10,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 7,
+   "count": 10,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 389,
+ "count": 392,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3992,7 +3992,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/004.png",
    "width": 360,
    "height": 360,
-   "bytes": 109978
+   "bytes": 109393
   },
   {
    "path": "poses-kakao-submit/005.png",
@@ -4023,6 +4023,36 @@
    "width": 360,
    "height": 360,
    "bytes": 115897
+  },
+  {
+   "path": "poses-kakao-submit/008.png",
+   "category": "poses_kakao_submit",
+   "title": "붕붕이",
+   "description": "빨간 차 운전하는 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 138998
+  },
+  {
+   "path": "poses-kakao-submit/009.png",
+   "category": "poses_kakao_submit",
+   "title": "미끄럼틀",
+   "description": "미끄럼틀 타는 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/009.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 132874
+  },
+  {
+   "path": "poses-kakao-submit/010.png",
+   "category": "poses_kakao_submit",
+   "title": "반짝반짝 눈",
+   "description": "반짝이는 별 눈 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/010.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 125475
   }
  ]
 }
