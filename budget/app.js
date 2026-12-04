@@ -12,7 +12,7 @@
   var FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/muse_budget';
   var LS = 'tosil.budget.v1';
   var DEFAULT_RATE = 843.9;   /* 100엔 = 843.9원 · 후쿠오카 여행 계산기 기본값(2026-11-26 시세) */
-  var TOMB_MS = 10000;
+  var TOMB_MS = 5000;
 
   var CATS = [
     { id: 'fukuoka',  label: '후쿠오카',   c: '#C8402F', ink: '#8E3022', soft: '#FDF0E7', line: '#F6D9C8' },
@@ -85,6 +85,7 @@
   var remote = { budgetGoal: null, jpyRate: null, items: {} };
   var pending = [];          /* { path, method, value } */
   var recent = {};           /* id → { t, del } — 방금 쓴 값이 되살아나지 않게 */
+  var tombstones = {};       /* 내가 지운 id — 서버에 반영되기 전 옛 값이 되살아나지 않게 */
   var recentScalar = {};     /* '/budgetGoal' | '/jpyRate' → t */
   var syncState = 'checking';
   var editingId = null;
@@ -92,6 +93,7 @@
   var es = null, esRetry = 0, esTimer = null;
   var flushing = false, retryTimer = null;
   var toastTimer = null;
+  var guardedTimer = null;
   var armTimer = null, armedId = null;
 
   /* ───────── 작은 도우미 ───────── */
@@ -295,19 +297,29 @@
       if (!v || typeof v !== 'object') return;
       var rec = recent[id];
       if (rec && rec.del && Date.now() - rec.t < TOMB_MS) return;
+      if (tombstones[id]) return;
       incoming[id] = normItem(id, v);
     });
+    Object.keys(tombstones).forEach(function (id) { if (!ri[id]) delete tombstones[id]; });
     var now = Date.now();
+    var guarded = false;
     Object.keys(state.items).forEach(function (id) {
-      if (incoming[id]) return;
+      if (incoming[id] || tombstones[id]) return;
       var rec = recent[id];
       if (rec && rec.del) return;
-      if (hasPending('/items/' + id)) { incoming[id] = state.items[id]; return; }
-      if (rec && now - rec.t < TOMB_MS) incoming[id] = state.items[id];
+      if (hasPending('/items/' + id)) { incoming[id] = state.items[id]; guarded = true; return; }
+      if (rec && now - rec.t < TOMB_MS) { incoming[id] = state.items[id]; guarded = true; }
     });
     state.items = incoming;
     persist();
     renderAll();
+    /* 방금 쓴 항목을 잠시 지켜 준 뒤, 그 사이 다른 폰이 지웠다면 그때 반영한다 */
+    if (guarded && !guardedTimer) {
+      guardedTimer = setTimeout(function () {
+        guardedTimer = null;
+        if (!pending.length) applyRemote();
+      }, TOMB_MS + 400);
+    }
   }
 
   function connect() {
@@ -654,6 +666,7 @@
     if (!it) return;
     delete state.items[id];
     recent[id] = { t: Date.now(), del: true };
+    tombstones[id] = 1;
     persist();
     queue({ path: '/items/' + id, method: 'DELETE' });
     renderAll();
