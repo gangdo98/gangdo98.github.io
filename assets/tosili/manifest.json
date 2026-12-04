@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 11,
+ "version": 12,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 12,
+   "count": 13,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 394,
+ "count": 395,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3962,7 +3962,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/001.png",
    "width": 360,
    "height": 360,
-   "bytes": 132844
+   "bytes": 120872
   },
   {
    "path": "poses-kakao-submit/002.png",
@@ -3972,7 +3972,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/002.png",
    "width": 360,
    "height": 360,
-   "bytes": 129292
+   "bytes": 115207
   },
   {
    "path": "poses-kakao-submit/003.png",
@@ -3982,7 +3982,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/003.png",
    "width": 360,
    "height": 360,
-   "bytes": 127418
+   "bytes": 116367
   },
   {
    "path": "poses-kakao-submit/004.png",
@@ -3992,7 +3992,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/004.png",
    "width": 360,
    "height": 360,
-   "bytes": 109393
+   "bytes": 101227
   },
   {
    "path": "poses-kakao-submit/005.png",
@@ -4002,7 +4002,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/005.png",
    "width": 360,
    "height": 360,
-   "bytes": 139250
+   "bytes": 128995
   },
   {
    "path": "poses-kakao-submit/006.png",
@@ -4012,7 +4012,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/006.png",
    "width": 360,
    "height": 360,
-   "bytes": 132356
+   "bytes": 119233
   },
   {
    "path": "poses-kakao-submit/007.png",
@@ -4022,7 +4022,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/007.png",
    "width": 360,
    "height": 360,
-   "bytes": 115897
+   "bytes": 108950
   },
   {
    "path": "poses-kakao-submit/008.png",
@@ -4032,7 +4032,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
    "width": 360,
    "height": 360,
-   "bytes": 138998
+   "bytes": 127361
   },
   {
    "path": "poses-kakao-submit/009.png",
@@ -4042,7 +4042,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/009.png",
    "width": 360,
    "height": 360,
-   "bytes": 132874
+   "bytes": 120921
   },
   {
    "path": "poses-kakao-submit/010.png",
@@ -4052,7 +4052,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/010.png",
    "width": 360,
    "height": 360,
-   "bytes": 125475
+   "bytes": 113981
   },
   {
    "path": "poses-kakao-submit/011.png",
@@ -4062,7 +4062,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/011.png",
    "width": 360,
    "height": 360,
-   "bytes": 124924
+   "bytes": 115350
   },
   {
    "path": "poses-kakao-submit/012.png",
@@ -4072,7 +4072,17 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/012.png",
    "width": 360,
    "height": 360,
-   "bytes": 141976
+   "bytes": 124237
+  },
+  {
+   "path": "poses-kakao-submit/013.png",
+   "category": "poses_kakao_submit",
+   "title": "당황",
+   "description": "당황한 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/013.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 117674
   }
  ]
 }
