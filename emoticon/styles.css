@@ -181,6 +181,8 @@ ul{padding:0;list-style:none}
   box-shadow:0 1px 2px rgba(84,66,40,.03);overflow:hidden;
   -webkit-tap-highlight-color:transparent;
 }
+/* 카톡제출용은 진한 노란 테두리로 구분 */
+.emo--kakao-submit{border:3px solid #F5C518}
 .emo__hit{display:block;width:100%;height:100%;padding:4px 4px 6px}
 .emo__hit:active{transform:scale(.97)}
 .emo__img{

@@ -13,10 +13,10 @@
 
   const EMO_CATS = [
     { id: 'all', name: '전체' },
+    { id: 'kakao-submit', name: '카톡제출용' },
     { id: 'crayon', name: '크레용' },
     { id: 'muse', name: 'Muse' },
     { id: 'kakao', name: '카톡 샘플' },
-    { id: 'kakao-submit', name: '카톡제출용' },
     { id: '3d', name: '3D' }
   ];
 
@@ -75,7 +75,7 @@
         file: p.split('/').pop()
       });
     });
-    const rank = { poses_100: 0, muse: 1, kakao: 2, 'kakao-submit': 3, sticker: 4, base: 5, '3d': 6 };
+    const rank = { 'kakao-submit': 0, poses_100: 1, muse: 2, kakao: 3, sticker: 4, base: 5, '3d': 6 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -162,7 +162,7 @@
     state.list.forEach(function (it, i) {
       if (!emoMatch(it, f)) return;
       const label = it.title || it.file;
-      h += '<figure class="emo">' +
+      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + '">' +
         '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
           '<img class="emo__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="256" height="256" loading="lazy" decoding="async">' +
         '</button>' +
