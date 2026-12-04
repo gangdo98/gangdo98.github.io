@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 7,
+ "version": 8,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 2,
+   "count": 4,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 384,
+ "count": 386,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3962,7 +3962,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/001.png",
    "width": 360,
    "height": 360,
-   "bytes": 137841
+   "bytes": 132844
   },
   {
    "path": "poses-kakao-submit/002.png",
@@ -3972,7 +3972,27 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/002.png",
    "width": 360,
    "height": 360,
-   "bytes": 119441
+   "bytes": 129292
+  },
+  {
+   "path": "poses-kakao-submit/003.png",
+   "category": "poses_kakao_submit",
+   "title": "좋아해",
+   "description": "하트 눈으로 좋아해 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/003.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 127418
+  },
+  {
+   "path": "poses-kakao-submit/004.png",
+   "category": "poses_kakao_submit",
+   "title": "쿨쿨",
+   "description": "이불 덮고 쿨쿨 자는 아기 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/004.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 109978
   }
  ]
 }
