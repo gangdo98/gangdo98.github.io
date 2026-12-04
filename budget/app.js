@@ -27,7 +27,7 @@
   var CAT = {};
   CATS.forEach(function (c) { CAT[c.id] = c; });
 
-  /* ── 살 것에서 불러오기 : 출산 준비·후쿠오카 쇼핑 대표 품목 ── */
+  /* ── 불러오기 : 출산 준비·후쿠오카 쇼핑 대표 품목 ── */
   var QUICK = [
     { group: '후쿠오카 · 2027. 1. 7~10', items: [
       { n: '스토케 트립트랩 5-in-1 뉴본 세트', cat: 'fukuoka', cur: 'JPY', a: 68900 },
@@ -725,7 +725,7 @@
     editingId = null;
   }
 
-  /* ───────── 살 것에서 불러오기 · 출산가방 ───────── */
+  /* ───────── 불러오기 · 출산가방 ───────── */
   var pickIndex = {};        /* 지금 그린 목록의 key → 입력창에 채울 값 */
   var bagFetching = false;
 
