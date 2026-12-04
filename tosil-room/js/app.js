@@ -403,6 +403,49 @@ function halfExtents(def, entry) {
   return { hx: (w * c + d * s) / 2, hz: (w * s + d * c) / 2 };
 }
 
+/* ── 작은 아이템 가구 위 배치 ──
+   소품·가전·장난감 중 가로·세로 50cm 이하, 높이 80cm 이하인 것은
+   가구(cat=furniture) 상판 위에 올릴 수 있다. 상판 높이는 가구의 실제 높이(h).
+   받침 가구가 옮겨지거나 치워지면 위에 있던 아이템은 그 자리에서 바닥으로 내려온다. */
+function isSmallItem(entry) {
+  const def = ITEM_BY_ID[entry.type];
+  if (!def || def.wall) return false;
+  if (def.cat !== 'prop' && def.cat !== 'appliance' && def.cat !== 'toy') return false;
+  const d = itemDims(def, entry);
+  return d.w <= 0.5 && d.d <= 0.5 && d.h <= 0.8;
+}
+
+/* 작은 아이템 아래를 받쳐 주는 가구의 상판 높이. 없으면 0(바닥) */
+function supportTopAt(entry) {
+  const def = ITEM_BY_ID[entry.type];
+  if (!def) return 0;
+  const se = halfExtents(def, entry);
+  let best = 0;
+  for (let i = 0; i < state.items.length; i += 1) {
+    const o = state.items[i];
+    if (o.uid === entry.uid) continue;
+    const od = ITEM_BY_ID[o.type];
+    if (!od || od.wall || od.cat !== 'furniture') continue;
+    const oh = halfExtents(od, o);
+    if (Math.abs(entry.x - o.x) + se.hx > oh.hx + 0.01) continue;
+    if (Math.abs(entry.z - o.z) + se.hz > oh.hz + 0.01) continue;
+    const top = (o.y || 0) + (o.h || od.h);
+    if (top > best) best = top;
+  }
+  return best;
+}
+
+/* 모든 작은 아이템의 받침 높이를 다시 계산하고 화면에도 반영한다 */
+function refreshSupports() {
+  state.items.forEach((it) => {
+    if (!isSmallItem(it)) return;
+    const y = supportTopAt(it);
+    if ((it.y || 0) !== y) it.y = y;
+    const o = objects.get(it.uid);
+    if (o) o.root.position.y = y;
+  });
+}
+
 function clampEntry(entry) {
   const def = ITEM_BY_ID[entry.type];
   if (!def) return;
@@ -452,7 +495,7 @@ function clampEntry(entry) {
   Y = minY <= maxY ? Math.max(minY, Math.min(maxY, Y)) : (rect[1] + rect[3]) / 2;
   const [nx, nz] = to3D(X, Y);
   entry.x = nx; entry.z = nz;
-  entry.y = 0;
+  entry.y = isSmallItem(entry) ? supportTopAt(entry) : 0;
 }
 
 function normalizeAll() {
@@ -579,7 +622,7 @@ function addItemObject(entry) {
     sp.userData.lockBadge = true;
     root.add(sp);
   }
-  root.position.set(entry.x, def.wall ? (entry.y == null ? def.mountY : entry.y) : 0, entry.z);
+  root.position.set(entry.x, def.wall ? (entry.y == null ? def.mountY : entry.y) : (entry.y || 0), entry.z);
   root.rotation.y = entry.rot || 0;
   root.userData.uid = entry.uid;
   root.traverse((o) => { if (o.isMesh) o.userData.uid = entry.uid; });
@@ -775,6 +818,7 @@ function deleteSelected() {
   const o = objects.get(selectedUid);
   if (o) { itemLayer.remove(o.root); objects.delete(selectedUid); }
   state.items.splice(idx, 1);
+  refreshSupports();
   selectedUid = null;
   updateSelectionVisual();
   updateToolbar();
@@ -794,6 +838,7 @@ function duplicateSelected() {
   clampEntry(copy);
   state.items.push(copy);
   addItemObject(copy);
+  refreshSupports();
   select(copy.uid);
   save();
   toast(ITEM_BY_ID[src.type].name + ' 복제했어요', '', null);
@@ -822,8 +867,9 @@ function rotateSelected(delta) {
   const o = objects.get(e.uid);
   if (o) {
     o.root.rotation.y = e.rot;
-    o.root.position.set(e.x, 0, e.z);
+    o.root.position.set(e.x, e.y || 0, e.z);
   }
+  refreshSupports();
   updateSelectionVisual();
   save();
 }
@@ -882,6 +928,7 @@ function applySize(width, depth, snap) {
     objects.delete(e.uid);
     addItemObject(e);
   }
+  refreshSupports();
   updateSelectionVisual();
   renderSizePanel(e);
   updateToolbar();
@@ -919,7 +966,7 @@ function updateSelectionVisual() {
   const { w, d } = itemDims(def, o.entry);
   const r = Math.max(w, d) * 0.62;
   selRing.scale.set(r / 0.5, r / 0.5, 1);
-  selRing.position.set(o.entry.x, 0.02, o.entry.z);
+  selRing.position.set(o.entry.x, (o.entry.y || 0) + 0.02, o.entry.z);
   selGroup.visible = true;
   selBox.visible = !def.wall;
   selRing.visible = !def.wall;
@@ -1744,7 +1791,8 @@ function onPointerMove(ev) {
       entry.x = sx; entry.z = sz;
       clampEntry(entry);
       const o = objects.get(drag.uid);
-      if (o) o.root.position.set(entry.x, 0, entry.z);
+      if (o) o.root.position.set(entry.x, entry.y || 0, entry.z);
+      refreshSupports();
     } else {
       // 벽걸이: 바닥 평면(XZ)을 따라 끌고, 지금 방의 실제 벽면 중 가장 가까운 벽에 스냅
       if (!raycaster.ray.intersectPlane(groundPlane, p)) return;
@@ -1794,7 +1842,7 @@ function onPointerUp(ev) {
   endEyeTap(ev);
   if (drag) {
     clearSnapGuides();
-    if (drag.moved) { clampEntry(findEntry(drag.uid) || {}); save(); pushUndo(drag.snap); }
+    if (drag.moved) { clampEntry(findEntry(drag.uid) || {}); refreshSupports(); save(); pushUndo(drag.snap); }
     drag = null;
     controls.enabled = state.view !== '2d';
     controls2D.enabled = state.view === '2d';
@@ -2502,7 +2550,8 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') e2.z += step;
     clampEntry(e2);
     const o = objects.get(selectedUid);
-    if (o) o.root.position.set(e2.x, ITEM_BY_ID[e2.type].wall ? e2.y : 0, e2.z);
+    if (o) o.root.position.set(e2.x, ITEM_BY_ID[e2.type].wall ? e2.y : (e2.y || 0), e2.z);
+    refreshSupports();
     updateSelectionVisual();
     save();
   }
