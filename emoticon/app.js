@@ -146,7 +146,8 @@
     if (grid) {
       $$('figure.emo', grid).forEach(function (fig) {
         const hit = fig.querySelector('.emo__hit');
-        const it = hit ? state.list[parseInt(hit.dataset.i, 10) || 0] : null;
+        const i = parseInt(fig.dataset.i != null ? fig.dataset.i : (hit ? hit.dataset.i : ''), 10) || 0;
+        const it = state.list[i];
         if (it) fig.classList.toggle('emo--used', isUsed(it.path));
       });
     }
@@ -156,6 +157,30 @@
       if (it) cb.checked = isUsed(it.path);
     }
   }
+
+  /* 회색 테두리(임티로 만든 것)를 목록 맨 위로 모읍니다.
+     innerHTML 로 다시 그리면 그림 383장을 새로 받아 깜빡이므로, 이미 있는 칸 노드를
+     옮기기만 합니다. 그룹 안에서는 원래 순서(data-i: 카톡제출용 → 크레용 → …)를 지킵니다. */
+  function sortGrid() {
+    const grid = $('#emoGrid');
+    if (!grid) return;
+    const figs = $$('figure.emo', grid);
+    if (figs.length < 2) return;
+    const want = figs.slice().sort(function (a, b) {
+      const ua = a.classList.contains('emo--used') ? 0 : 1;
+      const ub = b.classList.contains('emo--used') ? 0 : 1;
+      if (ua !== ub) return ua - ub;
+      return (parseInt(a.dataset.i, 10) || 0) - (parseInt(b.dataset.i, 10) || 0);
+    });
+    let same = true;
+    for (let i = 0; i < figs.length; i++) { if (want[i] !== figs[i]) { same = false; break; } }
+    if (same) return;
+    const frag = document.createDocumentFragment();
+    want.forEach(function (fig) { frag.appendChild(fig); });
+    grid.appendChild(frag);
+  }
+
+  function refreshUsedView() { paintUsedState(); sortGrid(); }
 
   /* ── Firebase 쓰기 : 바뀐 한 항목만 PATCH (다른 폰 항목을 덮지 않음) ── */
   function queueUsed(path, on) {
@@ -192,25 +217,33 @@
     used[path] = !!on;
     writeUsed();
     queueUsed(path, !!on);
-    paintUsedState();
+    refreshUsedView();
   }
 
-  /* ── 서버 값 반영 : 서버에 있는 값이 기준, 아직 못 올린 이 폰 변경은 그대로 지킴 ── */
+  /* ── 서버 값 반영 ──
+     Firebase 는 바뀐 항목만 patch(path "/", data:{바뀐 키만}) 로 보냅니다. 그것을 전체 상태로
+     착각해 갈아치우면 다른 체크가 통째로 사라집니다(예전 깜빡임의 원인).
+     그래서 언제나 '병합'만 합니다.  · 서버에 없는 항목은 지우지 않음(이 폰에서 켠 체크 보존)
+                                  · 아직 못 올린 이 폰 변경(usedPending)이 항상 이김 */
   function applyUsedRemote(data) {
+    if (!data || typeof data !== 'object') return;
     const next = {};
-    if (data && typeof data === 'object') {
-      Object.keys(data).forEach(function (k) {
-        const p = usedPathOf(k);
-        if (!p) return;
-        const v = data[k];
-        if (v === true) next[p] = true;
-        else if (v === false) next[p] = false;
-      });
-    }
-    Object.keys(usedPending).forEach(function (p) { next[p] = usedPending[p]; });
+    Object.keys(used).forEach(function (p) { next[p] = used[p]; });
+    let changed = false;
+    Object.keys(data).forEach(function (k) {
+      const p = usedPathOf(k);
+      if (!p) return;
+      const v = data[k];
+      if (v !== true && v !== false) return;
+      if (next[p] !== v) { next[p] = v; changed = true; }
+    });
+    Object.keys(usedPending).forEach(function (p) {
+      if (next[p] !== usedPending[p]) { next[p] = usedPending[p]; changed = true; }
+    });
+    if (!changed) return;          /* 바뀐 게 없으면 다시 그리지 않음 → 깜빡임 없음 */
     used = next;
     writeUsed();
-    paintUsedState();
+    refreshUsedView();
   }
 
   /* 먼저 한 번 받아 오고, 비어 있으면 이 폰에 있던 체크를 올립니다 (기존 사용자 데이터 보존) */
@@ -250,18 +283,19 @@
     try { msg = JSON.parse(ev.data); } catch (e) { return; }
     const p = String(msg.path == null ? '/' : msg.path);
     if (p === '/' || p === '') {
+      /* put(전체 상태)이든 patch(바뀐 항목만)이든 병합으로 반영합니다 */
       if (kind === 'put' || kind === 'patch') applyUsedRemote(msg.data);
       return;
     }
     const key = p.replace(/^\//, '');
     const path = usedPathOf(key);
     if (!path) return;
-    if (msg.data === null) delete used[path];
-    else if (msg.data === true) used[path] = true;
+    if (msg.data === true) used[path] = true;
     else if (msg.data === false) used[path] = false;
-    else return;
+    else return;                    /* null 은 무시 — 체크가 잠깐 풀리는 일을 막습니다 */
+    if (usedPending[path] !== undefined) used[path] = usedPending[path];
     writeUsed();
-    paintUsedState();
+    refreshUsedView();
   }
 
   function startUsedPoll() {
@@ -348,19 +382,34 @@
   }
 
   /* ───────── 화면 ───────── */
+  /* 그리는 순서: 임티로 만든 것(회색 테두리)이 먼저, 그 안에서는 기존 순서 그대로
+     (카톡제출용 → 크레용 → Muse → 카톡 샘플 → 3D, 그리고 경로 숫자 순) */
+  function shownIndexes() {
+    const f = state.filter;
+    const idx = [];
+    state.list.forEach(function (it, i) { if (emoMatch(it, f)) idx.push(i); });
+    idx.sort(function (a, b) {
+      const ua = isUsed(state.list[a].path) ? 0 : 1;
+      const ub = isUsed(state.list[b].path) ? 0 : 1;
+      if (ua !== ub) return ua - ub;
+      return a - b;
+    });
+    return idx;
+  }
+
   function emoGridHtml() {
     const f = state.filter;
-    const shown = state.list.filter(function (it) { return emoMatch(it, f); });
-    if (!shown.length) {
+    const order = shownIndexes();
+    if (!order.length) {
       return '<p class="empty">' + (f === '3d'
         ? '3D 이모티콘은 아직 준비 중이에요.<br>올라오면 여기에 바로 나타나요.'
         : '보여 줄 이모티콘이 없어요.') + '</p>';
     }
     let h = '<div class="emogrid" id="emoGrid">';
-    state.list.forEach(function (it, i) {
-      if (!emoMatch(it, f)) return;
+    order.forEach(function (i) {
+      const it = state.list[i];
       const label = it.title || it.file;
-      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + (isUsed(it.path) ? ' emo--used' : '') + '">' +
+      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + (isUsed(it.path) ? ' emo--used' : '') + '" data-i="' + i + '">' +
         '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
           '<img class="emo__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="256" height="256" loading="lazy" decoding="async">' +
         '</button>' +
@@ -408,11 +457,27 @@
     return h;
   }
 
-  function paint(keepScroll) {
+  /* 같은 내용이면 다시 그리지 않습니다 — 시작할 때 manifest 를 새로 받은 뒤 보드를 통째로
+     다시 그려 그림이 잠깐 비는 일(깜빡임)을 막습니다. */
+  let lastRenderKey = '';
+  function renderKey() {
+    return state.filter + '|' + state.list.length + '|' +
+      (state.error ? 'E' : '') + (state.loading ? 'L' : '') + '|' +
+      (state.list[0] ? state.list[0].path : '') + '|' +
+      (state.list[state.list.length - 1] ? state.list[state.list.length - 1].path : '');
+  }
+
+  function paint(keepScroll, force) {
     const board = $('#board');
     if (!board) return;
+    const key = renderKey();
+    if (!force && key === lastRenderKey && $('#emoGrid', board)) {
+      refreshUsedView();
+      return;
+    }
     const y = window.scrollY;
     board.innerHTML = render();
+    lastRenderKey = key;
     paintStats();
     if (keepScroll) window.scrollTo({ top: y, behavior: 'auto' });
   }
@@ -709,7 +774,7 @@
         state.loading = true;
         state.error = false;
         loadingPromise = null;
-        paint(true);
+        paint(true, true);
         loadEmoticons();
         return;
       }
@@ -730,7 +795,19 @@
     });
 
     window.addEventListener('online', function () { flushUsed(); connectUsed(); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) flushUsed(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      flushUsed();
+      if (!usedEs) connectUsed();        /* 폰이 잠갔다 깬 뒤 스트림이 끊겨 있으면 다시 */
+      refreshUsedView();
+    });
+    /* 뒤로 가기로 되살아난 화면(bfcache)에서도 체크 상태를 다시 맞춥니다 */
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      flushUsed();
+      if (!usedEs) connectUsed();
+      refreshUsedView();
+    });
 
     const fabTop = $('#fabTop');
     const onScroll = () => {
