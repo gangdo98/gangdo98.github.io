@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 15,
+ "version": 16,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 15,
+   "count": 18,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 397,
+ "count": 400,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -4032,7 +4032,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
    "width": 360,
    "height": 360,
-   "bytes": 122239
+   "bytes": 121455
   },
   {
    "path": "poses-kakao-submit/009.png",
@@ -4042,7 +4042,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/009.png",
    "width": 360,
    "height": 360,
-   "bytes": 115844
+   "bytes": 130128
   },
   {
    "path": "poses-kakao-submit/010.png",
@@ -4092,7 +4092,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/014.png",
    "width": 360,
    "height": 360,
-   "bytes": 124377
+   "bytes": 123517
   },
   {
    "path": "poses-kakao-submit/015.png",
@@ -4102,7 +4102,37 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/015.png",
    "width": 360,
    "height": 360,
-   "bytes": 119818
+   "bytes": 115605
+  },
+  {
+   "path": "poses-kakao-submit/016.png",
+   "category": "poses_kakao_submit",
+   "title": "헤롱헤롱",
+   "description": "빙글빙글 소용돌이 눈 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/016.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 104735
+  },
+  {
+   "path": "poses-kakao-submit/017.png",
+   "category": "poses_kakao_submit",
+   "title": "노놉",
+   "description": "옆모습으로 고개 돌리고 눈 감기 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/017.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 97754
+  },
+  {
+   "path": "poses-kakao-submit/018.png",
+   "category": "poses_kakao_submit",
+   "title": "안볼래",
+   "description": "양날개로 눈 가리기 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/018.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 103934
   }
  ]
 }
