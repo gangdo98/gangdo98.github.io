@@ -183,6 +183,8 @@ ul{padding:0;list-style:none}
 }
 /* 카톡제출용은 진한 노란 테두리로 구분 */
 .emo--kakao-submit{border:3px solid #F5C518}
+/* 임티로 만든 것은 회색 테두리로 구분 (노란 테두리보다 뒤에 두어 함께면 회색이 이긴다) */
+.emo--used{border:3px solid #9CA3AF}
 .emo__hit{display:block;width:100%;height:100%;padding:4px 4px 6px}
 .emo__hit:active{transform:scale(.97)}
 .emo__img{
@@ -220,6 +222,8 @@ ul{padding:0;list-style:none}
 .emodal__img{width:100%;height:100%;object-fit:contain;padding:6px}
 .emodal__title{display:block;margin-top:9px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:-.03em;color:#3B2E63;word-break:keep-all}
 .emodal__meta{display:block;margin-top:1px;font-size:10px;color:var(--muted);word-break:break-all}
+.emodal__used{display:flex;align-items:center;gap:7px;margin-top:10px;padding:9px 11px;background:#F8F6F1;border:1px solid var(--line-soft);border-radius:11px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.emodal__usedcheck{width:17px;height:17px;margin:0;accent-color:var(--purple-deep);cursor:pointer;flex:0 0 auto}
 .emodal__acts{display:flex;gap:6px;margin-top:10px}
 .emodal__btn{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;

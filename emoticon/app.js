@@ -10,6 +10,7 @@
   const EMO_MANIFEST = '../assets/tosili/manifest.json';
   const EMO_BASE = '../assets/tosili/';
   const EMO_STORE = 'tosil.emoticon.v1';
+  const EMO_USED = 'tosil.emoticon.used.v1';  // 임티 제작 여부 (그림 경로 -> true)
 
   const EMO_CATS = [
     { id: 'all', name: '전체' },
@@ -98,6 +99,25 @@
     try { localStorage.setItem(EMO_STORE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
   }
 
+  /* ───────── 임티 제작 여부 (이 기기에만 저장) ───────── */
+  function readUsed() {
+    try {
+      const v = JSON.parse(localStorage.getItem(EMO_USED) || '{}');
+      return (v && typeof v === 'object') ? v : {};
+    } catch (e) { return {}; }
+  }
+  function writeUsed(map) {
+    try { localStorage.setItem(EMO_USED, JSON.stringify(map || {})); } catch (e) {}
+  }
+  function isUsed(path) {
+    return !!readUsed()[path];
+  }
+  function setUsed(path, used) {
+    const m = readUsed();
+    if (used) m[path] = true; else delete m[path];
+    writeUsed(m);
+  }
+
   let loadingPromise = null;
   function loadEmoticons() {
     if (loadingPromise) return loadingPromise;
@@ -162,7 +182,7 @@
     state.list.forEach(function (it, i) {
       if (!emoMatch(it, f)) return;
       const label = it.title || it.file;
-      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + '">' +
+      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + (isUsed(it.path) ? ' emo--used' : '') + '">' +
         '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
           '<img class="emo__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="256" height="256" loading="lazy" decoding="async">' +
         '</button>' +
@@ -235,6 +255,7 @@
       '<div class="emodal__imgwrap"><img class="emodal__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="512" height="512" decoding="async"></div>' +
       '<span class="emodal__title">' + esc(label) + '</span>' +
       '<span class="emodal__meta">' + esc(it.path) + '</span>' +
+      '<label class="emodal__used"><input class="emodal__usedcheck" type="checkbox" data-used-check data-i="' + i + '"' + (isUsed(it.path) ? ' checked' : '') + '> <span>임티로 만들었어요</span></label>' +
       '<div class="emodal__acts">' +
         '<button class="emodal__btn emodal__btn--save" type="button" data-act="emosave" data-i="' + i + '">' +
           '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>저장하기</button>' +
@@ -518,6 +539,17 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' || e.key === 'Esc') closeEmo();
+    });
+
+    /* 임티 제작 여부 체크박스 — 바꾸면 바로 저장하고 목록 테두리에 반영 */
+    document.addEventListener('change', function (e) {
+      const input = e.target;
+      if (!input || input.type !== 'checkbox' || !input.hasAttribute('data-used-check')) return;
+      const it = state.list[parseInt(input.dataset.i, 10) || 0];
+      if (!it) return;
+      setUsed(it.path, input.checked);
+      paint(true);
+      toast(input.checked ? '사용 표시했어요 · 목록에 회색 테두리가 생겼어요' : '사용 표시를 해제했어요');
     });
 
     const fabTop = $('#fabTop');
