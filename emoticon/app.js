@@ -425,7 +425,7 @@
   function render() {
     let h = '<div class="intro">토실이 이모티콘 <b>' + (state.list.length || '370') + '개</b>를 한곳에 모았어요. ' +
       '그림을 누르면 크게 볼 수 있고, 칸 오른쪽 아래 <b>↓</b>로 바로 저장됩니다. ' +
-      '위의 <b>전체 저장</b>을 누르면 ZIP 파일 하나로 받아요.</div>';
+      '위의 <b>저장</b> 버튼을 누르면 지금 보이는 종류만 ZIP 파일 하나로 받아요.</div>';
 
     if (state.loading && !state.list.length) return h + '<p class="empty">이모티콘 목록을 불러오는 중…</p>';
 
@@ -434,12 +434,15 @@
         '<button class="emozip" type="button" data-act="emoreload">다시 불러오기</button>';
     }
 
-    const mb = Math.round(state.list.reduce(function (s, it) { return s + (it.bytes || 0); }, 0) / 1048576);
+    const shown = shownIndexes();
+    const catName = (state.filter === 'all') ? '' : ((EMO_CATS.filter(function (c) { return c.id === state.filter; })[0] || {}).name || '');
+    const zipLabel = (state.filter === 'all') ? '전체 저장' : catName + ' 저장';
+    const mb = Math.round(shown.reduce(function (s, i) { return s + (state.list[i].bytes || 0); }, 0) / 1048576);
     h += '<div class="emotools">' +
       '<button class="emozip" type="button" data-act="emozip" id="emoZipBtn">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5"/><path d="M4.5 17.5v2.2h15v-2.2"/></svg>' +
-        '전체 저장 <span class="emozip__n">' + state.list.length + '</span></button>' +
-      '<span class="emozip__size">ZIP 하나로<br>약 ' + (mb || 64) + 'MB</span>' +
+        esc(zipLabel) + ' <span class="emozip__n">' + shown.length + '</span></button>' +
+      '<span class="emozip__size">ZIP 하나로<br>약 ' + (mb || 1) + 'MB</span>' +
     '</div>';
 
     h += '<div class="emoprog" id="emoProg" hidden><span class="emoprog__bar"><i class="emoprog__fill" id="emoProgFill"></i></span>' +
@@ -644,8 +647,11 @@
   let zipBusy = false;
   async function saveAllEmoticons() {
     if (zipBusy) return;
-    const list = state.list;
-    if (!list.length) return;
+    const shown = shownIndexes();
+    if (!shown.length) return;
+    const list = shown.map(function (i) { return state.list[i]; });
+    const catName = (state.filter === 'all') ? '이모티콘' : ((EMO_CATS.filter(function (c) { return c.id === state.filter; })[0] || {}).name || '이모티콘');
+    const zipLabel = (state.filter === 'all') ? '전체 저장' : catName + ' 저장';
     zipBusy = true;
     const btn = $('#emoZipBtn');
     const prog = $('#emoProg'), fill = $('#emoProgFill'), txt = $('#emoProgTxt');
@@ -708,13 +714,13 @@
       if (txt) txt.textContent = 'ZIP 만드는 중… (' + got.length + '개)';
       if (fill) fill.style.width = '100%';
       const blob = makeZipBlob(got);
-      triggerDownload(blob, '토실이-이모티콘-' + got.length + '개.zip');
+      triggerDownload(blob, '토실이-' + catName + '-' + got.length + '개.zip');
       if (txt) txt.textContent = 'ZIP 저장 완료 · ' + got.length + '개' + (failed ? ' · ' + failed + '개 실패' : '');
-      toast('이모티콘 ' + got.length + '개를 ZIP 하나로 저장했어요');
+      toast(catName + ' ' + got.length + '개를 ZIP 하나로 저장했어요');
       setTimeout(function () { const p = $('#emoProg'); if (p) p.hidden = true; }, 4200);
     } catch (e) {
-      if (txt) txt.textContent = '전체 저장에 실패했어요 · 잠시 뒤 다시 시도해 주세요';
-      toast('전체 저장에 실패했어요 · 잠시 뒤 다시 시도해 주세요');
+      if (txt) txt.textContent = zipLabel + '에 실패했어요 · 잠시 뒤 다시 시도해 주세요';
+      toast(zipLabel + '에 실패했어요 · 잠시 뒤 다시 시도해 주세요');
     }
 
     zipBusy = false;
