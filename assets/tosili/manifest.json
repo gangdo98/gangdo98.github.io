@@ -1,7 +1,7 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 16,
- "updated": "2026-12-04",
+ "version": 17,
+ "updated": "2026-12-05",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
  "repo_path": "assets/tosili/",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 18,
+   "count": 22,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 400,
+ "count": 404,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -4133,6 +4133,46 @@
    "width": 360,
    "height": 360,
    "bytes": 103934
+  },
+  {
+   "path": "poses-kakao-submit/019.png",
+   "category": "poses_kakao_submit",
+   "title": "까꿍",
+   "description": "벽 뒤에서 빼꼼 고개 내밀기 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/019.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 74262
+  },
+  {
+   "path": "poses-kakao-submit/020.png",
+   "category": "poses_kakao_submit",
+   "title": "공지",
+   "description": "분홍 확성기 들고 공지 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/020.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 105397
+  },
+  {
+   "path": "poses-kakao-submit/021.png",
+   "category": "poses_kakao_submit",
+   "title": "치카치카",
+   "description": "칫솔로 양치하는 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/021.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 105993
+  },
+  {
+   "path": "poses-kakao-submit/022.png",
+   "category": "poses_kakao_submit",
+   "title": "목욕",
+   "description": "분홍 욕조에 거품 목욕 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/022.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 115968
   }
  ]
 }
