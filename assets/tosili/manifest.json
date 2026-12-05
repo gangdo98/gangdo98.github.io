@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 14,
+ "version": 15,
  "updated": "2026-12-04",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -51,11 +51,11 @@
   },
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
-   "count": 13,
+   "count": 15,
    "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
   }
  },
- "count": 395,
+ "count": 397,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -4083,6 +4083,26 @@
    "width": 360,
    "height": 360,
    "bytes": 111650
+  },
+  {
+   "path": "poses-kakao-submit/014.png",
+   "category": "poses_kakao_submit",
+   "title": "엉엉",
+   "description": "펑펑 우는 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/014.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 124377
+  },
+  {
+   "path": "poses-kakao-submit/015.png",
+   "category": "poses_kakao_submit",
+   "title": "나안아",
+   "description": "안아달라는 토실이 · 손그림 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/015.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 119818
   }
  ]
 }
