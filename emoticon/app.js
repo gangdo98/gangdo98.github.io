@@ -10,7 +10,11 @@
   const EMO_MANIFEST = '../assets/tosili/manifest.json';
   const EMO_BASE = '../assets/tosili/';
   const EMO_STORE = 'tosil.emoticon.v1';
-  const EMO_USED = 'tosil.emoticon.used.v1';  // 임티 제작 여부 (그림 경로 -> true)
+  const EMO_USED = 'tosil.emoticon.used.v1';  // 임티 제작 여부 (그림 경로 -> true / false)
+  /* 두 폰이 같은 '임티 제작 여부'를 보도록 tosil-family RTDB 에 함께 둡니다.
+     · budget/ · assets/order.js 와 같은 DB, 읽기·쓰기가 열린 tosil_story/home 아래 경로
+     · 이 페이지 몫인 muse_emoticon_used 만 쓰고, 다른 데이터는 건드리지 않습니다 */
+  const EMO_FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/muse_emoticon_used';
 
   const EMO_CATS = [
     { id: 'all', name: '전체' },
@@ -99,23 +103,197 @@
     try { localStorage.setItem(EMO_STORE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
   }
 
-  /* ───────── 임티 제작 여부 (이 기기에만 저장) ───────── */
-  function readUsed() {
+  /* ───────── 임티 제작 여부 : 이 기기 저장 + 두 폰 실시간 동기화 ─────────
+     used[그림경로] = true  → 임티로 만들었어요 (회색 테두리)
+     used[그림경로] = false → 다른 폰에서 해제한 표시(tombstone). 지우지 않고 false 로 남겨
+                              다시 켜지 않은 항목이 되살아나지 않게 합니다.
+     서버에는 RTDB 키 규칙(., /, #, $, [, ] 사용 불가)에 맞춰 경로를 인코딩해 둡니다. */
+  let used = {};
+  const usedPending = {};   // 아직 서버에 못 올린 항목 (경로 -> true / false)
+  let usedFlushing = false, usedFlushTimer = null;
+  let usedEs = null, usedEsRetry = 0, usedEsTimer = null, usedPollTimer = null;
+
+  function usedKey(path) {
+    return encodeURIComponent(String(path)).replace(/\./g, '%2E');
+  }
+  function usedPathOf(key) {
+    try { return decodeURIComponent(String(key)); } catch (e) { return ''; }
+  }
+
+  function readUsed() { return used; }
+  function writeUsed() {
+    try { localStorage.setItem(EMO_USED, JSON.stringify(used)); } catch (e) {}
+  }
+  /* 기존에 이 폰에만 쌓여 있던 체크(true)를 그대로 이어받습니다 */
+  function loadUsedLocal() {
     try {
       const v = JSON.parse(localStorage.getItem(EMO_USED) || '{}');
-      return (v && typeof v === 'object') ? v : {};
-    } catch (e) { return {}; }
-  }
-  function writeUsed(map) {
-    try { localStorage.setItem(EMO_USED, JSON.stringify(map || {})); } catch (e) {}
+      if (v && typeof v === 'object') {
+        Object.keys(v).forEach(function (p) {
+          if (v[p] === true) used[p] = true;
+          else if (v[p] === false) used[p] = false;
+        });
+      }
+    } catch (e) {}
   }
   function isUsed(path) {
-    return !!readUsed()[path];
+    return used[path] === true;
   }
-  function setUsed(path, used) {
-    const m = readUsed();
-    if (used) m[path] = true; else delete m[path];
-    writeUsed(m);
+
+  /* 목록 회색 테두리와 열린 모달 체크박스를 지금 상태로 맞춥니다 (다시 그리지 않음) */
+  function paintUsedState() {
+    const grid = $('#emoGrid');
+    if (grid) {
+      $$('figure.emo', grid).forEach(function (fig) {
+        const hit = fig.querySelector('.emo__hit');
+        const it = hit ? state.list[parseInt(hit.dataset.i, 10) || 0] : null;
+        if (it) fig.classList.toggle('emo--used', isUsed(it.path));
+      });
+    }
+    const cb = $('.emodal__usedcheck');
+    if (cb) {
+      const it = state.list[parseInt(cb.dataset.i, 10) || 0];
+      if (it) cb.checked = isUsed(it.path);
+    }
+  }
+
+  /* ── Firebase 쓰기 : 바뀐 한 항목만 PATCH (다른 폰 항목을 덮지 않음) ── */
+  function queueUsed(path, on) {
+    usedPending[path] = !!on;
+    flushUsed();
+  }
+  function flushUsed() {
+    if (usedFlushing) return;
+    const paths = Object.keys(usedPending);
+    if (!paths.length) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const body = {};
+    paths.forEach(function (p) { body[usedKey(p)] = usedPending[p]; });
+    usedFlushing = true;
+    fetch(EMO_FB + '.json', {
+      method: 'PATCH', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      paths.forEach(function (p) {
+        if (usedPending[p] === body[usedKey(p)]) delete usedPending[p];
+      });
+      usedFlushing = false;
+      if (Object.keys(usedPending).length) flushUsed();
+    }).catch(function () {
+      usedFlushing = false;
+      if (usedFlushTimer) clearTimeout(usedFlushTimer);
+      usedFlushTimer = setTimeout(flushUsed, 6000);
+    });
+  }
+
+  function setUsed(path, on) {
+    used[path] = !!on;
+    writeUsed();
+    queueUsed(path, !!on);
+    paintUsedState();
+  }
+
+  /* ── 서버 값 반영 : 서버에 있는 값이 기준, 아직 못 올린 이 폰 변경은 그대로 지킴 ── */
+  function applyUsedRemote(data) {
+    const next = {};
+    if (data && typeof data === 'object') {
+      Object.keys(data).forEach(function (k) {
+        const p = usedPathOf(k);
+        if (!p) return;
+        const v = data[k];
+        if (v === true) next[p] = true;
+        else if (v === false) next[p] = false;
+      });
+    }
+    Object.keys(usedPending).forEach(function (p) { next[p] = usedPending[p]; });
+    used = next;
+    writeUsed();
+    paintUsedState();
+  }
+
+  /* 먼저 한 번 받아 오고, 비어 있으면 이 폰에 있던 체크를 올립니다 (기존 사용자 데이터 보존) */
+  function syncUsed() {
+    fetch(EMO_FB + '.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (data && typeof data === 'object') {
+        applyUsedRemote(data);
+        const up = {};
+        Object.keys(used).forEach(function (p) {
+          if (used[p] === true && !(usedKey(p) in data)) up[usedKey(p)] = true;
+        });
+        if (Object.keys(up).length) {
+          fetch(EMO_FB + '.json', {
+            method: 'PATCH', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up)
+          }).catch(function () {});
+        }
+      } else {
+        /* 서버에 아직 아무것도 없음 → 이 폰에 체크된 항목을 올린다 */
+        const first = {};
+        Object.keys(used).forEach(function (p) { if (used[p] === true) first[usedKey(p)] = true; });
+        if (!Object.keys(first).length) return;
+        return fetch(EMO_FB + '.json', {
+          method: 'PATCH', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(first)
+        }).catch(function () {});
+      }
+    }).catch(function () {}).then(connectUsed);
+  }
+
+  /* ── 실시간 구독 (REST 스트리밍) + 25초 폴링 안전망 ── */
+  function onUsedEvent(kind, ev) {
+    let msg;
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    const p = String(msg.path == null ? '/' : msg.path);
+    if (p === '/' || p === '') {
+      if (kind === 'put' || kind === 'patch') applyUsedRemote(msg.data);
+      return;
+    }
+    const key = p.replace(/^\//, '');
+    const path = usedPathOf(key);
+    if (!path) return;
+    if (msg.data === null) delete used[path];
+    else if (msg.data === true) used[path] = true;
+    else if (msg.data === false) used[path] = false;
+    else return;
+    writeUsed();
+    paintUsedState();
+  }
+
+  function startUsedPoll() {
+    if (usedPollTimer) return;
+    usedPollTimer = setInterval(function () {
+      if (document.hidden) return;
+      fetch(EMO_FB + '.json', { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) { if (d && typeof d === 'object') applyUsedRemote(d); }).catch(function () {});
+    }, 25000);
+  }
+  function stopUsedPoll() {
+    if (usedPollTimer) { clearInterval(usedPollTimer); usedPollTimer = null; }
+  }
+
+  function connectUsed() {
+    if (usedEsTimer) { clearTimeout(usedEsTimer); usedEsTimer = null; }
+    if (typeof EventSource === 'undefined') { startUsedPoll(); return; }
+    if (usedEs) { try { usedEs.close(); } catch (e) {} usedEs = null; }
+    try { usedEs = new EventSource(EMO_FB + '.json'); } catch (e) { startUsedPoll(); return; }
+    usedEs.onopen = function () { usedEsRetry = 0; stopUsedPoll(); };
+    usedEs.addEventListener('put', function (e) { onUsedEvent('put', e); });
+    usedEs.addEventListener('patch', function (e) { onUsedEvent('patch', e); });
+    usedEs.addEventListener('keep-alive', function () {});
+    usedEs.addEventListener('cancel', function () { startUsedPoll(); });
+    usedEs.onerror = function () {
+      try { usedEs.close(); } catch (e) {}
+      usedEs = null;
+      startUsedPoll();
+      usedEsRetry = Math.min(usedEsRetry + 1, 6);
+      usedEsTimer = setTimeout(connectUsed, 1500 * Math.pow(1.7, usedEsRetry));
+    };
   }
 
   let loadingPromise = null;
@@ -548,9 +726,11 @@
       const it = state.list[parseInt(input.dataset.i, 10) || 0];
       if (!it) return;
       setUsed(it.path, input.checked);
-      paint(true);
-      toast(input.checked ? '사용 표시했어요 · 목록에 회색 테두리가 생겼어요' : '사용 표시를 해제했어요');
+      toast(input.checked ? '사용 표시했어요 · 다른 폰에도 바로 보여요' : '사용 표시를 해제했어요');
     });
+
+    window.addEventListener('online', function () { flushUsed(); connectUsed(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) flushUsed(); });
 
     const fabTop = $('#fabTop');
     const onScroll = () => {
@@ -567,12 +747,15 @@
     const hash = (location.hash || '').replace('#', '').toLowerCase();
     state.filter = EMO_CATS.some(function (c) { return c.id === hash; }) ? hash : 'all';
 
+    loadUsedLocal();
     const cached = readCache();
     if (cached) { state.list = cached; state.loading = false; }
 
     paint(false);
+    paintUsedState();
     wire();
     loadEmoticons();
+    syncUsed();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
