@@ -327,7 +327,8 @@
 
     /* manifest 기본 목록 — 지운 것은 숨김 */
     state.staticItems.forEach(function (it) {
-      if (nodeVal(deletedNode, rtdbKey(it.path))) return;
+      /* 지운 항목은 {d:1} 자국으로 남으므로 '값이 있으면 지운 것'으로 봅니다 */
+      if (deletedNode.data[rtdbKey(it.path)]) return;
       out.push(it);
     });
     state.list = out;
