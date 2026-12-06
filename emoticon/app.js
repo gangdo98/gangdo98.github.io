@@ -3,7 +3,10 @@
    · 칩으로 전체 · 카톡최종(사이즈축소) · 카톡최종(원본) · 크레용 · Muse · 카톡 샘플 · 카톡(사이즈축소) · 카톡(원본) · 3D 를 골라 보고
    · 그림을 누르면 크게 보기 모달, 칸 오른쪽 아래 ↓ 로 한 장 저장
    · 전체 저장을 누르면 ZIP 하나로 받아요 (압축 없이 담기)
-   서버·계정 없이 정적 파일만으로 동작합니다. */
+   · ✍️ 글쓰기 — 내 그림을 여러 장 골라 카테고리·테두리 색을 정해 한 번에 등록
+   · ＋ 카테고리 — 이름만 적으면 새 카테고리
+   · ✏️ 편집 — 고른 이모티콘 삭제, 내가 만든 카테고리 삭제
+   서버·계정 없이 정적 파일 + Firebase RTDB 만으로 동작합니다. */
 (function () {
   'use strict';
 
@@ -11,19 +14,22 @@
   const EMO_BASE = '../assets/tosili/';
   const EMO_STORE = 'tosil.emoticon.v1';
   const EMO_USED = 'tosil.emoticon.used.v1';  // 임티 제작 여부 (그림 경로 -> true / false)
-  /* 두 폰이 같은 '임티 제작 여부'를 보도록 tosil-family RTDB 에 함께 둡니다.
-     · budget/ · assets/order.js 와 같은 DB, 읽기·쓰기가 열린 tosil_story/home 아래 경로
-     · 이 페이지 몫인 muse_emoticon_used 만 쓰고, 다른 데이터는 건드리지 않습니다 */
-  const EMO_FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/muse_emoticon_used';
-  /* 관리 메뉴(카테고리 추가·직접 등록·삭제)는 GitHub Contents API 로 저장소에 직접 씁니다.
-     토큰은 이 기기의 localStorage 에만 두고 저장소에는 절대 올리지 않습니다. */
-  const EMO_GH_API = 'https://api.github.com/repos/gangdo98/gangdo98.github.io/contents/';
-  const EMO_GH_TOKEN_KEY = 'tosil.emoticon.gh_token.v1';
-  /* 테두리 설정(그림 경로 -> 색상 / 'none')은 임티 제작 여부와 같은 방식으로 RTDB 에 둡니다 */
-  const EMO_BORDER_FB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/muse_emoticon_border';
-  const EMO_BORDER = 'tosil.emoticon.border.v1';
 
-  let EMO_CATS = [
+  /* 두 폰이 같은 상태를 보도록 tosil-family RTDB 를 함께 씁니다.
+     · budget/ · assets/order.js 와 같은 DB, 읽기·쓰기가 열린 tosil_story/home 아래 경로
+     · 이 페이지 몫인 muse_emoticon_* 노드만 쓰고, 다른 데이터는 건드리지 않습니다
+     · GitHub 토큰 없이 바로 반영됩니다 */
+  const RTDB = 'https://tosil-family-default-rtdb.asia-southeast1.firebasedatabase.app/tosil_story/home/';
+  const EMO_FB = RTDB + 'muse_emoticon_used';
+  const EMO_CATS_FB = RTDB + 'muse_emoticon_cats';        // 내가 만든 카테고리  { label, createdAt } / 삭제 { d:1 }
+  const EMO_CUSTOM_FB = RTDB + 'muse_emoticon_custom';    // 글쓰기로 올린 이모티콘 { cat, title, dataUrl, borderColor, createdAt } / 삭제 { d:1 }
+  const EMO_DELETED_FB = RTDB + 'muse_emoticon_deleted';  // 지운 이모티콘 ID (정적 manifest 항목 경로 포함)
+
+  const EMO_CATS_STORE = 'tosil.emoticon.cats.v1';
+  const EMO_CUSTOM_STORE = 'tosil.emoticon.custom.v1';
+  const EMO_DELETED_STORE = 'tosil.emoticon.deleted.v1';
+
+  const BASE_CATS = [
     { id: 'all', name: '전체' },
     { id: 'kakao-final-submit', name: '카톡최종(사이즈축소)' },
     { id: 'kakao-final-orig', name: '카톡최종(원본)' },
@@ -34,36 +40,298 @@
     { id: 'kakao', name: '카톡 샘플' },
     { id: '3d', name: '3D' }
   ];
+  let EMO_CATS = BASE_CATS.slice();
+
+  /* 글쓰기 모달의 테두리 색 — 없음 / 노랑 / 회색 / 민트 / 핑크 / 보라 (+ 직접 고르기) */
+  const BORDER_COLORS = [
+    { v: '', label: '없음', css: 'w__sw--none' },
+    { v: '#F5C518', label: '노랑' },
+    { v: '#9CA3AF', label: '회색' },
+    { v: '#5BEEC8', label: '민트' },
+    { v: '#F5B8BA', label: '핑크' },
+    { v: '#7C3AED', label: '보라' }
+  ];
 
   const state = {
-    list: [],
+    list: [],       // 화면에 보이는 전체 목록 (내가 올린 것 + manifest)
+    staticItems: [],// manifest 에서 읽은 기본 목록
     filter: 'all',
     loading: true,
-    error: false,
-    only: ''      // 주소 해시로 들어온 칩 (예: #3d)
+    error: false
   };
 
-  /* manifest 에 있는 카테고리 중 관리 메뉴로 추가된 것은 칩으로 올려줍니다.
-     알려진 키(base·banners·stickers·poses_100·poses_muse·3d_poses_100·poses_kakao·
-     poses_kakao_submit·poses_kakao_orig·poses_kakao_final_submit·poses_kakao_final_orig)는
-     기존 칩(전체·카톡최종·카톡·크레용·Muse·카톡 샘플·3D)에 이미 들어 있으니 건드리지 않습니다. */
-  let manifestCats = {};
-  const KNOWN_MANIFEST_KEYS = { base: 1, banners: 1, stickers: 1, poses_100: 1, poses_muse: 1, '3d_poses_100': 1, poses_kakao: 1, poses_kakao_submit: 1, poses_kakao_orig: 1, poses_kakao_final_submit: 1, poses_kakao_final_orig: 1 };
-  function catIdFromKey(key) { return String(key || '').replace(/^poses_/, '').replace(/_/g, '-'); }
-  function syncCatsFromManifest(cats) {
-    manifestCats = cats || {};
-    Object.keys(manifestCats).forEach(function (key) {
-      if (KNOWN_MANIFEST_KEYS[key]) return;
-      const id = catIdFromKey(key);
-      if (EMO_CATS.some(function (c) { return c.id === id; })) return;
-      const label = manifestCats[key].label || String(key).replace(/^poses_/, '').replace(/_/g, ' ');
-      EMO_CATS.push({ id: id, name: label });
-    });
-  }
+  /* 편집 모드 */
+  let editMode = false;
+  const editSel = new Set();     // 이모티콘 key (정적: 경로, 커스텀: c:<id>)
+
+  /* 글쓰기 모달 상태 */
+  let writeFiles = [];
+  let writeThumbs = [];
+  let writeBorder = '';
+  let writeBusy = false;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ───────── RTDB 노드 공통 도구 (읽기·PATCH 쓰기·실시간 구독·폴링) ─────────
+     값은 객체이고, 삭제는 키를 지우지 않고 { d: 1 } 로 남깁니다(다른 폰이 되살리지 않게). */
+  function rtdbKey(path) {
+    return encodeURIComponent(String(path)).replace(/\./g, '%2E');
+  }
+
+  function makeNode(url, storeKey) {
+    return {
+      url: url, storeKey: storeKey,
+      data: {}, pending: {},
+      flushing: false, flushTimer: null,
+      es: null, retry: 0, esTimer: null, pollTimer: null,
+      onChange: null
+    };
+  }
+
+  const catsNode = makeNode(EMO_CATS_FB, EMO_CATS_STORE);
+  const customNode = makeNode(EMO_CUSTOM_FB, EMO_CUSTOM_STORE);
+  const deletedNode = makeNode(EMO_DELETED_FB, EMO_DELETED_STORE);
+
+  function nodeLoadLocal(node) {
+    try {
+      const v = JSON.parse(localStorage.getItem(node.storeKey) || 'null');
+      if (!v || typeof v !== 'object') return;
+      Object.keys(v).forEach(function (k) {
+        const it = v[k];
+        if (it === true) node.data[k] = true;
+        else if (it && typeof it === 'object') node.data[k] = it;
+      });
+    } catch (e) {}
+  }
+  function nodeSaveLocal(node) {
+    try { localStorage.setItem(node.storeKey, JSON.stringify(node.data)); } catch (e) {}
+  }
+  function nodeVal(node, key) {
+    const v = node.data[key];
+    if (!v) return null;
+    if (typeof v === 'object' && v.d === 1) return null;
+    return v;
+  }
+  function sameVal(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    if ((a.d || 0) !== (b.d || 0)) return false;
+    if (String(a.createdAt || '') !== String(b.createdAt || '')) return false;
+    if (String(a.label || '') !== String(b.label || '')) return false;
+    if (String(a.title || '') !== String(b.title || '')) return false;
+    if (String(a.cat || '') !== String(b.cat || '')) return false;
+    if (String(a.borderColor || '') !== String(b.borderColor || '')) return false;
+    if (String(a.dataUrl || '').length !== String(b.dataUrl || '').length) return false;
+    if (String(a.dataUrl || '') !== String(b.dataUrl || '')) return false;
+    return true;
+  }
+
+  function nodeSet(node, key, val, opts) {
+    const o = opts || {};
+    node.data[key] = val;
+    node.pending[key] = val;
+    nodeSaveLocal(node);
+    if (o.flush !== false) nodeFlush(node);
+    if (o.notify !== false && typeof node.onChange === 'function') node.onChange();
+  }
+
+  function nodeFlush(node) {
+    if (node.flushing) return;
+    const keys = Object.keys(node.pending);
+    if (!keys.length) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const body = {};
+    keys.forEach(function (k) { body[k] = node.pending[k]; });
+    node.flushing = true;
+    fetch(node.url + '.json', {
+      method: 'PATCH', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      keys.forEach(function (k) { if (sameVal(node.pending[k], body[k])) delete node.pending[k]; });
+      node.flushing = false;
+      if (Object.keys(node.pending).length) nodeFlush(node);
+    }).catch(function () {
+      node.flushing = false;
+      if (node.flushTimer) clearTimeout(node.flushTimer);
+      node.flushTimer = setTimeout(function () { nodeFlush(node); }, 6000);
+    });
+  }
+
+  function nodeApply(node, data) {
+    if (!data || typeof data !== 'object') return;
+    let changed = false;
+    Object.keys(data).forEach(function (k) {
+      const v = data[k];
+      if (v === null) {
+        if (node.data[k] !== undefined && !(node.data[k] && node.data[k].d === 1)) { node.data[k] = { d: 1 }; changed = true; }
+        return;
+      }
+      if (v === true) {
+        if (node.data[k] !== true) { node.data[k] = true; changed = true; }
+        return;
+      }
+      if (typeof v !== 'object') return;
+      if (sameVal(node.data[k], v)) return;
+      node.data[k] = v; changed = true;
+    });
+    Object.keys(node.pending).forEach(function (k) {
+      const pv = node.pending[k];
+      if (!sameVal(node.data[k], pv)) { node.data[k] = pv; changed = true; }
+    });
+    if (!changed) return;
+    nodeSaveLocal(node);
+    if (typeof node.onChange === 'function') node.onChange();
+  }
+
+  function nodePollStart(node) {
+    if (node.pollTimer) return;
+    node.pollTimer = setInterval(function () {
+      if (document.hidden) return;
+      fetch(node.url + '.json', { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) { if (d && typeof d === 'object') nodeApply(node, d); }).catch(function () {});
+    }, 25000);
+  }
+  function nodeConnect(node) {
+    if (node.esTimer) { clearTimeout(node.esTimer); node.esTimer = null; }
+    if (typeof EventSource === 'undefined') { nodePollStart(node); return; }
+    if (node.es) { try { node.es.close(); } catch (e) {} node.es = null; }
+    try { node.es = new EventSource(node.url + '.json'); } catch (e) { nodePollStart(node); return; }
+    node.es.onopen = function () { node.retry = 0; };
+    const onEvent = function (kind, ev) {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      const p = String(msg.path == null ? '/' : msg.path);
+      if (p === '/' || p === '') { nodeApply(node, msg.data); return; }
+      const key = p.replace(/^\//, '');
+      const one = {};
+      one[key] = msg.data;
+      nodeApply(node, one);
+    };
+    node.es.addEventListener('put', function (e) { onEvent('put', e); });
+    node.es.addEventListener('patch', function (e) { onEvent('patch', e); });
+    node.es.addEventListener('keep-alive', function () {});
+    node.es.addEventListener('cancel', function () { nodePollStart(node); });
+    node.es.onerror = function () {
+      try { node.es.close(); } catch (e) {}
+      node.es = null;
+      nodePollStart(node);
+      node.retry = Math.min(node.retry + 1, 6);
+      node.esTimer = setTimeout(function () { nodeConnect(node); }, 1500 * Math.pow(1.7, node.retry));
+    };
+  }
+  function nodeSync(node) {
+    fetch(node.url + '.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (data && typeof data === 'object') {
+        nodeApply(node, data);
+        /* 이 폰에만 있고 서버에는 없는 항목은 올려 둡니다 (기존 데이터 보존) */
+        const up = {};
+        Object.keys(node.data).forEach(function (k) {
+          const v = node.data[k];
+          if (v && typeof v === 'object' && v.d === 1) return;
+          if (!(k in data)) up[k] = v;
+        });
+        if (Object.keys(up).length) {
+          node.pending = Object.assign({}, node.pending, up);
+          nodeFlush(node);
+        }
+      } else {
+        const first = {};
+        Object.keys(node.data).forEach(function (k) {
+          const v = node.data[k];
+          if (v && typeof v === 'object' && v.d === 1) return;
+          first[k] = v;
+        });
+        if (Object.keys(first).length) {
+          node.pending = Object.assign({}, node.pending, first);
+          nodeFlush(node);
+        }
+      }
+    }).catch(function () {}).then(function () { nodeConnect(node); });
+  }
+
+  /* ───────── 카테고리 · 커스텀 이모티콘 목록 ───────── */
+  function catIsCustom(id) {
+    const c = nodeVal(catsNode, id);
+    return !!(c && c.label);
+  }
+
+  function rebuildCats() {
+    const list = BASE_CATS.slice();
+    Object.keys(catsNode.data).forEach(function (id) {
+      const c = nodeVal(catsNode, id);
+      if (!c || !c.label) return;
+      list.push({ id: id, name: String(c.label), custom: true });
+    });
+    EMO_CATS = list;
+    if (!EMO_CATS.some(function (c) { return c.id === state.filter; })) state.filter = 'all';
+  }
+
+  function catExists(id) {
+    return EMO_CATS.some(function (c) { return c.id === id; });
+  }
+
+  function bytesOfDataUrl(d) {
+    const s = String(d || '');
+    const i = s.indexOf(',');
+    if (i < 0) return 0;
+    return Math.round((s.length - i - 1) * 0.75);
+  }
+
+  function safeTitle(s) {
+    return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '내 이모티콘';
+  }
+
+  function rebuildList() {
+    const out = [];
+    const zipUsed = {};
+
+    /* 내가 올린 이모티콘 — 최근 것이 먼저 */
+    const ids = Object.keys(customNode.data).filter(function (id) {
+      const v = nodeVal(customNode, id);
+      return !!(v && v.dataUrl);
+    });
+    ids.sort(function (a, b) {
+      return (Number(nodeVal(customNode, b).createdAt) || 0) - (Number(nodeVal(customNode, a).createdAt) || 0);
+    });
+    ids.forEach(function (id) {
+      const v = nodeVal(customNode, id);
+      const cat = String(v.cat || 'poses_100');
+      if (!catExists(cat)) return;                 // 카테고리가 지워졌으면 함께 숨김
+      const title = safeTitle(v.title);
+      let name = '글쓰기/' + title + '.png';
+      let n = 2;
+      while (zipUsed[name]) { name = '글쓰기/' + title + ' (' + (n++) + ').png'; }
+      zipUsed[name] = 1;
+      out.push({
+        key: 'c:' + id,
+        id: id,
+        custom: true,
+        path: name,
+        zipName: name,
+        url: String(v.dataUrl),
+        title: title,
+        cat: cat,
+        bytes: bytesOfDataUrl(v.dataUrl),
+        file: title + '.png',
+        borderColor: String(v.borderColor || '') || null
+      });
+    });
+
+    /* manifest 기본 목록 — 지운 것은 숨김 */
+    state.staticItems.forEach(function (it) {
+      if (nodeVal(deletedNode, rtdbKey(it.path))) return;
+      out.push(it);
+    });
+    state.list = out;
+  }
 
   /* ───────── manifest → 이모티콘 목록 ───────── */
   /* 미리보기·탭 아이콘·3D 보관 시트·배너는 뺀다.
@@ -101,10 +369,6 @@
       } else if (c === 'poses_kakao_orig' || p.indexOf('poses-kakao-orig/') === 0) {
         if (/preview|manifest/i.test(p)) return;
         cat = 'kakao-orig';
-      } else if (manifestCats[c]) {
-        /* 관리 메뉴로 추가된 카테고리: manifest 키에서 화면용 id를 만듭니다 */
-        if (/preview|manifest/i.test(p)) return;
-        cat = catIdFromKey(c);
       } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
         cat = 'sticker';
@@ -115,12 +379,15 @@
         return;
       }
       out.push({
+        key: p,
         path: p,
+        zipName: p,
         url: EMO_BASE + p,
         title: String(f.title || ''),
         cat: cat,
         bytes: Number(f.bytes || 0),
-        file: p.split('/').pop()
+        file: p.split('/').pop(),
+        custom: false
       });
     });
     const rank = { 'kakao-final-submit': -2, 'kakao-final-orig': -1, 'kakao-submit': 0, 'kakao-orig': 1, poses_100: 2, muse: 3, kakao: 4, sticker: 5, base: 6, '3d': 7 };
@@ -163,7 +430,6 @@
     try { return decodeURIComponent(String(key)); } catch (e) { return ''; }
   }
 
-  function readUsed() { return used; }
   function writeUsed() {
     try { localStorage.setItem(EMO_USED, JSON.stringify(used)); } catch (e) {}
   }
@@ -191,19 +457,19 @@
         const hit = fig.querySelector('.emo__hit');
         const i = parseInt(fig.dataset.i != null ? fig.dataset.i : (hit ? hit.dataset.i : ''), 10) || 0;
         const it = state.list[i];
-        if (it) fig.classList.toggle('emo--used', isUsed(it.path));
+        if (it) fig.classList.toggle('emo--used', isUsed(it.key));
       });
     }
     const cb = $('.emodal__usedcheck');
     if (cb) {
       const it = state.list[parseInt(cb.dataset.i, 10) || 0];
-      if (it) cb.checked = isUsed(it.path);
+      if (it) cb.checked = isUsed(it.key);
     }
   }
 
   /* 회색 테두리(임티로 만든 것)를 목록 맨 위로 모읍니다.
-     innerHTML 로 다시 그리면 그림 383장을 새로 받아 깜빡이므로, 이미 있는 칸 노드를
-     옮기기만 합니다. 그룹 안에서는 원래 순서(data-i: 카톡(사이즈축소) → 카톡(원본) → 크레용 → …)를 지킵니다. */
+     innerHTML 로 다시 그리면 그림 수백 장을 새로 받아 깜빡이므로, 이미 있는 칸 노드를
+     옮기기만 합니다. 그룹 안에서는 원래 순서(data-i)를 지킵니다. */
   function sortGrid() {
     const grid = $('#emoGrid');
     if (!grid) return;
@@ -223,7 +489,7 @@
     grid.appendChild(frag);
   }
 
-  function refreshUsedView() { paintUsedState(); paintBorderState(); sortGrid(); }
+  function refreshUsedView() { paintUsedState(); sortGrid(); }
 
   /* ── Firebase 쓰기 : 바뀐 한 항목만 PATCH (다른 폰 항목을 덮지 않음) ── */
   function queueUsed(path, on) {
@@ -265,9 +531,9 @@
 
   /* ── 서버 값 반영 ──
      Firebase 는 바뀐 항목만 patch(path "/", data:{바뀐 키만}) 로 보냅니다. 그것을 전체 상태로
-     착각해 갈아치우면 다른 체크가 통째로 사라집니다(예전 깜빡임의 원인).
-     그래서 언제나 '병합'만 합니다.  · 서버에 없는 항목은 지우지 않음(이 폰에서 켠 체크 보존)
-                                  · 아직 못 올린 이 폰 변경(usedPending)이 항상 이김 */
+     착각해 갈아치우면 다른 체크가 통째로 사라집니다. 그래서 언제나 '병합'만 합니다.
+     · 서버에 없는 항목은 지우지 않음(이 폰에서 켠 체크 보존)
+     · 아직 못 올린 이 폰 변경(usedPending)이 항상 이김 */
   function applyUsedRemote(data) {
     if (!data || typeof data !== 'object') return;
     const next = {};
@@ -326,7 +592,6 @@
     try { msg = JSON.parse(ev.data); } catch (e) { return; }
     const p = String(msg.path == null ? '/' : msg.path);
     if (p === '/' || p === '') {
-      /* put(전체 상태)이든 patch(바뀐 항목만)이든 병합으로 반영합니다 */
       if (kind === 'put' || kind === 'patch') applyUsedRemote(msg.data);
       return;
     }
@@ -373,186 +638,6 @@
     };
   }
 
-  /* ───────── 테두리 설정 : 그림별 테두리 여부·색상 (임티 제작 여부와 같은 방식) ─────────
-     border[그림경로] = '#F5C518' 같은 색상 → 그 색 테두리
-     border[그림경로] = 'none'    → 테두리 없음 (카테고리 노란 테두리도 가림)
-     없으면 기본 동작 (카톡(사이즈축소)는 노란 테두리, 나머지는 테두리 없음) */
-  let border = {};
-  const borderPending = {};
-  let borderFlushing = false, borderFlushTimer = null;
-  let borderEs = null, borderEsRetry = 0, borderEsTimer = null, borderPollTimer = null;
-
-  function borderKey(path) { return usedKey(path); }
-  function borderPathOf(key) { return usedPathOf(key); }
-  function borderVal(path) {
-    const v = border[path];
-    if (v === 'none' || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v))) return v;
-    return null;
-  }
-  function writeBorder() {
-    try { localStorage.setItem(EMO_BORDER, JSON.stringify(border)); } catch (e) {}
-  }
-  function loadBorderLocal() {
-    try {
-      const v = JSON.parse(localStorage.getItem(EMO_BORDER) || '{}');
-      if (v && typeof v === 'object') {
-        Object.keys(v).forEach(function (p) {
-          if (v[p] === 'none' || (typeof v[p] === 'string' && /^#[0-9a-fA-F]{6}$/.test(v[p]))) border[p] = v[p];
-        });
-      }
-    } catch (e) {}
-  }
-  /* 목록 칸에 테두리 설정을 입힙니다 (다시 그리지 않음) */
-  function paintBorderState() {
-    const grid = $('#emoGrid');
-    if (!grid) return;
-    $$('figure.emo', grid).forEach(function (fig) {
-      const hit = fig.querySelector('.emo__hit');
-      const i = parseInt(fig.dataset.i != null ? fig.dataset.i : (hit ? hit.dataset.i : ''), 10) || 0;
-      const it = state.list[i];
-      if (!it) return;
-      const v = borderVal(it.path);
-      fig.classList.toggle('emo--border-custom', !!v && v !== 'none');
-      fig.classList.toggle('emo--border-none', v === 'none');
-      if (v && v !== 'none') fig.style.borderColor = v;
-      else fig.style.borderColor = '';
-    });
-  }
-  function refreshBorderView() { paintBorderState(); }
-
-  function queueBorder(path, value) {
-    borderPending[path] = value;
-    flushBorder();
-  }
-  function flushBorder() {
-    if (borderFlushing) return;
-    const paths = Object.keys(borderPending);
-    if (!paths.length) return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    const body = {};
-    paths.forEach(function (p) { body[borderKey(p)] = borderPending[p]; });
-    borderFlushing = true;
-    fetch(EMO_BORDER_FB + '.json', {
-      method: 'PATCH', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      paths.forEach(function (p) {
-        if (borderPending[p] === body[borderKey(p)]) delete borderPending[p];
-      });
-      borderFlushing = false;
-      if (Object.keys(borderPending).length) flushBorder();
-    }).catch(function () {
-      borderFlushing = false;
-      if (borderFlushTimer) clearTimeout(borderFlushTimer);
-      borderFlushTimer = setTimeout(flushBorder, 6000);
-    });
-  }
-  function setBorder(path, value) {
-    if (value === null || value === undefined || value === '') delete border[path];
-    else border[path] = value;
-    writeBorder();
-    queueBorder(path, value === null || value === undefined || value === '' ? null : value);
-    refreshBorderView();
-  }
-  function applyBorderRemote(data) {
-    if (!data || typeof data !== 'object') return;
-    const next = {};
-    Object.keys(border).forEach(function (p) { next[p] = border[p]; });
-    let changed = false;
-    Object.keys(data).forEach(function (k) {
-      const p = borderPathOf(k);
-      if (!p) return;
-      const v = data[k];
-      if (v === null) { if (next[p] !== undefined) { delete next[p]; changed = true; } return; }
-      if (v !== 'none' && !(typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v))) return;
-      if (next[p] !== v) { next[p] = v; changed = true; }
-    });
-    Object.keys(borderPending).forEach(function (p) {
-      const pv = borderPending[p];
-      if (pv === null || pv === undefined || pv === '') { if (next[p] !== undefined) { delete next[p]; changed = true; } }
-      else if (next[p] !== pv) { next[p] = pv; changed = true; }
-    });
-    if (!changed) return;
-    border = next;
-    writeBorder();
-    refreshBorderView();
-  }
-  function syncBorder() {
-    fetch(EMO_BORDER_FB + '.json', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function (data) {
-      if (data && typeof data === 'object') {
-        applyBorderRemote(data);
-        const up = {};
-        Object.keys(border).forEach(function (p) {
-          if (!(borderKey(p) in data)) up[borderKey(p)] = border[p];
-        });
-        if (Object.keys(up).length) {
-          fetch(EMO_BORDER_FB + '.json', {
-            method: 'PATCH', cache: 'no-store',
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up)
-          }).catch(function () {});
-        }
-      }
-    }).catch(function () {}).then(connectBorder);
-  }
-  function onBorderEvent(kind, ev) {
-    let msg;
-    try { msg = JSON.parse(ev.data); } catch (e) { return; }
-    const p = String(msg.path == null ? '/' : msg.path);
-    if (p === '/' || p === '') {
-      if (kind === 'put' || kind === 'patch') applyBorderRemote(msg.data);
-      return;
-    }
-    const key = p.replace(/^\//, '');
-    const path = borderPathOf(key);
-    if (!path) return;
-    if (msg.data === null) delete border[path];
-    else if (msg.data === 'none' || (typeof msg.data === 'string' && /^#[0-9a-fA-F]{6}$/.test(msg.data))) border[path] = msg.data;
-    else return;
-    if (borderPending[path] !== undefined) {
-      const pv = borderPending[path];
-      if (pv === null || pv === undefined || pv === '') delete border[path];
-      else border[path] = pv;
-    }
-    writeBorder();
-    refreshBorderView();
-  }
-  function startBorderPoll() {
-    if (borderPollTimer) return;
-    borderPollTimer = setInterval(function () {
-      if (document.hidden) return;
-      fetch(EMO_BORDER_FB + '.json', { cache: 'no-store' }).then(function (r) {
-        return r.ok ? r.json() : null;
-      }).then(function (d) { if (d && typeof d === 'object') applyBorderRemote(d); }).catch(function () {});
-    }, 25000);
-  }
-  function connectBorder() {
-    if (borderEsTimer) { clearTimeout(borderEsTimer); borderEsTimer = null; }
-    if (typeof EventSource === 'undefined') { startBorderPoll(); return; }
-    if (borderEs) { try { borderEs.close(); } catch (e) {} borderEs = null; }
-    try { borderEs = new EventSource(EMO_BORDER_FB + '.json'); } catch (e) { startBorderPoll(); return; }
-    borderEs.onopen = function () { borderEsRetry = 0; };
-    borderEs.addEventListener('put', function (e) { onBorderEvent('put', e); });
-    borderEs.addEventListener('patch', function (e) { onBorderEvent('patch', e); });
-    borderEs.addEventListener('keep-alive', function () {});
-    borderEs.addEventListener('cancel', function () { startBorderPoll(); });
-    borderEs.onerror = function () {
-      try { borderEs.close(); } catch (e) {}
-      borderEs = null;
-      startBorderPoll();
-      borderEsRetry = Math.min(borderEsRetry + 1, 6);
-      borderEsTimer = setTimeout(connectBorder, 1500 * Math.pow(1.7, borderEsRetry));
-    };
-  }
-
-  /* 삭제 모드: 켜져 있으면 목록 칸마다 삭제 선택(×) 버튼이 뜹니다 */
-  let adminDelMode = false;
-  const delSel = new Set();
-
   let loadingPromise = null;
   function loadEmoticons() {
     if (loadingPromise) return loadingPromise;
@@ -561,38 +646,39 @@
         const res = await fetch(EMO_MANIFEST, { cache: 'no-cache' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
-        syncCatsFromManifest(json.categories);
         const list = pickEmoticons(json.files);
         if (!list.length) throw new Error('empty');
-        state.list = list;
+        state.staticItems = list;
         state.error = false;
         writeCache(list);
       } catch (e) {
-        if (!state.list.length) state.error = true;
+        if (!state.staticItems.length) state.error = true;
       }
+      rebuildList();
       state.loading = false;
-      paint(true);
+      paint(true, true);
       return state.list;
     })();
     return loadingPromise;
   }
 
   /* ───────── 세기 ───────── */
-  /* 크레용은 따로 칩이 없는 묶음(poses_100·sticker·base)이라, 어느 전용 칩에도 안 속한 것을 셉니다.
-     관리 메뉴로 추가된 카테고리는 화면용 id와 정확히 일치하는 것만 셉니다. */
   function isSpecialCat(c) {
     return c === '3d' || c === 'muse' || c === 'kakao' || c === 'kakao-submit' || c === 'kakao-orig' || c === 'kakao-final-submit' || c === 'kakao-final-orig';
+  }
+  function isCrayonCat(c) {
+    return !isSpecialCat(c) && !catIsCustom(c);
   }
   function emoCount(cat) {
     const l = state.list;
     if (cat === 'all') return l.length;
-    if (cat === 'crayon') return l.filter(function (it) { return !isSpecialCat(it.cat); }).length;
+    if (cat === 'crayon') return l.filter(function (it) { return isCrayonCat(it.cat); }).length;
     return l.filter(function (it) { return it.cat === cat; }).length;
   }
 
   function emoMatch(it, f) {
     if (!f || f === 'all') return true;
-    if (f === 'crayon') return !isSpecialCat(it.cat);
+    if (f === 'crayon') return isCrayonCat(it.cat);
     return it.cat === f;
   }
 
@@ -606,14 +692,14 @@
 
   /* ───────── 화면 ───────── */
   /* 그리는 순서: 임티로 만든 것(회색 테두리)이 먼저, 그 안에서는 기존 순서 그대로
-     (카톡최종(사이즈축소) → 카톡최종(원본) → 카톡(사이즈축소) → 카톡(원본) → 크레용 → Muse → 카톡 샘플 → 3D, 그리고 경로 숫자 순) */
+     (카톡최종(사이즈축소) → … → 3D, 그리고 경로 숫자 순) */
   function shownIndexes() {
     const f = state.filter;
     const idx = [];
     state.list.forEach(function (it, i) { if (emoMatch(it, f)) idx.push(i); });
     idx.sort(function (a, b) {
-      const ua = isUsed(state.list[a].path) ? 0 : 1;
-      const ub = isUsed(state.list[b].path) ? 0 : 1;
+      const ua = isUsed(state.list[a].key) ? 0 : 1;
+      const ub = isUsed(state.list[b].key) ? 0 : 1;
       if (ua !== ub) return ua - ub;
       return a - b;
     });
@@ -624,25 +710,34 @@
     const f = state.filter;
     const order = shownIndexes();
     if (!order.length) {
-      return '<p class="empty">' + (f === '3d'
-        ? '3D 이모티콘은 아직 준비 중이에요.<br>올라오면 여기에 바로 나타나요.'
-        : '보여 줄 이모티콘이 없어요.') + '</p>';
+      const emptyMsg = editMode ? '이 카테고리에 지울 이모티콘이 없어요.'
+        : (f === '3d' ? '3D 이모티콘은 아직 준비 중이에요.<br>올라오면 여기에 바로 나타나요.'
+        : '보여 줄 이모티콘이 없어요.<br>✍️ 글쓰기로 내 그림을 올려 보세요.');
+      return '<p class="empty">' + emptyMsg + '</p>';
     }
     let h = '<div class="emogrid" id="emoGrid">';
     order.forEach(function (i) {
       const it = state.list[i];
       const label = it.title || it.file;
-      const bv = borderVal(it.path);
-      const bCls = bv ? (bv === 'none' ? ' emo--border-none' : ' emo--border-custom') : '';
-      const bStyle = (bv && bv !== 'none') ? ' style="border-color:' + bv + '"' : '';
-      h += '<figure class="emo' + (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') + (isUsed(it.path) ? ' emo--used' : '') + bCls + (adminDelMode && delSel.has(it.path) ? ' emo--del-sel' : '') + '" data-i="' + i + '"' + bStyle + '">' +
-        '<button class="emo__hit" type="button" data-act="emobig" data-i="' + i + '" aria-label="' + esc(label) + ' 크게 보기">' +
+      const bv = it.borderColor;
+      const sel = editMode && editSel.has(it.key);
+      const cls = 'emo' +
+        (it.cat === 'kakao-submit' ? ' emo--kakao-submit' : '') +
+        (isUsed(it.key) ? ' emo--used' : '') +
+        (bv ? ' emo--border-custom' : '') +
+        (editMode ? ' emo--pickable' : '') +
+        (sel ? ' emo--del-sel' : '');
+      const style = bv ? ' style="border-color:' + esc(bv) + '"' : '';
+      const act = editMode ? 'editpick' : 'emobig';
+      h += '<figure class="' + cls + '" data-i="' + i + '" data-key="' + esc(it.key) + '"' + style + '>' +
+        '<button class="emo__hit" type="button" data-act="' + act + '" data-i="' + i + '" aria-label="' +
+          esc(label) + (editMode ? ' 선택' : ' 크게 보기') + '">' +
           '<img class="emo__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="256" height="256" loading="lazy" decoding="async">' +
         '</button>' +
-        (adminDelMode ? '<button class="emo__del" type="button" data-act="emodelsel" data-i="' + i + '" aria-label="' + esc(label) + ' 삭제 선택">' + (delSel.has(it.path) ? '✓' : '×') + '</button>' : '') +
-        '<button class="emo__save" type="button" data-act="emosave" data-i="' + i + '" aria-label="' + esc(label) + ' 저장">' +
+        (editMode ? '<span class="emo__pick" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' : '') +
+        (editMode ? '' : '<button class="emo__save" type="button" data-act="emosave" data-i="' + i + '" aria-label="' + esc(label) + ' 저장">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>' +
-        '</button>' +
+        '</button>') +
       '</figure>';
     });
     h += '</div>';
@@ -650,28 +745,29 @@
   }
 
   function render() {
-    let h = '<div class="intro">토실이 이모티콘 <b>' + (state.list.length || '498') + '개</b>를 한곳에 모았어요. ' +
+    let h = '<div class="intro">토실이 이모티콘 <b>' + (state.list.length || '512') + '개</b>를 한곳에 모았어요. ' +
       '그림을 누르면 크게 볼 수 있고, 칸 오른쪽 아래 <b>↓</b>로 바로 저장됩니다. ' +
-      '위의 <b>저장</b> 버튼을 누르면 지금 보이는 종류만 ZIP 파일 하나로 받아요.</div>';
+      '<b>✍️ 글쓰기</b>로 내 그림을 올리고, <b>✏️ 편집</b>으로 지울 수 있어요.</div>';
 
     if (state.loading && !state.list.length) return h + '<p class="empty">이모티콘 목록을 불러오는 중…</p>';
 
-    if (state.error || !state.list.length) {
+    if (state.error && !state.list.length) {
       return h + '<p class="empty">이모티콘 목록을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 시도해 주세요.</p>' +
         '<button class="emozip" type="button" data-act="emoreload">다시 불러오기</button>';
     }
 
     const shown = shownIndexes();
-    const catName = (state.filter === 'all') ? '' : ((EMO_CATS.filter(function (c) { return c.id === state.filter; })[0] || {}).name || '');
+    const catObj = EMO_CATS.filter(function (c) { return c.id === state.filter; })[0] || {};
+    const catName = (state.filter === 'all') ? '' : (catObj.name || '');
     const zipLabel = (state.filter === 'all') ? '전체 저장' : catName + ' 저장';
     const mb = Math.round(shown.reduce(function (s, i) { return s + (state.list[i].bytes || 0); }, 0) / 1048576);
     h += '<div class="emotools">' +
       '<button class="emozip" type="button" data-act="emozip" id="emoZipBtn">' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5"/><path d="M4.5 17.5v2.2h15v-2.2"/></svg>' +
         esc(zipLabel) + ' <span class="emozip__n">' + shown.length + '</span></button>' +
-      '<button class="emozip emozip--admin" type="button" data-act="emoadmin">⚙️ 관리</button>' +
-      '<span class="emozip__size">ZIP 하나로<br>약 ' + (mb || 1) + 'MB</span>' +
-    '</div>';
+      '<button class="emozip emozip--write" type="button" data-act="emowrite" id="emoWriteBtn"><span aria-hidden="true">✍️</span> 글쓰기</button>' +
+    '</div>' +
+    '<p class="emotools__note">ZIP 하나로 약 ' + (mb || 1) + 'MB · 두 폰에 바로 반영돼요</p>';
 
     h += '<div class="emoprog" id="emoProg" hidden><span class="emoprog__bar"><i class="emoprog__fill" id="emoProgFill"></i></span>' +
       '<span class="emoprog__txt" id="emoProgTxt"></span></div>';
@@ -679,9 +775,24 @@
     h += '<div class="groupnav emochips" role="group" aria-label="이모티콘 종류">' + EMO_CATS.map(function (c) {
       const n = emoCount(c.id);
       const off = (c.id === '3d' && !n);
-      return '<button class="echip' + (state.filter === c.id ? ' is-on' : '') + '" type="button" data-efilter="' + c.id + '"' +
+      return '<button class="echip' + (state.filter === c.id ? ' is-on' : '') + (c.custom ? ' echip--custom' : '') + '" type="button" data-efilter="' + esc(c.id) + '"' +
         (off ? ' disabled aria-disabled="true"' : '') + '>' + esc(c.name) + ' ' + n + '</button>';
-    }).join('') + '</div>';
+    }).join('') +
+      '<button class="echip echip--add" type="button" data-act="catadd">＋ 카테고리</button>' +
+    '</div>';
+
+    /* 편집 바 — 평소엔 ✏️ 편집, 편집 중에는 선택 삭제·카테고리 삭제·완료 */
+    h += '<div class="editbar" id="editBar">';
+    if (!editMode) {
+      h += '<button class="editbar__btn" type="button" data-act="editmode">✏️ 편집</button>' +
+        '<span class="editbar__hint">고른 이모티콘을 지울 수 있어요</span>';
+    } else {
+      h += '<button class="editbar__btn editbar__btn--done" type="button" data-act="editdone">✓ 완료</button>' +
+        '<span class="editbar__count" id="editCount">선택 ' + editSel.size + '개</span>' +
+        '<button class="editbar__btn editbar__btn--danger" type="button" data-act="editdel" id="editDelBtn"' + (editSel.size ? '' : ' disabled') + '>선택 삭제</button>' +
+        (catObj.custom ? '<button class="editbar__btn editbar__btn--ghost" type="button" data-act="catdel">이 카테고리 삭제</button>' : '');
+    }
+    h += '</div>';
 
     h += emoGridHtml();
     h += '<p class="foot__note">토실이는 강도완 님 가족의 개인 캐릭터예요. 가족 사이트·스티커·게임에 자유롭게 써 주세요.</p>';
@@ -691,11 +802,13 @@
   /* 같은 내용이면 다시 그리지 않습니다 — 시작할 때 manifest 를 새로 받은 뒤 보드를 통째로
      다시 그려 그림이 잠깐 비는 일(깜빡임)을 막습니다. */
   let lastRenderKey = '';
+  let dataRev = 0;
   function renderKey() {
     return state.filter + '|' + state.list.length + '|' +
       (state.error ? 'E' : '') + (state.loading ? 'L' : '') + '|' +
-      (state.list[0] ? state.list[0].path : '') + '|' +
-      (state.list[state.list.length - 1] ? state.list[state.list.length - 1].path : '');
+      (state.list[0] ? state.list[0].key : '') + '|' +
+      (state.list[state.list.length - 1] ? state.list[state.list.length - 1].key : '') + '|' +
+      dataRev + '|' + (editMode ? 'D' + editSel.size : 'N');
   }
 
   function paint(keepScroll, force) {
@@ -713,6 +826,12 @@
     if (keepScroll) window.scrollTo({ top: y, behavior: 'auto' });
   }
 
+  function refreshAll(keepScroll) {
+    dataRev += 1;
+    rebuildList();
+    paint(!!keepScroll, true);
+  }
+
   /* ───────── 크게 보기 + 저장 모달 ───────── */
   function openEmo(i) {
     const it = state.list[i];
@@ -728,8 +847,8 @@
     el.innerHTML = '<div class="emodal__panel">' +
       '<div class="emodal__imgwrap"><img class="emodal__img" src="' + esc(it.url) + '" alt="' + esc(label) + '" width="512" height="512" decoding="async"></div>' +
       '<span class="emodal__title">' + esc(label) + '</span>' +
-      '<span class="emodal__meta">' + esc(it.path) + '</span>' +
-      '<label class="emodal__used"><input class="emodal__usedcheck" type="checkbox" data-used-check data-i="' + i + '"' + (isUsed(it.path) ? ' checked' : '') + '> <span>임티로 만들었어요</span></label>' +
+      '<span class="emodal__meta">' + esc(it.custom ? '내가 올린 이모티콘 · ' + it.path : it.path) + '</span>' +
+      '<label class="emodal__used"><input class="emodal__usedcheck" type="checkbox" data-used-check data-i="' + i + '"' + (isUsed(it.key) ? ' checked' : '') + '> <span>임티로 만들었어요</span></label>' +
       '<div class="emodal__acts">' +
         '<button class="emodal__btn emodal__btn--save" type="button" data-act="emosave" data-i="' + i + '">' +
           '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>저장하기</button>' +
@@ -923,7 +1042,7 @@
         const job = queue.shift();
         try {
           const buf = await fetchBytes(job.it.url);
-          got.push({ i: job.i, name: 'tosili-emoticons/' + job.it.path, data: buf });
+          got.push({ i: job.i, name: 'tosili-emoticons/' + (job.it.zipName || job.it.path), data: buf });
         } catch (e) {
           failed += 1;
         }
@@ -972,378 +1091,354 @@
     }, 1700);
   }
 
-  /* ───────── 관리 메뉴 : 카테고리 추가 · 직접 등록·삭제 · 테두리 설정 ───────── */
-  function ghToken() {
-    try { return (localStorage.getItem(EMO_GH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+  /* ───────── ✍️ 글쓰기 ───────── */
+  function newId() {
+    return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
-  function ghSaveToken(t) {
-    try { localStorage.setItem(EMO_GH_TOKEN_KEY, t); } catch (e) {}
-  }
-  function ghClearToken() {
-    try { localStorage.removeItem(EMO_GH_TOKEN_KEY); } catch (e) {}
-  }
-  async function ghReq(method, path, body) {
-    const token = ghToken();
-    if (!token) throw new Error('no-token');
-    const res = await fetch(EMO_GH_API + encodeURIComponent(path).replace(/%2F/g, '/'), {
-      method: method,
-      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) {
-      let msg = 'HTTP ' + res.status;
-      try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (e) {}
-      throw new Error(msg);
-    }
-    return res.json();
-  }
-  function fileToBase64(file) {
+
+  function readAsDataUrl(file) {
     return new Promise(function (resolve, reject) {
       const r = new FileReader();
-      r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
+      r.onload = function () { resolve(String(r.result || '')); };
       r.onerror = function () { reject(new Error('read-fail')); };
       r.readAsDataURL(file);
     });
   }
-  function imgSize(file) {
-    return new Promise(function (resolve) {
+
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
       const url = URL.createObjectURL(file);
       const im = new Image();
-      im.onload = function () { const s = { w: im.naturalWidth || 0, h: im.naturalHeight || 0 }; URL.revokeObjectURL(url); resolve(s); };
-      im.onerror = function () { URL.revokeObjectURL(url); resolve({ w: 0, h: 0 }); };
+      im.onload = function () { resolve({ img: im, url: url }); };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image-fail')); };
       im.src = url;
     });
   }
-  async function getManifestForEdit() {
-    const m = await ghReq('GET', 'assets/tosili/manifest.json');
-    if (!m || !m.content) throw new Error('manifest-missing');
-    const text = decodeURIComponent(escape(atob(String(m.content).replace(/\n/g, ''))));
-    return { sha: m.sha, json: JSON.parse(text) };
+
+  /* PNG 는 알파(투명 배경)를 그대로 살려 dataURL 로. 1080px 이 넘는 사진만 줄입니다. */
+  async function fileToPngDataUrl(file) {
+    const loaded = await loadImageFile(file);
+    try {
+      const img = loaded.img;
+      const w = img.naturalWidth || 0, hgt = img.naturalHeight || 0;
+      const maxSide = Math.max(w, hgt);
+      if (maxSide <= 1080 && /^image\/png$/i.test(file.type)) {
+        return await readAsDataUrl(file);
+      }
+      const scale = maxSide > 1080 ? 1080 / maxSide : 1;
+      const cw = Math.max(1, Math.round(w * scale));
+      const ch = Math.max(1, Math.round(hgt * scale));
+      const cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      const ctx = cv.getContext('2d');
+      if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, cw, ch);
+      }
+      return cv.toDataURL('image/png');
+    } finally {
+      URL.revokeObjectURL(loaded.url);
+    }
   }
-  function b64encode(str) {
-    return btoa(unescape(encodeURIComponent(str)));
+
+  function writeCatOptions() {
+    return EMO_CATS.filter(function (c) { return c.id !== 'all'; }).map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' (' + emoCount(c.id) + ')</option>';
+    }).join('');
   }
-  async function putManifest(json, sha) {
-    const body = { message: '이모티콘 관리: manifest 업데이트', content: b64encode(JSON.stringify(json, null, 3) + '\n') };
-    if (sha) body.sha = sha;
-    return ghReq('PUT', 'assets/tosili/manifest.json', body);
+
+  function defaultWriteCat() {
+    if (state.filter !== 'all' && catExists(state.filter)) return state.filter;
+    const first = EMO_CATS.filter(function (c) { return c.id !== 'all'; })[0];
+    return first ? first.id : 'poses_100';
   }
-  function reloadAfterAdmin(note) {
-    try { localStorage.removeItem(EMO_STORE); } catch (e) {}
-    state.loading = true;
-    loadingPromise = null;
-    paint(true, true);
-    loadEmoticons();
-    if (note) toast(note);
+
+  function swatchesHtml() {
+    return BORDER_COLORS.map(function (b) {
+      const on = (writeBorder || '') === b.v ? ' is-on' : '';
+      if (!b.v) {
+        return '<button class="w__sw w__sw--none' + on + '" type="button" data-bc="" aria-label="테두리 없음">✕</button>';
+      }
+      return '<button class="w__sw' + on + '" type="button" data-bc="' + b.v + '" style="background:' + b.v + '" aria-label="' + b.label + ' 테두리"></button>';
+    }).join('') +
+      '<label class="w__custom" title="직접 색 고르기">' +
+        '<input type="color" id="wColor" class="w__color" value="' + esc(writeBorder || '#F5C518') + '" aria-label="직접 색 고르기">' +
+      '</label>';
   }
-  function adminCatFolder(catId) {
-    /* 화면용 id(예: kakao-final2) → manifest 폴더(예: poses-kakao-final2/) */
-    const entry = Object.keys(manifestCats).filter(function (k) { return catIdFromKey(k) === catId; })[0];
-    if (entry && manifestCats[entry] && manifestCats[entry].path) return String(manifestCats[entry].path).replace(/\/$/, '');
-    const map = { 'kakao-final-submit': 'poses-kakao-final-submit', 'kakao-final-orig': 'poses-kakao-final-orig', 'kakao-submit': 'poses-kakao-submit', 'kakao-orig': 'poses-kakao-orig', 'kakao': 'poses-kakao', 'muse': 'poses-muse', '3d': '3d-poses-100', 'crayon': 'poses-100' };
-    return map[catId] || ('poses-' + catId);
+
+  function openWrite() {
+    closeEmo();
+    closeWrite();
+    closeCat();
+    writeFiles = [];
+    writeBorder = '';
+    writeThumbs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    writeThumbs = [];
+    const el = document.createElement('div');
+    el.className = 'emodal';
+    el.id = 'writeModal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '이모티콘 글쓰기');
+    el.innerHTML = '<div class="emodal__panel emodal__panel--write">' +
+      '<h2 class="w__title">✍️ 글쓰기</h2>' +
+      '<p class="w__note">그림을 여러 장 골라 한 번에 올릴 수 있어요. 투명 배경 PNG는 그대로 살아나고, 1080px보다 큰 사진만 줄여서 올라갑니다. 올린 그림은 두 폰에 바로 보여요.</p>' +
+      '<label class="w__label" for="wCat">카테고리' +
+        '<select id="wCat" class="w__select">' + writeCatOptions() + '</select>' +
+      '</label>' +
+      '<label class="w__label" for="wFiles">그림 (여러 장 선택 가능)' +
+        '<input type="file" id="wFiles" class="w__file" accept="image/*" multiple>' +
+      '</label>' +
+      '<div class="w__preview" id="wPreview"></div>' +
+      '<label class="w__label" for="wTitle">이름 (비우면 파일 이름)' +
+        '<input type="text" id="wTitle" class="w__input" placeholder="예: 안녕 토실이" autocomplete="off" enterkeyhint="done">' +
+      '</label>' +
+      '<div class="w__label">테두리 색' +
+        '<div class="w__swatches" id="wSwatches">' + swatchesHtml() + '</div>' +
+      '</div>' +
+      '<p class="w__status" id="wStatus"></p>' +
+      '<div class="emodal__acts">' +
+        '<button class="emodal__btn emodal__btn--save" type="button" data-w="submit" id="wSubmit">올리기</button>' +
+        '<button class="emodal__btn emodal__btn--close" type="button" data-w="close">닫기</button>' +
+      '</div>' +
+    '</div>';
+    el.addEventListener('click', function (e) { if (e.target === el) closeWrite(); });
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    const sel = $('#wCat');
+    if (sel) sel.value = defaultWriteCat();
   }
-  function adminCatKey(catId) {
-    const entry = Object.keys(manifestCats).filter(function (k) { return catIdFromKey(k) === catId; })[0];
-    if (entry) return entry;
-    const map = { 'kakao-final-submit': 'poses_kakao_final_submit', 'kakao-final-orig': 'poses_kakao_final_orig', 'kakao-submit': 'poses_kakao_submit', 'kakao-orig': 'poses_kakao_orig', 'kakao': 'poses_kakao', 'muse': 'poses_muse', '3d': '3d_poses_100', 'crayon': 'poses_100' };
-    return map[catId] || ('poses_' + catId.replace(/-/g, '_'));
+
+  function closeWrite() {
+    const el = $('#writeModal');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    writeThumbs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    writeThumbs = [];
+    writeFiles = [];
+    if (!$('#emoModal') && !$('#catModal')) document.body.style.overflow = '';
   }
-  function nextNumberForCat(catId) {
-    const folder = adminCatFolder(catId);
-    let max = 0;
-    state.list.forEach(function (it) {
-      if (it.cat !== catId) return;
-      const m = String(it.file || '').match(/^(\d+)\./);
-      if (m) max = Math.max(max, parseInt(m[1], 10) || 0);
-    });
-    /* manifest 에만 있고 목록에 아직 안 뜬 번호도 피합니다 */
-    Object.keys(manifestCats).forEach(function () {});
-    return max + 1;
-  }
-  function adminStatus(id, text) {
-    const el = document.getElementById(id);
+
+  function wStatus(text) {
+    const el = $('#wStatus');
     if (el) el.textContent = text || '';
   }
 
-  async function adminAddCategory() {
-    const nameEl = document.getElementById('adminCatName');
-    const folderEl = document.getElementById('adminCatFolder');
-    const name = nameEl ? nameEl.value.trim() : '';
-    const folder = folderEl ? folderEl.value.trim().replace(/\/+$/, '') : '';
-    if (!name) { adminStatus('adminCatStatus', '카테고리 이름을 적어 주세요'); return; }
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(folder)) { adminStatus('adminCatStatus', '폴더는 영문 소문자·숫자·- 로 적어 주세요 (예: poses-kakao-final2)'); return; }
-    if (!ghToken()) { adminStatus('adminCatStatus', '먼저 위에서 GitHub 토큰을 저장해 주세요'); return; }
-    adminStatus('adminCatStatus', '추가하는 중…');
-    try {
-      const key = 'poses_' + folder.replace(/^poses-/, '').replace(/-/g, '_');
-      const { sha, json } = await getManifestForEdit();
-      if (json.categories[key]) { adminStatus('adminCatStatus', '이미 있는 카테고리예요'); return; }
-      json.categories[key] = { path: folder + '/', count: 0, description: name + ' (관리 메뉴에서 추가)', label: name };
-      json.version = (Number(json.version) || 0) + 1;
-      json.updated = new Date().toISOString().slice(0, 10);
-      await putManifest(json, sha);
-      /* 빈 폴더는 GitHub 에 안 남으니 .gitkeep 을 둡니다 */
-      await ghReq('PUT', 'assets/tosili/' + folder + '/.gitkeep', { message: '이모티콘 관리: 카테고리 ' + name + ' 추가', content: b64encode('') });
-      manifestCats[key] = json.categories[key];
-      syncCatsFromManifest(json.categories);
-      adminStatus('adminCatStatus', '‘' + name + '’ 카테고리를 만들었어요 · 칩이 생겼어요');
-      reloadAfterAdmin('카테고리 ‘' + name + '’를 추가했어요');
-    } catch (e) {
-      adminStatus('adminCatStatus', '실패했어요 · ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+  function renderWritePreview() {
+    const box = $('#wPreview');
+    const btn = $('#wSubmit');
+    if (!box) return;
+    writeThumbs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    writeThumbs = writeFiles.map(function (f) {
+      try { return URL.createObjectURL(f); } catch (e) { return ''; }
+    });
+    if (!writeFiles.length) {
+      box.innerHTML = '';
+      if (btn) btn.textContent = '올리기';
+      return;
     }
+    box.innerHTML = writeFiles.map(function (f, i) {
+      const src = writeThumbs[i] || '';
+      return '<figure class="wprev">' +
+        (src ? '<img src="' + esc(src) + '" alt="' + esc(f.name) + '">' : '') +
+        '<figcaption>' + esc(f.name.replace(/\.[^.]+$/, '')) + '</figcaption>' +
+      '</figure>';
+    }).join('');
+    if (btn) btn.textContent = '올리기 (' + writeFiles.length + '장)';
   }
 
-  async function adminUpload() {
-    const catEl = document.getElementById('adminUpCat');
-    const fileEl = document.getElementById('adminUpFiles');
-    const catId = catEl ? catEl.value : '';
-    const files = fileEl && fileEl.files ? Array.prototype.slice.call(fileEl.files) : [];
-    if (!catId) { adminStatus('adminUpStatus', '카테고리를 골라 주세요'); return; }
-    if (!files.length) { adminStatus('adminUpStatus', '올릴 그림 파일을 골라 주세요'); return; }
-    if (!ghToken()) { adminStatus('adminUpStatus', '먼저 위에서 GitHub 토큰을 저장해 주세요'); return; }
-    adminStatus('adminUpStatus', '올리는 중… 0 / ' + files.length);
-    try {
-      const folder = adminCatFolder(catId);
-      const key = adminCatKey(catId);
-      let num = nextNumberForCat(catId);
-      const entries = [];
-      for (let idx = 0; idx < files.length; idx++) {
-        const f = files[idx];
-        adminStatus('adminUpStatus', '올리는 중… ' + (idx + 1) + ' / ' + files.length + ' · ' + f.name);
-        const b64 = await fileToBase64(f);
-        const sz = await imgSize(f);
-        const n = String(num).padStart(3, '0');
-        const fname = n + '.png';
-        await ghReq('PUT', 'assets/tosili/' + folder + '/' + fname, { message: '이모티콘 관리: ' + catId + ' ' + fname + ' 등록', content: b64 });
-        const title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || fname;
-        entries.push({
-          path: folder + '/' + fname,
-          category: key,
+  async function submitWrite() {
+    if (writeBusy) return;
+    const catEl = $('#wCat');
+    const titleEl = $('#wTitle');
+    const cat = catEl ? catEl.value : defaultWriteCat();
+    const titleInput = titleEl ? String(titleEl.value || '').trim() : '';
+    const files = writeFiles.slice();
+    if (!files.length) { wStatus('올릴 그림을 먼저 골라 주세요'); return; }
+    if (!catExists(cat)) { wStatus('카테고리를 다시 골라 주세요'); return; }
+
+    writeBusy = true;
+    const btn = $('#wSubmit');
+    if (btn) btn.disabled = true;
+    let ok = 0, fail = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      wStatus('올리는 중… ' + (i + 1) + ' / ' + files.length + ' · ' + f.name);
+      try {
+        if (!/^image\//i.test(f.type)) throw new Error('not-image');
+        const dataUrl = await fileToPngDataUrl(f);
+        const baseName = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        let title;
+        if (titleInput) title = files.length > 1 ? (titleInput + ' ' + (i + 1)) : titleInput;
+        else title = baseName;
+        title = safeTitle(title);
+        const id = newId();
+        nodeSet(customNode, id, {
+          cat: cat,
           title: title,
-          description: '관리 메뉴에서 등록',
-          url: 'https://gangdo98.github.io/assets/tosili/' + folder + '/' + fname,
-          width: sz.w || 360,
-          height: sz.h || 360,
-          bytes: f.size
-        });
-        num++;
+          dataUrl: dataUrl,
+          borderColor: writeBorder || '',
+          createdAt: Date.now(),
+          bytes: bytesOfDataUrl(dataUrl)
+        }, { flush: false, notify: false });
+        ok += 1;
+      } catch (e) {
+        fail += 1;
       }
-      adminStatus('adminUpStatus', '목록(manifest)에 적는 중…');
-      const { sha, json } = await getManifestForEdit();
-      json.files = json.files.concat(entries);
-      if (json.categories[key]) json.categories[key].count = (Number(json.categories[key].count) || 0) + entries.length;
-      json.count = (Number(json.count) || 0) + entries.length;
-      json.version = (Number(json.version) || 0) + 1;
-      json.updated = new Date().toISOString().slice(0, 10);
-      await putManifest(json, sha);
-      adminStatus('adminUpStatus', entries.length + '장을 등록했어요 · 목록을 새로고침합니다');
-      if (fileEl) fileEl.value = '';
-      const listEl = document.getElementById('adminUpList');
-      if (listEl) listEl.textContent = '';
-      reloadAfterAdmin(entries.length + '장을 등록했어요');
-    } catch (e) {
-      adminStatus('adminUpStatus', '실패했어요 · ' + (e && e.message ? e.message : '다시 시도해 주세요'));
     }
-  }
 
-  function toggleDelSel(i) {
-    const it = state.list[i];
-    if (!it) return;
-    if (delSel.has(it.path)) delSel.delete(it.path);
-    else delSel.add(it.path);
-    paint(true, true);
-    adminStatus('adminDelStatus', '선택 ' + delSel.size + '개');
-  }
-  function setDelMode(on) {
-    adminDelMode = !!on;
-    if (!adminDelMode) delSel.clear();
-    paint(true, true);
-    adminStatus('adminDelStatus', adminDelMode ? '삭제 모드 켜짐 · 칸의 ×를 눌러 고르세요 (선택 ' + delSel.size + '개)' : '삭제 모드 꺼짐');
-  }
+    nodeFlush(customNode);
+    writeBusy = false;
+    if (btn) btn.disabled = false;
 
-  async function adminDeleteSelected() {
-    if (!delSel.size) { adminStatus('adminDelStatus', '지울 그림을 먼저 고르세요'); return; }
-    if (!ghToken()) { adminStatus('adminDelStatus', '먼저 위에서 GitHub 토큰을 저장해 주세요'); return; }
-    const paths = Array.prototype.slice.call(delSel);
-    if (!window.confirm('선택한 ' + paths.length + '장을 저장소에서 지울까요? 되돌릴 수 없어요.')) return;
-    adminStatus('adminDelStatus', '지우는 중… 0 / ' + paths.length);
-    try {
-      const byFolder = {};
-      paths.forEach(function (p) { const f = p.split('/')[0]; (byFolder[f] = byFolder[f] || []).push(p); });
-      const shaByPath = {};
-      const folders = Object.keys(byFolder);
-      for (let fi = 0; fi < folders.length; fi++) {
-        const listing = await ghReq('GET', 'assets/tosili/' + folders[fi]);
-        if (Array.isArray(listing)) listing.forEach(function (e) { if (e && e.path) shaByPath[e.path.replace(/^assets\/tosili\//, '')] = e.sha; });
-      }
-      for (let idx = 0; idx < paths.length; idx++) {
-        const p = paths[idx];
-        adminStatus('adminDelStatus', '지우는 중… ' + (idx + 1) + ' / ' + paths.length);
-        const sha = shaByPath[p];
-        if (sha) await ghReq('DELETE', 'assets/tosili/' + p, { message: '이모티콘 관리: ' + p + ' 삭제', sha: sha });
-      }
-      adminStatus('adminDelStatus', '목록(manifest)에서 빼는 중…');
-      const { sha, json } = await getManifestForEdit();
-      const removedCats = {};
-      json.files = json.files.filter(function (f) {
-        if (paths.indexOf(f.path) !== -1) { removedCats[f.category] = (removedCats[f.category] || 0) + 1; return false; }
-        return true;
-      });
-      Object.keys(removedCats).forEach(function (k) {
-        if (json.categories[k]) json.categories[k].count = Math.max(0, (Number(json.categories[k].count) || 0) - removedCats[k]);
-      });
-      json.count = Math.max(0, (Number(json.count) || 0) - paths.length);
-      json.version = (Number(json.version) || 0) + 1;
-      json.updated = new Date().toISOString().slice(0, 10);
-      await putManifest(json, sha);
-      const n = paths.length;
-      delSel.clear();
-      setDelMode(false);
-      adminStatus('adminDelStatus', n + '장을 지웠어요 · 목록을 새로고침합니다');
-      reloadAfterAdmin(n + '장을 지웠어요');
-    } catch (e) {
-      adminStatus('adminDelStatus', '실패했어요 · ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    if (!ok) {
+      wStatus('올리지 못했어요 · 그림 파일인지 확인해 주세요');
+      return;
     }
+    /* 올린 곳으로 화면을 옮겨 바로 보이게 */
+    state.filter = cat;
+    editMode = false;
+    editSel.clear();
+    closeWrite();
+    refreshAll(false);
+    try { history.replaceState(null, '', cat === 'all' ? location.pathname + location.search : '#' + cat); } catch (err) {}
+    const b = $('#board');
+    if (b) window.scrollTo({ top: b.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto' });
+    toast(ok + '장을 등록했어요 · 두 폰에 바로 보여요' + (fail ? ' (' + fail + '장 실패)' : ''));
   }
 
-  function adminApplyBorder() {
-    const itemEl = document.getElementById('adminBorderItem');
-    const colorEl = document.getElementById('adminBorderColor');
-    const allCatEl = document.getElementById('adminBorderAllCat');
-    const modeEl = document.querySelector('input[name="adminBorderMode"]:checked');
-    const mode = modeEl ? modeEl.value : 'color';
-    const color = colorEl ? colorEl.value : '#F5C518';
-    const path = itemEl ? itemEl.value : '';
-    if (!path) { adminStatus('adminBorderStatus', '그림을 먼저 골라 주세요'); return; }
-    const it = state.list.filter(function (x) { return x.path === path; })[0];
-    if (!it) { adminStatus('adminBorderStatus', '그림을 찾을 수 없어요'); return; }
-    let value = null;
-    if (mode === 'color') value = color;
-    else if (mode === 'none') value = 'none';
-    else value = null; /* 기본으로 되돌리기 */
-    let targets = [it];
-    if (allCatEl && allCatEl.checked) targets = state.list.filter(function (x) { return x.cat === it.cat; });
-    targets.forEach(function (t) { setBorder(t.path, value); });
-    const label = mode === 'color' ? color + ' 테두리' : (mode === 'none' ? '테두리 없음' : '기본 테두리');
-    adminStatus('adminBorderStatus', targets.length + '장에 ' + label + '을 적용했어요 · 다른 폰에도 바로 보여요');
-    toast(targets.length + '장에 테두리를 적용했어요');
-  }
-
-  function openAdmin() {
-    closeAdmin();
+  /* ───────── ＋ 카테고리 ───────── */
+  function openCat() {
+    closeEmo();
+    closeWrite();
+    closeCat();
     const el = document.createElement('div');
-    el.className = 'emodal emodal--admin';
-    el.id = 'adminModal';
+    el.className = 'emodal';
+    el.id = 'catModal';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', '이모티콘 관리');
-    const catOpts = EMO_CATS.filter(function (c) { return c.id !== 'all' && c.id !== 'crayon'; }).map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' (' + emoCount(c.id) + ')</option>';
-    }).join('');
-    const itemOpts = shownIndexes().map(function (i) {
-      const it = state.list[i];
-      return '<option value="' + esc(it.path) + '">' + esc((it.title || it.file) + ' · ' + it.path) + '</option>';
-    }).join('');
-    const swatches = ['#F5C518', '#9CA3AF', '#5BEEC8', '#F5B8BA', '#C8402F', '#7C3AED', '#2C2A24', '#FFFFFF'].map(function (c) {
-      return '<button class="admin__swatch" type="button" data-swatch="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
-    }).join('');
-    el.innerHTML = '<div class="emodal__panel emodal__panel--admin">' +
-      '<h2 class="admin__title">⚙️ 이모티콘 관리</h2>' +
-      '<p class="admin__note">카테고리를 추가하고, 그림을 직접 등록·삭제하고, 테두리를 정합니다. 저장소에 쓰는 작업(1~4번)은 GitHub 토큰이 필요해요. 토큰은 이 기기에만 저장되고, 저장소에는 절대 올라가지 않아요.</p>' +
-
-      '<section class="admin__sec"><h3>1 · GitHub 토큰</h3>' +
-      '<p class="admin__desc">GitHub에서 토큰을 만들고 여기에 붙여넣으세요. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">토큰 만들기 (Fine-grained)</a> → 저장소 gangdo98.github.io 선택 → Contents: Read and write. 또는 <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Classic 토큰</a>은 public_repo 권한이면 됩니다.</p>' +
-      '<input type="password" id="adminToken" class="admin__input" placeholder="ghp_... 또는 github_pat_..." autocomplete="off" value="' + esc(ghToken()) + '">' +
-      '<div class="admin__row"><button class="admin__btn" type="button" data-admin="tokensave">토큰 저장</button>' +
-      '<button class="admin__btn admin__btn--ghost" type="button" data-admin="tokenclear">토큰 지우기</button>' +
-      '<span class="admin__status" id="adminTokenStatus">' + (ghToken() ? '토큰이 저장돼 있어요' : '토큰이 없어요') + '</span></div></section>' +
-
-      '<section class="admin__sec"><h3>2 · 카테고리 추가</h3>' +
-      '<label class="admin__label">이름<input id="adminCatName" class="admin__input" placeholder="예: 카톡최종2"></label>' +
-      '<label class="admin__label">폴더<input id="adminCatFolder" class="admin__input" placeholder="예: poses-kakao-final2"></label>' +
-      '<div class="admin__row"><button class="admin__btn" type="button" data-admin="catadd">카테고리 추가</button>' +
-      '<span class="admin__status" id="adminCatStatus"></span></div></section>' +
-
-      '<section class="admin__sec"><h3>3 · 이모티콘 등록</h3>' +
-      '<label class="admin__label">카테고리<select id="adminUpCat" class="admin__select">' + catOpts + '</select></label>' +
-      '<label class="admin__label">그림 파일 (PNG 여러 장)<input type="file" id="adminUpFiles" accept="image/png" multiple class="admin__input"></label>' +
-      '<div class="admin__filelist" id="adminUpList"></div>' +
-      '<div class="admin__row"><button class="admin__btn" type="button" data-admin="upload">선택한 그림 등록하기</button>' +
-      '<span class="admin__status" id="adminUpStatus"></span></div>' +
-      '<p class="admin__desc">파일은 카테고리 폴더에 001.png, 002.png… 순서로 이어서 붙습니다. 360×360 투명 PNG를 올리세요.</p></section>' +
-
-      '<section class="admin__sec"><h3>4 · 이모티콘 삭제</h3>' +
-      '<p class="admin__desc">삭제 모드를 켜면 목록 칸마다 × 버튼이 뜹니다. 고른 그림을 한 번에 지웁니다. 되돌릴 수 없어요.</p>' +
-      '<div class="admin__row"><button class="admin__btn" type="button" data-admin="delmode">' + (adminDelMode ? '삭제 모드 끄기' : '삭제 모드 켜기') + '</button>' +
-      '<span class="admin__status" id="adminDelStatus">선택 ' + delSel.size + '개</span>' +
-      '<button class="admin__btn admin__btn--danger" type="button" data-admin="delete">선택한 그림 삭제</button></div></section>' +
-
-      '<section class="admin__sec"><h3>5 · 테두리 설정</h3>' +
-      '<p class="admin__desc">지금 목록에 보이는 노란 테두리(카톡 제출용)·회색 테두리(임티로 만든 것)처럼, 그림마다 테두리 여부와 색을 정합니다. 토큰 없이도 되고, 두 폰에 바로 동기화돼요.</p>' +
-      '<label class="admin__label">그림<select id="adminBorderItem" class="admin__select">' + itemOpts + '</select></label>' +
-      '<div class="admin__row">' +
-      '<label class="admin__radio"><input type="radio" name="adminBorderMode" value="color" checked> 테두리 있음</label>' +
-      '<label class="admin__radio"><input type="radio" name="adminBorderMode" value="none"> 테두리 없음</label>' +
-      '<label class="admin__radio"><input type="radio" name="adminBorderMode" value="default"> 기본으로 되돌리기</label></div>' +
-      '<div class="admin__row"><input type="color" id="adminBorderColor" value="#F5C518" class="admin__color">' + swatches + '</div>' +
-      '<label class="admin__check"><input type="checkbox" id="adminBorderAllCat"> 이 카테고리 전체에 적용</label>' +
-      '<div class="admin__row"><button class="admin__btn" type="button" data-admin="borderapply">테두리 적용</button>' +
-      '<span class="admin__status" id="adminBorderStatus"></span></div></section>' +
-
-      '<div class="emodal__acts"><button class="emodal__btn emodal__btn--close" type="button" data-admin="close">닫기</button></div>' +
+    el.setAttribute('aria-label', '카테고리 만들기');
+    el.innerHTML = '<div class="emodal__panel emodal__panel--write">' +
+      '<h2 class="w__title">＋ 카테고리 만들기</h2>' +
+      '<p class="w__note">이름만 적으면 바로 만들어져요. 두 폰에 함께 생깁니다.</p>' +
+      '<label class="w__label" for="cName">이름' +
+        '<input type="text" id="cName" class="w__input" placeholder="예: 우리 둘 이모티콘" autocomplete="off" enterkeyhint="done" maxlength="24">' +
+      '</label>' +
+      '<p class="w__status" id="cStatus"></p>' +
+      '<div class="emodal__acts">' +
+        '<button class="emodal__btn emodal__btn--save" type="button" data-c="submit" id="cSubmit">만들기</button>' +
+        '<button class="emodal__btn emodal__btn--close" type="button" data-c="close">닫기</button>' +
+      '</div>' +
     '</div>';
-    el.addEventListener('click', function (e) {
-      if (e.target === el) closeAdmin();
-      const sw = e.target.closest('[data-swatch]');
-      if (sw) {
-        const c = document.getElementById('adminBorderColor');
-        if (c) c.value = sw.dataset.swatch;
-      }
-      const btn = e.target.closest('[data-admin]');
-      if (!btn) return;
-      const a = btn.dataset.admin;
-      if (a === 'close') closeAdmin();
-      else if (a === 'tokensave') {
-        const t = document.getElementById('adminToken');
-        const v = t ? t.value.trim() : '';
-        if (!v) { adminStatus('adminTokenStatus', '토큰을 붙여넣어 주세요'); return; }
-        ghSaveToken(v);
-        adminStatus('adminTokenStatus', '토큰을 저장했어요 · 이 기기에만 있어요');
-        toast('토큰을 저장했어요');
-      } else if (a === 'tokenclear') {
-        ghClearToken();
-        const t = document.getElementById('adminToken');
-        if (t) t.value = '';
-        adminStatus('adminTokenStatus', '토큰을 지웠어요');
-      } else if (a === 'catadd') adminAddCategory();
-      else if (a === 'upload') adminUpload();
-      else if (a === 'delmode') { setDelMode(!adminDelMode); closeAdmin(); openAdmin(); }
-      else if (a === 'delete') adminDeleteSelected();
-      else if (a === 'borderapply') adminApplyBorder();
-    });
-    el.addEventListener('change', function (e) {
-      const t = e.target;
-      if (t && t.id === 'adminUpFiles') {
-        const listEl = document.getElementById('adminUpList');
-        if (!listEl) return;
-        const files = t.files ? Array.prototype.slice.call(t.files) : [];
-        const catEl = document.getElementById('adminUpCat');
-        const catId = catEl ? catEl.value : '';
-        let n = nextNumberForCat(catId);
-        listEl.innerHTML = files.map(function (f) {
-          return '<div class="admin__file">' + esc(f.name) + ' → ' + String(n++).padStart(3, '0') + '.png · ' + Math.round(f.size / 1024) + 'KB</div>';
-        }).join('');
-      }
-    });
+    el.addEventListener('click', function (e) { if (e.target === el) closeCat(); });
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
+    setTimeout(function () { const i = $('#cName'); if (i) i.focus(); }, 60);
   }
-  function closeAdmin() {
-    const el = $('#adminModal');
+
+  function closeCat() {
+    const el = $('#catModal');
     if (el && el.parentNode) el.parentNode.removeChild(el);
-    document.body.style.overflow = '';
+    if (!$('#emoModal') && !$('#writeModal')) document.body.style.overflow = '';
+  }
+
+  function submitCat() {
+    const nameEl = $('#cName');
+    const name = nameEl ? String(nameEl.value || '').trim() : '';
+    const st = $('#cStatus');
+    if (!name) { if (st) st.textContent = '카테고리 이름을 적어 주세요'; return; }
+    if (EMO_CATS.some(function (c) { return c.name === name; })) {
+      if (st) st.textContent = '같은 이름의 카테고리가 이미 있어요';
+      return;
+    }
+    const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    nodeSet(catsNode, id, { label: name, createdAt: Date.now() }, { flush: false });
+    nodeFlush(catsNode);
+    rebuildCats();
+    state.filter = id;
+    closeCat();
+    refreshAll(false);
+    try { history.replaceState(null, '', '#' + id); } catch (err) {}
+    const b = $('#board');
+    if (b) window.scrollTo({ top: b.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto' });
+    toast('‘' + name + '’ 카테고리를 만들었어요');
+  }
+
+  /* ───────── ✏️ 편집 (선택 삭제 · 카테고리 삭제) ───────── */
+  function setEditMode(on) {
+    editMode = !!on;
+    if (!editMode) editSel.clear();
+    paint(true, true);
+  }
+
+  function paintEditSel() {
+    const grid = $('#emoGrid');
+    if (grid) {
+      $$('figure.emo', grid).forEach(function (fig) {
+        const i = parseInt(fig.dataset.i, 10) || 0;
+        const it = state.list[i];
+        if (!it) return;
+        const on = editSel.has(it.key);
+        fig.classList.toggle('emo--del-sel', on);
+        const pick = fig.querySelector('.emo__pick');
+        if (pick) pick.textContent = on ? '✓' : '';
+      });
+    }
+    const cnt = $('#editCount');
+    if (cnt) cnt.textContent = '선택 ' + editSel.size + '개';
+    const del = $('#editDelBtn');
+    if (del) del.disabled = !editSel.size;
+  }
+
+  function toggleEditSel(i) {
+    const it = state.list[i];
+    if (!it) return;
+    if (editSel.has(it.key)) editSel.delete(it.key);
+    else editSel.add(it.key);
+    paintEditSel();
+  }
+
+  function deleteSelected() {
+    const items = state.list.filter(function (it) { return editSel.has(it.key); });
+    if (!items.length) { toast('지울 이모티콘을 먼저 골라 주세요'); return; }
+    if (!window.confirm('선택한 ' + items.length + '개를 지울까요?\n되돌릴 수 없어요.')) return;
+    items.forEach(function (it) {
+      if (it.custom) nodeSet(customNode, it.id, { d: 1 }, { flush: false, notify: false });
+      else nodeSet(deletedNode, rtdbKey(it.path), { d: 1 }, { flush: false, notify: false });
+    });
+    nodeFlush(customNode);
+    nodeFlush(deletedNode);
+    const n = items.length;
+    editSel.clear();
+    editMode = false;
+    refreshAll(true);
+    toast(n + '개를 지웠어요 · 두 폰에서 사라져요');
+  }
+
+  function deleteCategory() {
+    const id = state.filter;
+    const c = nodeVal(catsNode, id);
+    if (!c || !c.label) return;
+    const n = state.list.filter(function (it) { return it.cat === id; }).length;
+    const msg = '‘' + c.label + '’ 카테고리를 지울까요?' +
+      (n ? '\n이 카테고리의 이모티콘 ' + n + '개도 함께 지워져요.' : '') +
+      '\n되돌릴 수 없어요.';
+    if (!window.confirm(msg)) return;
+    Object.keys(customNode.data).forEach(function (k) {
+      const v = nodeVal(customNode, k);
+      if (v && v.cat === id) nodeSet(customNode, k, { d: 1 }, { flush: false, notify: false });
+    });
+    nodeSet(catsNode, id, { d: 1 }, { flush: false, notify: false });
+    nodeFlush(customNode);
+    nodeFlush(catsNode);
+    editSel.clear();
+    editMode = false;
+    state.filter = 'all';
+    rebuildCats();
+    refreshAll(true);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    toast('‘' + c.label + '’ 카테고리를 지웠어요');
   }
 
   /* ───────── 이벤트 ───────── */
@@ -1352,6 +1447,7 @@
     document.addEventListener('error', function (e) {
       const img = e.target;
       if (!img || img.tagName !== 'IMG' || !img.classList || !img.classList.contains('emo__img')) return;
+      if (/^data:/i.test(img.src || '')) return;
       const tries = Number(img.dataset.retry || 0);
       if (tries >= 2) return;
       img.dataset.retry = String(tries + 1);
@@ -1362,12 +1458,33 @@
 
     document.addEventListener('click', function (e) {
       const chip = e.target.closest('.echip');
-      if (chip) {
+      if (chip && !chip.dataset.act) {
         if (chip.disabled) return;
         state.filter = chip.dataset.efilter || 'all';
+        editSel.clear();
         try { history.replaceState(null, '', state.filter === 'all' ? location.pathname + location.search : '#' + state.filter); } catch (err) {}
-        paint(true);
+        paint(true, true);
         return;
+      }
+
+      /* 글쓰기 모달 테두리 색 고르기 */
+      const sw = e.target.closest('[data-bc]');
+      if (sw) {
+        writeBorder = sw.dataset.bc || '';
+        const box = $('#wSwatches');
+        if (box) box.innerHTML = swatchesHtml();
+        return;
+      }
+
+      const wbtn = e.target.closest('[data-w]');
+      if (wbtn) {
+        if (wbtn.dataset.w === 'close') { closeWrite(); return; }
+        if (wbtn.dataset.w === 'submit') { submitWrite(); return; }
+      }
+      const cbtn = e.target.closest('[data-c]');
+      if (cbtn) {
+        if (cbtn.dataset.c === 'close') { closeCat(); return; }
+        if (cbtn.dataset.c === 'submit') { submitCat(); return; }
       }
 
       const btn = e.target.closest('[data-act]');
@@ -1378,8 +1495,13 @@
       if (act === 'emosave') { saveEmoticon(parseInt(btn.dataset.i, 10) || 0, btn); return; }
       if (act === 'emozip') { saveAllEmoticons(); return; }
       if (act === 'emoclose') { closeEmo(); return; }
-      if (act === 'emoadmin') { openAdmin(); return; }
-      if (act === 'emodelsel') { toggleDelSel(parseInt(btn.dataset.i, 10) || 0); return; }
+      if (act === 'emowrite') { openWrite(); return; }
+      if (act === 'catadd') { openCat(); return; }
+      if (act === 'editmode') { setEditMode(true); return; }
+      if (act === 'editdone') { setEditMode(false); return; }
+      if (act === 'editpick') { toggleEditSel(parseInt(btn.dataset.i, 10) || 0); return; }
+      if (act === 'editdel') { deleteSelected(); return; }
+      if (act === 'catdel') { deleteCategory(); return; }
       if (act === 'emoreload') {
         state.loading = true;
         state.error = false;
@@ -1391,31 +1513,60 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' || e.key === 'Esc') { closeEmo(); closeAdmin(); }
+      if (e.key === 'Escape' || e.key === 'Esc') { closeEmo(); closeWrite(); closeCat(); }
+      if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'cName') {
+        e.preventDefault();
+        submitCat();
+      }
     });
 
-    /* 임티 제작 여부 체크박스 — 바꾸면 바로 저장하고 목록 테두리에 반영 */
+    /* 파일을 고르면 미리보기 (여러 장이면 전부) */
     document.addEventListener('change', function (e) {
-      const input = e.target;
+      const t = e.target;
+      if (t && t.id === 'wFiles') {
+        writeFiles = t.files ? Array.prototype.slice.call(t.files) : [];
+        renderWritePreview();
+        wStatus(writeFiles.length ? writeFiles.length + '장을 골랐어요 · 올리기를 누르면 한 번에 등록돼요' : '');
+        return;
+      }
+      const input = t;
       if (!input || input.type !== 'checkbox' || !input.hasAttribute('data-used-check')) return;
       const it = state.list[parseInt(input.dataset.i, 10) || 0];
       if (!it) return;
-      setUsed(it.path, input.checked);
+      setUsed(it.key, input.checked);
       toast(input.checked ? '사용 표시했어요 · 다른 폰에도 바로 보여요' : '사용 표시를 해제했어요');
     });
 
-    window.addEventListener('online', function () { flushUsed(); connectUsed(); });
+    /* 직접 색 고르기 — 고른 색이 테두리로 바로 쓰입니다 */
+    document.addEventListener('input', function (e) {
+      const t = e.target;
+      if (!t || t.id !== 'wColor') return;
+      writeBorder = String(t.value || '');
+      const box = $('#wSwatches');
+      if (box) {
+        $$('.w__sw', box).forEach(function (b) { b.classList.toggle('is-on', (b.dataset.bc || '') === writeBorder); });
+      }
+    });
+
+    window.addEventListener('online', function () {
+      flushUsed(); connectUsed();
+      flushAllNodes(); connectAllNodes();
+    });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
       flushUsed();
-      if (!usedEs) connectUsed();        /* 폰이 잠갔다 깬 뒤 스트림이 끊겨 있으면 다시 */
+      if (!usedEs) connectUsed();
+      flushAllNodes();
+      connectAllNodes();
       refreshUsedView();
     });
-    /* 뒤로 가기로 되살아난 화면(bfcache)에서도 체크 상태를 다시 맞춥니다 */
+    /* 뒤로 가기로 되살아난 화면(bfcache)에서도 다시 맞춥니다 */
     window.addEventListener('pageshow', function (e) {
       if (!e.persisted) return;
       flushUsed();
+      flushAllNodes();
       if (!usedEs) connectUsed();
+      connectAllNodes();
       refreshUsedView();
     });
 
@@ -1429,23 +1580,48 @@
     onScroll();
   }
 
+  function flushAllNodes() {
+    nodeFlush(catsNode); nodeFlush(customNode); nodeFlush(deletedNode);
+  }
+  function connectAllNodes() {
+    if (!catsNode.es) nodeConnect(catsNode);
+    if (!customNode.es) nodeConnect(customNode);
+    if (!deletedNode.es) nodeConnect(deletedNode);
+  }
+
+  function onNodeChange(kind) {
+    dataRev += 1;
+    if (kind === 'cats') rebuildCats();
+    rebuildList();
+    paint(true, false);
+  }
+
   /* ───────── 시작 ───────── */
   function start() {
-    const hash = (location.hash || '').replace('#', '').toLowerCase();
+    nodeLoadLocal(catsNode);
+    nodeLoadLocal(customNode);
+    nodeLoadLocal(deletedNode);
+    rebuildCats();
+
+    catsNode.onChange = function () { onNodeChange('cats'); };
+    customNode.onChange = function () { onNodeChange('custom'); };
+    deletedNode.onChange = function () { onNodeChange('deleted'); };
+
+    const hash = (location.hash || '').replace('#', '');
     state.filter = EMO_CATS.some(function (c) { return c.id === hash; }) ? hash : 'all';
 
     loadUsedLocal();
-    loadBorderLocal();
     const cached = readCache();
-    if (cached) { state.list = cached; state.loading = false; }
+    if (cached) { state.staticItems = cached; state.loading = false; }
 
+    rebuildList();
     paint(false);
-    paintUsedState();
-    paintBorderState();
     wire();
     loadEmoticons();
     syncUsed();
-    syncBorder();
+    nodeSync(catsNode);
+    nodeSync(customNode);
+    nodeSync(deletedNode);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

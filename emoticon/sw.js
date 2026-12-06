@@ -8,7 +8,7 @@
 'use strict';
 
 const SITE = 'emoticon';
-const VERSION = '2026-12-06c';
+const VERSION = '2026-12-07b';
 const CACHE = 'tosil-pwa-' + SITE + '-' + VERSION;
 const SITE_BASE = new URL('./', self.location.href).pathname;
 const NET_TIMEOUT = 2500;
@@ -17,8 +17,8 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles.css?v=20261206c',
-  './app.js?v=20261206c',
+  './styles.css?v=20261207b',
+  './app.js?v=20261207b',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'
