@@ -284,3 +284,61 @@ ul{padding:0;list-style:none}
   html{scroll-behavior:auto}
   .fab,.toast{transition:none}
 }
+
+/* ───────── 관리 메뉴 ───────── */
+.emozip--admin{flex:0 0 auto;background:var(--paper);border:1.5px solid var(--lav-200);color:var(--purple-deep)}
+.emozip--admin:active{background:var(--lav-100)}
+/* 테두리 설정: 지정한 색 테두리 (인라인 border-color 이 색을 정합니다) */
+.emo--border-custom{border-width:3px;border-style:solid}
+/* 테두리 없음: 카테고리 노란 테두리도 가립니다 */
+.emo--border-none{border:3px solid transparent !important}
+.emo__del{
+  position:absolute;left:2px;top:2px;z-index:2;
+  display:grid;place-items:center;width:21px;height:21px;border-radius:7px;
+  background:rgba(255,253,248,.94);border:1px solid #F3C2C2;color:#C8402F;
+  font-size:13px;font-weight:800;line-height:1;
+  box-shadow:0 1px 3px rgba(84,66,40,.14);
+  -webkit-tap-highlight-color:transparent;
+}
+.emo__del:active{transform:scale(.9);background:#FDECEC}
+.emo--del-sel{border:3px solid #C8402F;opacity:.75}
+.emodal--admin{z-index:125}
+.emodal__panel--admin{
+  max-width:520px;max-height:calc(100dvh - 40px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 14px 15px;
+}
+.admin__title{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.03em;color:#3B2E63;word-break:keep-all}
+.admin__note{margin-top:6px;font-size:11px;line-height:1.6;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.admin__sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.admin__sec h3{font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--ink-soft);word-break:keep-all}
+.admin__desc{margin-top:5px;font-size:10.5px;line-height:1.6;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.admin__desc a{font-weight:700;text-decoration:underline}
+.admin__label{display:block;margin-top:8px;font-size:11.5px;font-weight:700;color:var(--ink-soft);word-break:keep-all}
+.admin__input,.admin__select{
+  display:block;width:100%;margin-top:4px;padding:9px 11px;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;
+  font:inherit;font-size:12.5px;color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.admin__input:focus,.admin__select:focus{outline:2px solid var(--purple);outline-offset:1px}
+.admin__row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:8px}
+.admin__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 13px;border-radius:11px;
+  background:var(--purple-deep);color:#FFFDF8;
+  font-size:12px;font-weight:700;letter-spacing:-.02em;
+  -webkit-tap-highlight-color:transparent;
+}
+.admin__btn:active{transform:scale(.97);background:#5B21B6}
+.admin__btn--ghost{background:var(--paper);border:1.5px solid var(--line);color:var(--ink-soft)}
+.admin__btn--danger{background:#C8402F}
+.admin__btn--danger:active{background:#A93226}
+.admin__status{font-size:11px;font-weight:600;color:var(--muted);word-break:keep-all}
+.admin__filelist{margin-top:6px}
+.admin__file{padding:4px 0;font-size:11px;color:var(--ink-soft);word-break:break-all}
+.admin__radio,.admin__check{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.admin__radio input,.admin__check input{width:16px;height:16px;margin:0;accent-color:var(--purple-deep);cursor:pointer;flex:0 0 auto}
+.admin__color{width:42px;height:32px;padding:2px;background:#fff;border:1.5px solid var(--line);border-radius:9px;cursor:pointer}
+.admin__swatch{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.admin__swatch:active{transform:scale(.9)}
