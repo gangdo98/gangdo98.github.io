@@ -1,6 +1,6 @@
 /* 토실이 이모티콘 — 단독 갤러리
    assets/tosili/manifest.json 의 파일 목록에서 이모티콘만 골라 보여 줍니다.
-   · 칩으로 전체 · 크레용 · Muse · 카톡 샘플 · 카톡제출용 · 3D 를 골라 보고
+   · 칩으로 전체 · 크레용 · Muse · 카톡 샘플 · 카톡(사이즈축소) · 카톡(원본) · 3D 를 골라 보고
    · 그림을 누르면 크게 보기 모달, 칸 오른쪽 아래 ↓ 로 한 장 저장
    · 전체 저장을 누르면 ZIP 하나로 받아요 (압축 없이 담기)
    서버·계정 없이 정적 파일만으로 동작합니다. */
@@ -18,7 +18,8 @@
 
   const EMO_CATS = [
     { id: 'all', name: '전체' },
-    { id: 'kakao-submit', name: '카톡제출용' },
+    { id: 'kakao-submit', name: '카톡(사이즈축소)' },
+    { id: 'kakao-orig', name: '카톡(원본)' },
     { id: 'crayon', name: '크레용' },
     { id: 'muse', name: 'Muse' },
     { id: 'kakao', name: '카톡 샘플' },
@@ -39,7 +40,8 @@
 
   /* ───────── manifest → 이모티콘 목록 ───────── */
   /* 미리보기·탭 아이콘·3D 보관 시트·배너는 뺀다.
-     poses-muse/ 는 Muse, poses-kakao/ 는 카톡 샘플, poses-kakao-submit/ 은 카톡제출용, 3d-poses-100/ 은 3D 로 모은다. */
+     poses-muse/ 는 Muse, poses-kakao/ 는 카톡 샘플, poses-kakao-submit/ 은 카톡(사이즈축소),
+     poses-kakao-orig/ 은 카톡(원본), 3d-poses-100/ 은 3D 로 모은다. */
   function pickEmoticons(files) {
     const out = [];
     (files || []).forEach(function (f) {
@@ -62,6 +64,9 @@
       } else if (c === 'poses_kakao_submit' || p.indexOf('poses-kakao-submit/') === 0) {
         if (/preview|manifest/i.test(p)) return;
         cat = 'kakao-submit';
+      } else if (c === 'poses_kakao_orig' || p.indexOf('poses-kakao-orig/') === 0) {
+        if (/preview|manifest/i.test(p)) return;
+        cat = 'kakao-orig';
       } else if (c === 'sticker') {
         if (!/^stickers\/\d+\.png$/i.test(p)) return;
         cat = 'sticker';
@@ -80,7 +85,7 @@
         file: p.split('/').pop()
       });
     });
-    const rank = { 'kakao-submit': 0, poses_100: 1, muse: 2, kakao: 3, sticker: 4, base: 5, '3d': 6 };
+    const rank = { 'kakao-submit': 0, 'kakao-orig': 1, poses_100: 2, muse: 3, kakao: 4, sticker: 5, base: 6, '3d': 7 };
     out.sort(function (a, b) {
       const ra = rank[a.cat] === undefined ? 9 : rank[a.cat];
       const rb = rank[b.cat] === undefined ? 9 : rank[b.cat];
@@ -160,7 +165,7 @@
 
   /* 회색 테두리(임티로 만든 것)를 목록 맨 위로 모읍니다.
      innerHTML 로 다시 그리면 그림 383장을 새로 받아 깜빡이므로, 이미 있는 칸 노드를
-     옮기기만 합니다. 그룹 안에서는 원래 순서(data-i: 카톡제출용 → 크레용 → …)를 지킵니다. */
+     옮기기만 합니다. 그룹 안에서는 원래 순서(data-i: 카톡(사이즈축소) → 카톡(원본) → 크레용 → …)를 지킵니다. */
   function sortGrid() {
     const grid = $('#emoGrid');
     if (!grid) return;
@@ -361,7 +366,8 @@
     if (cat === 'muse') return l.filter(function (it) { return it.cat === 'muse'; }).length;
     if (cat === 'kakao') return l.filter(function (it) { return it.cat === 'kakao'; }).length;
     if (cat === 'kakao-submit') return l.filter(function (it) { return it.cat === 'kakao-submit'; }).length;
-    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit'; }).length;
+    if (cat === 'kakao-orig') return l.filter(function (it) { return it.cat === 'kakao-orig'; }).length;
+    return l.filter(function (it) { return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit' && it.cat !== 'kakao-orig'; }).length;
   }
 
   function emoMatch(it, f) {
@@ -370,7 +376,8 @@
     if (f === 'muse') return it.cat === 'muse';
     if (f === 'kakao') return it.cat === 'kakao';
     if (f === 'kakao-submit') return it.cat === 'kakao-submit';
-    return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit';
+    if (f === 'kakao-orig') return it.cat === 'kakao-orig';
+    return it.cat !== '3d' && it.cat !== 'muse' && it.cat !== 'kakao' && it.cat !== 'kakao-submit' && it.cat !== 'kakao-orig';
   }
 
   function paintStats() {
@@ -383,7 +390,7 @@
 
   /* ───────── 화면 ───────── */
   /* 그리는 순서: 임티로 만든 것(회색 테두리)이 먼저, 그 안에서는 기존 순서 그대로
-     (카톡제출용 → 크레용 → Muse → 카톡 샘플 → 3D, 그리고 경로 숫자 순) */
+     (카톡(사이즈축소) → 카톡(원본) → 크레용 → Muse → 카톡 샘플 → 3D, 그리고 경로 숫자 순) */
   function shownIndexes() {
     const f = state.filter;
     const idx = [];

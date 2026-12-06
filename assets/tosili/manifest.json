@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 20,
+ "version": 21,
  "updated": "2026-12-06",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -52,10 +52,15 @@
   "poses_kakao_submit": {
    "path": "poses-kakao-submit/",
    "count": 32,
-   "description": "카톡 제출용 손그림 이모티콘 (360×360 투명 PNG, 직접 그린 원본)"
+   "description": "카톡 제출용 손그림 이모티콘 축소본 (360×360 투명 PNG, 글씨 자리 여백 포함)"
+  },
+  "poses_kakao_orig": {
+   "path": "poses-kakao-orig/",
+   "count": 32,
+   "description": "카톡 제출용 손그림 이모티콘 원본 (1080×1080 투명 PNG, 글씨 자리 여백 포함)"
   }
  },
- "count": 414,
+ "count": 446,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -3962,7 +3967,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/001.png",
    "width": 360,
    "height": 360,
-   "bytes": 109211
+   "bytes": 91470
   },
   {
    "path": "poses-kakao-submit/002.png",
@@ -3972,7 +3977,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/002.png",
    "width": 360,
    "height": 360,
-   "bytes": 110774
+   "bytes": 89704
   },
   {
    "path": "poses-kakao-submit/003.png",
@@ -3982,7 +3987,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/003.png",
    "width": 360,
    "height": 360,
-   "bytes": 110599
+   "bytes": 83947
   },
   {
    "path": "poses-kakao-submit/004.png",
@@ -3992,7 +3997,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/004.png",
    "width": 360,
    "height": 360,
-   "bytes": 97301
+   "bytes": 128298
   },
   {
    "path": "poses-kakao-submit/005.png",
@@ -4002,7 +4007,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/005.png",
    "width": 360,
    "height": 360,
-   "bytes": 124490
+   "bytes": 97627
   },
   {
    "path": "poses-kakao-submit/006.png",
@@ -4012,7 +4017,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/006.png",
    "width": 360,
    "height": 360,
-   "bytes": 115078
+   "bytes": 88942
   },
   {
    "path": "poses-kakao-submit/007.png",
@@ -4022,7 +4027,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/007.png",
    "width": 360,
    "height": 360,
-   "bytes": 104262
+   "bytes": 80587
   },
   {
    "path": "poses-kakao-submit/008.png",
@@ -4032,7 +4037,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/008.png",
    "width": 360,
    "height": 360,
-   "bytes": 121455
+   "bytes": 93640
   },
   {
    "path": "poses-kakao-submit/009.png",
@@ -4042,7 +4047,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/009.png",
    "width": 360,
    "height": 360,
-   "bytes": 130128
+   "bytes": 102622
   },
   {
    "path": "poses-kakao-submit/010.png",
@@ -4052,7 +4057,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/010.png",
    "width": 360,
    "height": 360,
-   "bytes": 108647
+   "bytes": 83960
   },
   {
    "path": "poses-kakao-submit/011.png",
@@ -4062,7 +4067,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/011.png",
    "width": 360,
    "height": 360,
-   "bytes": 110791
+   "bytes": 85674
   },
   {
    "path": "poses-kakao-submit/012.png",
@@ -4072,7 +4077,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/012.png",
    "width": 360,
    "height": 360,
-   "bytes": 117648
+   "bytes": 86557
   },
   {
    "path": "poses-kakao-submit/013.png",
@@ -4082,7 +4087,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/013.png",
    "width": 360,
    "height": 360,
-   "bytes": 111650
+   "bytes": 82132
   },
   {
    "path": "poses-kakao-submit/014.png",
@@ -4092,7 +4097,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/014.png",
    "width": 360,
    "height": 360,
-   "bytes": 123517
+   "bytes": 96293
   },
   {
    "path": "poses-kakao-submit/015.png",
@@ -4102,7 +4107,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/015.png",
    "width": 360,
    "height": 360,
-   "bytes": 115605
+   "bytes": 84331
   },
   {
    "path": "poses-kakao-submit/016.png",
@@ -4112,7 +4117,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/016.png",
    "width": 360,
    "height": 360,
-   "bytes": 104735
+   "bytes": 80722
   },
   {
    "path": "poses-kakao-submit/017.png",
@@ -4122,7 +4127,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/017.png",
    "width": 360,
    "height": 360,
-   "bytes": 97754
+   "bytes": 74261
   },
   {
    "path": "poses-kakao-submit/018.png",
@@ -4132,7 +4137,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/018.png",
    "width": 360,
    "height": 360,
-   "bytes": 103934
+   "bytes": 76923
   },
   {
    "path": "poses-kakao-submit/019.png",
@@ -4142,7 +4147,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/019.png",
    "width": 360,
    "height": 360,
-   "bytes": 74262
+   "bytes": 55246
   },
   {
    "path": "poses-kakao-submit/020.png",
@@ -4152,7 +4157,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/020.png",
    "width": 360,
    "height": 360,
-   "bytes": 105397
+   "bytes": 84847
   },
   {
    "path": "poses-kakao-submit/021.png",
@@ -4162,7 +4167,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/021.png",
    "width": 360,
    "height": 360,
-   "bytes": 105993
+   "bytes": 79995
   },
   {
    "path": "poses-kakao-submit/022.png",
@@ -4172,7 +4177,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/022.png",
    "width": 360,
    "height": 360,
-   "bytes": 115968
+   "bytes": 94814
   },
   {
    "path": "poses-kakao-submit/023.png",
@@ -4182,7 +4187,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/023.png",
    "width": 360,
    "height": 360,
-   "bytes": 102040
+   "bytes": 82869
   },
   {
    "path": "poses-kakao-submit/024.png",
@@ -4192,7 +4197,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/024.png",
    "width": 360,
    "height": 360,
-   "bytes": 113412
+   "bytes": 86052
   },
   {
    "path": "poses-kakao-submit/025.png",
@@ -4202,7 +4207,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/025.png",
    "width": 360,
    "height": 360,
-   "bytes": 111056
+   "bytes": 82713
   },
   {
    "path": "poses-kakao-submit/026.png",
@@ -4212,7 +4217,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/026.png",
    "width": 360,
    "height": 360,
-   "bytes": 113260
+   "bytes": 85241
   },
   {
    "path": "poses-kakao-submit/027.png",
@@ -4222,7 +4227,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/027.png",
    "width": 360,
    "height": 360,
-   "bytes": 106668
+   "bytes": 85484
   },
   {
    "path": "poses-kakao-submit/028.png",
@@ -4232,7 +4237,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/028.png",
    "width": 360,
    "height": 360,
-   "bytes": 120283
+   "bytes": 93869
   },
   {
    "path": "poses-kakao-submit/029.png",
@@ -4242,7 +4247,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/029.png",
    "width": 360,
    "height": 360,
-   "bytes": 82381
+   "bytes": 100022
   },
   {
    "path": "poses-kakao-submit/030.png",
@@ -4252,7 +4257,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/030.png",
    "width": 360,
    "height": 360,
-   "bytes": 117294
+   "bytes": 112124
   },
   {
    "path": "poses-kakao-submit/031.png",
@@ -4262,7 +4267,7 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/031.png",
    "width": 360,
    "height": 360,
-   "bytes": 107944
+   "bytes": 84129
   },
   {
    "path": "poses-kakao-submit/032.png",
@@ -4272,7 +4277,327 @@
    "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-submit/032.png",
    "width": 360,
    "height": 360,
-   "bytes": 124453
+   "bytes": 95960
+  },
+  {
+   "path": "poses-kakao-orig/001.png",
+   "category": "poses_kakao_orig",
+   "title": "안녕",
+   "description": "양날개 들어 인사 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/001.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 596999
+  },
+  {
+   "path": "poses-kakao-orig/002.png",
+   "category": "poses_kakao_orig",
+   "title": "사랑해",
+   "description": "하트 꼭 안고 사랑해 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/002.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 671251
+  },
+  {
+   "path": "poses-kakao-orig/003.png",
+   "category": "poses_kakao_orig",
+   "title": "좋아해",
+   "description": "하트 눈으로 좋아해 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/003.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 575464
+  },
+  {
+   "path": "poses-kakao-orig/004.png",
+   "category": "poses_kakao_orig",
+   "title": "쿨쿨",
+   "description": "이불 덮고 쿨쿨 자는 아기 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/004.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 858368
+  },
+  {
+   "path": "poses-kakao-orig/005.png",
+   "category": "poses_kakao_orig",
+   "title": "냇내",
+   "description": "분홍 이불 아기 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/005.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 690771
+  },
+  {
+   "path": "poses-kakao-orig/006.png",
+   "category": "poses_kakao_orig",
+   "title": "맘마",
+   "description": "젖병 먹는 아기 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/006.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 587881
+  },
+  {
+   "path": "poses-kakao-orig/007.png",
+   "category": "poses_kakao_orig",
+   "title": "쪽쪽이",
+   "description": "쪽쪽이 무는 아기 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/007.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 525563
+  },
+  {
+   "path": "poses-kakao-orig/008.png",
+   "category": "poses_kakao_orig",
+   "title": "붕붕이",
+   "description": "빨간 차 운전하는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/008.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 637324
+  },
+  {
+   "path": "poses-kakao-orig/009.png",
+   "category": "poses_kakao_orig",
+   "title": "미끄럼틀",
+   "description": "미끄럼틀 타는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/009.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 704931
+  },
+  {
+   "path": "poses-kakao-orig/010.png",
+   "category": "poses_kakao_orig",
+   "title": "반짝반짝 눈",
+   "description": "반짝이는 별 눈 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/010.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 563579
+  },
+  {
+   "path": "poses-kakao-orig/011.png",
+   "category": "poses_kakao_orig",
+   "title": "깜짝 놀",
+   "description": "깜짝 놀란 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/011.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 555153
+  },
+  {
+   "path": "poses-kakao-orig/012.png",
+   "category": "poses_kakao_orig",
+   "title": "미안해",
+   "description": "미안해하는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/012.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 578576
+  },
+  {
+   "path": "poses-kakao-orig/013.png",
+   "category": "poses_kakao_orig",
+   "title": "당황",
+   "description": "당황한 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/013.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 557464
+  },
+  {
+   "path": "poses-kakao-orig/014.png",
+   "category": "poses_kakao_orig",
+   "title": "엉엉",
+   "description": "펑펑 우는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/014.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 659624
+  },
+  {
+   "path": "poses-kakao-orig/015.png",
+   "category": "poses_kakao_orig",
+   "title": "나안아",
+   "description": "안아달라는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/015.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 546590
+  },
+  {
+   "path": "poses-kakao-orig/016.png",
+   "category": "poses_kakao_orig",
+   "title": "헤롱헤롱",
+   "description": "빙글빙글 소용돌이 눈 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/016.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 521217
+  },
+  {
+   "path": "poses-kakao-orig/017.png",
+   "category": "poses_kakao_orig",
+   "title": "노놉",
+   "description": "옆모습으로 고개 돌리고 눈 감기 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/017.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 492598
+  },
+  {
+   "path": "poses-kakao-orig/018.png",
+   "category": "poses_kakao_orig",
+   "title": "안볼래",
+   "description": "양날개로 눈 가리기 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/018.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 509715
+  },
+  {
+   "path": "poses-kakao-orig/019.png",
+   "category": "poses_kakao_orig",
+   "title": "까꿍",
+   "description": "벽 뒤에서 빼꼼 고개 내밀기 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/019.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 352613
+  },
+  {
+   "path": "poses-kakao-orig/020.png",
+   "category": "poses_kakao_orig",
+   "title": "공지",
+   "description": "분홍 확성기 들고 공지 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/020.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 565815
+  },
+  {
+   "path": "poses-kakao-orig/021.png",
+   "category": "poses_kakao_orig",
+   "title": "치카치카",
+   "description": "칫솔로 양치하는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/021.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 529142
+  },
+  {
+   "path": "poses-kakao-orig/022.png",
+   "category": "poses_kakao_orig",
+   "title": "목욕",
+   "description": "분홍 욕조에 거품 목욕 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/022.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 641406
+  },
+  {
+   "path": "poses-kakao-orig/023.png",
+   "category": "poses_kakao_orig",
+   "title": "달리기",
+   "description": "뛰는 토실이, 동작선 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/023.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 538999
+  },
+  {
+   "path": "poses-kakao-orig/024.png",
+   "category": "poses_kakao_orig",
+   "title": "음악",
+   "description": "파란 헤드폰 + 음표 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/024.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 558570
+  },
+  {
+   "path": "poses-kakao-orig/025.png",
+   "category": "poses_kakao_orig",
+   "title": "거꾸리",
+   "description": "거꾸로 뒤집힌 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/025.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 550908
+  },
+  {
+   "path": "poses-kakao-orig/026.png",
+   "category": "poses_kakao_orig",
+   "title": "우산",
+   "description": "알록달록 우산 든 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/026.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 583546
+  },
+  {
+   "path": "poses-kakao-orig/027.png",
+   "category": "poses_kakao_orig",
+   "title": "아포",
+   "description": "아파 — 파란 냉찜질 머리 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/027.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 579516
+  },
+  {
+   "path": "poses-kakao-orig/028.png",
+   "category": "poses_kakao_orig",
+   "title": "선물",
+   "description": "파란 선물상자 + 분홍 리본 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/028.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 651349
+  },
+  {
+   "path": "poses-kakao-orig/029.png",
+   "category": "poses_kakao_orig",
+   "title": "꽐라",
+   "description": "벌러덩 누워 X눈 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/029.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 622988
+  },
+  {
+   "path": "poses-kakao-orig/030.png",
+   "category": "poses_kakao_orig",
+   "title": "엉금엉금",
+   "description": "배 밀이 기어가는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/030.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 744239
+  },
+  {
+   "path": "poses-kakao-orig/031.png",
+   "category": "poses_kakao_orig",
+   "title": "생축",
+   "description": "고깔모자 + 생일 케이크 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/031.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 552528
+  },
+  {
+   "path": "poses-kakao-orig/032.png",
+   "category": "poses_kakao_orig",
+   "title": "노트북",
+   "description": "하트 노트북 치는 토실이 · 손그림 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-orig/032.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 614926
   }
  ]
 }
