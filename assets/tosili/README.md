@@ -13,6 +13,8 @@
 | `stickers/` | 36 | 낙서체 스티커 32종(`01.png`~`32.png`) + `main.png`, `tab.png`, `preview-32-light.png`, `preview-32-dark.png` |
 | `3d-poses-100/` | 100 | 3D 토실이 표정·포즈 100종(`001.png`~`100.png`) + `preview-100.png` 미리보기 |
 | `banners/` | 5 | 사이트별 상단 배너 1200×675 — `banner-home`(포털) `banner-fukuoka` `banner-tosil` `banner-playroom` `banner-timeline` |
+| `poses-kakao-orig/` | 32 | 카톡 제출용 손그림 32종 **원본** (`001.png`~`032.png`, 1080×1080 투명 PNG). 바깥 흰 배경만 투명화하고, 위/아래에 글씨 넣을 여백을 남김 |
+| `poses-kakao-submit/` | 32 | 같은 손그림 32종 **축소본** (`001.png`~`032.png`, 360×360 투명 PNG, 카톡 정지형 규격) |
 
 ## 캐릭터 기준
 
