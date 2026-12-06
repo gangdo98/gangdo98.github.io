@@ -1,6 +1,6 @@
 {
  "name": "토실이 공식 이미지 (Tosili official assets)",
- "version": 21,
+ "version": 22,
  "updated": "2026-12-06",
  "base_url": "https://gangdo98.github.io/assets/tosili/",
  "repo": "gangdo98/gangdo98.github.io",
@@ -58,9 +58,19 @@
    "path": "poses-kakao-orig/",
    "count": 32,
    "description": "카톡 제출용 손그림 이모티콘 원본 (1080×1080 투명 PNG, 글씨 자리 여백 포함)"
+  },
+  "poses_kakao_final_submit": {
+   "path": "poses-kakao-final-submit/",
+   "count": 32,
+   "description": "카톡 이모티콘 최종 — 본명조 Bold 문구 합성 360×360 축소본 32종"
+  },
+  "poses_kakao_final_orig": {
+   "path": "poses-kakao-final-orig/",
+   "count": 32,
+   "description": "카톡 이모티콘 최종 — 본명조 Bold 문구 합성 1080×1080 원본 32종"
   }
  },
- "count": 446,
+ "count": 510,
  "files": [
   {
    "path": "base/tosili-2d-cute.png",
@@ -4598,6 +4608,646 @@
    "width": 1080,
    "height": 1080,
    "bytes": 614926
+  },
+  {
+   "path": "poses-kakao-final-orig/001.png",
+   "category": "poses_kakao_final_orig",
+   "title": "나왔뚱 (ㅎㅇ)",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㅎㅇ · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/001.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 649665
+  },
+  {
+   "path": "poses-kakao-final-orig/002.png",
+   "category": "poses_kakao_final_orig",
+   "title": "완전 내 취향이자나",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/002.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 748665
+  },
+  {
+   "path": "poses-kakao-final-orig/003.png",
+   "category": "poses_kakao_final_orig",
+   "title": "좀 미쳤네",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/003.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 617693
+  },
+  {
+   "path": "poses-kakao-final-orig/004.png",
+   "category": "poses_kakao_final_orig",
+   "title": "현생 로그아웃",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/004.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 893485
+  },
+  {
+   "path": "poses-kakao-final-orig/005.png",
+   "category": "poses_kakao_final_orig",
+   "title": "나갈기 싫소!",
+   "description": "본명조 Bold 최종 · 작은 글씨 나 건드리지 마유 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/005.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 785267
+  },
+  {
+   "path": "poses-kakao-final-orig/006.png",
+   "category": "poses_kakao_final_orig",
+   "title": "카페인 수혈중",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/006.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 649462
+  },
+  {
+   "path": "poses-kakao-final-orig/007.png",
+   "category": "poses_kakao_final_orig",
+   "title": "쪽. 쪽. 안.녕.",
+   "description": "본명조 Bold 최종 · 작은 글씨 안.녕. · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/007.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 584226
+  },
+  {
+   "path": "poses-kakao-final-orig/008.png",
+   "category": "poses_kakao_final_orig",
+   "title": "나 먼저 감",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㄱㅂㅂ · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/008.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 697311
+  },
+  {
+   "path": "poses-kakao-final-orig/009.png",
+   "category": "poses_kakao_final_orig",
+   "title": "텐션 나락 ing...",
+   "description": "본명조 Bold 최종 · 작은 글씨 한.. 어찌 되겠지 · 모르겠다 ~ · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/009.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 821547
+  },
+  {
+   "path": "poses-kakao-final-orig/010.png",
+   "category": "poses_kakao_final_orig",
+   "title": "당장 결제 ㄱ?",
+   "description": "본명조 Bold 최종 · 작은 글씨 통장은 · 월급을 스칠뿐 · 저건 샤넬 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/010.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 657988
+  },
+  {
+   "path": "poses-kakao-final-orig/011.png",
+   "category": "poses_kakao_final_orig",
+   "title": "정말진짜레알참트루?",
+   "description": "본명조 Bold 최종 · 회색 글씨 + 빨간 눈 동그라미·물음표 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/011.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 589952
+  },
+  {
+   "path": "poses-kakao-final-orig/012.png",
+   "category": "poses_kakao_final_orig",
+   "title": "아... 망함",
+   "description": "본명조 Bold 최종 · 작은 글씨 늦지않게 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/012.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 644398
+  },
+  {
+   "path": "poses-kakao-final-orig/013.png",
+   "category": "poses_kakao_final_orig",
+   "title": "어,,,, 그건 좀.....",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/013.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 582796
+  },
+  {
+   "path": "poses-kakao-final-orig/014.png",
+   "category": "poses_kakao_final_orig",
+   "title": "나한테 왜이래",
+   "description": "본명조 Bold 최종 · 작은 글씨 나만 진심이야? · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/014.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 760162
+  },
+  {
+   "path": "poses-kakao-final-orig/015.png",
+   "category": "poses_kakao_final_orig",
+   "title": "기 빨렸어",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/015.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 620727
+  },
+  {
+   "path": "poses-kakao-final-orig/016.png",
+   "category": "poses_kakao_final_orig",
+   "title": "여긴 어디인가?",
+   "description": "본명조 Bold 최종 · 작은 글씨 나는 누구인가? · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/016.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 616574
+  },
+  {
+   "path": "poses-kakao-final-orig/017.png",
+   "category": "poses_kakao_final_orig",
+   "title": "ㄱ 얼빠노?",
+   "description": "본명조 Bold 최종 · 작은 글씨 몰라몰라도리도리절레절레 · 알겠읍니다! · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/017.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 620023
+  },
+  {
+   "path": "poses-kakao-final-orig/018.png",
+   "category": "poses_kakao_final_orig",
+   "title": "으아아아악!!",
+   "description": "본명조 Bold 최종 · 작은 글씨 무서워서 못보겠다 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/018.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 607770
+  },
+  {
+   "path": "poses-kakao-final-orig/019.png",
+   "category": "poses_kakao_final_orig",
+   "title": "따라와봐요",
+   "description": "본명조 Bold 최종 · 세로 큰 글씨 + 아래 조아요 누르면 안되!!! · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/019.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 400398
+  },
+  {
+   "path": "poses-kakao-final-orig/020.png",
+   "category": "poses_kakao_final_orig",
+   "title": "깨뽁 날린다!",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/020.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 628804
+  },
+  {
+   "path": "poses-kakao-final-orig/021.png",
+   "category": "poses_kakao_final_orig",
+   "title": "약속장소로 출발 중",
+   "description": "본명조 Bold 최종 · 세로 작은 글씨 나갈준비 1단계 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/021.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 611778
+  },
+  {
+   "path": "poses-kakao-final-orig/022.png",
+   "category": "poses_kakao_final_orig",
+   "title": "약속장소 도착 10분 전",
+   "description": "본명조 Bold 최종 · 아래 작은 글씨 나갈준비 2단계 ㄱㄱ · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/022.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 716404
+  },
+  {
+   "path": "poses-kakao-final-orig/023.png",
+   "category": "poses_kakao_final_orig",
+   "title": "넘다 튀는 중",
+   "description": "본명조 Bold 최종 · 작은 글씨 누구보다빠르게 · 남들과는 다르게 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/023.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 659924
+  },
+  {
+   "path": "poses-kakao-final-orig/024.png",
+   "category": "poses_kakao_final_orig",
+   "title": "업무효율 올리는 중",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/024.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 618847
+  },
+  {
+   "path": "poses-kakao-final-orig/025.png",
+   "category": "poses_kakao_final_orig",
+   "title": "왜 세상이 뒤집혔나?",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/025.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 618061
+  },
+  {
+   "path": "poses-kakao-final-orig/026.png",
+   "category": "poses_kakao_final_orig",
+   "title": "우산없슴, 각자살자",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/026.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 652968
+  },
+  {
+   "path": "poses-kakao-final-orig/027.png",
+   "category": "poses_kakao_final_orig",
+   "title": "연락두절 예정",
+   "description": "본명조 Bold 최종 · 작은 글씨 아무도 찾지 마쎄여 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/027.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 685012
+  },
+  {
+   "path": "poses-kakao-final-orig/028.png",
+   "category": "poses_kakao_final_orig",
+   "title": "오다 주웠다",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/028.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 706040
+  },
+  {
+   "path": "poses-kakao-final-orig/029.png",
+   "category": "poses_kakao_final_orig",
+   "title": "나락으로 가는 중",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/029.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 692601
+  },
+  {
+   "path": "poses-kakao-final-orig/030.png",
+   "category": "poses_kakao_final_orig",
+   "title": "여기서 도망 ㄱㄱ",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/030.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 771789
+  },
+  {
+   "path": "poses-kakao-final-orig/031.png",
+   "category": "poses_kakao_final_orig",
+   "title": "생축! 오늘 주인공임",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㅊㅋㅊㅋ · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/031.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 663147
+  },
+  {
+   "path": "poses-kakao-final-orig/032.png",
+   "category": "poses_kakao_final_orig",
+   "title": "인생은 실전이지",
+   "description": "본명조 Bold 최종 · 투명 1080 원본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-orig/032.png",
+   "width": 1080,
+   "height": 1080,
+   "bytes": 697518
+  },
+  {
+   "path": "poses-kakao-final-submit/001.png",
+   "category": "poses_kakao_final_submit",
+   "title": "나왔뚱 (ㅎㅇ)",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㅎㅇ · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/001.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 104924
+  },
+  {
+   "path": "poses-kakao-final-submit/002.png",
+   "category": "poses_kakao_final_submit",
+   "title": "완전 내 취향이자나",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/002.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 108844
+  },
+  {
+   "path": "poses-kakao-final-submit/003.png",
+   "category": "poses_kakao_final_submit",
+   "title": "좀 미쳤네",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/003.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 94661
+  },
+  {
+   "path": "poses-kakao-final-submit/004.png",
+   "category": "poses_kakao_final_submit",
+   "title": "현생 로그아웃",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/004.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 143327
+  },
+  {
+   "path": "poses-kakao-final-submit/005.png",
+   "category": "poses_kakao_final_submit",
+   "title": "나갈기 싫소!",
+   "description": "본명조 Bold 최종 · 작은 글씨 나 건드리지 마유 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/005.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 121342
+  },
+  {
+   "path": "poses-kakao-final-submit/006.png",
+   "category": "poses_kakao_final_submit",
+   "title": "카페인 수혈중",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/006.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 104829
+  },
+  {
+   "path": "poses-kakao-final-submit/007.png",
+   "category": "poses_kakao_final_submit",
+   "title": "쪽. 쪽. 안.녕.",
+   "description": "본명조 Bold 최종 · 작은 글씨 안.녕. · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/007.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 94840
+  },
+  {
+   "path": "poses-kakao-final-submit/008.png",
+   "category": "poses_kakao_final_submit",
+   "title": "나 먼저 감",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㄱㅂㅂ · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/008.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 109341
+  },
+  {
+   "path": "poses-kakao-final-submit/009.png",
+   "category": "poses_kakao_final_submit",
+   "title": "텐션 나락 ing...",
+   "description": "본명조 Bold 최종 · 작은 글씨 한.. 어찌 되겠지 · 모르겠다 ~ · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/009.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 131592
+  },
+  {
+   "path": "poses-kakao-final-submit/010.png",
+   "category": "poses_kakao_final_submit",
+   "title": "당장 결제 ㄱ?",
+   "description": "본명조 Bold 최종 · 작은 글씨 통장은 · 월급을 스칠뿐 · 저건 샤넬 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/010.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 110714
+  },
+  {
+   "path": "poses-kakao-final-submit/011.png",
+   "category": "poses_kakao_final_submit",
+   "title": "정말진짜레알참트루?",
+   "description": "본명조 Bold 최종 · 회색 글씨 + 빨간 눈 동그라미·물음표 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/011.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 108137
+  },
+  {
+   "path": "poses-kakao-final-submit/012.png",
+   "category": "poses_kakao_final_submit",
+   "title": "아... 망함",
+   "description": "본명조 Bold 최종 · 작은 글씨 늦지않게 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/012.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 102574
+  },
+  {
+   "path": "poses-kakao-final-submit/013.png",
+   "category": "poses_kakao_final_submit",
+   "title": "어,,,, 그건 좀.....",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/013.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 92647
+  },
+  {
+   "path": "poses-kakao-final-submit/014.png",
+   "category": "poses_kakao_final_submit",
+   "title": "나한테 왜이래",
+   "description": "본명조 Bold 최종 · 작은 글씨 나만 진심이야? · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/014.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 121612
+  },
+  {
+   "path": "poses-kakao-final-submit/015.png",
+   "category": "poses_kakao_final_submit",
+   "title": "기 빨렸어",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/015.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 102704
+  },
+  {
+   "path": "poses-kakao-final-submit/016.png",
+   "category": "poses_kakao_final_submit",
+   "title": "여긴 어디인가?",
+   "description": "본명조 Bold 최종 · 작은 글씨 나는 누구인가? · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/016.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 105132
+  },
+  {
+   "path": "poses-kakao-final-submit/017.png",
+   "category": "poses_kakao_final_submit",
+   "title": "ㄱ 얼빠노?",
+   "description": "본명조 Bold 최종 · 작은 글씨 몰라몰라도리도리절레절레 · 알겠읍니다! · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/017.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 103852
+  },
+  {
+   "path": "poses-kakao-final-submit/018.png",
+   "category": "poses_kakao_final_submit",
+   "title": "으아아아악!!",
+   "description": "본명조 Bold 최종 · 작은 글씨 무서워서 못보겠다 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/018.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 101205
+  },
+  {
+   "path": "poses-kakao-final-submit/019.png",
+   "category": "poses_kakao_final_submit",
+   "title": "따라와봐요",
+   "description": "본명조 Bold 최종 · 세로 큰 글씨 + 아래 조아요 누르면 안되!!! · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/019.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 74559
+  },
+  {
+   "path": "poses-kakao-final-submit/020.png",
+   "category": "poses_kakao_final_submit",
+   "title": "깨뽁 날린다!",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/020.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 101961
+  },
+  {
+   "path": "poses-kakao-final-submit/021.png",
+   "category": "poses_kakao_final_submit",
+   "title": "약속장소로 출발 중",
+   "description": "본명조 Bold 최종 · 세로 작은 글씨 나갈준비 1단계 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/021.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 106580
+  },
+  {
+   "path": "poses-kakao-final-submit/022.png",
+   "category": "poses_kakao_final_submit",
+   "title": "약속장소 도착 10분 전",
+   "description": "본명조 Bold 최종 · 아래 작은 글씨 나갈준비 2단계 ㄱㄱ · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/022.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 118945
+  },
+  {
+   "path": "poses-kakao-final-submit/023.png",
+   "category": "poses_kakao_final_submit",
+   "title": "넘다 튀는 중",
+   "description": "본명조 Bold 최종 · 작은 글씨 누구보다빠르게 · 남들과는 다르게 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/023.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 111643
+  },
+  {
+   "path": "poses-kakao-final-submit/024.png",
+   "category": "poses_kakao_final_submit",
+   "title": "업무효율 올리는 중",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/024.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 105794
+  },
+  {
+   "path": "poses-kakao-final-submit/025.png",
+   "category": "poses_kakao_final_submit",
+   "title": "왜 세상이 뒤집혔나?",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/025.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 102950
+  },
+  {
+   "path": "poses-kakao-final-submit/026.png",
+   "category": "poses_kakao_final_submit",
+   "title": "우산없슴, 각자살자",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/026.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 106225
+  },
+  {
+   "path": "poses-kakao-final-submit/027.png",
+   "category": "poses_kakao_final_submit",
+   "title": "연락두절 예정",
+   "description": "본명조 Bold 최종 · 작은 글씨 아무도 찾지 마쎄여 · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/027.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 112301
+  },
+  {
+   "path": "poses-kakao-final-submit/028.png",
+   "category": "poses_kakao_final_submit",
+   "title": "오다 주웠다",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/028.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 108672
+  },
+  {
+   "path": "poses-kakao-final-submit/029.png",
+   "category": "poses_kakao_final_submit",
+   "title": "나락으로 가는 중",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/029.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 119162
+  },
+  {
+   "path": "poses-kakao-final-submit/030.png",
+   "category": "poses_kakao_final_submit",
+   "title": "여기서 도망 ㄱㄱ",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/030.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 124970
+  },
+  {
+   "path": "poses-kakao-final-submit/031.png",
+   "category": "poses_kakao_final_submit",
+   "title": "생축! 오늘 주인공임",
+   "description": "본명조 Bold 최종 · 작은 글씨 ㅊㅋㅊㅋ · 카톡 제출용 360",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/031.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 110118
+  },
+  {
+   "path": "poses-kakao-final-submit/032.png",
+   "category": "poses_kakao_final_submit",
+   "title": "인생은 실전이지",
+   "description": "본명조 Bold 최종 · 카톡 제출용 360 축소본",
+   "url": "https://gangdo98.github.io/assets/tosili/poses-kakao-final-submit/032.png",
+   "width": 360,
+   "height": 360,
+   "bytes": 117837
   }
  ]
 }
